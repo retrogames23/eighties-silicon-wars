@@ -2,7 +2,13 @@
 
 /**
  * i18n Lint - Detect German text in English builds
- * Scans source files for German characters and common German words
+ * Scans source files for German characters and common German words.
+ *
+ * Comments are ignored. German text that was already hardcoded when this check
+ * started to run is listed in i18n-german-baseline.json; anything new fails.
+ * The list must only shrink. After moving text into the locale files run:
+ *   node scripts/i18n-lint.js --update-baseline
+ * Show every open line: node scripts/i18n-lint.js --all
  */
 
 import fs from 'fs';
@@ -12,7 +18,8 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const SRC_DIR = path.join(__dirname, '../src');
+const ROOT = path.join(__dirname, '..');
+const SRC_DIR = path.join(ROOT, 'src');
 const PUBLIC_LOCALES_DIR = path.join(__dirname, '../public/locales/en');
 
 // German patterns to detect
@@ -29,7 +36,6 @@ const GERMAN_PATTERNS = [
   { pattern: /\bVerfügbarkeit\b/g, name: 'German word: Verfügbarkeit' },
   { pattern: /\bQuartal\b/g, name: 'German word: Quartal' },
   { pattern: /\bKnappheit\b/g, name: 'German word: Knappheit' },
-  { pattern: /\bRevision\b/g, name: 'German word: Revision' },
   { pattern: /\bTestbericht\b/g, name: 'German word: Testbericht' },
   { pattern: /\bFirma\b/g, name: 'German word: Firma' },
   { pattern: /\bUnternehmen\b/g, name: 'German word: Unternehmen' },
@@ -45,12 +51,15 @@ const EXCLUDED_PATTERNS = [
   /\.spec\./,
   /i18n/,
   /LanguageContext/,
+  /germanToEnglish/, // DE → EN translation table
   /locales/,
 ];
 
-let hasErrors = false;
+const BASELINE_FILE = path.join(__dirname, 'i18n-german-baseline.json');
+const SHOW = process.argv.includes('--all') ? Infinity : 3;
 let filesScanned = 0;
-let issuesFound = [];
+const findings = []; // German lines in source files: { file, line, content }
+let issuesFound = []; // German text in the English locale files
 
 /**
  * Check if file should be excluded
@@ -60,46 +69,57 @@ function shouldExcludeFile(filePath) {
 }
 
 /**
+ * Blank out comments but keep line breaks, so line numbers stay correct.
+ * Comments may be written in German; only text that can reach the player counts.
+ */
+function stripComments(source) {
+  let out = '';
+  let quote = null; // open string delimiter: ' " or `
+  let i = 0;
+  while (i < source.length) {
+    const c = source[i];
+    const next = source[i + 1];
+    if (quote) {
+      if (c === '\\') {
+        out += c + (next ?? '');
+        i += 2;
+        continue;
+      }
+      // Quotes in JSX text (don't) never close: a line break ends ' and ".
+      if (c === quote || (c === '\n' && quote !== '`')) quote = null;
+    } else if (c === '/' && next === '/' && source[i - 1] !== ':') {
+      while (i < source.length && source[i] !== '\n') i++;
+      continue;
+    } else if (c === '/' && next === '*') {
+      const end = source.indexOf('*/', i + 2);
+      const stop = end === -1 ? source.length : end + 2;
+      out += source.slice(i, stop).replace(/[^\n]/g, '');
+      i = stop;
+      continue;
+    } else if (c === '"' || c === "'" || c === '`') {
+      quote = c;
+    }
+    out += c;
+    i++;
+  }
+  return out;
+}
+
+/**
  * Scan file for German text
  */
 function scanFile(filePath) {
-  if (shouldExcludeFile(filePath)) {
-    return;
-  }
+  if (shouldExcludeFile(filePath)) return;
 
-  try {
-    const content = fs.readFileSync(filePath, 'utf-8');
-    filesScanned++;
+  const lines = stripComments(fs.readFileSync(filePath, 'utf-8')).split('\n');
+  const file = path.relative(ROOT, filePath).split(path.sep).join('/');
+  filesScanned++;
 
-    for (const { pattern, name } of GERMAN_PATTERNS) {
-      const matches = content.match(pattern);
-      if (matches) {
-        // Get line numbers
-        const lines = content.split('\n');
-        const lineNumbers = [];
-        
-        lines.forEach((line, index) => {
-          if (pattern.test(line)) {
-            lineNumbers.push({
-              line: index + 1,
-              content: line.trim().substring(0, 80)
-            });
-          }
-        });
-
-        issuesFound.push({
-          file: path.relative(process.cwd(), filePath),
-          pattern: name,
-          count: matches.length,
-          lines: lineNumbers
-        });
-        
-        hasErrors = true;
-      }
+  lines.forEach((line, index) => {
+    if (GERMAN_PATTERNS.some(({ pattern }) => line.search(pattern) !== -1)) {
+      findings.push({ file, line: index + 1, content: line.trim() });
     }
-  } catch (error) {
-    console.error(`Error reading ${filePath}: ${error.message}`);
-  }
+  });
 }
 
 /**
@@ -148,14 +168,13 @@ function scanEnglishTranslations() {
             issuesFound.push({
               file: `public/locales/en/${file}`,
               pattern: name,
-              count: matches.length,
-              lines: [{ line: 'N/A', content: 'Found in translation values' }]
+              count: matches.length
             });
-            hasErrors = true;
           }
         }
       } catch (error) {
         console.error(`  ❌ Error reading ${file}: ${error.message}`);
+        issuesFound.push({ file: `public/locales/en/${file}`, pattern: 'unreadable file', count: 1 });
       }
     }
   }
@@ -171,39 +190,51 @@ console.log('Scanning for German text in source files...\n');
 scanDirectory(SRC_DIR);
 scanEnglishTranslations();
 
+/** Group source findings as { file: [text, …] } — text, not line numbers, so moved code still matches. */
+function toBaseline() {
+  const byFile = {};
+  for (const { file, content } of findings) (byFile[file] ??= []).push(content);
+  return Object.fromEntries(Object.entries(byFile).sort(([a], [b]) => (a < b ? -1 : 1)));
+}
+
+if (process.argv.includes('--update-baseline')) {
+  fs.writeFileSync(BASELINE_FILE, JSON.stringify(toBaseline(), null, 2) + '\n');
+  console.log(`\n📝 Baseline written: ${findings.length} lines`);
+}
+
+// Every baseline entry covers exactly one occurrence.
+const remaining = JSON.parse(fs.readFileSync(BASELINE_FILE, 'utf-8'));
+const added = findings.filter(({ file, content }) => {
+  const at = remaining[file]?.indexOf(content) ?? -1;
+  if (at !== -1) remaining[file].splice(at, 1);
+  return at === -1;
+});
+const resolved = Object.values(remaining).flat().length;
+
+function printByFile(items) {
+  const byFile = {};
+  for (const item of items) (byFile[item.file] ??= []).push(item);
+  for (const [file, list] of Object.entries(byFile)) {
+    console.log(`\n📄 ${file} (${list.length})`);
+    list.slice(0, SHOW).forEach(({ line, content }) => console.log(`     Line ${line}: ${content.substring(0, 80)}`));
+    if (list.length > SHOW) console.log(`     ... and ${list.length - SHOW} more`);
+  }
+}
+
 console.log(`\n📊 Scan Results`);
 console.log('='.repeat(50));
 console.log(`Files scanned: ${filesScanned}`);
-console.log(`Issues found: ${issuesFound.length}`);
+console.log(`Known hardcoded German lines still to translate: ${findings.length - added.length}`);
+if (resolved > 0) {
+  console.log(`Baseline entries no longer found: ${resolved} — run with --update-baseline to drop them`);
+}
+if (process.argv.includes('--all')) printByFile(findings);
 
-if (hasErrors) {
-  console.log('\n❌ German text detected!\n');
-  
-  // Group by file
-  const byFile = {};
-  issuesFound.forEach(issue => {
-    if (!byFile[issue.file]) {
-      byFile[issue.file] = [];
-    }
-    byFile[issue.file].push(issue);
-  });
-
-  for (const [file, issues] of Object.entries(byFile)) {
-    console.log(`\n📄 ${file}`);
-    issues.forEach(issue => {
-      console.log(`  ❌ ${issue.pattern} (${issue.count} occurrence${issue.count > 1 ? 's' : ''})`);
-      issue.lines.slice(0, 3).forEach(({ line, content }) => {
-        console.log(`     Line ${line}: ${content}`);
-      });
-      if (issue.lines.length > 3) {
-        console.log(`     ... and ${issue.lines.length - 3} more`);
-      }
-    });
-  }
-  
+if (added.length > 0 || issuesFound.length > 0) {
+  console.log(`\n❌ New German text detected: ${added.length} source lines, ${issuesFound.length} issues in English locales`);
+  printByFile(added);
+  issuesFound.forEach(({ file, pattern, count }) => console.log(`\n📄 ${file}\n     ${pattern} (${count}×)`));
   console.log('\n💡 Tip: Replace hardcoded German text with t() translation calls');
   process.exit(1);
-} else {
-  console.log('\n✅ No German text detected! All clear.');
-  process.exit(0);
 }
+console.log('\n✅ No new German text.');

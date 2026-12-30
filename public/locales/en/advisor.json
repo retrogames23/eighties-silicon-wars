@@ -15,18 +15,18 @@
     "tour": {
       "welcome": "Hi! Glad you're here. Let me walk you through the basics. Sound good?",
       "personnel": "Nothing happens without a team. Hire at least one engineer first.",
-      "hardwareDev": "Now the core business: in the \"Development\" tab you build your computer models. Pick a CPU, RAM, case and target segment (Gamer, Office, Workstation). Higher specs = higher price, but also higher dev cost.",
+      "hardwareDev": "Now the core business: in the \"Development\" tab you build your computer models. Pick CPU, RAM and a case. Technology and price decide who buys. Better parts cost more — once in development and again for every unit sold.",
       "marketing": "Great products need to be heard of. For a start I suggest {{amount}} marketing budget.",
       "development": "Active developments speed up with budget. Try {{amount}} per quarter — your models hit the market sooner.",
-      "research": "Research pays off long term. {{amount}} is a solid starting point. R&D unlocks exclusive parts the competition doesn't have yet.",
-      "supportBudget": "Don't forget support! A support specialist plus budget protects your reputation and brings customers back. No support means returns, bad reviews, and falling sales.",
-      "moreRoles": "You need more than engineers. Hire a marketer (boosts marketing impact), a researcher (speeds up R&D) and a support specialist. Each role raises the efficiency cap of its budget area.",
+      "research": "Research pays off in the long run. {{amount}} is a good start. Over time it yields your own chips: more performance for the money.",
+      "supportBudget": "Don't forget support! Every machine you sell can become a warranty case. A support pro plus a budget keeps those costs small and protects your reputation.",
+      "moreRoles": "You need more than engineers. Marketing, research and support budgets each only work with the right people. The more skill on the team, the more budget takes full effect.",
       "competition": "The \"Market\" tab shows your rivals and their models. Watch prices, specs and market share. Find the gap — weak price/performance from a competitor is your opening.",
       "quarterAdvance": "When you're done, end the quarter (top right). Sales get simulated, salaries paid, research progresses — and you'll see the quarterly report.",
       "financingIntro": "Last but not least: three ways to finance your growth — pick wisely, each has its price.",
       "financingBootstrap": "1) Bootstrap: Grow from cashflow. Safe but slow. Classic mid-tech play.",
-      "financingLoan": "2) Bank loan: Cash against interest (7–11% in the 80s). Bank only lends when you can show revenue.",
-      "financingVc": "3) VC pitch: Big money for equity. Pitch to LLM-driven investors — convince them and you bag $3–5M for your moonshot.",
+      "financingLoan": "2) Bank loan: cash against interest (8–14% depending on year and reputation). The bank only lends once you can show at least two quarters of revenue.",
+      "financingVc": "3) VC pitch: big money for equity. You name valuation and share, AI-driven investors ask questions — how much you get depends on your answers. Three rounds per game at most.",
       "wrapUp": "That's it for the basics. Situational tips will pop up automatically in the \"Tips\" tab. And I'm always one click away in chat. Good luck out there!"
     },
     "tips": {
@@ -34,10 +34,10 @@
       "revenueGrew": "Your revenue climbed to {{revenue}}. Marketing of ~{{amount}} would be appropriate now.",
       "saturated": "Your {{area}} budget is past the saturation point. More team beats more money now.",
       "nearCap": "Your {{area}} budget is hitting the ceiling ({{util}}% utilization). One more {{role}} would unlock about {{unlock}} of extra effective spend.",
-      "multiModelUnderstaffed": "You have {{count}} active models but only {{engineers}} engineer(s) on staff. Hire — your products are going to rust.",
-      "supportMissing": "Reputation slipped to {{rep}}. Without a support team customers won't come back — hire a support pro.",
-      "competitionGrowing": "Competitors average {{avg}}% market share, you only have {{own}}%. You need a bigger team to keep up — start with a {{role}}.",
-      "lowMorale": "Team morale is at {{morale}}% — consider a bonus or a break.",
+      "multiModelUnderstaffed": "You have {{count}} active models but only {{engineers}} engineer(s). More people put more development budget to work — new models get finished faster.",
+      "supportMissing": "Reputation is slipping to {{rep}}. Without a support team every warranty case gets expensive and hurts your name — time for a support pro.",
+      "competitionGrowing": "Rivals average {{avg}}% market share, you only {{own}}%. A {{role}} on the team makes more budget count.",
+      "lowMorale": "Team morale is at {{morale}}%. It drops when salaries are paid on credit and recovers once your account is in the black.",
       "cashLow": "Your cash reserve is shrinking. Lower unproductive budgets or pause research."
     },
     "chat": {
@@ -62,17 +62,17 @@
         "financing": "Financing"
       },
       "issues": {
-        "noStaff": "You haven't hired anyone. Hire at least one engineer — no team, no computer.",
+        "noStaff": "You have not hired anyone. Without a team every budget fizzles out and development runs at half speed. Hire at least one engineer.",
         "noModel": "No computer in development or on sale. Put at least one model into development or there's no revenue next quarter.",
         "noMarketingBudget": "You're selling models but marketing is at zero. Nobody knows your machines.",
-        "noDevelopmentBudget": "A model is in development but the development budget is zero — that will take forever.",
+        "noDevelopmentBudget": "A model is in development, but the development budget is 0 — so it only runs at half speed.",
         "missingRole": {
           "marketing": "Marketing budget without a marketer: the money is wasted.",
           "development": "Development budget without an engineer: the money is wasted.",
           "research": "Research budget without a researcher: the money is wasted.",
           "support": "Support budget without a support specialist: the money is wasted."
         },
-        "noSupport": "You're selling machines with no support — returns and bad reviews will cost you reputation.",
+        "noSupport": "You are selling machines without support — warranty cases get expensive and cost you reputation.",
         "cashTight": "Your cash doesn't cover the planned quarterly costs. Cut budgets or raise capital.",
         "threat": {
           "macintosh": "Rumour: in {{quarters}} quarter(s) Apple launches a computer with a mouse and graphical interface. Workstation buyers will get pickier — prepare a response!",

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { generateSeedSalt, registerLoad, SAVE_SCUM_REPUTATION_PENALTY, SAVE_SCUM_THRESHOLD } from '@/lib/game/AntiExploit';
@@ -8,7 +8,6 @@ import { LanguageSelection } from "@/components/LanguageSelection";
 import { CompanySetup, CompanySetupData } from "@/components/CompanySetup";
 import { GameDashboard } from "@/components/GameDashboard";
 import { ComputerDevelopment } from "@/components/ComputerDevelopment";
-import { CaseSelection } from "@/components/CaseSelection";
 import { QuarterResults } from "@/components/QuarterResults";
 import { GameEnd } from "@/components/GameEnd";
 import { MusicToggle } from "@/components/MusicToggle";
@@ -19,18 +18,22 @@ import { AdvisorCompanion } from "@/components/AdvisorCompanion";
 import { Button } from "@/components/ui/button";
 import { MessagesSquare } from "lucide-react";
 import { SaveGameManager } from "@/components/SaveGameManager";
-import { type Competitor, type MarketEvent, type CustomChip, type GameEndCondition, GameMechanics, INITIAL_COMPETITORS } from "@/lib/game";
-import { DIFFICULTY_PROFILES, DEFAULT_DIFFICULTY, type DifficultyId } from "@/lib/game/Difficulty";
+import { type GameEndCondition, GameMechanics } from "@/lib/game";
+import { createNewGame, type GameState } from "@/lib/game/NewGame";
+import { isLegacySave, recentPress, tickWorldEvents, withUniqueModelIds, type PressArticle } from "@/lib/game/Playthrough";
+import type { Budget } from "@/lib/game/BudgetRules";
+import { importLegacyPlaythrough } from "@/services/LegacyAccountImport";
+import { HardwareManager } from "@/utils/HardwareManager";
 import { LivingWorldService, type AiWorldEvent } from "@/services/LivingWorldService";
-import { CompetitorsService, type AiCompetitor } from "@/services/CompetitorsService";
-import { StaffService, type StaffAggregate } from "@/services/StaffService";
+import { CompetitorsService } from "@/services/CompetitorsService";
+import { StaffService } from "@/services/StaffService";
 import { AnnualMeeting } from "@/components/AnnualMeeting";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { evaluateTurnReadiness, type ReadinessTab, type TurnReadinessResult } from "@/lib/game/TurnReadiness";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { upcomingThreats, type MegaProjects, type MegaProjectId, type PriceWar } from "@/lib/game/LateGame";
+import { upcomingThreats, type MegaProjectId } from "@/lib/game/LateGame";
 import { getDifficultyFromGameState } from "@/lib/game/Difficulty";
 import { sfx } from "@/lib/sfx";
 
@@ -43,57 +46,7 @@ interface Company {
   icon: React.ReactNode;
 }
 
-interface Budget {
-  marketing: number;
-  development: number;
-  research: number;
-  support: number;
-}
-
-interface GameState {
-  company: {
-    name: string;
-    logo: string;
-    cash: number;
-    employees: number;
-    reputation: number;
-    marketShare: number;
-    monthlyIncome: number;
-    monthlyExpenses: number;
-    brandAwareness?: number;
-    outstandingDebt?: number;
-    equityGivenAwayPct?: number;
-    hardwareIncome?: number;
-    additionalRevenue?: {
-      softwareLicenses: { games: number; office: number };
-      supportService: { b2c: number; b2b: number };
-    };
-  };
-  quarter: number;
-  year: number;
-  models: ComputerModel[];
-  budget: Budget;
-  competitors: Competitor[];
-  marketEvents: MarketEvent[];
-  totalMarketSize: number;
-  customChips: CustomChip[];
-  totalRevenue: number;
-  /** Anti-Save-Scum: stabiler RNG-Salt pro Spielstart. */
-  seedSalt?: string;
-  /** Anti-Save-Scum: Lade-Zähler pro Quartal. */
-  loadGuard?: { loadCount: number; lastLoadedQuarterKey: string };
-  /** Gewählter Schwierigkeitsgrad (siehe Difficulty.ts). Legacy-Saves → "easy". */
-  difficulty?: DifficultyId;
-  /** Wurde der einmalige Notkredit (Normal-Modus) bereits in Anspruch genommen? */
-  emergencyLoanUsed?: boolean;
-  /** Late-Game-Zustand (siehe LateGame.ts). */
-  megaProjects?: MegaProjects;
-  priceWars?: PriceWar[];
-  unitHistory?: number[];
-  lastSupportCoverage?: number;
-}
-
-type GameScreen = 'intro' | 'company-setup' | 'dashboard' | 'development' | 'case-selection' | 'quarter-results' | 'game-end';
+type GameScreen = 'intro' | 'company-setup' | 'dashboard' | 'development' | 'quarter-results' | 'game-end';
 
 const Index = () => {
   const { toast } = useToast();
@@ -103,7 +56,6 @@ const Index = () => {
   const [turnReadiness, setTurnReadiness] = useState<TurnReadinessResult | null>(null);
   const [checklistOpen, setChecklistOpen] = useState(false);
   const [focusTab, setFocusTab] = useState<string | null>(null);
-  const [staffAgg, setStaffAgg] = useState<StaffAggregate>(StaffService.aggregate([]));
   
   // Debug logging
   console.log("Index component is rendering");
@@ -113,7 +65,6 @@ const Index = () => {
   const [session, setSession] = useState<Session | null>(null);
   const [currentScreen, setCurrentScreen] = useState<GameScreen>('intro');
   const [quarterResults, setQuarterResults] = useState<any>(null);
-  const [tempModel, setTempModel] = useState<ComputerModel | null>(null);
   const [gameEndCondition, setGameEndCondition] = useState<GameEndCondition | null>(null);
   const [showSaveManager, setShowSaveManager] = useState(false);
   
@@ -137,9 +88,6 @@ const Index = () => {
   
   const [advisorOpen, setAdvisorOpen] = useState(false);
 
-  // Lebende KI-Konkurrenz (DB-gestützt, ergänzt die statischen INITIAL_COMPETITORS)
-  const [aiCompetitors, setAiCompetitors] = useState<AiCompetitor[]>([]);
-
   // Jahreshauptversammlung
   const [annualMeeting, setAnnualMeeting] = useState<{
     isOpen: boolean;
@@ -154,55 +102,32 @@ const Index = () => {
   // Akkumuliert Jahresumsatz für die Jahreshauptversammlung
   const yearRevenueRef = useRef({ year: 1983, total: 0, modelsReleased: 0 });
 
-  const [gameState, setGameState] = useState<GameState>({
-    company: {
-      name: '',
-      logo: '',
-    // Wird in handleCompanySetup auf das Profil-Startkapital überschrieben.
-    cash: DIFFICULTY_PROFILES[DEFAULT_DIFFICULTY].startingCash,
-    employees: 0, // Synchronisiert mit Team-Größe (StaffService)
-    reputation: 50, // Startwert für Reputation
-    marketShare: 0, // Kein Marktanteil
-    monthlyIncome: 0, // Noch keine Einnahmen
-    monthlyExpenses: 30000,
-    brandAwareness: 0
-    },
-    quarter: 1,
-    year: 1983,
-    models: [],
-    budget: {
-      marketing: 0,
-      development: 0,
-      research: 0,
-      support: 0
-    },
-    competitors: INITIAL_COMPETITORS,
-    marketEvents: [],
-    totalMarketSize: 1000000, // 1 Million $ Gesamtmarkt 1983
-    customChips: [],
-    totalRevenue: 0,
-    seedSalt: generateSeedSalt(),
-    difficulty: DEFAULT_DIFFICULTY,
-    emergencyLoanUsed: false,
-  });
+  const [gameState, setGameState] = useState<GameState>(() => createNewGame());
+  const staffAgg = useMemo(() => StaffService.aggregate(gameState.staff), [gameState.staff]);
+  // Modelle speichern nur Bauteil-Namen; eigene Chips müssen darüber auffindbar sein.
+  HardwareManager.setCustomChips(gameState.customChips);
 
   const handleIntroComplete = () => {
     setCurrentScreen('company-setup');
   };
 
 
+  /** Alles, was außerhalb des Spielstands noch zur vorigen Partie gehört. */
+  const resetSessionState = () => {
+    setGameEndCondition(null);
+    setQuarterResults(null);
+    setTurnReadiness(null);
+    setChecklistOpen(false);
+    setAnnualMeeting(null);
+    setNewspaper({ isOpen: false, quarter: 1, year: 1983, newsEvents: [], marketData: null });
+    setHardwareAnnouncement({ isOpen: false, newHardware: [] });
+    setAnnouncedHardware([]);
+    yearRevenueRef.current = { year: 1983, total: 0, modelsReleased: 0 };
+  };
+
   const handleCompanySetup = (setup: CompanySetupData) => {
-    const profile = DIFFICULTY_PROFILES[setup.difficulty] ?? DIFFICULTY_PROFILES[DEFAULT_DIFFICULTY];
-    setGameState(prev => ({
-      ...prev,
-      difficulty: setup.difficulty,
-      company: {
-        ...prev.company,
-        name: setup.name,
-        logo: setup.logo,
-        cash: profile.startingCash,
-      }
-    }));
+    resetSessionState();
+    setGameState(createNewGame(setup.difficulty, { name: setup.name, logo: setup.logo }));
     setCurrentScreen('dashboard');
   };
 
@@ -215,39 +140,6 @@ const Index = () => {
 
   const handleDevelopNewModel = () => {
     setCurrentScreen('development');
-  };
-
-  const handleCaseSelection = (model: ComputerModel) => {
-    setTempModel(model);
-    setCurrentScreen('case-selection');
-  };
-
-  const handleCaseSelected = (computerCase: any) => {
-    if (tempModel) {
-      const finalModel: ComputerModel = {
-        ...tempModel,
-        case: computerCase,
-        price: tempModel.price + computerCase.price, // Add case price to total
-        developmentCost: tempModel.developmentCost + computerCase.price
-      };
-      
-      setGameState(prev => ({
-        ...prev,
-        models: [...prev.models, finalModel],
-        company: {
-          ...prev.company,
-          cash: prev.company.cash - finalModel.developmentCost
-        }
-      }));
-      
-      setTempModel(null);
-      setCurrentScreen('dashboard');
-      
-      toast({
-        title: "🔧 " + t('notification.developmentStarted'),
-        description: `${finalModel.name} ${t('case.subtitle')}`
-      });
-    }
   };
 
   const handleModelComplete = (model: ComputerModel) => {
@@ -335,9 +227,11 @@ const Index = () => {
       announcedHardware
     );
     
-    // Prüfe auf Spielende (Zeit-Ende oder Bankrott aus Difficulty-Check).
-    if (result.gameEndCondition?.isGameEnded) {
-      setGameEndCondition(result.gameEndCondition);
+    // Spielstand von nach dem Ende geladen: direkt zur Schlusswertung.
+    const gameEnded = !!result.gameEndCondition?.isGameEnded;
+    if (gameEnded) setGameEndCondition(result.gameEndCondition!);
+    if (!result.quarterResults) {
+      setGameState(prev => ({ ...prev, competitors: result.updatedCompetitors }));
       setCurrentScreen('game-end');
       return;
     }
@@ -375,68 +269,50 @@ const Index = () => {
       });
     });
     
-    // KI-Welt: neue Events generieren + alte runter-ticken (best effort, blockiert nicht bei Fehler)
-    let aiEvents: AiWorldEvent[] = [];
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user?.id) {
-      try {
-        await LivingWorldService.tickActiveEvents(user.id);
-        void LivingWorldService.rotateOldHistory(user.id, gameState.year, gameState.quarter);
-        aiEvents = await LivingWorldService.generateQuarterEvents({
-          userId: user.id,
-          year: gameState.year,
-          quarter: gameState.quarter,
-        });
-      } catch (err) {
-        console.warn("[LivingWorld] quarter generation failed:", err);
-      }
+    // Die Bank hat nach drei verpassten Raten den ganzen Kredit eingezogen.
+    if (result.quarterResults.loanInfo?.called > 0) {
+      toast({
+        title: tt('toast:loan.calledTitle'),
+        description: tt('toast:loan.calledDesc'),
+        variant: 'destructive',
+      });
+    }
 
-      // Lebende Konkurrenz: pro Persona eine Aktion pro Quartal.
-      // WICHTIG: awaiten, damit die Presseartikel in der DB stehen, bevor
-      // die Newspaper sie nach den Quartalsresultaten anzeigt.
-      try {
-        const activeModels = (gameState.models ?? []).filter((m: any) => m.status === "released").length;
-        await CompetitorsService.runQuarter({
-          userId: user.id,
+    // KI-Welt und Personas (best effort): wirken erst ab dem nächsten Quartal.
+    let aiEvents: AiWorldEvent[] = [];
+    let aiCompetitors = gameState.aiCompetitors ?? [];
+    let newPress: PressArticle[] = [];
+    if (user && !gameEnded) {
+      const [events, rivals] = await Promise.all([
+        LivingWorldService.generateQuarterEvents({
+          year: gameState.year, quarter: gameState.quarter, known: gameState.worldEvents ?? [],
+        }),
+        CompetitorsService.runQuarter({
+          competitors: aiCompetitors,
           year: gameState.year,
           quarter: gameState.quarter,
           playerSnapshot: {
             cash: gameState.company?.cash ?? 0,
             reputation: gameState.company?.reputation ?? 50,
             market_share: gameState.company?.marketShare ?? 0,
-            active_models: activeModels,
+            active_models: (gameState.models ?? []).filter((m: any) => m.status === "released").length,
           },
-        });
-        // Aktualisierte Konkurrenz-Stände für das Dashboard nachladen
-        const refreshed = await CompetitorsService.getAll(user.id);
-        setAiCompetitors(refreshed);
-      } catch (err) {
-        console.warn("[Competitors] quarter run failed:", err);
-      }
+        }),
+      ]);
+      aiEvents = events;
+      aiCompetitors = rivals.competitors;
+      newPress = rivals.press;
+    }
 
-      // Phase 4a — Payroll ist bereits in GameMechanics verbucht; hier nur Team-Zahl synchronisieren.
-      try {
-        const team = await StaffService.list(user.id);
-        if (result.updatedGameState.company) {
-          // gameState.company.employees ist eine Zahl (HQ-Visualisierung).
-          // Single Source of Truth = StaffService Team-Größe.
-          result.updatedGameState.company.employees = team.length;
-        }
-        const payroll = result.quarterResults?.expenses?.salaries ?? 0;
-        const isEn = (typeof navigator !== 'undefined' && localStorage.getItem('i18nextLng')?.startsWith('en')) ?? false;
-        if (payroll > 0) {
-          toast({
-            title: isEn
-              ? `💼 Payroll Q${gameState.quarter}/${gameState.year}`
-              : `💼 Payroll Q${gameState.quarter}/${gameState.year}`,
-            description: isEn
-              ? `$${Math.round(payroll).toLocaleString('en-US')} in salaries booked for ${team.length} employees.`
-              : `${Math.round(payroll).toLocaleString("de-DE")} $ Gehälter für ${team.length} Mitarbeitende verbucht.`,
-          });
-        }
-      } catch (err) {
-        console.warn("[Staff] payroll failed:", err);
-      }
+    const payroll = result.quarterResults?.expenses?.salaries ?? 0;
+    if (payroll > 0 && staffAgg.headcount > 0) {
+      const isEn = (typeof navigator !== 'undefined' && localStorage.getItem('i18nextLng')?.startsWith('en')) ?? false;
+      toast({
+        title: `💼 Payroll Q${gameState.quarter}/${gameState.year}`,
+        description: isEn
+          ? `$${Math.round(payroll).toLocaleString('en-US')} in salaries booked for ${staffAgg.headcount} employees.`
+          : `${Math.round(payroll).toLocaleString("de-DE")} $ Gehälter für ${staffAgg.headcount} Mitarbeitende verbucht.`,
+      });
     }
 
     // Jahresumsatz aufaddieren (für die Jahreshauptversammlung)
@@ -471,8 +347,8 @@ const Index = () => {
         ),
       });
     }
-    if (user?.id) {
-      const top = (await CompetitorsService.getAll(user.id))[0];
+    {
+      const top = CompetitorsService.ranked(aiCompetitors)[0];
       const playerRep = result.updatedGameState.company?.reputation ?? 50;
       if (top && top.reputation > playerRep + 15) {
         toast({
@@ -496,20 +372,37 @@ const Index = () => {
       results: result.quarterResults,
       newsEvents: result.newsEvents,
       marketData: result.marketData,
-      aiEvents,
+      activeEvents: result.quarterResults.activeWorldEvents ?? [],
+      upcomingEvents: aiEvents,
     });
     
     // Aktualisiere den Spielzustand für das nächste Quartal
     const nextQuarter = gameState.quarter === 4 ? 1 : gameState.quarter + 1;
     const nextYear = gameState.quarter === 4 ? gameState.year + 1 : gameState.year;
     
-    setGameState({
+    setGameState(prev => ({
       ...result.updatedGameState,
       quarter: nextQuarter,
       year: nextYear,
       competitors: result.updatedCompetitors,
-      totalRevenue: (result.updatedGameState.totalRevenue || 0) + (result.quarterResults?.totalRevenue || 0)
-    });
+      totalRevenue: (gameState.totalRevenue || 0) + (result.quarterResults?.totalRevenue || 0),
+      aiCompetitors,
+      worldEvents: [
+        ...tickWorldEvents(gameState.worldEvents ?? [], gameState.year, gameState.quarter),
+        ...aiEvents,
+      ],
+      pressArticles: [
+        ...recentPress(gameState.pressArticles ?? [], gameState.year, gameState.quarter),
+        ...newPress,
+      ],
+      // Während der Berechnung ist die Oberfläche gesperrt; nur ein bereits
+      // laufender Investoren-Pitch kann noch fertig werden. Er darf nicht verloren gehen.
+      vcRounds: prev.vcRounds,
+      company: {
+        ...result.updatedGameState.company,
+        cash: result.updatedGameState.company.cash + (prev.company.cash - gameState.company.cash),
+      },
+    }));
     
     // Show hardware announcement if there's new hardware
     if (newHardware.length > 0) {
@@ -524,24 +417,27 @@ const Index = () => {
   };
 
   const handleContinueFromResults = async () => {
+    if (gameEndCondition) {
+      setQuarterResults(null);
+      setCurrentScreen('game-end');
+      return;
+    }
     // Show newspaper after quarter results
     if (quarterResults && quarterResults.newsEvents && quarterResults.marketData) {
       // Pull AI-generated press articles for this quarter and merge them into
       // the newspaper feed so the player sees the lebendige Presse output.
       let mergedNews = quarterResults.newsEvents;
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          await LivingWorldService.ensurePressForQuarter(user.id, quarterResults.year, quarterResults.quarter);
-          const { data: articles } = await supabase
-            .from('ai_press_articles')
-            .select('id, headline, body, category, kind, created_at')
-            .eq('user_id', user.id)
-            .eq('game_year', quarterResults.year)
-            .eq('game_quarter', quarterResults.quarter)
-            .order('created_at', { ascending: false });
-
-          if (articles && articles.length > 0) {
+        const { year, quarter } = quarterResults;
+        const written = user
+          ? await LivingWorldService.writeMissingPress(gameState.worldEvents ?? [], gameState.pressArticles ?? [], year, quarter)
+          : [];
+        if (written.length > 0) {
+          setGameState(prev => ({ ...prev, pressArticles: [...(prev.pressArticles ?? []), ...written] }));
+        }
+        const articles = [...written, ...(gameState.pressArticles ?? [])]
+          .filter(a => a.game_year === year && a.game_quarter === quarter);
+          if (articles.length > 0) {
             const mapCategory = (c: string): 'tech' | 'market' | 'world' | 'competitor' => {
               if (c === 'tech' || c === 'market' || c === 'competitor' || c === 'world') return c;
               return 'world';
@@ -557,7 +453,6 @@ const Index = () => {
             // AI-generated articles lead (they're event-driven and fresh).
             mergedNews = [...aiNews, ...quarterResults.newsEvents];
           }
-        }
       } catch (e) {
         console.warn('Failed to fetch AI press articles', e);
       }
@@ -623,45 +518,22 @@ const Index = () => {
   };
 
   const handleGameRestart = () => {
-    // Reset alles zurück auf Anfangswerte
+    resetSessionState();
     setCurrentScreen('intro');
-    setGameEndCondition(null);
-    setQuarterResults(null);
-    setTempModel(null);
     setShowSaveManager(false);
-    setHardwareAnnouncement({ isOpen: false, newHardware: [] });
-    setAnnouncedHardware([]);
-    setGameState({
-      company: {
-        name: '',
-        logo: '',
-      cash: 1500000,
-      employees: 0,
-      reputation: 50,
-      marketShare: 0,
-      monthlyIncome: 0,
-      monthlyExpenses: 30000,
-      brandAwareness: 0
-      },
-      quarter: 1,
-      year: 1983,
-      models: [],
-    budget: {
-      marketing: 0,
-      development: 0,
-      research: 0,
-      support: 0
-    },
-      competitors: INITIAL_COMPETITORS,
-      marketEvents: [],
-      totalMarketSize: 1000000,
-      customChips: [],
-      totalRevenue: 0,
-      seedSalt: generateSeedSalt(),
-    });
+    setGameState(createNewGame());
   };
 
-  const handleLoadGame = (loadedGameState: GameState) => {
+  const handleLoadGame = async (saved: GameState) => {
+    let loadedGameState: GameState = { ...saved, models: withUniqueModelIds(saved.models ?? []) };
+    // Alte Spielstände: Team, Kredite usw. lagen je Benutzer in der Datenbank.
+    // Schlägt das Lesen fehl, wird NICHT geladen — sonst wären Team und Schulden weg.
+    if (isLegacySave(saved) && user) {
+      const playthrough = await importLegacyPlaythrough(user.id);
+      if (playthrough.aiCompetitors.length === 0) playthrough.aiCompetitors = CompetitorsService.seed();
+      loadedGameState = { ...loadedGameState, ...playthrough };
+    }
+    resetSessionState();
     // Anti-Save-Scum: Lade-Zähler + Reputations-Penalty bei wiederholtem Reload desselben Quartals.
     const { next, penaltyApplied } = registerLoad(
       loadedGameState.loadGuard, loadedGameState.year, loadedGameState.quarter,
@@ -714,10 +586,10 @@ const Index = () => {
         toast({ title: t('game:intro.noSavedGames'), variant: 'destructive' });
         return;
       }
-      handleLoadGame(data[0].game_state as unknown as GameState);
+      await handleLoadGame(data[0].game_state as unknown as GameState);
     } catch (err) {
       console.error('[ContinueGame] failed:', err);
-      toast({ title: t('game:intro.noSavedGames'), variant: 'destructive' });
+      toast({ title: tt('toast:saveGame.loadError'), variant: 'destructive' });
     }
   };
 
@@ -770,36 +642,6 @@ const Index = () => {
     return () => subscription.unsubscribe();
   }, []);
 
-  // KI-Konkurrenten seeden + initial laden, sobald der User eingeloggt ist
-  useEffect(() => {
-    if (!user?.id) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const seeded = await CompetitorsService.ensureSeeded(user.id);
-        if (!cancelled) setAiCompetitors(seeded);
-      } catch (e) {
-        console.warn('[Competitors] initial seed failed', e);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [user?.id]);
-
-  // Teamdaten für die Runden-Bereitschaftsprüfung
-  useEffect(() => {
-    if (!user?.id) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const team = await StaffService.list(user.id);
-        if (!cancelled) setStaffAgg(StaffService.aggregate(team));
-      } catch (e) {
-        console.warn('[Staff] aggregate load failed', e);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [user?.id, gameState.quarter, gameState.year, currentScreen]);
-
   const renderCurrentScreen = () => {
     switch (currentScreen) {
       case 'intro':
@@ -817,11 +659,22 @@ const Index = () => {
           onDevelopNewModel={handleDevelopNewModel}
           onDiscontinueModel={handleDiscontinueModel}
           onOpenSaveManager={handleOpenSaveManager}
-          onCashChange={(delta) => setGameState(prev => ({
-            ...prev,
-            company: { ...prev.company, cash: prev.company.cash + delta },
+          aiCompetitors={CompetitorsService.ranked(gameState.aiCompetitors ?? [])}
+          onStaffChange={(staff) => setGameState(prev => ({
+            ...prev, staff, company: { ...prev.company, employees: staff.length },
           }))}
-          aiCompetitors={aiCompetitors}
+          onLoanTaken={(loan) => setGameState(prev => ({
+            ...prev,
+            loans: [...(prev.loans ?? []), loan],
+            company: { ...prev.company, cash: prev.company.cash + loan.principal },
+          }))}
+          onVcRoundChange={(round) => setGameState(prev => ({
+            ...prev,
+            vcRounds: [...(prev.vcRounds ?? []).filter(r => r.id !== round.id), round],
+            company: round.status === 'accepted'
+              ? { ...prev.company, cash: prev.company.cash + (round.cash_received ?? 0) }
+              : prev.company,
+          }))}
           isProcessingTurn={isProcessingTurn}
           focusTab={focusTab}
           researchStaff={staffAgg.byRole?.researcher ?? 0}
@@ -838,17 +691,9 @@ const Index = () => {
             currentQuarter={gameState.quarter}
             customChips={gameState.customChips || []}
             existingModels={gameState.models}
+            cash={gameState.company.cash}
           />
         );
-      
-      case 'case-selection':
-        return tempModel ? (
-          <CaseSelection
-            onBack={() => setCurrentScreen('development')}
-            onCaseSelected={handleCaseSelected}
-            computerSpecs={tempModel}
-          />
-        ) : null;
       
       case 'quarter-results':
         return quarterResults ? (
@@ -856,7 +701,9 @@ const Index = () => {
             quarter={quarterResults.quarter}
             year={quarterResults.year}
             results={quarterResults.results}
-            aiEvents={quarterResults.aiEvents ?? []}
+            aiEvents={quarterResults.activeEvents ?? []}
+            upcomingEvents={quarterResults.upcomingEvents ?? []}
+            isFinal={!!gameEndCondition}
             onContinue={handleContinueFromResults}
           />
         ) : null;
@@ -880,6 +727,8 @@ const Index = () => {
     <>
       <MusicToggle />
       {renderCurrentScreen()}
+      {/* Während der Berechnung nichts verändern lassen — es ginge beim Übernehmen verloren. */}
+      {isProcessingTurn && <div className="fixed inset-0 z-[60] cursor-wait" aria-hidden="true" />}
       
       {/* Hardware Announcement Dialog */}
       <HardwareAnnouncement
@@ -920,7 +769,7 @@ const Index = () => {
           reputation={annualMeeting.reputation}
           marketShare={annualMeeting.marketShare}
           modelsReleased={annualMeeting.modelsReleased}
-          competitors={aiCompetitors}
+          competitors={CompetitorsService.ranked(gameState.aiCompetitors ?? [])}
         />
       )}
 
@@ -929,14 +778,13 @@ const Index = () => {
         <>
           <AdvisorCompanion
             budget={gameState.budget}
+            staffAgg={staffAgg}
             cash={gameState.company.cash}
             lastQuarterRevenue={gameState.company.monthlyIncome * 3}
             hasActiveModels={(gameState.models ?? []).some((m: any) => m.status === 'development' || m.status === 'released')}
             activeModelsCount={(gameState.models ?? []).filter((m: any) => m.status === 'development' || m.status === 'released').length}
             competitorAvgMarketShare={
-              aiCompetitors.length > 0
-                ? aiCompetitors.reduce((s, c) => s + (c.market_share ?? 0), 0) / aiCompetitors.length
-                : undefined
+              gameState.competitors.reduce((s, c) => s + c.marketShare, 0) / Math.max(1, gameState.competitors.length)
             }
             companyName={gameState.company.name}
             quarter={gameState.quarter}

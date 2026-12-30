@@ -5,7 +5,6 @@ export type VcRoundStatus = 'in_progress' | 'accepted' | 'rejected';
 
 export interface Loan {
   id: string;
-  user_id: string;
   principal: number;
   annual_interest_rate: number;
   quarters_total: number;
@@ -20,22 +19,8 @@ export interface Loan {
   updated_at: string;
 }
 
-export interface LoanPayment {
-  id: string;
-  loan_id: string;
-  user_id: string;
-  game_year: number;
-  game_quarter: number;
-  amount_paid: number;
-  interest_portion: number;
-  principal_portion: number;
-  is_default: boolean;
-  created_at: string;
-}
-
 export interface VcRound {
   id: string;
-  user_id: string;
   round_number: number;
   offered_equity_pct: number;
   proposed_valuation: number;
@@ -50,16 +35,6 @@ export interface VcRound {
   game_quarter: number;
   created_at: string;
   updated_at: string;
-}
-
-export interface VcPitchMessage {
-  id: string;
-  round_id: string;
-  user_id: string;
-  role: 'vc' | 'founder';
-  content: string;
-  question_index: number | null;
-  created_at: string;
 }
 
 export interface LoanOffer {

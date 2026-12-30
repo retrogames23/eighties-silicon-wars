@@ -5,17 +5,17 @@
     "title": "🎯 Game Goals",
     "marketLeader": {
       "title": "Become Market Leader",
-      "description": "Conquer the largest market share by 1992",
+      "description": "Take the largest market share by units sold in the final business year (1992)",
       "badge": "Main Goal"
     },
     "wealthy": {
       "title": "Get Rich",
-      "description": "Collect over $50M in total revenue",
+      "description": "Reach more than $50M in total revenue",
       "badge": "Bonus Goal"
     },
     "innovator": {
       "title": "Be Innovative",
-      "description": "Develop 5+ custom hardware chips",
+      "description": "Develop at least 5 of the 6 possible custom chips",
       "badge": "Prestige Goal"
     }
   },
@@ -23,7 +23,7 @@
     "title": "⚡ Gameplay (1983-1992)",
     "step1": {
       "title": "Develop hardware",
-      "description": "Pick CPU, RAM, graphics, sound, storage and a matching case. Each build takes 1-2 quarters and costs money."
+      "description": "Pick CPU, RAM, graphics, sound, storage and a case. Each build takes 1–2 quarters and has a one-off cost — the more powerful the machine, the higher."
     },
     "step2": {
       "title": "Allocate budgets",
@@ -31,7 +31,7 @@
     },
     "step3": {
       "title": "Hire staff",
-      "description": "Engineers, marketers, researchers and support staff speed up and amplify each area."
+      "description": "Every budget only works with the right people: without a specialist the money fizzles out, and more skill makes more of it count."
     },
     "step4": {
       "title": "Secure financing",
@@ -53,12 +53,12 @@
         "Graphics — crucial for gamers (VIC-II, GTIA)",
         "Sound — SID, YM2149 attract gamers",
         "Storage — floppy/hard disk for business",
-        "Case — look & target-audience signal"
+        "Case — looks only, but it costs money per unit"
       ]
     },
     "tip": {
       "title": "Tip",
-      "description": "Higher development budget and more engineers = shorter dev time. Custom chips from research give a long-term edge."
+      "description": "The more of it your engineers can handle, the more a development budget shortens dev time. Custom chips from research offer more performance for the money."
     }
   },
   "strategies": {
@@ -68,9 +68,9 @@
       "points": [
         "Strong graphics (VIC-II, GTIA)",
         "Good sound (SID, YM2149)",
-        "RGB Monitor",
-        "Stylish gamer case",
-        "Price under $1200"
+        "A floppy drive from 1986 on",
+        "A low price matters more than top performance",
+        "Price limit in 1983: about $800 (rises over the years)"
       ]
     },
     "business": {
@@ -79,8 +79,8 @@
         "Fast CPU (68000, 80286)",
         "Lots of RAM (256KB+)",
         "Hard drive or floppy disk",
-        "Professional office case",
-        "Higher price = more trust"
+        "A monitor in the box",
+        "Price limit in 1983: about $2,000 (rises over the years)"
       ]
     }
   },
@@ -88,38 +88,38 @@
     "title": "💰 Budget Management",
     "marketing": {
       "title": "Marketing",
-      "description": "Directly drives sales. More marketing = more reach and brand awareness."
+      "description": "Brings more sales and brand awareness, but with diminishing returns: four times the budget at most doubles the effect."
     },
     "development": {
       "title": "Development",
-      "description": "Speeds up hardware builds. Double the budget ≈ twice as fast."
+      "description": "$30,000 of effective budget is normal speed, $60,000 and up is twice as fast. With no budget, development runs at half speed."
     },
     "research": {
       "title": "Research",
-      "description": "Raises the chance of unlocking custom chips per quarter. Researchers amplify the effect."
+      "description": "Every research dollar that takes effect permanently raises the chance of custom chips (25% per quarter at most)."
     },
     "support": {
       "title": "Support",
-      "description": "Cuts returns, lifts satisfaction and protects your reputation as the customer base grows."
+      "description": "Lowers warranty costs of sold machines and protects your reputation. The need grows with the number of machines."
     }
   },
   "staff": {
     "title": "👥 Staff & Roles",
-    "intro": "In the Management tab you build a team from 4 roles. Each role boosts one budget area.",
+    "intro": "In the Management tab you build a team from 4 roles. The skill in each role decides how much budget in its area takes full effect.",
     "roles": {
-      "engineer": "Engineers — speed up hardware development",
-      "marketer": "Marketers — amplify marketing spend",
-      "researcher": "Researchers — raise custom-chip chance",
-      "support": "Support — improve customer satisfaction"
+      "engineer": "Engineers — put the development budget to work",
+      "marketer": "Marketers — put the marketing budget to work",
+      "researcher": "Researchers — put the research budget to work",
+      "support": "Support — puts the support budget to work"
     },
-    "tip": "Salaries are paid every quarter — only hire what you can afford."
+    "tip": "Salaries are paid every quarter. If you can only pay them on credit, morale drops — and with it the effect of your team."
   },
   "financing": {
     "title": "🏦 Financing",
     "intro": "Three ways to raise capital when cash gets tight:",
     "options": {
       "bootstrap": "Bootstrap — grow from your own revenue. Full control, slow pace.",
-      "loan": "Bank loan — fixed annuity, predictable, but defaulting can end the game.",
+      "loan": "Bank loan — fixed payment per quarter. Missed payments cost penalty interest and reputation; after three in a row the bank collects the entire remaining debt at once.",
       "vc": "Venture capital — pitch a VC. Big cash injection in exchange for equity."
     }
   },
@@ -129,7 +129,7 @@
   },
   "competitors": {
     "title": "🏆 Your Competition",
-    "intro": "Four AI rivals compete for the same market. They react to your pricing and innovations.",
+    "intro": "Four rivals compete for the same market. They launch new machines at a fixed pace. On Normal and Hard they start a price war once your market share reaches 35%.",
     "apple": { "name": "Apple", "focus": "Premium, Business" },
     "commodore": { "name": "Commodore", "focus": "Mass market, Gamer" },
     "ibm": { "name": "IBM", "focus": "Expensive, Professional" },

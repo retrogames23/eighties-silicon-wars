@@ -1,147 +1,98 @@
-// Loan-Service: DB-Operationen + Annuitäten-Logik.
-// Reine Datenzugriffsschicht — Geschäftslogik (Bonität, Defaults) sitzt im Caller
-// (GameMechanics/FinancingPanel), damit alles deterministisch testbar bleibt.
+// Kredit-Logik einer Partie. Reine Funktionen auf der Kreditliste des
+// Spielstands — keine Datenbank, damit Partie und Schulden nie auseinanderlaufen.
 
-import { supabase } from '@/integrations/supabase/client';
-import {
-  type Loan, type LoanPayment, calcQuarterlyAnnuity,
-} from '@/types/financing';
+import { type Loan, calcQuarterlyAnnuity } from '@/types/financing';
+import { newId } from '@/lib/game/Playthrough';
+
+/** Ab so vielen verpassten Raten in Folge stellt die Bank den Kredit fällig. */
+export const LOAN_DEFAULTS_UNTIL_CALL = 3;
+/** Strafzins je verpasster Rate auf die Restschuld. */
+export const LOAN_PENALTY_RATE = 0.05;
+
+export interface LoanQuarterResult {
+  loans: Loan[];
+  /** Abfluss vom Konto: gezahlte Raten plus fällig gestellte Restschulden. */
+  totalPaid: number;
+  defaults: number;
+  cancellations: number;
+  reputationDelta: number;
+}
 
 export const LoanService = {
-  async listActive(userId: string): Promise<Loan[]> {
-    const { data, error } = await supabase
-      .from('loans')
-      .select('*')
-      .eq('user_id', userId)
-      .eq('status', 'active')
-      .order('created_at', { ascending: true });
-    if (error) {
-      console.error('LoanService.listActive', error);
-      return [];
-    }
-    return (data as Loan[]) ?? [];
+  active(loans: Loan[] | undefined): Loan[] {
+    return (loans ?? []).filter(l => l.status === 'active');
   },
 
-  async getOutstandingDebt(userId: string): Promise<number> {
-    const loans = await this.listActive(userId);
-    return loans.reduce((s, l) => s + Number(l.outstanding_balance), 0);
+  outstandingDebt(loans: Loan[] | undefined): number {
+    return this.active(loans).reduce((s, l) => s + Number(l.outstanding_balance), 0);
   },
 
-  async create(params: {
-    userId: string; principal: number; annualRate: number; quartersTotal: number;
-    year: number; quarter: number;
-  }): Promise<Loan | null> {
-    const quarterly = calcQuarterlyAnnuity(params.principal, params.annualRate, params.quartersTotal);
-    const { data, error } = await supabase
-      .from('loans')
-      .insert({
-        user_id: params.userId,
-        principal: params.principal,
-        annual_interest_rate: params.annualRate,
-        quarters_total: params.quartersTotal,
-        quarterly_payment: Math.round(quarterly),
-        outstanding_balance: params.principal,
-        taken_year: params.year,
-        taken_quarter: params.quarter,
-      })
-      .select('*')
-      .single();
-    if (error) {
-      console.error('LoanService.create', error);
-      return null;
-    }
-    return data as Loan;
+  create(params: {
+    principal: number; annualRate: number; quartersTotal: number; year: number; quarter: number;
+  }): Loan {
+    const now = new Date().toISOString();
+    return {
+      id: newId('loan'),
+      principal: params.principal,
+      annual_interest_rate: params.annualRate,
+      quarters_total: params.quartersTotal,
+      quarters_paid: 0,
+      quarterly_payment: Math.round(calcQuarterlyAnnuity(params.principal, params.annualRate, params.quartersTotal)),
+      outstanding_balance: params.principal,
+      status: 'active',
+      consecutive_defaults: 0,
+      taken_year: params.year,
+      taken_quarter: params.quarter,
+      created_at: now,
+      updated_at: now,
+    };
   },
 
   /**
-   * Quartalsweise Verbuchung aller aktiven Kredite. Zieht Annuität, schreibt Payment-Log,
-   * markiert Defaults. Liefert Summe der gezahlten Beträge + Reputations-Schaden.
-   * Wird in GameMechanics.processQuarterTurn aufgerufen.
+   * Bucht ein Quartal. Eine verpasste Rate kostet Strafzins und Ruf; nach der
+   * dritten in Folge wird die GESAMTE Restschuld sofort eingezogen — notfalls
+   * ins Minus. Schulden verschwinden nie durch Nichtzahlen.
    */
-  async processQuarterPayments(params: {
-    userId: string; availableCash: number; year: number; quarter: number;
-  }): Promise<{ totalPaid: number; defaults: number; cancellations: number; reputationDelta: number; logs: string[] }> {
-    const loans = await this.listActive(params.userId);
-    let cash = params.availableCash;
-    let totalPaid = 0;
-    let defaults = 0;
-    let cancellations = 0;
-    let reputationDelta = 0;
-    const logs: string[] = [];
+  processQuarterPayments(loans: Loan[] | undefined, availableCash: number): LoanQuarterResult {
+    let cash = availableCash;
+    let totalPaid = 0, defaults = 0, cancellations = 0, reputationDelta = 0;
 
-    for (const loan of loans) {
+    const next = (loans ?? []).map((loan): Loan => {
+      if (loan.status !== 'active') return loan;
       const due = Number(loan.quarterly_payment);
       const balance = Number(loan.outstanding_balance);
-      const quarterlyInterestRate = Number(loan.annual_interest_rate) / 4;
-      const interestPortion = balance * quarterlyInterestRate;
-      const principalPortion = Math.max(0, due - interestPortion);
+      const interest = balance * (Number(loan.annual_interest_rate) / 4);
 
       if (cash >= due) {
-        // Reguläre Zahlung
         cash -= due;
         totalPaid += due;
-        const newBalance = Math.max(0, balance - principalPortion);
-        const newPaid = loan.quarters_paid + 1;
-        const paidOff = newBalance <= 1 || newPaid >= loan.quarters_total;
-        await supabase.from('loans').update({
+        const newBalance = Math.max(0, balance - Math.max(0, due - interest));
+        const quartersPaid = loan.quarters_paid + 1;
+        const paidOff = newBalance <= 1 || quartersPaid >= loan.quarters_total;
+        return {
+          ...loan,
           outstanding_balance: paidOff ? 0 : newBalance,
-          quarters_paid: newPaid,
+          quarters_paid: quartersPaid,
           consecutive_defaults: 0,
           status: paidOff ? 'paid_off' : 'active',
-        }).eq('id', loan.id);
-        await supabase.from('loan_payments').insert({
-          loan_id: loan.id, user_id: params.userId,
-          game_year: params.year, game_quarter: params.quarter,
-          amount_paid: Math.round(due),
-          interest_portion: Math.round(interestPortion),
-          principal_portion: Math.round(principalPortion),
-          is_default: false,
-        });
-        if (paidOff) logs.push(`Kredit abbezahlt: $${Math.round(loan.principal).toLocaleString()}`);
-      } else {
-        // Default
-        defaults++;
-        reputationDelta -= 15;
-        const penaltyInterest = balance * 0.05;
-        const newBalance = balance + penaltyInterest;
-        const newConsec = loan.consecutive_defaults + 1;
-        const cancelled = newConsec >= 3;
-        if (cancelled) {
-          cancellations++;
-          reputationDelta -= 30;
-          logs.push(`Kredit gekündigt nach 3 Ausfällen: $${Math.round(newBalance).toLocaleString()} fällig`);
-        } else {
-          logs.push(`Kreditrate verpasst (${newConsec}/3 vor Kündigung), 5% Strafzins`);
-        }
-        await supabase.from('loans').update({
-          outstanding_balance: newBalance,
-          consecutive_defaults: newConsec,
-          status: cancelled ? 'defaulted' : 'active',
-        }).eq('id', loan.id);
-        await supabase.from('loan_payments').insert({
-          loan_id: loan.id, user_id: params.userId,
-          game_year: params.year, game_quarter: params.quarter,
-          amount_paid: 0,
-          interest_portion: Math.round(interestPortion + penaltyInterest),
-          principal_portion: 0,
-          is_default: true,
-        });
+        };
       }
-    }
-    return { totalPaid, defaults, cancellations, reputationDelta, logs };
-  },
 
-  async listPayments(userId: string, limit = 50): Promise<LoanPayment[]> {
-    const { data, error } = await supabase
-      .from('loan_payments')
-      .select('*')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(limit);
-    if (error) {
-      console.error('LoanService.listPayments', error);
-      return [];
-    }
-    return (data as LoanPayment[]) ?? [];
+      defaults++;
+      reputationDelta -= 15;
+      const newBalance = balance + interest + balance * LOAN_PENALTY_RATE;
+      const missed = loan.consecutive_defaults + 1;
+      if (missed >= LOAN_DEFAULTS_UNTIL_CALL) {
+        cancellations++;
+        reputationDelta -= 30;
+        const called = Math.round(newBalance);
+        cash -= called;
+        totalPaid += called;
+        return { ...loan, outstanding_balance: 0, consecutive_defaults: missed, status: 'defaulted' };
+      }
+      return { ...loan, outstanding_balance: newBalance, consecutive_defaults: missed };
+    });
+
+    return { loans: next, totalPaid, defaults, cancellations, reputationDelta };
   },
 };

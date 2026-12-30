@@ -13,7 +13,7 @@
   "price": "Preis",
   "units": {
     "count": "{count, plural, one {# Einheit} other {# Einheiten}}",
-    "money": "{amount, number, ::currency/EUR}",
+    "money": "{amount, number, ::currency/USD}",
     "percentage": "{value, number, ::percent}"
   },
   "quarter": "{q, selectordinal, one {Q#.} two {Q#.} few {Q#.} other {Q#.}} {year}",

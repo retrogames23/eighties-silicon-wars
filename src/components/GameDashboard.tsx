@@ -38,6 +38,8 @@ import {
 import { type Competitor, type MarketEvent } from "@/lib/game";
 
 import type { ComputerModel } from '@/types/ComputerModel';
+import type { Loan, VcRound } from '@/types/financing';
+import { StaffService, type StaffMember } from '@/services/StaffService';
 
 interface Budget {
   marketing: number;
@@ -68,6 +70,11 @@ interface GameState {
   difficulty?: import("@/lib/game/Difficulty").DifficultyId;
   megaProjects?: MegaProjects;
   priceWars?: PriceWar[];
+  staff: StaffMember[];
+  loans: Loan[];
+  vcRounds: VcRound[];
+  revenueHistory?: number[];
+  seedSalt?: string;
 }
 
 interface GameDashboardProps {
@@ -77,7 +84,9 @@ interface GameDashboardProps {
   onDevelopNewModel: () => void;
   onDiscontinueModel?: (modelId: string) => void;
   onOpenSaveManager?: () => void;
-  onCashChange?: (delta: number) => void;
+  onStaffChange: (staff: StaffMember[]) => void;
+  onLoanTaken: (loan: Loan) => void;
+  onVcRoundChange: (round: VcRound) => void;
   user?: any;
   aiCompetitors?: AiCompetitor[];
   /** Laufende Quartalsverarbeitung → Button zeigt Ladezustand. */
@@ -95,7 +104,9 @@ export const GameDashboard = ({
   onDevelopNewModel,
   onDiscontinueModel,
   onOpenSaveManager,
-  onCashChange,
+  onStaffChange,
+  onLoanTaken,
+  onVcRoundChange,
   user,
   aiCompetitors = [],
   isProcessingTurn = false,
@@ -353,8 +364,12 @@ export const GameDashboard = ({
                 year={gameState.year}
                 quarter={gameState.quarter}
                 cash={gameState.company.cash}
+                team={gameState.staff ?? []}
+                seedKey={gameState.seedSalt ?? ''}
+                onTeamChange={onStaffChange}
               />
               <CompanyManagement
+                staffAgg={StaffService.aggregate(gameState.staff ?? [])}
                 budget={gameState.budget}
                 onBudgetChange={onBudgetChange}
                 cash={gameState.company.cash}
@@ -367,7 +382,8 @@ export const GameDashboard = ({
             <TabsContent value="financing" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>
               <FinancingPanel
                 gameState={gameState}
-                onCashChange={(delta) => onCashChange?.(delta)}
+                onLoanTaken={onLoanTaken}
+                onVcRoundChange={onVcRoundChange}
               />
             </TabsContent>
 

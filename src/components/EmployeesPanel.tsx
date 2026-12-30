@@ -1,18 +1,16 @@
-// Phase 4a — Team-Panel auf dem Management-Tab.
-// Zeigt Aggregat-Stats, das aktuelle Team und einen Bewerber-Pool
-// (deterministisch pro Quartal). Spielende können einstellen/entlassen.
+// Team-Panel auf dem Management-Tab: Kennzahlen, aktuelles Team und
+// Bewerber-Pool (deterministisch pro Quartal). Das Team liegt im Spielstand.
 
-import { useEffect, useMemo, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useMemo } from "react";
 import {
   StaffService,
   type StaffMember,
   type Candidate,
-  type StaffAggregate,
 } from "@/services/StaffService";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { AREA_TO_ROLE, capForArea, type BudgetArea } from "@/lib/game/BudgetRules";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { Briefcase, Users, TrendingUp, HeartHandshake, Wrench, Megaphone, FlaskConical } from "lucide-react";
@@ -21,8 +19,10 @@ interface Props {
   year: number;
   quarter: number;
   cash: number;
-  /** Wird gerufen, wenn sich Headcount oder Salary ändert. */
-  onTeamChanged?: (team: StaffMember[], agg: StaffAggregate) => void;
+  team: StaffMember[];
+  /** Salt der Partie — bestimmt den Bewerber-Pool. */
+  seedKey: string;
+  onTeamChange: (team: StaffMember[]) => void;
 }
 
 const ROLE_ICON: Record<StaffMember["role"], typeof Wrench> = {
@@ -32,30 +32,18 @@ const ROLE_ICON: Record<StaffMember["role"], typeof Wrench> = {
   researcher: FlaskConical,
 };
 
-export default function EmployeesPanel({ year, quarter, cash, onTeamChanged }: Props) {
+export default function EmployeesPanel({ year, quarter, cash, team, seedKey, onTeamChange }: Props) {
   const { t, i18n } = useTranslation();
   const localeTag = i18n.language?.startsWith("en") ? "en-US" : "de-DE";
   const fmt = (n: number) => n.toLocaleString(localeTag);
 
-  const [team, setTeam] = useState<StaffMember[]>([]);
-  const [candidates, setCandidates] = useState<Candidate[]>([]);
-  const [userId, setUserId] = useState<string | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!active || !user) return;
-      setUserId(user.id);
-      const tArr = await StaffService.list(user.id);
-      if (!active) return;
-      setTeam(tArr);
-      setCandidates(StaffService.generateCandidates(year, quarter, user.id, 5));
-    })();
-    return () => { active = false; };
-  }, [year, quarter]);
+  const candidates = useMemo(
+    () => StaffService.generateCandidates(year, quarter, seedKey)
+      .filter(c => !team.some(m => m.id === c.id)),
+    [year, quarter, seedKey, team],
+  );
 
   const agg = useMemo(() => StaffService.aggregate(team), [team]);
 
@@ -71,18 +59,13 @@ export default function EmployeesPanel({ year, quarter, cash, onTeamChanged }: P
     return order.filter(({ role }) => (agg.byRole[role] ?? 0) === 0);
   }, [agg]);
 
-  useEffect(() => {
-    onTeamChanged?.(team, agg);
-  }, [team, agg, onTeamChanged]);
-
   const roleLabel = (r: StaffMember["role"]) => t(`ui:employees.roles.${r}`);
   const specialtyLabel = (raw: string) => {
     const slug = raw.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
     return t(`ui:employees.specialties.${slug}`, { defaultValue: raw });
   };
 
-  const handleHire = async (c: Candidate, idx: number) => {
-    if (!userId) return;
+  const handleHire = (c: Candidate) => {
     if (cash < c.salary_per_quarter) {
       toast({
         title: t("ui:employees.toasts.notEnoughCash"),
@@ -91,15 +74,8 @@ export default function EmployeesPanel({ year, quarter, cash, onTeamChanged }: P
       });
       return;
     }
-    setBusy(`hire-${idx}`);
-    const hired = await StaffService.hire(userId, c, year, quarter);
-    setBusy(null);
-    if (!hired) {
-      toast({ title: t("ui:employees.toasts.hireFailed"), variant: "destructive" });
-      return;
-    }
-    setTeam(prev => [...prev, hired]);
-    setCandidates(prev => prev.filter((_, i) => i !== idx));
+    const hired = StaffService.hire(c, year, quarter);
+    onTeamChange([...team, hired]);
     toast({
       title: t("ui:employees.toasts.hired", { name: hired.name }),
       description: t("ui:employees.toasts.hiredDesc", {
@@ -110,16 +86,8 @@ export default function EmployeesPanel({ year, quarter, cash, onTeamChanged }: P
     });
   };
 
-  const handleFire = async (s: StaffMember) => {
-    if (!userId) return;
-    setBusy(`fire-${s.id}`);
-    const ok = await StaffService.fire(userId, s.id);
-    setBusy(null);
-    if (!ok) {
-      toast({ title: t("ui:employees.toasts.fireFailed"), variant: "destructive" });
-      return;
-    }
-    setTeam(prev => prev.filter(x => x.id !== s.id));
+  const handleFire = (s: StaffMember) => {
+    onTeamChange(team.filter(x => x.id !== s.id));
     toast({ title: t("ui:employees.toasts.fired", { name: s.name }) });
   };
 
@@ -135,10 +103,18 @@ export default function EmployeesPanel({ year, quarter, cash, onTeamChanged }: P
         <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono">
           <Stat label={t("ui:employees.salariesPerQ")} value={`${fmt(agg.totalSalary)} $`} />
           <Stat label={t("ui:employees.moraleAvg")} value={`${agg.averageMorale}%`} />
-          <Stat label={t("ui:employees.devSpeed")} value={`+${agg.engineerBonusPct}%`} icon={<Wrench className="h-3 w-3" />} />
-          <Stat label={t("ui:employees.research")} value={`+${agg.researcherBonusPct}%`} icon={<FlaskConical className="h-3 w-3" />} />
-          <Stat label={t("ui:employees.sales")}    value={`+${agg.marketerBonusPct}%`}   icon={<Megaphone className="h-3 w-3" />} />
-          <Stat label={t("ui:employees.reputation")} value={`+${agg.supportBonusPct}%`}  icon={<HeartHandshake className="h-3 w-3" />} />
+          {(Object.keys(AREA_TO_ROLE) as BudgetArea[]).map(area => {
+            const Icon = ROLE_ICON[AREA_TO_ROLE[area]];
+            return (
+              <Stat
+                key={area}
+                label={t("ui:employees.budgetCapacity", { area: t(`economy:budget.${area}`) })}
+                value={`${fmt(capForArea(area, agg))} $`}
+                icon={<Icon className="h-3 w-3" />}
+              />
+            );
+          })}
+          <p className="col-span-2 md:col-span-4 text-[11px] text-muted-foreground">{t("ui:employees.capacityHint")}</p>
         </CardContent>
       </Card>
 
@@ -173,7 +149,7 @@ export default function EmployeesPanel({ year, quarter, cash, onTeamChanged }: P
                   <Button
                     size="sm"
                     variant="ghost"
-                    disabled={busy === `fire-${s.id}`}
+                    
                     onClick={() => handleFire(s)}
                   >
                     {t("ui:employees.fire")}
@@ -208,11 +184,11 @@ export default function EmployeesPanel({ year, quarter, cash, onTeamChanged }: P
           {candidates.length === 0 && (
             <p className="text-xs text-muted-foreground font-mono">{t("ui:employees.noCandidates")}</p>
           )}
-          {candidates.map((c, idx) => {
+          {candidates.map((c) => {
             const Icon = ROLE_ICON[c.role];
             const tooExpensive = cash < c.salary_per_quarter;
             return (
-              <div key={`${c.name}-${idx}`} className="flex items-center justify-between rounded-md border border-border/60 bg-background/30 p-2">
+              <div key={c.id} className="flex items-center justify-between rounded-md border border-border/60 bg-background/30 p-2">
                 <div className="flex items-center gap-3 min-w-0">
                   <Icon className="h-4 w-4 text-accent shrink-0" />
                   <div className="min-w-0">
@@ -230,8 +206,8 @@ export default function EmployeesPanel({ year, quarter, cash, onTeamChanged }: P
                   <Button
                     size="sm"
                     variant={tooExpensive ? "outline" : "default"}
-                    disabled={busy === `hire-${idx}` || tooExpensive}
-                    onClick={() => handleHire(c, idx)}
+                    disabled={tooExpensive}
+                    onClick={() => handleHire(c)}
                   >
                     {tooExpensive ? t("ui:employees.tooExpensive") : t("ui:employees.hire")}
                   </Button>

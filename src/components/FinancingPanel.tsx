@@ -13,7 +13,6 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Landmark, TrendingUp, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
 import {
   calculateLoanOffer,
   calcQuarterlyAnnuity,
@@ -25,49 +24,18 @@ import { pickVcForRound, type VcCharacter } from "@/lib/vcCharacters";
 
 interface FinancingPanelProps {
   gameState: any;
-  onCashChange: (delta: number) => void;
-  onReloadGameState?: () => void;
+  onLoanTaken: (loan: Loan) => void;
+  onVcRoundChange: (round: VcRound) => void;
 }
 
-export function FinancingPanel({ gameState, onCashChange }: FinancingPanelProps) {
+export function FinancingPanel({ gameState, onLoanTaken, onVcRoundChange }: FinancingPanelProps) {
   const { t } = useTranslation('financing');
-  const [userId, setUserId] = useState<string | null>(null);
-  const [loans, setLoans] = useState<Loan[]>([]);
-  const [vcRounds, setVcRounds] = useState<VcRound[]>([]);
-  const [recentRevenues, setRecentRevenues] = useState<number[]>([]);
-
-  useEffect(() => {
-    (async () => {
-      const { data } = await supabase.auth.getUser();
-      const uid = data.user?.id ?? null;
-      setUserId(uid);
-      if (uid) {
-        const [activeLoans, rounds] = await Promise.all([
-          LoanService.listActive(uid),
-          VcPitchService.listRounds(uid),
-        ]);
-        setLoans(activeLoans);
-        setVcRounds(rounds);
-      }
-    })();
-  }, []);
-
-  useEffect(() => {
-    const q = gameState.company?.quarterlyRevenue ?? (gameState.company?.monthlyIncome ?? 0) * 3;
-    setRecentRevenues(q > 0 ? [q, q * 0.9, q * 0.8, q * 0.7] : []);
-  }, [gameState.company?.quarterlyRevenue, gameState.company?.monthlyIncome]);
-
-  const reload = async () => {
-    if (!userId) return;
-    const [activeLoans, rounds] = await Promise.all([
-      LoanService.listActive(userId),
-      VcPitchService.listRounds(userId),
-    ]);
-    setLoans(activeLoans);
-    setVcRounds(rounds);
-  };
-
-  const outstandingDebt = loans.reduce((s, l) => s + Number(l.outstanding_balance), 0);
+  const loans = LoanService.active(gameState.loans);
+  const vcRounds: VcRound[] = gameState.vcRounds ?? [];
+  // Alte Spielstände kennen nur das letzte Quartal.
+  const lastRevenue = gameState.company?.quarterlyRevenue ?? 0;
+  const recentRevenues: number[] = gameState.revenueHistory ?? (lastRevenue > 0 ? [lastRevenue] : []);
+  const outstandingDebt = LoanService.outstandingDebt(gameState.loans);
   const acceptedRounds = vcRounds.filter(r => r.status === "accepted");
   const equityGivenAway = acceptedRounds.reduce((s, r) => s + Number(r.offered_equity_pct), 0);
 
@@ -106,25 +74,23 @@ export function FinancingPanel({ gameState, onCashChange }: FinancingPanelProps)
 
         <TabsContent value="loan" className="space-y-4">
           <BankLoanCard
-            userId={userId}
             year={gameState.year}
             quarter={gameState.quarter}
             reputation={gameState.company.reputation}
             recentRevenues={recentRevenues}
             outstandingDebt={outstandingDebt}
             activeLoans={loans}
-            onLoanTaken={(amount) => { onCashChange(amount); reload(); }}
+            onLoanTaken={onLoanTaken}
           />
         </TabsContent>
 
         <TabsContent value="vc" className="space-y-4">
           <VcPitchCard
-            userId={userId}
             gameState={gameState}
             vcRounds={vcRounds}
             equityGivenAway={equityGivenAway}
             outstandingDebt={outstandingDebt}
-            onPitchSuccess={(cash) => { onCashChange(cash); reload(); }}
+            onRoundChange={onVcRoundChange}
           />
         </TabsContent>
       </Tabs>
@@ -135,17 +101,16 @@ export function FinancingPanel({ gameState, onCashChange }: FinancingPanelProps)
 // ----------------------------- Bank Loan -----------------------------
 
 function BankLoanCard({
-  userId, year, quarter, reputation, recentRevenues, outstandingDebt, activeLoans, onLoanTaken,
+  year, quarter, reputation, recentRevenues, outstandingDebt, activeLoans, onLoanTaken,
 }: {
-  userId: string | null; year: number; quarter: number; reputation: number;
+  year: number; quarter: number; reputation: number;
   recentRevenues: number[]; outstandingDebt: number; activeLoans: Loan[];
-  onLoanTaken: (cash: number) => void;
+  onLoanTaken: (loan: Loan) => void;
 }) {
   const { t } = useTranslation('financing');
   const offer = calculateLoanOffer(reputation, year, recentRevenues, outstandingDebt);
   const [amount, setAmount] = useState(0);
   const [term, setTerm] = useState(12);
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     setAmount(Math.min(offer.maxPrincipal, Math.round(offer.maxPrincipal * 0.5)));
@@ -155,30 +120,18 @@ function BankLoanCard({
   const totalPayback = quarterlyPayment * term;
   const totalInterest = totalPayback - amount;
 
-  const apply = async () => {
-    if (!userId || amount <= 0) return;
-    setBusy(true);
-    const loan = await LoanService.create({
-      userId, principal: amount, annualRate: offer.annualRate,
-      quartersTotal: term, year, quarter,
+  const apply = () => {
+    if (amount <= 0) return;
+    onLoanTaken(LoanService.create({
+      principal: amount, annualRate: offer.annualRate, quartersTotal: term, year, quarter,
+    }));
+    toast({
+      title: t('loan.toast.takenTitle'),
+      description: t('loan.toast.takenDesc', {
+        amount: amount.toLocaleString(),
+        rate: (offer.annualRate * 100).toFixed(1),
+      }),
     });
-    setBusy(false);
-    if (loan) {
-      toast({
-        title: t('loan.toast.takenTitle'),
-        description: t('loan.toast.takenDesc', {
-          amount: amount.toLocaleString(),
-          rate: (offer.annualRate * 100).toFixed(1),
-        }),
-      });
-      onLoanTaken(amount);
-    } else {
-      toast({
-        title: t('loan.toast.errorTitle'),
-        description: t('loan.toast.errorDesc'),
-        variant: "destructive",
-      });
-    }
   };
 
   return (
@@ -236,8 +189,7 @@ function BankLoanCard({
                   <div>{t('loan.totalInterest')}</div>
                   <div className="font-mono">${Math.round(totalInterest).toLocaleString()}</div>
                 </div>
-                <Button onClick={apply} disabled={busy || amount < 50_000} className="w-full">
-                  {busy ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                <Button onClick={apply} disabled={amount < 50_000} className="w-full">
                   {t('loan.take')}
                 </Button>
               </div>
@@ -289,11 +241,11 @@ function BankLoanCard({
 // ----------------------------- VC Pitch -----------------------------
 
 function VcPitchCard({
-  userId, gameState, vcRounds, equityGivenAway, outstandingDebt, onPitchSuccess,
+  gameState, vcRounds, equityGivenAway, outstandingDebt, onRoundChange,
 }: {
-  userId: string | null; gameState: any; vcRounds: VcRound[];
+  gameState: any; vcRounds: VcRound[];
   equityGivenAway: number; outstandingDebt: number;
-  onPitchSuccess: (cash: number) => void;
+  onRoundChange: (round: VcRound) => void;
 }) {
   const { t, i18n } = useTranslation('financing');
   const language = (i18n.language || 'de').toLowerCase().startsWith('en') ? 'en' : 'de';
@@ -303,17 +255,17 @@ function VcPitchCard({
   const [useOfFunds, setUseOfFunds] = useState("");
   const [questions, setQuestions] = useState<string[]>([]);
   const [answers, setAnswers] = useState<string[]>(["", "", ""]);
-  const [roundId, setRoundId] = useState<string | null>(null);
-  const [roundNumber, setRoundNumber] = useState(1);
+  const [round, setRound] = useState<VcRound | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ accepted: boolean; mult: number; cash: number; feedback: string; weaknesses: string[] } | null>(null);
 
   const roundsLeft = 3 - vcRounds.length;
-  const upcomingRoundNumber = vcRounds.length + 1;
+  const upcomingRoundNumber = round?.round_number ?? vcRounds.length + 1;
   const vc: VcCharacter = pickVcForRound(upcomingRoundNumber);
   const tagline = language === 'en' ? vc.taglineEn : vc.tagline;
   const persona = language === 'en' ? vc.personaEn : vc.personaDe;
-  const canPitch = roundsLeft > 0 && equityGivenAway + offered <= 75;
+  // Eine laufende Runde zählt schon als verbraucht, muss aber zu Ende gehen können.
+  const canPitch = (roundsLeft > 0 || round !== null) && equityGivenAway + offered <= 75;
 
   const snapshot = (): CompanySnapshot => ({
     companyName: gameState.company.name || "Unbekannt",
@@ -332,15 +284,14 @@ function VcPitchCard({
   });
 
   const startPitch = async () => {
-    if (!userId) return;
     setBusy(true);
     try {
       const { round, questions } = await VcPitchService.startRound({
-        userId, setup: { offeredEquityPct: offered, proposedValuation: valuation, useOfFunds, vcPersona: persona },
+        existing: vcRounds, setup: { offeredEquityPct: offered, proposedValuation: valuation, useOfFunds, vcPersona: persona },
         company: snapshot(), language,
       });
-      setRoundId(round.id);
-      setRoundNumber(round.round_number);
+      setRound(round);
+      onRoundChange(round);
       setQuestions(questions);
       setAnswers(["", "", ""]);
       setPhase("questions");
@@ -352,7 +303,7 @@ function VcPitchCard({
   };
 
   const submit = async () => {
-    if (!userId || !roundId) return;
+    if (!round) return;
     if (answers.some(a => a.trim().length < 10)) {
       toast({
         title: t('vc.questions.tooShortTitle'),
@@ -363,23 +314,21 @@ function VcPitchCard({
     }
     setBusy(true); setPhase("evaluating");
     try {
-      const evalRes = await VcPitchService.submitAnswers({
-        userId, roundId, roundNumber,
+      const { round: closed, evaluation: evalRes } = await VcPitchService.submitAnswers({
+        round,
         qna: questions.map((q, i) => ({ question: q, answer: answers[i] })),
         setup: { offeredEquityPct: offered, proposedValuation: valuation, useOfFunds, vcPersona: persona },
         company: snapshot(), language,
       });
-      const cash = evalRes.accepted
-        ? Math.round(valuation * evalRes.negotiated_valuation_multiplier * (offered / 100))
-        : 0;
+      const cash = closed.cash_received ?? 0;
       setResult({
         accepted: evalRes.accepted, mult: evalRes.negotiated_valuation_multiplier,
         cash, feedback: evalRes.feedback, weaknesses: evalRes.weaknesses,
       });
       setPhase("result");
+      onRoundChange(closed);
       if (evalRes.accepted) {
         sfx.success();
-        onPitchSuccess(cash);
         toast({
           title: t('vc.toast.investedTitle'),
           description: t('vc.toast.investedDesc', { amount: cash.toLocaleString(), pct: offered }),
@@ -396,7 +345,7 @@ function VcPitchCard({
   };
 
   const reset = () => {
-    setPhase("setup"); setQuestions([]); setAnswers(["", "", ""]); setRoundId(null); setResult(null);
+    setPhase("setup"); setQuestions([]); setAnswers(["", "", ""]); setRound(null); setResult(null);
   };
 
   return (

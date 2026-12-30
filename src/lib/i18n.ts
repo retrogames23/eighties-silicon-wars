@@ -77,7 +77,7 @@ i18n
         if (format === 'currency') {
           return new Intl.NumberFormat(lng, { 
             style: 'currency', 
-            currency: lng === 'de' ? 'EUR' : 'USD' 
+            currency: 'USD'
           }).format(value);
         }
         
@@ -142,7 +142,7 @@ export const formatters = {
   currency: (amount: number, locale: string = i18n.language) => {
     return new Intl.NumberFormat(locale, {
       style: 'currency',
-      currency: locale === 'de' ? 'EUR' : 'USD'
+      currency: 'USD'
     }).format(amount);
   },
   

@@ -10,7 +10,7 @@
 
 import type { Competitor } from "@/lib/game/GameMechanics";
 import type { DifficultyProfile } from "@/lib/game/Difficulty";
-import { quarterIndex } from "@/lib/game/Difficulty";
+import { getActiveCrises, quarterIndex } from "@/lib/game/Difficulty";
 
 export type RivalSegment = "gamer" | "business" | "workstation";
 
@@ -122,9 +122,6 @@ function buildFirmModels(
     const agePriceDrop = Math.max(0.6, 1 - age * 0.025);
     const price = Math.round(fb.priceAnchor * inflation(ry) * aggressiveDiscount * agePriceDrop);
 
-    // Absatz: frische Generation stark, danach abklingend.
-    const units = Math.round(fb.baseUnits * Math.max(0.25, 1 - age * 0.06) * profile.aiAggression);
-
     models.push({
       name: `${fb.series} ${1000 + gen * 100}`,
       price,
@@ -132,13 +129,36 @@ function buildFirmModels(
       segment: fb.segment,
       releaseYear: ry,
       releaseQuarter: rq,
-      unitsSold: units,
+      unitsSold: 0, // siehe distributeUnits
     });
   }
 
-  return models
+  const active = models
     .sort((a, b) => quarterIndex(b.releaseYear, b.releaseQuarter) - quarterIndex(a.releaseYear, a.releaseQuarter))
     .slice(0, MAX_ACTIVE_PER_FIRM);
+  return distributeUnits(active, fb, profile, year, quarter);
+}
+
+/** Marktgeltung nach Alter — dieselbe Kurve wie bei den Geräten des Spielers. */
+function ageFactor(m: RivalModel, year: number, quarter: number): number {
+  const age = quarterIndex(year, quarter) - quarterIndex(m.releaseYear, m.releaseQuarter);
+  return Math.max(0.2, 1 - age * 0.15);
+}
+
+/**
+ * Quartalsabsatz der Firma nach denselben Regeln wie beim Spieler: Das neueste
+ * Gerät bestimmt den Absatz, ältere nehmen ihm nur Käufer weg (kein Aufaddieren),
+ * und Krisen treffen alle. `rivalVolume` ist die Stellschraube der Schwierigkeit.
+ */
+function distributeUnits(
+  models: RivalModel[], fb: FirmBlueprint, profile: DifficultyProfile, year: number, quarter: number,
+): RivalModel[] {
+  if (models.length === 0) return models;
+  const weights = models.map(m => ageFactor(m, year, quarter));
+  const totalWeight = weights.reduce((s, w) => s + w, 0);
+  const firmUnits = fb.baseUnits * weights[0] * profile.rivalVolume
+    * getActiveCrises(profile, year, quarter).demandMultiplier;
+  return models.map((m, i) => ({ ...m, unitsSold: Math.round(firmUnits * (weights[i] / totalWeight)) }));
 }
 
 /**

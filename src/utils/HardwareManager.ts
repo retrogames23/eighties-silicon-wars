@@ -109,7 +109,7 @@ export class HardwareManager {
     customChips.forEach(chip => {
       components.push({
         id: `custom-${chip.id}`,
-        name: `${chip.name} ⭐`,
+        name: this.customChipDisplayName(chip),
         type: chip.type as HardwareComponent['type'],
         performance: chip.performance,
         cost: chip.cost,
@@ -165,27 +165,44 @@ export class HardwareManager {
     return newHardware;
   }
 
+  /** Anzeigename eigener Chips — so steht er auch im gebauten Modell. */
+  static customChipDisplayName(chip: { name: string }): string {
+    return `${chip.name} ⭐`;
+  }
+
+  /**
+   * Eigene Chips der laufenden Partie. Modelle speichern nur Bauteil-NAMEN,
+   * deshalb müssen Leistung und Kosten über den Namen auffindbar sein.
+   * Wird vor jeder Quartalsberechnung und in der Werkbank gesetzt.
+   */
+  private static customChips: CustomChip[] = [];
+  static setCustomChips(chips: CustomChip[] | undefined | null): void {
+    this.customChips = chips ?? [];
+  }
+
+  private static findPart(type: 'cpu' | 'gpu' | 'memory' | 'sound', name: string): { performance: number; cost: number } | null {
+    const hit = this.BASE_COMPONENTS[type].find(c => c.name === name)
+      ?? this.customChips.find(c => c.type === type && this.customChipDisplayName(c) === name);
+    return hit ? { performance: hit.performance, cost: hit.cost } : null;
+  }
+
   /**
    * Holt Hardware-Komponente für Preiskalkulationen
    */
   static getComponentByCPU(cpu: string): { performance: number; cost: number } | null {
-    const cpuData = this.BASE_COMPONENTS.cpu.find(c => c.name === cpu);
-    return cpuData ? { performance: cpuData.performance, cost: cpuData.cost } : null;
+    return this.findPart('cpu', cpu);
   }
 
   static getComponentByGPU(gpu: string): { performance: number; cost: number } | null {
-    const gpuData = this.BASE_COMPONENTS.gpu.find(c => c.name === gpu);
-    return gpuData ? { performance: gpuData.performance, cost: gpuData.cost } : null;
+    return this.findPart('gpu', gpu);
   }
 
   static getComponentByRAM(ram: string): { performance: number; cost: number } | null {
-    const ramData = this.BASE_COMPONENTS.memory.find(c => c.name === ram);
-    return ramData ? { performance: ramData.performance, cost: ramData.cost } : null;
+    return this.findPart('memory', ram);
   }
 
   static getComponentBySound(sound: string): { performance: number; cost: number } | null {
-    const soundData = this.BASE_COMPONENTS.sound.find(c => c.name === sound);
-    return soundData ? { performance: soundData.performance, cost: soundData.cost } : null;
+    return this.findPart('sound', sound);
   }
 
   /**

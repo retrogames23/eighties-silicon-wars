@@ -1,7 +1,11 @@
-// VC-Pitch Service: Kommunikation mit Edge Function + DB-Persistenz.
+// VC-Pitch Service: Kommunikation mit der Edge Function. Die Runden selbst
+// liegen im Spielstand (siehe Playthrough.ts) — drei Runden je PARTIE.
 
 import { supabase } from '@/integrations/supabase/client';
-import type { VcRound, VcPitchMessage } from '@/types/financing';
+import type { VcRound } from '@/types/financing';
+import { newId } from '@/lib/game/Playthrough';
+
+export const MAX_VC_ROUNDS = 3;
 
 export interface PitchSetup {
   offeredEquityPct: number;
@@ -42,121 +46,73 @@ async function invoke<T>(action: 'questions' | 'evaluate', payload: object): Pro
 }
 
 export const VcPitchService = {
-  async listRounds(userId: string): Promise<VcRound[]> {
-    const { data, error } = await supabase
-      .from('vc_rounds')
-      .select('*')
-      .eq('user_id', userId)
-      .order('round_number', { ascending: true });
-    if (error) {
-      console.error('VcPitchService.listRounds', error);
-      return [];
-    }
-    return (data as VcRound[]) ?? [];
-  },
-
-  async getMessages(roundId: string): Promise<VcPitchMessage[]> {
-    const { data, error } = await supabase
-      .from('vc_pitch_messages')
-      .select('*')
-      .eq('round_id', roundId)
-      .order('created_at', { ascending: true });
-    if (error) {
-      console.error('VcPitchService.getMessages', error);
-      return [];
-    }
-    return (data as VcPitchMessage[]) ?? [];
-  },
-
+  /** Holt die Fragen des Investors und liefert die neu eröffnete Runde. */
   async startRound(params: {
-    userId: string; setup: PitchSetup; company: CompanySnapshot;
+    existing: VcRound[]; setup: PitchSetup; company: CompanySnapshot;
     language: 'de' | 'en';
   }): Promise<{ round: VcRound; questions: string[] }> {
-    const existing = await this.listRounds(params.userId);
-    const nextRoundNumber = (existing.length ?? 0) + 1;
-    if (nextRoundNumber > 3) throw new Error('Maximal 3 VC-Runden erlaubt');
+    const roundNumber = params.existing.length + 1;
+    if (roundNumber > MAX_VC_ROUNDS) throw new Error('Maximal 3 VC-Runden erlaubt');
 
-    // 1. LLM: Fragen generieren
     const { questions } = await invoke<{ questions: string[] }>('questions', {
       setup: params.setup,
       company: params.company,
-      roundNumber: nextRoundNumber,
+      roundNumber,
       language: params.language,
     });
 
-    // 2. Runde anlegen
-    const { data: round, error } = await supabase
-      .from('vc_rounds')
-      .insert({
-        user_id: params.userId,
-        round_number: nextRoundNumber,
+    const now = new Date().toISOString();
+    return {
+      questions,
+      round: {
+        id: newId('vc'),
+        round_number: roundNumber,
         offered_equity_pct: params.setup.offeredEquityPct,
         proposed_valuation: params.setup.proposedValuation,
         use_of_funds: params.setup.useOfFunds,
+        vc_persona: params.setup.vcPersona ?? '',
+        accepted: null,
+        negotiated_valuation_multiplier: null,
+        cash_received: null,
+        feedback: null,
+        status: 'in_progress',
         game_year: params.company.year,
         game_quarter: params.company.quarter,
-      })
-      .select('*')
-      .single();
-    if (error || !round) throw error ?? new Error('Konnte VC-Runde nicht anlegen');
-
-    // 3. Fragen als Messages speichern
-    const inserts = questions.map((q, i) => ({
-      round_id: round.id,
-      user_id: params.userId,
-      role: 'vc' as const,
-      content: q,
-      question_index: i,
-    }));
-    await supabase.from('vc_pitch_messages').insert(inserts);
-
-    return { round: round as VcRound, questions };
+        created_at: now,
+        updated_at: now,
+      },
+    };
   },
 
+  /** Lässt die Antworten bewerten und liefert die abgeschlossene Runde. */
   async submitAnswers(params: {
-    userId: string; roundId: string;
+    round: VcRound;
     qna: Array<{ question: string; answer: string }>;
-    setup: PitchSetup; company: CompanySnapshot;
-    roundNumber: number; language: 'de' | 'en';
-  }): Promise<EvaluationResult> {
-    // Antworten speichern
-    const inserts = params.qna.map((q, i) => ({
-      round_id: params.roundId,
-      user_id: params.userId,
-      role: 'founder' as const,
-      content: q.answer,
-      question_index: i,
-    }));
-    await supabase.from('vc_pitch_messages').insert(inserts);
-
-    // LLM bewerten lassen
-    const evalResult = await invoke<EvaluationResult>('evaluate', {
+    setup: PitchSetup; company: CompanySnapshot; language: 'de' | 'en';
+  }): Promise<{ round: VcRound; evaluation: EvaluationResult }> {
+    const evaluation = await invoke<EvaluationResult>('evaluate', {
       setup: params.setup,
       company: params.company,
-      roundNumber: params.roundNumber,
+      roundNumber: params.round.round_number,
       qna: params.qna,
       language: params.language,
     });
 
-    const cashReceived = evalResult.accepted
-      ? Math.round(params.setup.proposedValuation * evalResult.negotiated_valuation_multiplier * (params.setup.offeredEquityPct / 100))
+    const cashReceived = evaluation.accepted
+      ? Math.round(params.setup.proposedValuation * evaluation.negotiated_valuation_multiplier * (params.setup.offeredEquityPct / 100))
       : 0;
 
-    await supabase.from('vc_rounds').update({
-      accepted: evalResult.accepted,
-      negotiated_valuation_multiplier: evalResult.negotiated_valuation_multiplier,
-      cash_received: cashReceived,
-      feedback: evalResult.feedback,
-      status: evalResult.accepted ? 'accepted' : 'rejected',
-    }).eq('id', params.roundId);
-
-    return evalResult;
-  },
-
-  async getEquityGivenAway(userId: string): Promise<number> {
-    const rounds = await this.listRounds(userId);
-    return rounds
-      .filter(r => r.status === 'accepted')
-      .reduce((s, r) => s + Number(r.offered_equity_pct), 0);
+    return {
+      evaluation,
+      round: {
+        ...params.round,
+        accepted: evaluation.accepted,
+        negotiated_valuation_multiplier: evaluation.negotiated_valuation_multiplier,
+        cash_received: cashReceived,
+        feedback: evaluation.feedback,
+        status: evaluation.accepted ? 'accepted' : 'rejected',
+        updated_at: new Date().toISOString(),
+      },
+    };
   },
 };

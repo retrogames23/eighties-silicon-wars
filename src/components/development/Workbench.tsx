@@ -30,6 +30,8 @@ interface WorkbenchProps {
   minPrice: number;
   maxPrice: number;
   totalCost: number;
+  developmentCost: number;
+  cash: number;
   performance: number;
   eraScore: number;
   currentYear: number;
@@ -171,6 +173,8 @@ export const Workbench = (props: WorkbenchProps) => {
             performance={props.performance}
             eraScore={props.eraScore}
             totalCost={props.totalCost}
+            developmentCost={props.developmentCost}
+            cash={props.cash}
             sellingPrice={props.sellingPrice}
             suggestedPrice={props.suggestedPrice}
             minPrice={props.minPrice}

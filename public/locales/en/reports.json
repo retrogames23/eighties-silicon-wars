@@ -23,6 +23,7 @@
       "portfolioMaintenance": "Portfolio Maintenance",
       "fixedOverhead": "Fixed Overhead",
       "loanPayments": "Loan Payments",
+      "overdraftInterest": "Overdraft interest",
       "total": "Total",
       "warranty": "Warranty & Service",
       "bureaucracy": "Administration",
@@ -42,6 +43,7 @@
     "title": "Competitor Activities"
   },
   "continue": "Continue to",
+  "toFinalResults": "See final results",
   "quarterly": {
     "title": "Quarterly Report",
     "subtitle": "Detailed Profit & Loss Statement",
@@ -91,6 +93,8 @@
   "whyPanel": {
     "title": "Why did this happen?",
     "subtitle": "Active world events changing component costs and demand in your target groups this quarter.",
+    "upcomingTitle": "Just announced",
+    "upcomingSubtitle": "These events only take effect from next quarter.",
     "meta": "Strength {{magnitude}}/5 · {{remaining}} Q left",
     "price": "Component costs {{value}}",
     "demand": "Demand {{value}}"

@@ -18,7 +18,7 @@
     "research": "Forschung"
   },
   "units": {
-    "currency": "{value}€",
+    "currency": "{value} $",
     "percentage": "{value}%",
     "count": "{value} Einheiten",
     "thousands": "{value}K",

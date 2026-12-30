@@ -389,6 +389,7 @@
       "better_profit": "Der niedrigere Preis soll mehr Gewinn bringen.",
       "more_demand": "Die Nachfrage trägt einen höheren Preis.",
       "old_lineup": "Die alte Produktreihe war in die Jahre gekommen.",
+      "fresh_start": "Die alte Produktfamilie bremste, deshalb beginnt die Firma eine neue.",
       "new_technology": "Neue Prozessoren sind erhältlich.",
       "full_stock": "Das Lager ist zu voll.",
       "cheaper_units": "Eigene Fertigung macht die Geräte billiger.",
@@ -554,6 +555,28 @@
     "tooExpensive": "Zu wenig Geld ({{cost}})",
     "cancel": "Auftrag zurücknehmen",
     "close": "Linie ohne Erlös schließen"
+  },
+  "family": {
+    "title": "Produktfamilien",
+    "intro": "Geräte einer Familie passen zueinander. Wer schon eines besitzt, kauft eher wieder dieselbe Familie. Je älter das erste Gerät ist, desto mehr bremst es seine Nachfolger.",
+    "empty": "Noch keine Familie. Dein erstes Gerät gründet eine.",
+    "generation": "Generation {{number}}",
+    "latest": "Neuestes Gerät: {{name}}",
+    "owners": "{{units}} Geräte in Benutzung. {{share}} % der Käufer in diesen Zielgruppen besitzen schon eines.",
+    "effect": "Ein Nachfolger zieht Käufer so viel stärker an als ein Neuanfang: Stammkunden {{loyalty}}, Altlasten {{drag}}, zusammen {{total}}.",
+    "develop": "Nachfolger entwickeln",
+    "advice": {
+      "continue": "Empfehlung: diese Familie fortsetzen.",
+      "stop": "Empfehlung: neu anfangen. Die Altlasten wiegen schwerer als die Stammkunden."
+    },
+    "picker": {
+      "title": "Zu welcher Familie gehört das Gerät?",
+      "fresh": "Neue Familie",
+      "freshInfo": "Ohne Altlasten, aber auch ohne Stammkunden. Volle Entwicklungskosten.",
+      "successor": "Nachfolger in der Familie „{{name}}“",
+      "successorInfo": "Entwicklung {{saving}} % billiger. Stammkunden {{loyalty}}, Altlasten {{drag}}, zusammen {{total}}.",
+      "recommended": "Empfohlen"
+    }
   },
   "supply": {
     "title": "Bauteile",

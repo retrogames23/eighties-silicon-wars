@@ -1,4 +1,5 @@
 // Game mechanics and AI competition logic
+import { advanceOwners, familyOf, loyaltyOf, type Owners } from "@/lib/game/Family";
 import type { Capacity } from '@/lib/game/Capacity';
 import type { SupplyContract } from '@/lib/game/Supply';
 import type { ComputerModel } from '@/types/ComputerModel';
@@ -58,6 +59,8 @@ export interface Competitor {
   lossQuarters?: number;
   /** Laufende Kosten nach Sparmaßnahmen (1 = normal). */
   overheadFactor?: number;
+  /** Benutzte Geräte je Produktfamilie. */
+  owners?: Owners;
   /** Modellnummer des neuesten Geräts. */
   generation?: number;
   /** Anteile aller Firmen in der Hauptzielgruppe im letzten Quartal (0..1). */
@@ -75,6 +78,9 @@ export interface CompetitorModel {
   listPrice?: number;
   /** Verbaute Teile. Ältere Spielstände haben sie noch nicht. */
   spec?: { cpu: string; gpu?: string; ram: string; sound?: string; accessories: string[] };
+  /** Produktfamilie (siehe Family.ts); ohne Angabe eine eigene. */
+  family?: string;
+  familySince?: number;
   /** Lager, Lagerwert je Gerät und bestellte Menge fürs laufende Quartal (siehe Production.ts). */
   stock?: number;
   stockCost?: number;
@@ -644,6 +650,7 @@ export class GameMechanics {
       awareness: Market.awarenessToReach(newBrandAwareness),
       reputation: prevSegmentReputation as Record<typeof SEGMENTS[number], number>,
       pull: megaFx.pullMultiplier,
+      loyalty: loyaltyOf(gameState.owners, Market.usualBuyers(gameState.year, gameState.quarter)),
       devices: relevantModels.map(m => ({ id: m.id, device: m })),
     };
     const wantedInput: MarketInput = {
@@ -1000,6 +1007,7 @@ export class GameMechanics {
       emergencyLoanUsed: gameState.emergencyLoanUsed || emergencyLoanGranted,
       unitHistory,
       rivalUnitHistory,
+      owners: advanceOwners(gameState.owners, relevantModels.map(m => ({ family: familyOf(m), units: market.units[Market.PLAYER_ID][m.id] }))),
       profitHistory,
       stockBookValue,
       clearanceIncome: 0,

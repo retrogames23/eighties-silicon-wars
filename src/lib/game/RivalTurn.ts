@@ -31,11 +31,12 @@ import {
 } from "@/lib/game/Supply";
 import { creditLimit, creditRate, drawCredit } from "@/lib/game/OperatingCredit";
 import { draftDevelopmentCost } from "@/lib/game/ModelFactory";
+import { advanceOwners, familyOf } from "@/lib/game/Family";
 import { EconomyModel } from "@/components/EconomyModel";
 
 export type RivalMoveKind = "price_cut" | "price_hike" | "new_model" | "clearance_sale" | "new_line" | "supply_deal" | "marketing_push" | "layoffs" | "bankrupt";
 export type RivalMoveReason =
-  | "lost_customers" | "better_profit" | "more_demand" | "old_lineup" | "new_technology" | "copied"
+  | "lost_customers" | "better_profit" | "more_demand" | "old_lineup" | "new_technology" | "copied" | "fresh_start"
   | "full_stock" | "cheaper_units" | "shortage_ahead" | "cheap_parts" | "unknown_brand" | "losses" | "out_of_money";
 
 export interface RivalMove {
@@ -226,6 +227,9 @@ function settle(r: Competitor, input: RivalTurnInput): Competitor {
     // Die Reservierung vom letzten Quartal gilt jetzt.
     capacity: advanceCapacity(capacity, r.capacityPlan ?? capacity.contract),
     capacityPlan: undefined,
+    owners: advanceOwners(r.owners, r.models.map(m => ({
+      family: familyOf({ id: m.name, family: m.family }), units: market.units[r.id]?.[m.name] ?? { gamer: 0, business: 0, workstation: 0 },
+    }))),
     lossQuarters: profit < 0 ? (r.lossQuarters ?? 0) + 1 : 0,
     moves: [] as RivalMove[],
   };
@@ -265,8 +269,8 @@ const PLANNING: Record<DifficultyProfile["rivalPlanning"], {
 }> = {
   careful: { ambition: c => c.ambition, displays: c => [c.withDisplay], prices: [0.85, 1, 1.25] },
   thorough: {
-    ambition: c => [...new Set([...c.ambition, 0.7, 1.8])], displays: c => c.withDisplay ? [true, false] : [false],
-    prices: [0.85, 1, 1.2, 1.45, 1.75],
+    ambition: c => c.ambition, displays: c => c.withDisplay ? [true, false] : [false],
+    prices: [0.85, 1, 1.2, 1.45],
   },
 };
 
@@ -335,22 +339,31 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
       const copy = bestSellerToCopy(r, input, at);
       if (copy) designs.push(copy);
     }
+    /** Der Nachfolger gehört zur Familie des neuesten Geräts. */
+    const family = familyOf({ id: newest.name, family: newest.family });
+    const familySince = newest.familySince ?? quarterIndex(newest.releaseYear, newest.releaseQuarter);
+    const developmentCost = (d: RivalDesign, successor: boolean) => draftDevelopmentCost(d.components, at.year, successor);
     const options = designs
-      .filter(d => draftDevelopmentCost(d.components, at.year) <= cash * c.riskAppetite)
+      .filter(d => developmentCost(d, true) <= cash * c.riskAppetite)
       .flatMap(d => plan.prices.map(p => {
         const price = Math.round(rivalMaterial(d.spec, at.year, at.quarter) * c.markup * p);
         const model: CompetitorModel = {
           name: `${c.series} ${generation + 100}`, price, listPrice: price,
           performance: averagePartPerformance(d.components),
-          releaseYear: at.year, releaseQuarter: at.quarter, unitsSold: 0, spec: d.spec,
+          releaseYear: at.year, releaseQuarter: at.quarter, unitsSold: 0, spec: d.spec, family, familySince,
         };
         return { d, model, value: outlook([model, ...models].slice(0, MAX_RIVAL_MODELS)) };
       }))
       .filter(o => o.model.price > breakEven(o.model.spec))
       .sort((a, b) => b.value - a.value);
     if (options.length > 0) {
-      const { d, model } = options[0];
-      const development = draftDevelopmentCost(d.components, at.year);
+      const { d, value, model: successor } = options[0];
+      // Neuanfang, wenn die Altlasten der Familie schwerer wiegen als ihre Stammkunden.
+      const fresh = { ...successor, family: successor.name, familySince: undefined };
+      const starts = developmentCost(d, false) <= cash * c.riskAppetite
+        && outlook([fresh, ...models].slice(0, MAX_RIVAL_MODELS)) - developmentCost(d, false) > value - developmentCost(d, true);
+      const model = starts ? fresh : successor;
+      const development = developmentCost(d, !starts);
       cash -= development;
       books = { ...books, development, profit: books.profit - development };
       generation += 100;
@@ -360,6 +373,7 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
         kind: "new_model", model: model.name, to: model.price,
         ...(d.other ? { reason: "copied" as const, other: d.other }
           : loss.lost ? { reason: "lost_customers" as const, other: loss.to }
+          : starts ? { reason: "fresh_start" as const }
           : freshCpu ? { reason: "new_technology" as const } : { reason: "old_lineup" as const }),
       });
     }

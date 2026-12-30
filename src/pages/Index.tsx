@@ -145,7 +145,9 @@ const Index = () => {
     }));
   };
 
-  const handleDevelopNewModel = () => {
+  const [startFamily, setStartFamily] = useState<string | undefined>();
+  const handleDevelopNewModel = (family?: string) => {
+    setStartFamily(family);
     setCurrentScreen('development');
   };
 
@@ -702,7 +704,9 @@ const Index = () => {
             currentYear={gameState.year}
             currentQuarter={gameState.quarter}
             customChips={gameState.customChips || []}
-            existingModels={gameState.models}
+            models={gameState.models}
+            owners={gameState.owners}
+            startFamily={startFamily}
             cash={gameState.company.cash}
           />
         );

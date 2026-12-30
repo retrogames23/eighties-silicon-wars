@@ -163,10 +163,6 @@
     "headline: 'Tschernobyl-Katastrophe erschüttert Europa',",
     "content: 'Nuklearunfall verstärkt Interesse an computergestützter Sicherheitstechnik.'"
   ],
-  "src/lib/game/Difficulty.ts": [
-    "tagline: \"Klassische Marktwirtschaft mit echter Konkurrenz und einem Rettungsnetz.\",",
-    "tagline: \"Hardcore: wenig Kapital, harte KI, häufige Krisen, kein Rettungsnetz.\","
-  ],
   "src/lib/game/GameMechanics.ts": [
     "4: ['Game Ende - PC-Ära beginnt']",
     "description: 'Commodore senkt drastisch die Preise. Der Markt wird härter umkämpft.',",

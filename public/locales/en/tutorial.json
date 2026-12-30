@@ -45,6 +45,10 @@
       "title": "Secure your parts",
       "description": "The daily price of parts changes. The forecast warns one quarter before a shortage. A supply contract then secures price and quantity for a year. Do not agree on more than you need in your weakest quarter."
     },
+    "family": {
+      "title": "Look after product families",
+      "description": "A successor is cheaper to develop, and people who own your devices are more likely to buy it. After some years the old technology holds you back more than loyal customers help. That is the time to start afresh."
+    },
     "step4": {
       "title": "Secure financing",
       "description": "Running low on cash? Take a bank loan or pitch a VC for growth capital."

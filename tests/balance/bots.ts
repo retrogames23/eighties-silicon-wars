@@ -4,7 +4,8 @@
 import { GameMechanics, type GameEndCondition } from "@/lib/game";
 import { DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
 import { emptyPlaythrough } from "@/lib/game/Playthrough";
-import { baseBuyers, PRICE_HIKE_TOLERANCE, soloInterest, type MarketSegment } from "@/lib/game/Market";
+import { adviseFamily, familyOf, familyOutlook } from "@/lib/game/Family";
+import { baseBuyers, PRICE_HIKE_TOLERANCE, soloInterest, usualBuyers, type MarketSegment } from "@/lib/game/Market";
 import { buildModel, draftSpec, draftUnitCost, priceGuide, withPrice } from "@/lib/game/ModelFactory";
 import { EconomyModel } from "@/components/EconomyModel";
 import { capacityOf, lineCost, linePayback, lineUnits, orderLine, withBooking } from "@/lib/game/Capacity";
@@ -42,11 +43,12 @@ export function available(g: Game, type: HardwareComponent["type"], maxCost = In
 }
 
 /** Startet eine Entwicklung wie die Werkbank — nur, wenn das Geld reicht. */
-export function design(g: Game, parts: (HardwareComponent | undefined)[], price: number | ((unitCost: number) => number)): boolean {
+export function design(g: Game, parts: (HardwareComponent | undefined)[], price: number | ((unitCost: number) => number), family: string | null = null): boolean {
   const components = parts.filter((p): p is HardwareComponent => !!p);
   const unitCost = draftUnitCost(components, CASE.price, g.year, g.quarter);
   const model = buildModel({
     name: `Bot ${g.models.length + 1}`, components, case: CASE, year: g.year, quarter: g.quarter,
+    ...(family && { successor: { family, models: g.models } }),
     price: typeof price === "function" ? Math.round(price(unitCost)) : price,
   });
   if (model.developmentCost > g.company.cash) return false;
@@ -54,6 +56,13 @@ export function design(g: Game, parts: (HardwareComponent | undefined)[], price:
   g.company = { ...g.company, cash: g.company.cash - model.developmentCost };
   return true;
 }
+
+/** Welche Familie ein neues Gerät fortsetzt: nach dem Rat des Spiels, immer dieselbe oder jedes Mal ein Neuanfang. */
+export const FAMILY_CHOICES = {
+  advice: (g: Game) => adviseFamily(familyOutlook(g.models, g.owners, usualBuyers(g.year, g.quarter), g.year, g.quarter)),
+  same: (g: Game) => g.models.length > 0 ? familyOf(g.models[0]) : null,
+  fresh: () => null,
+} satisfies Record<string, (g: Game) => string | null>;
 
 /** Stellt die besten Bewerber dieser Rollen ein, bis `perRole` erreicht ist. */
 export function staffUp(g: Game, roles: StaffRole[], perRole = 1): void {
@@ -181,6 +190,8 @@ interface Plan {
   price?: (guide: { breakEven: number; recommended: number }, turn: number) => number;
   /** Erhöht Preise auch sprunghaft. */
   jumps?: boolean;
+  /** Ohne Angabe der Rat des Spiels. */
+  family?: keyof typeof FAMILY_CHOICES;
   /** Letztes Wort nach allen anderen Entscheidungen. */
   finally?: (g: Game) => void | Promise<void>;
 }
@@ -207,14 +218,14 @@ const bestFor = (segments: MarketSegment[]) => (g: Game): (HardwareComponent | u
 };
 
 /** Führt eine Firma nach Plan: Team, regelmäßig neue Geräte, empfohlene Budgets. */
-const firm = ({ cap, every, parts = allround, price = r => r.recommended, jumps, finally: last }: Plan): Bot["play"] => (g, turn) => {
+const firm = ({ cap, every, parts = allround, price = r => r.recommended, jumps, family = "advice", finally: last }: Plan): Bot["play"] => (g, turn) => {
   // Das Team wächst erst, wenn die Kasse es trägt.
   staffUp(g, ALL, g.company.cash > 1_000_000 ? 2 : 1);
   // Reicht das Geld nicht, wird im nächsten Quartal wieder gefragt.
   const newest = g.models.at(-1);
   const age = newest ? g.year * 4 + g.quarter - (newest.releaseYear * 4 + newest.releaseQuarter) : Infinity;
   // Schreibt die Firma Verluste, wartet niemand Vernünftiges auf den Kalender.
-  if (age >= every || (age >= 4 && (g.profitHistory?.at(-1) ?? 0) < 0)) design(g, parts(g, cap(g)), c => c * 2);
+  if (age >= every || (age >= 4 && (g.profitHistory?.at(-1) ?? 0) < 0)) design(g, parts(g, cap(g)), c => c * 2, FAMILY_CHOICES[family](g));
   if (g.models.at(-1)?.status === "released") retireOld(g, every);
   reprice(g, guide => price(guide, turn), jumps);
   borrowForProduction(g);
@@ -295,6 +306,10 @@ export const DEGENERATE_BOTS: Bot[] = [
 ];
 
 export const TECH_LEADER: Bot = { name: "Technikführer: beste Teile, jährlich neu", play: firm(TOP) };
+
+
+/** Der Technikführer mit anderer Familienplanung. */
+export const withFamilies = (family: keyof typeof FAMILY_CHOICES): Bot => ({ name: `Technikführer (${family})`, play: firm({ ...TOP, family }) });
 
 /** Vernünftige, unterschiedliche Strategien. */
 export const SENSIBLE_BOTS: Bot[] = [

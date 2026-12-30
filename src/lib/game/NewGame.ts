@@ -2,6 +2,7 @@
 
 import type { SupplyContract } from "@/lib/game/Supply";
 import type { Capacity } from "@/lib/game/Capacity";
+import type { Owners } from "@/lib/game/Family";
 import type { Competitor, CustomChip } from "@/lib/game/GameMechanics";
 import type { ComputerModel } from "@/types/ComputerModel";
 import type { Budget } from "@/lib/game/BudgetRules";
@@ -56,6 +57,8 @@ export interface GameState extends PlaythroughData {
   unitHistory?: number[];
   /** Verkäufe je Rivale, ältestes Quartal zuerst. */
   rivalUnitHistory?: RivalUnitHistory;
+  /** Benutzte eigene Geräte je Produktfamilie. */
+  owners?: Owners;
   lastSupportCoverage?: number;
   /** Gewinne der letzten vier Quartale nach Entwicklungskosten und Zinsen (für den Firmenwert). */
   profitHistory?: number[];

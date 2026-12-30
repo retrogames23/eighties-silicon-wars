@@ -89,7 +89,7 @@ interface GameDashboardProps {
   gameState: GameState;
   onNextTurn: () => void;
   onBudgetChange: (newBudget: Budget) => void;
-  onDevelopNewModel: () => void;
+  onDevelopNewModel: (family?: string) => void;
   onDiscontinueModel?: (modelId: string) => void;
   onPriceChange: (modelId: string, price: number) => void;
   onProductionChange: (modelId: string, quantity: number | null) => void;

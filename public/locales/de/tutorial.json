@@ -45,6 +45,10 @@
       "title": "Bauteile sichern",
       "description": "Der Tagespreis der Teile schwankt. Vor einem Engpass warnt die Prognose ein Quartal vorher. Ein Liefervertrag sichert dann Preis und Menge für ein Jahr. Vereinbare nicht mehr, als du auch im schwächsten Quartal brauchst."
     },
+    "family": {
+      "title": "Produktfamilien pflegen",
+      "description": "Ein Nachfolger ist billiger zu entwickeln, und Besitzer deiner Geräte kaufen ihn eher. Nach einigen Jahren bremst die alte Technik mehr, als die Stammkunden bringen. Dann lohnt sich ein Neuanfang."
+    },
     "step4": {
       "title": "Finanzierung sichern",
       "description": "Reicht das Geld nicht? Nimm einen Bankkredit auf oder pitche bei einem VC für Wachstumskapital."

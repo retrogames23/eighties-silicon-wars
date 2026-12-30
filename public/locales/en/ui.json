@@ -389,6 +389,7 @@
       "better_profit": "The lower price is meant to bring in more profit.",
       "more_demand": "Demand supports a higher price.",
       "old_lineup": "The old lineup had grown dated.",
+      "fresh_start": "The old product family held it back, so the company is starting a new one.",
       "new_technology": "New processors are available.",
       "full_stock": "The warehouse is too full.",
       "cheaper_units": "Building in-house makes the machines cheaper.",
@@ -554,6 +555,28 @@
     "tooExpensive": "Not enough money ({{cost}})",
     "cancel": "Cancel order",
     "close": "Close a line without proceeds"
+  },
+  "family": {
+    "title": "Product families",
+    "intro": "Devices in a family work with each other. People who own one tend to buy the same family again. The older the first device, the more it holds back its successors.",
+    "empty": "No family yet. Your first device starts one.",
+    "generation": "Generation {{number}}",
+    "latest": "Newest device: {{name}}",
+    "owners": "{{units}} devices in use. {{share}}% of buyers in these target groups already own one.",
+    "effect": "How much more a successor attracts buyers than a fresh start: loyal customers {{loyalty}}, legacy {{drag}}, together {{total}}.",
+    "develop": "Develop successor",
+    "advice": {
+      "continue": "Recommendation: continue this family.",
+      "stop": "Recommendation: start afresh. The legacy outweighs the loyal customers."
+    },
+    "picker": {
+      "title": "Which family does the device belong to?",
+      "fresh": "New family",
+      "freshInfo": "No legacy, but no loyal customers either. Full development cost.",
+      "successor": "Successor in the “{{name}}” family",
+      "successorInfo": "Development {{saving}}% cheaper. Loyal customers {{loyalty}}, legacy {{drag}}, together {{total}}.",
+      "recommended": "Recommended"
+    }
   },
   "supply": {
     "title": "Parts",

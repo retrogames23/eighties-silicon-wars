@@ -57,7 +57,7 @@ export interface DifficultyProfile {
   aiReleaseCadenceQuarters: number;
   /**
    * Wie gründlich Rivalen ein neues Gerät planen: "careful" vergleicht einige
-   * Varianten, "thorough" auch andere Ausstattungen und viele Preise.
+   * Varianten, "thorough" auch andere Ausstattungen und mehr Preise.
    */
   rivalPlanning: "careful" | "thorough";
   /** Stärke der Rivalen: Budget für Bauteile und Preisnachlass (1 = neutral). */
@@ -149,7 +149,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
   },
   hard: {
     id: "hard",
-    startingCash: 400_000,
+    startingCash: 450_000,
     bankruptcyCashThreshold: -900_000,
     // Auch Hardcore braucht eine (teure) zweite Chance, sonst sind
     // investitionsintensive Strategien mathematisch unspielbar.

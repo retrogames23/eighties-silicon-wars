@@ -10,6 +10,7 @@ interface StatsPanelProps {
   selectedCase: WorkbenchCase | null;
   performance: number;
   eraScore: number;
+  familySince?: number;
   totalCost: number;
   /** Materialkosten beim Verkauf in diesem Quartal. */
   unitCost: number;
@@ -48,7 +49,7 @@ const Ring = ({ value, label }: { value: number; label: string }) => {
 };
 
 export const StatsPanel = ({
-  selected, selectedCase, performance, eraScore, totalCost, unitCost, developmentCost, cash, sellingPrice,
+  selected, selectedCase, performance, eraScore, familySince, totalCost, unitCost, developmentCost, cash, sellingPrice,
   suggestedPrice, minPrice, maxPrice, currentYear, currentQuarter, delta,
 }: StatsPanelProps) => {
   const { t } = useTranslation(['ui']);
@@ -75,7 +76,7 @@ export const StatsPanel = ({
     ram: selected.memory?.name ?? '',
     sound: selected.sound?.name,
     accessories: [selected.storage?.name, selected.display?.name].filter((n): n is string => !!n),
-    price: sellingPrice, releaseYear: currentYear, releaseQuarter: currentQuarter,
+    price: sellingPrice, releaseYear: currentYear, releaseQuarter: currentQuarter, familySince,
   };
   const fit = (segment: 'gamer' | 'business') =>
     totalCost > 0 && sellingPrice > 0

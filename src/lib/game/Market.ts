@@ -8,13 +8,15 @@
 //   1. Nutzen eines Geräts = Technik − Preis + Alter + Ruf (utility)
 //   2. Geräte derselben Firma teilen sich deren Käufer (kein Vorteil durch Kopien)
 //   3. Bekanntheit entscheidet, wie viele die Firma überhaupt in Betracht ziehen
-//   4. Verkauft wird nur, was lieferbar ist; wer zu spät kommt, wählt neu
+//   4. Wer schon ein Gerät einer Familie besitzt, bleibt ihr eher treu (Family.ts)
+//   5. Verkauft wird nur, was lieferbar ist; wer zu spät kommt, wählt neu
 //
 // Reine Funktionen: gleiche Eingaben, gleiches Ergebnis.
 // ============================================================================
 
 import { EconomyModel } from "@/components/EconomyModel";
 import { getParadigmSegmentSizeMultiplier } from "@/lib/game/ParadigmEvents";
+import { familyDrag, familyOf, loyaltyBonus, type FamilyMember, type Loyalty } from "@/lib/game/Family";
 import { hashSeed, mulberry32 } from "@/lib/game/rng";
 
 export type MarketSegment = "gamer" | "business" | "workstation";
@@ -22,8 +24,8 @@ export const MARKET_SEGMENTS: MarketSegment[] = ["gamer", "business", "workstati
 
 export const PLAYER_ID = "player";
 
-/** Bauteile und Erscheinungsdatum — mehr weiß der Markt nicht über ein Gerät. */
-export interface MarketDevice {
+/** Bauteile, Erscheinungsdatum und Familie — mehr weiß der Markt nicht über ein Gerät. */
+export interface MarketDevice extends FamilyMember {
   cpu: string;
   gpu?: string;
   ram: string;
@@ -42,6 +44,8 @@ export interface MarketFirm {
   reputation: Record<MarketSegment, number>;
   /** Zugkraft-Faktor aus Großprojekten oder Neuheiten (1 = neutral). */
   pull?: number;
+  /** Anteil der Käufer, die schon ein Gerät der Firma besitzen, je Familie. */
+  loyalty?: Loyalty;
   /** `stock`: lieferbare Stückzahl; ohne Angabe unbegrenzt. */
   devices: { id: string; device: MarketDevice; stock?: number }[];
 }
@@ -71,19 +75,28 @@ const PRO_TRUST_PRICE = 0.2;
 const NOISE = 0.1;
 
 /** Käufer, die in diesem Quartal ein Gerät suchen (ohne Konjunktur). */
-export function baseBuyers(segment: MarketSegment, year: number, quarter: number): number {
+export const baseBuyers = (segment: MarketSegment, year: number, quarter: number): number =>
+  yearlyBuyers(segment, year, quarter) * EconomyModel.getSeasonalityFactor(quarter);
+
+/** Übliche Käuferzahl eines Quartals ohne Saison. */
+function yearlyBuyers(segment: MarketSegment, year: number, quarter: number): number {
   const y = year - 1983;
   const size = segment === "gamer" ? 90_000 + y * 9_000
     : segment === "business" ? 30_000 + y * 3_000
     : year >= 1987 ? 4_000 + (year - 1987) * 1_500 : 0;
-  return size * getParadigmSegmentSizeMultiplier(segment, year, quarter)
-    * EconomyModel.getSeasonalityFactor(quarter);
+  return size * getParadigmSegmentSizeMultiplier(segment, year, quarter);
 }
 
-/** Nutzen ohne Preis und Käufertyp: Alter und Vertrauen. */
+/** Dieselbe Zahl für alle Zielgruppen; Maßstab für die Stammkunden. */
+export const usualBuyers = (year: number, quarter: number): Record<MarketSegment, number> => ({
+  gamer: yearlyBuyers("gamer", year, quarter), business: yearlyBuyers("business", year, quarter),
+  workstation: yearlyBuyers("workstation", year, quarter),
+});
+
+/** Nutzen ohne Preis und Käufertyp: Alter, Vertrauen und Altlasten der Familie. */
 function commonUtility(d: MarketDevice, segment: MarketSegment, reputation: number, year: number, quarter: number): number {
   const age = EconomyModel.calculateObsolescenceFactor(d.releaseYear, d.releaseQuarter, year, quarter);
-  let u = Math.log(age) + ((reputation - 50) / 100) * REPUTATION_WEIGHT;
+  let u = Math.log(age) + ((reputation - 50) / 100) * REPUTATION_WEIGHT - familyDrag(d);
   if (segment !== "gamer") {
     const trustPrice = EconomyModel.getSegmentMaxPrice(segment, year, quarter) * PRO_TRUST_PRICE;
     if (d.price < trustPrice) u -= 1 - d.price / trustPrice;
@@ -91,11 +104,11 @@ function commonUtility(d: MarketDevice, segment: MarketSegment, reputation: numb
   return u;
 }
 
-/** Nutzen je Käufertyp. 0 entspricht "nichts kaufen". */
-function utilities(d: MarketDevice, segment: MarketSegment, reputation: number, year: number, quarter: number): number[] {
+/** Nutzen je Käufertyp. 0 entspricht "nichts kaufen". `loyal`: Anteil der Käufer, die schon ein Gerät der Familie besitzen. */
+function utilities(d: MarketDevice, segment: MarketSegment, reputation: number, year: number, quarter: number, loyal = 0): number[] {
   const appeal = EconomyModel.calculateSegmentAppeal(d, segment, year, quarter);
   const maxPrice = EconomyModel.getSegmentMaxPrice(segment, year, quarter);
-  const common = commonUtility(d, segment, reputation, year, quarter);
+  const common = commonUtility(d, segment, reputation, year, quarter) + loyaltyBonus(segment, loyal);
   return BUYER_TYPES.map(t =>
     common + t.quality * ((appeal - NEUTRAL_APPEAL) / 50) - PRICE_WEIGHT * (d.price / (maxPrice * t.budget)) - RELUCTANCE);
 }
@@ -168,6 +181,11 @@ function knownSets(pull: number[], awareness: number[]): { probability: Float64A
 
 const reachOf = (f: MarketFirm) => Math.max(0, Math.min(1, f.awareness));
 
+/** Nutzen aller Geräte einer Firma, je Gerät und Käufertyp. */
+const firmUtilities = (f: MarketFirm, devices: MarketFirm["devices"], segment: MarketSegment, year: number, quarter: number): number[][] =>
+  devices.map(({ id, device }) => utilities(
+    device, segment, f.reputation[segment], year, quarter, f.loyalty?.[familyOf({ id, family: device.family })]?.[segment]));
+
 /** Zugkraft einer Firma auf einen Käufertyp und deren Aufteilung auf ihre Geräte. */
 function firmPull(utility: number[][], type: number, factor: number, open?: boolean[]): { parts: number[]; sum: number; pull: number } {
   const parts = utility.map((u, k) => open && !open[k] ? 0 : Math.exp(u[type] / SIBLING_INDEPENDENCE));
@@ -191,7 +209,7 @@ function offersIn({ year, quarter, firms, seed, luck }: MarketInput, segment: Ma
     firm: f,
     // Eigener Zufall je Firma: Ein neuer Rivale verschiebt nicht die Würfe der anderen.
     factor: (f.pull ?? 1) * (luck?.(f.id) ?? 1 - NOISE + 2 * NOISE * mulberry32(hashSeed(`${seed}|${f.id}|${segment}`))()),
-    utility: f.devices.map(d => utilities(d.device, segment, f.reputation[segment], year, quarter)),
+    utility: firmUtilities(f, f.devices, segment, year, quarter),
   }));
 }
 
@@ -329,7 +347,7 @@ export function previewSales(
   const segments = MARKET_SEGMENTS.map(segment => {
     const buyers = Math.round(baseBuyers(segment, year, quarter) * (demand?.[segment] ?? 1));
     if (buyers === 0) return null;
-    const utility = others.map(f => f.devices.map(d => utilities(d.device, segment, f.reputation[segment], year, quarter)));
+    const utility = others.map(f => firmUtilities(f, f.devices, segment, year, quarter));
     return {
       segment, buyers,
       rivals: BUYER_TYPES.map((_, t) => knownSets(others.map((f, i) => firmPull(utility[i], t, f.pull ?? 1).pull), reach)),
@@ -339,7 +357,7 @@ export function previewSales(
   return devices => {
     const units: Record<string, number> = Object.fromEntries(devices.map(d => [d.id, 0]));
     for (const { segment, buyers, rivals } of segments) {
-      const utility = devices.map(d => utilities(d.device, segment, own.reputation[segment], year, quarter));
+      const utility = firmUtilities(own, devices, segment, year, quarter);
       BUYER_TYPES.forEach((type, t) => {
         const { parts, sum, pull } = firmPull(utility, t, own.pull ?? 1);
         if (sum <= 0) return;

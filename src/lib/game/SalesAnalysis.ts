@@ -23,7 +23,7 @@ import type { RivalMove } from "@/lib/game/RivalTurn";
 export type MarketSnapshot = Pick<MarketInput, "year" | "quarter" | "firms" | "demand" | "seed">;
 
 export type SalesCause =
-  | "season" | "economy" | "aging" | "lineup" | "price" | "awareness" | "reputation" | "projects" | "luck" | "rival" | "soldOut" | "rivalsSoldOut";
+  | "season" | "economy" | "aging" | "lineup" | "price" | "awareness" | "reputation" | "family" | "projects" | "luck" | "rival" | "soldOut" | "rivalsSoldOut";
 
 export interface SalesChange {
   cause: SalesCause;
@@ -76,6 +76,7 @@ export const snapshotOf = ({ year, quarter, firms, demand, seed }: MarketInput):
       device: {
         cpu: d.cpu, gpu: d.gpu, ram: d.ram, sound: d.sound, accessories: d.accessories,
         price: d.price, releaseYear: d.releaseYear, releaseQuarter: d.releaseQuarter,
+        family: d.family, familySince: d.familySince,
       } satisfies MarketDevice,
     })),
   })),
@@ -120,7 +121,7 @@ function explainDemand(before: MarketSnapshot, after: MarketSnapshot): SalesChan
   if (a.devices.length === 0 || b.devices.length === 0) return [{ cause: "lineup", units: delta() }];
 
   const rivals = [...new Set([...before.firms, ...after.firms].map(f => f.id))].filter(id => id !== PLAYER_ID);
-  const own: SalesCause[] = ["season", "economy", "aging", "lineup", "price", "awareness", "reputation", "projects", "luck"];
+  const own: SalesCause[] = ["season", "economy", "aging", "lineup", "price", "awareness", "reputation", "family", "projects", "luck"];
   const steps = [...own.map(cause => ({ cause, rival: undefined as string | undefined })), ...rivals.map(rival => ({ cause: "rival" as const, rival }))];
   const keyOf = (s: { cause: SalesCause; rival?: string }) => s.rival ?? `#${s.cause}`;
 
@@ -135,7 +136,7 @@ function explainDemand(before: MarketSnapshot, after: MarketSnapshot): SalesChan
       demand: from("economy").demand, seed: from("luck").seed,
       firms: [
         {
-          id: PLAYER_ID, awareness: mine("awareness").awareness, reputation: mine("reputation").reputation, pull: mine("projects").pull,
+          id: PLAYER_ID, awareness: mine("awareness").awareness, reputation: mine("reputation").reputation, pull: mine("projects").pull, loyalty: mine("family").loyalty,
           devices: mine("lineup").devices.map(({ id, device }) => ({ id, device: { ...device, price: priceIn.get(id) ?? device.price } })),
         },
         ...rivals.flatMap(id => firmIn(done.has(id) ? after : before, id) ?? []),

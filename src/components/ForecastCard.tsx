@@ -52,8 +52,8 @@ export const ForecastCard = ({ forecast }: { forecast: Forecast | null }) => {
       {forecast.failure !== "none" && (
         <p className="text-red-400 flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />{t(`forecast.${forecast.failure}`)}</p>
       )}
-      {forecast.production.limited && (
-        <p className="text-red-400 flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />{t("forecast.productionLimited")}</p>
+      {forecast.production.limitedBy && (
+        <p className="text-red-400 flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />{t(`forecast.limitedBy.${forecast.production.limitedBy}`)}</p>
       )}
       {forecast.production.cost > 0 && <p className="text-muted-foreground">{t("forecast.production", { cost: money(Math.round(forecast.production.cost)) })}</p>}
       {forecast.crises.length > 0 && <p className="text-yellow-300">{crisisText(forecast, t)}</p>}

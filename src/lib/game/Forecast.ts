@@ -7,6 +7,7 @@
 // Der tatsächliche Zufall des Quartals wird dabei nicht verraten.
 // ============================================================================
 
+import type { Capacity, capacityCosts } from "@/lib/game/Capacity";
 import { GameMechanics } from "@/lib/game/GameMechanics";
 import { LUCK_RANGE, PLAYER_ID } from "@/lib/game/Market";
 
@@ -34,8 +35,19 @@ export interface Forecast {
     /** So viele Geräte bleiben übrig bzw. so viele Käufer gehen leer aus. */
     left: Range; missed: Range;
   }[];
-  /** Kosten der Produktion zu Beginn; `limited`: Das Geld reicht nicht für alles Bestellte. */
-  production: { cost: number; limited: boolean };
+  /** Kosten der Produktion zu Beginn, was sie begrenzt und was der Betriebskredit beisteuert. */
+  production: {
+    cost: number; limitedBy: "cash" | "capacity" | null;
+    credit: { limit: number; rate: number; drawn: number; interest: number };
+  };
+  /** Kapazität in diesem Quartal; Reservierung, Empfehlung und Obergrenze fürs nächste. */
+  capacity: {
+    now: Capacity; units: number; ordered: number; used: number;
+    cost: ReturnType<typeof capacityCosts>;
+    booking: number; recommended: number; limit: number;
+    /** Quartale, bis sich eine weitere eigene Linie bezahlt macht; null: nie. */
+    payback: number | null;
+  };
   /** Laufende Krisen (Schlüssel aus dem Krisenkalender). */
   crises: string[];
   /** Deren Wirkung auf Nachfrage und Bauteilkosten (−0,15 = 15 % weniger). */
@@ -72,6 +84,7 @@ export async function forecastQuarter(gameState: any): Promise<Forecast | null> 
       left: range(r => r.modelResults[i].stock), missed: range(r => r.modelResults[i].missed),
     })),
     production: expected.production,
+    capacity: expected.capacity,
     crises: expected.activeCrises,
     crisisEffect: expected.crisisEffect,
     failure: failed === 0 ? "none" : failed === runs.length ? "certain" : "possible",

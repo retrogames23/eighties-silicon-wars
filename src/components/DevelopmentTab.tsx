@@ -6,12 +6,16 @@ import { Cpu, Monitor, Zap, TrendingUp, Plus } from "lucide-react";
 import type { ComputerModel } from '@/types/ComputerModel';
 import { ModelStatusGuard } from '@/services/ModelStatusGuard';
 import { PriceEditor } from '@/components/PriceEditor';
+import { CapacityPanel } from '@/components/CapacityPanel';
+import type { GameState } from '@/lib/game/NewGame';
 import { ProductionEditor } from '@/components/ProductionEditor';
 import type { Forecast } from '@/lib/game/Forecast';
 import { useTranslation } from 'react-i18next';
 import { useEconomyTranslation } from '@/utils/i18nHelpers';
 
 interface DevelopmentTabProps {
+  gameState: GameState;
+  onOperations: (update: (g: GameState) => GameState) => void;
   models: ComputerModel[];
   onDevelopNewModel: () => void;
   onDiscontinueModel?: (modelId: string) => void;
@@ -23,7 +27,7 @@ interface DevelopmentTabProps {
   quarter: number;
 }
 
-export const DevelopmentTab = ({ models, onDevelopNewModel, onDiscontinueModel, onPriceChange, forecast, onProductionChange, onClearStock, year, quarter }: DevelopmentTabProps) => {
+export const DevelopmentTab = ({ gameState, onOperations, models, onDevelopNewModel, onDiscontinueModel, onPriceChange, forecast, onProductionChange, onClearStock, year, quarter }: DevelopmentTabProps) => {
   const { t } = useTranslation(['ui', 'common']);
   const { formatCurrency } = useEconomyTranslation();
   
@@ -123,6 +127,8 @@ export const DevelopmentTab = ({ models, onDevelopNewModel, onDiscontinueModel, 
         </div>
       </Card>
 
+      {forecast && models.length > 0 && <CapacityPanel gameState={gameState} plan={forecast.capacity} onChange={onOperations} />}
+
       {/* Modell-Liste */}
       <div className="space-y-4">
         <h3 className="text-xl font-bold text-primary neon-text">{t('ui:development.sections.currentModels')}</h3>
@@ -184,6 +190,7 @@ export const DevelopmentTab = ({ models, onDevelopNewModel, onDiscontinueModel, 
                       <ProductionEditor
                         model={model}
                         plan={plan}
+                        limitedBy={forecast!.production.limitedBy}
                         onChange={quantity => onProductionChange(model.id, quantity)}
                         onClearStock={() => onClearStock(model.id)}
                       />

@@ -8,6 +8,16 @@
     "loan": "Bankkredit",
     "vc": "VC-Pitch"
   },
+  "operating": {
+    "title": "Betriebskredit",
+    "intro": "Fehlt zu Quartalsbeginn Geld für die Produktion, streckt die Bank es vor. Am Quartalsende geht der Betrag aus den Einnahmen zurück. Der Rahmen ist dein halber Quartalsumsatz plus das halbe Lager, abzüglich offener Kredite.",
+    "limit": "Rahmen:",
+    "rate": "Zins:",
+    "drawn": "In diesem Quartal gebraucht:",
+    "drawnValue": "{{amount}} (Zinsen {{interest}})",
+    "start": "Betriebskredit vereinbaren",
+    "stop": "Betriebskredit beenden"
+  },
   "loan": {
     "title": "Bankkonditionen Q{{quarter}}/{{year}}",
     "rateLabel": "Leitzins (Reputation {{reputation}}):",

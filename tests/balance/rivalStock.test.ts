@@ -4,6 +4,7 @@ import { describe, it, expect } from "vitest";
 import { GameMechanics, type Competitor } from "@/lib/game";
 import { EconomyModel } from "@/components/EconomyModel";
 import { rivalMaterial, seedRivals } from "@/lib/game/CompetitorAI";
+import { newCapacity } from "@/lib/game/Capacity";
 import { rivalValue } from "@/lib/game/CompanyValue";
 import { DIFFICULTY_PROFILES } from "@/lib/game/Difficulty";
 import { customerFlow, MARKET_SEGMENTS, PLAYER_ID, resolveMarket, type MarketFirm } from "@/lib/game/Market";
@@ -19,8 +20,9 @@ const game = (change: (f: Competitor) => Competitor = f => f): Any => ({
 });
 const turn = (g: Any) => GameMechanics.processQuarterTurn(g) as Promise<Any>;
 const rival = (r: Any, id: string) => r.updatedCompetitors.find((c: Competitor) => c.id === id) as Competitor;
-const ordering = (id: string, plan: number) => (f: Competitor): Competitor =>
-  f.id === id ? { ...f, models: f.models.map(m => ({ ...m, productionPlan: plan })) } : f;
+/** Bestellung mit genug Plätzen: Hier geht es nur um Produktion und Lager. */
+const ordering = (id: string, plan: number, slots = plan * 3) => (f: Competitor): Competitor =>
+  f.id === id ? { ...f, capacity: newCapacity(slots), models: f.models.map(m => ({ ...m, productionPlan: plan })) } : f;
 const unitCost = (m: Competitor["models"][number]) =>
   EconomyModel.productionCost(rivalMaterial(m.spec!, at.year, at.quarter));
 
@@ -49,7 +51,7 @@ describe("Rivalen mit Lager", () => {
   });
 
   it("können nur bauen, was Kasse und Kreditlinie hergeben", async () => {
-    const poor = (f: Competitor): Competitor => ordering("atari", 100_000)(f.id === "atari" ? { ...f, cash: 1_000_000 } : f);
+    const poor = (f: Competitor): Competitor => ordering("atari", 100_000, 20_000)(f.id === "atari" ? { ...f, cash: 1_000_000 } : f);
     const after = rival(await turn(game(poor)), "atari");
     const line = 3 * 250_000 * EconomyModel.getInflationFactor(at.year);
     const shipping = after.books!.units * EconomyModel.shippingCost(at.year);
@@ -58,7 +60,7 @@ describe("Rivalen mit Lager", () => {
   });
 
   it("geben bei vollem Lager befristet Rabatt, nennen den Grund und bestellen weniger", async () => {
-    const full = rival(await turn(game(ordering("ibm", 60_000))), "ibm");
+    const full = rival(await turn(game(ordering("ibm", 50_000))), "ibm");
     const sale = full.moves!.find(m => m.kind === "clearance_sale")!;
     expect(sale.reason).toBe("full_stock");
     expect(sale.to!).toBeLessThan(sale.from!);
@@ -69,7 +71,7 @@ describe("Rivalen mit Lager", () => {
   });
 
   it("ein Lager zählt im Firmenwert wie beim Spieler: zum Preis des Restpostenhändlers", async () => {
-    const full = rival(await turn(game(ordering("ibm", 60_000))), "ibm");
+    const full = rival(await turn(game(ordering("ibm", 50_000))), "ibm");
     const bare = { ...full, models: full.models.map(m => ({ ...m, stock: 0 })) };
     expect(clearanceValue(full.models)).toBeGreaterThan(0);
     expect(Math.abs(rivalValue(full) - rivalValue(bare) - clearanceValue(full.models))).toBeLessThanOrEqual(1);

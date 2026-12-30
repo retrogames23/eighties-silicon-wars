@@ -165,7 +165,9 @@ export class EconomyModel {
     unitsSold: number,
     bomCosts: number,
     marketingBudget: number,
-    year: number
+    year: number,
+    /** Fertigungsaufschlag; auf eigenen Montagelinien entfällt er. */
+    surcharge = 0.08,
   ): ProfitBreakdown {
     const revenue = unitsSold * model.price;
     const totalBOMCosts = bomCosts * unitsSold;
@@ -184,7 +186,7 @@ export class EconomyModel {
     const marketingCosts = unitsSold > 0 ? marketingBudget : 0;
 
     // Direct: Fertigungs-Overhead.
-    const productionCosts = totalBOMCosts * 0.08;
+    const productionCosts = totalBOMCosts * surcharge;
 
     // Direct: Logistik/Verpackung pro Einheit, mit Inflation.
     const fixedOverhead = unitsSold * 50 * this.getInflationFactor(year);

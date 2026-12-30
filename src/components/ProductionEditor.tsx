@@ -12,12 +12,13 @@ import type { ComputerModel } from "@/types/ComputerModel";
 interface Props {
   model: ComputerModel;
   plan: Forecast["models"][number];
+  limitedBy: Forecast["production"]["limitedBy"];
   /** null: wieder nach Empfehlung. */
   onChange: (quantity: number | null) => void;
   onClearStock: () => void;
 }
 
-export const ProductionEditor = ({ model, plan, onChange, onClearStock }: Props) => {
+export const ProductionEditor = ({ model, plan, limitedBy, onChange, onClearStock }: Props) => {
   const { t, i18n } = useTranslation("ui");
   const [draft, setDraft] = useState(String(plan.wanted));
   useEffect(() => setDraft(String(plan.wanted)), [plan.wanted]);
@@ -46,7 +47,7 @@ export const ProductionEditor = ({ model, plan, onChange, onClearStock }: Props)
         {t("production.cost", { cost: money((quantity ?? 0) * plan.cost), each: money(plan.cost) })}{" "}
         {t(automatic ? "production.automatic" : "production.manual")}
       </p>
-      {plan.produced < plan.wanted && <p className="text-red-400">{t("production.limited", { units: count(plan.produced) })}</p>}
+      {plan.produced < plan.wanted && <p className="text-red-400">{t(`production.limitedBy.${limitedBy ?? "cash"}`, { units: count(plan.produced) })}</p>}
       {plan.missed.high > 0 && <p className="text-yellow-300">{t("production.missed", { units: rangeText(plan.missed, count) })}</p>}
       {plan.left.high > 0 && <p className="text-muted-foreground">{t("production.left", { units: rangeText(plan.left, count), rate: Math.round(STORAGE_RATE * 100) })}</p>}
       {plan.stock > 0 && (

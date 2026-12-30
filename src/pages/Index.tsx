@@ -670,6 +670,7 @@ const Index = () => {
           onPriceChange={handlePriceChange}
           onProductionChange={handleProductionChange}
           onClearStock={handleClearStock}
+          onOperations={update => setGameState(update)}
           onOpenSaveManager={handleOpenSaveManager}
           onStaffChange={(staff) => setGameState(prev => ({
             ...prev, staff, company: { ...prev.company, employees: staff.length },

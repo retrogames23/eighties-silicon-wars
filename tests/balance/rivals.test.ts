@@ -43,7 +43,7 @@ describe("Rivalen", () => {
         const before = seen[i - 1].find(x => x.id === f.id)!;
         if (before.status === "bankrupt") continue;
         const b = f.books!;
-        expect(Math.abs(b.profit - (b.revenue + b.clearance + b.stockChange - b.production - b.storage - b.marketing - b.overhead - b.development))).toBeLessThanOrEqual(4);
+        expect(Math.abs(b.profit - (b.revenue + b.clearance + b.stockChange - b.production - b.storage - b.capacity - b.marketing - b.overhead - b.development))).toBeLessThanOrEqual(4);
         expect(Math.abs(f.cash! - before.cash! - b.profit + b.stockChange)).toBeLessThanOrEqual(4);
         expect(b.stockChange).toBe(stockValue(f.models) - stockValue(before.models));
         expect(b.marketing).toBe(before.marketingBudget);

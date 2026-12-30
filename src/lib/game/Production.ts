@@ -1,13 +1,14 @@
 // ============================================================================
 // Production — wie viele Geräte gebaut werden und was mit dem Rest passiert.
 //
-// Hergestellt und bezahlt wird VOR dem Verkauf, höchstens so viel, wie die Kasse
-// zu Beginn des Quartals hergibt. Verkauft wird aus Lager und neuer Produktion.
+// Hergestellt und bezahlt wird VOR dem Verkauf, höchstens so viel, wie Kasse,
+// Betriebskredit und Kapazität (Capacity.ts) zu Beginn des Quartals hergeben. Verkauft wird aus Lager und neuer Produktion.
 // Was übrig bleibt, kostet Lagermiete und verliert an Wert, wenn Bauteile
 // billiger werden. Reine Funktionen.
 // ============================================================================
 
 import type { ComputerModel } from "@/types/ComputerModel";
+import { CONTRACT_SURCHARGE } from "@/lib/game/Capacity";
 
 /** Lagermiete, Versicherung und Schwund je Quartal, als Anteil am Lagerwert. */
 export const STORAGE_RATE = 0.1;
@@ -32,16 +33,43 @@ export interface ProductionOrder {
   id: string;
   /** Gewünschte Stückzahl. */
   wanted: number;
-  /** Herstellungskosten je Gerät. */
-  cost: number;
+  /** Bauteilkosten je Gerät. */
+  material: number;
 }
 
-/** Reicht das Geld nicht für alles, wird jede Bestellung im gleichen Verhältnis gekürzt. */
-export function affordableProduction(orders: ProductionOrder[], cash: number): Map<string, number> {
-  const total = orders.reduce((s, o) => s + o.wanted * o.cost, 0);
-  const budget = Math.max(0, cash);
-  const share = total <= budget ? 1 : budget / total;
-  return new Map(orders.map(o => [o.id, Math.floor(o.wanted * share)]));
+export interface ProductionPlan {
+  units: Map<string, number>;
+  /** Anteil, den der Auftragsfertiger baut (0..1); er nimmt CONTRACT_SURCHARGE. */
+  contractShare: number;
+  /** Woran es liegt, wenn nicht alles Bestellte gebaut wird. */
+  limitedBy: "cash" | "capacity" | null;
+}
+
+/** Herstellungskosten je Gerät bei diesem Anteil des Auftragsfertigers. */
+export const unitCostAt = (material: number, contractShare: number): number => material * (1 + CONTRACT_SURCHARGE * contractShare);
+
+/**
+ * Was gebaut wird. Reichen Geld oder Plätze nicht, wird jede Bestellung im
+ * gleichen Verhältnis gekürzt. Eigene Linien (`lineUnits`) sind zuerst ausgelastet.
+ */
+export function planProduction(orders: ProductionOrder[], budget: number, capacity: { units: number; lineUnits: number }): ProductionPlan {
+  const wanted = orders.reduce((s, o) => s + o.wanted, 0);
+  const material = orders.reduce((s, o) => s + o.wanted * o.material, 0);
+  const money = Math.max(0, budget);
+  const ownShare = wanted > 0 ? Math.min(1, capacity.lineUnits / wanted) : 1;
+  // Bis `ownShare` ohne Aufschlag, darüber mit.
+  const own = material * ownShare;
+  const cashShare = material <= 0 ? 1
+    : money < own ? money / material
+    : Math.min(1, ownShare + (money - own) / (material * (1 + CONTRACT_SURCHARGE)));
+  const slotShare = wanted > 0 ? Math.min(1, capacity.units / wanted) : 1;
+  const share = Math.min(cashShare, slotShare);
+  const units = new Map(orders.map(o => [o.id, Math.floor(o.wanted * share + 1e-9)]));
+  const built = [...units.values()].reduce((s, n) => s + n, 0);
+  return {
+    units, contractShare: built > 0 ? Math.max(0, 1 - capacity.lineUnits / built) : capacity.lineUnits > 0 ? 0 : 1,
+    limitedBy: share >= 1 ? null : cashShare < slotShare ? "cash" : "capacity",
+  };
 }
 
 /** Lager eines Geräts nach dem Quartal. */

@@ -10,6 +10,8 @@ import { CompanyValueCard } from "@/components/CompanyValueCard";
 import { CompanyAccount } from "@/components/CompanyAccount";
 import { DevelopmentTab } from "@/components/DevelopmentTab";
 import { MarketTab } from "@/components/MarketTab";
+import { OperatingCreditCard } from "@/components/OperatingCreditCard";
+import type { GameState as Playthrough } from "@/lib/game/NewGame";
 import { RivalsPanel } from "@/components/RivalsPanel";
 import { CompanyManagement } from "@/components/CompanyManagement";
 import EmployeesPanel from "@/components/EmployeesPanel";
@@ -76,6 +78,7 @@ interface GameState {
   priceWars?: PriceWar[];
   staff: StaffMember[];
   loans: Loan[];
+  operatingCredit?: boolean;
   vcRounds: VcRound[];
   revenueHistory?: number[];
   profitHistory?: number[];
@@ -91,6 +94,7 @@ interface GameDashboardProps {
   onPriceChange: (modelId: string, price: number) => void;
   onProductionChange: (modelId: string, quantity: number | null) => void;
   onClearStock: (modelId: string) => void;
+  onOperations: (update: (g: Playthrough) => Playthrough) => void;
   onOpenSaveManager?: () => void;
   onStaffChange: (staff: StaffMember[]) => void;
   onLoanTaken: (loan: Loan) => void;
@@ -113,6 +117,7 @@ export const GameDashboard = ({
   onPriceChange,
   onProductionChange,
   onClearStock,
+  onOperations,
   onOpenSaveManager,
   onStaffChange,
   onLoanTaken,
@@ -350,6 +355,8 @@ export const GameDashboard = ({
 
             <TabsContent value="development" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>
               <DevelopmentTab 
+                gameState={gameState as unknown as Playthrough}
+                onOperations={onOperations}
                 models={gameState.models} 
                 onDevelopNewModel={onDevelopNewModel}
                 onDiscontinueModel={onDiscontinueModel}
@@ -394,6 +401,13 @@ export const GameDashboard = ({
             </TabsContent>
 
             <TabsContent value="financing" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>
+              {forecast && (
+                <OperatingCreditCard
+                  credit={forecast.production.credit}
+                  active={!!gameState.operatingCredit}
+                  onToggle={active => onOperations(g => ({ ...g, operatingCredit: active }))}
+                />
+              )}
               <FinancingPanel
                 gameState={gameState}
                 onLoanTaken={onLoanTaken}

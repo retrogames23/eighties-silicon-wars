@@ -1,5 +1,6 @@
 // Der eine Startzustand einer neuen Partie (Neues Spiel UND Neustart).
 
+import type { Capacity } from "@/lib/game/Capacity";
 import type { Competitor, CustomChip } from "@/lib/game/GameMechanics";
 import type { ComputerModel } from "@/types/ComputerModel";
 import type { Budget } from "@/lib/game/BudgetRules";
@@ -60,6 +61,10 @@ export interface GameState extends PlaythroughData {
   /** Lagerwert am Ende des letzten Quartals und Restposten-Erlös seither (für den Gewinn). */
   stockBookValue?: number;
   clearanceIncome?: number;
+  /** Fertigungskapazität, Reservierung fürs nächste Quartal (sonst Empfehlung) und Betriebskredit. */
+  capacity?: Capacity;
+  capacityPlan?: number;
+  operatingCredit?: boolean;
   /** Marktberichte der letzten vier Quartale, neuester zuletzt. */
   marketReports?: MarketReport[];
   /** Markt des letzten Quartals und warum sich die Verkäufe geändert haben. */

@@ -37,6 +37,10 @@
       "title": "Plan production",
       "description": "You build and pay for devices before they sell. Build too few and people buy elsewhere; build too many and storage costs money. If you enter nothing, the recommendation applies."
     },
+    "capacity": {
+      "title": "Expand manufacturing",
+      "description": "The contractor only has as many slots as you reserve a quarter ahead. Reserve more before a new machine or the Christmas season arrives. At large volumes, your own assembly pays off."
+    },
     "step4": {
       "title": "Secure financing",
       "description": "Running low on cash? Take a bank loan or pitch a VC for growth capital."

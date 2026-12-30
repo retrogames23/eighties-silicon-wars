@@ -22,14 +22,18 @@ import { activePriceWars, computeScaleCosts, PRICE_WAR_CUT, type PriceWar } from
 import {
   MARKET_SEGMENTS, nextAwareness, previewSales, type MarketFirm, type MarketInput, type MarketResult, type MarketSegment,
 } from "@/lib/game/Market";
-import { affordableProduction, clearanceValue, recommendQuantity, settleStock, stockOf, stockValue } from "@/lib/game/Production";
+import { clearanceValue, planProduction, recommendQuantity, settleStock, stockOf, stockValue, unitCostAt } from "@/lib/game/Production";
+import {
+  advanceCapacity, affordableUnits, capacityCosts, capacityUnits, LINE, lineCost, linePayback, lineUnits, newCapacity, recommendBooking,
+} from "@/lib/game/Capacity";
+import { creditLimit, creditRate, drawCredit } from "@/lib/game/OperatingCredit";
 import { draftDevelopmentCost } from "@/lib/game/ModelFactory";
 import { EconomyModel } from "@/components/EconomyModel";
 
-export type RivalMoveKind = "price_cut" | "price_hike" | "new_model" | "clearance_sale" | "marketing_push" | "layoffs" | "bankrupt";
+export type RivalMoveKind = "price_cut" | "price_hike" | "new_model" | "clearance_sale" | "new_line" | "marketing_push" | "layoffs" | "bankrupt";
 export type RivalMoveReason =
   | "lost_customers" | "better_profit" | "more_demand" | "old_lineup" | "new_technology" | "copied"
-  | "full_stock" | "unknown_brand" | "losses" | "out_of_money";
+  | "full_stock" | "cheaper_units" | "unknown_brand" | "losses" | "out_of_money";
 
 export interface RivalMove {
   kind: RivalMoveKind;
@@ -50,6 +54,8 @@ export interface RivalBooks {
   /** Herstellung und Versand. */
   production: number;
   storage: number;
+  /** Reservierte Plätze und eigene Montage. */
+  capacity: number;
   marketing: number;
   overhead: number;
   development: number;
@@ -73,6 +79,9 @@ const PRODUCTION_RESERVE = 1.05;
 /** Ab diesem Vielfachen der erwarteten Verkäufe gilt ein Lager als zu voll. */
 const FULL_STOCK = 1.25;
 const CLEARANCE_DISCOUNTS = [0.1, 0.2, 0.3];
+/** Eine eigene Linie baut, wer sie so schnell wieder verdient und so oft bezahlen könnte. */
+const LINE_PAYBACK_QUARTERS = 10;
+const LINE_CASH_MULTIPLE = 5;
 
 export interface RivalTurnInput {
   rivals: Competitor[];
@@ -129,13 +138,20 @@ export function rivalsAfterProduction(
     const orders = r.models.map(m => {
       const wanted = expected.units[r.id]?.[m.name];
       return {
-        id: m.name, cost: EconomyModel.productionCost(rivalMaterial(m.spec!, year, quarter, bomMultiplier)),
+        id: m.name, material: rivalMaterial(m.spec!, year, quarter, bomMultiplier),
         wanted: m.productionPlan ?? recommendQuantity(wanted ? total(wanted) : 0, stockOf(m)),
       };
     });
-    // Die Kreditlinie, die sie auch bei Verlusten trägt, finanziert die Produktion mit.
-    const produced = affordableProduction(orders, (r.cash ?? 0) + creditLine(characterOf(r.id)!, year));
-    return { ...r, models: r.models.map(m => ({ ...m, produced: produced.get(m.name)! })) };
+    // Betriebskredit wie beim Spieler; vor dem ersten Umsatz zählt der Kreditrahmen der Firma.
+    const credit = r.revenueHistory
+      ? creditLimit({ revenues: r.revenueHistory, stock: stockValue(r.models) }) : creditLine(characterOf(r.id)!, year);
+    const budget = (r.cash ?? 0) + credit;
+    // Wer noch keine Kapazität im Spielstand hat, steigt mit genug Plätzen für das ein, was er bezahlen kann.
+    const wanted = orders.reduce((s, o) => s + o.wanted, 0);
+    const material = orders.reduce((s, o) => s + o.wanted * o.material, 0) / Math.max(1, wanted);
+    const capacity = r.capacity ?? newCapacity(Math.min(wanted * 1.5, affordableUnits(Math.max(0, budget), material)));
+    const plan = planProduction(orders, budget, { units: capacityUnits(capacity), lineUnits: lineUnits(capacity) });
+    return { ...r, capacity, models: r.models.map(m => ({ ...m, produced: plan.units.get(m.name)! })) };
   });
 }
 
@@ -161,13 +177,18 @@ function settle(r: Competitor, input: RivalTurnInput): Competitor {
   const { year, quarter, market, bomMultiplier } = input;
   const c = characterOf(r.id)!;
   let revenue = 0, production = 0, storage = 0;
+  const capacity = r.capacity!;
+  const built = r.models.reduce((s, m) => s + (m.produced ?? 0), 0);
+  const contractShare = built > 0 ? Math.max(0, 1 - lineUnits(capacity) / built) : 1;
+  let prepaid = 0;
   const models = r.models.map(m => {
     const sold = market.units[r.id]?.[m.name];
     const unitsSold = sold ? total(sold) : 0;
-    const cost = EconomyModel.productionCost(rivalMaterial(m.spec!, year, quarter, bomMultiplier));
+    const cost = unitCostAt(rivalMaterial(m.spec!, year, quarter, bomMultiplier), contractShare);
     const { produced = 0, productionPlan: _, ...rest } = m;
     const settled = settleStock({ stock: stockOf(m), stockCost: m.stockCost ?? 0, produced, cost, sold: unitsSold });
     revenue += unitsSold * m.price;
+    prepaid += produced * cost;
     production += produced * cost + unitsSold * EconomyModel.shippingCost(year);
     storage += settled.storage;
     return { ...rest, unitsSold, stock: settled.left, stockCost: settled.stockCost, soldOut: settled.left === 0 };
@@ -179,17 +200,23 @@ function settle(r: Competitor, input: RivalTurnInput): Competitor {
     year, unitHistory: input.unitHistory[r.id] ?? [units], supportBudget: base * 0.15,
     employees: 1, activeModels: models.length, periodCostBase: base,
   });
-  const interest = Math.max(0, -(r.cash ?? 0)) * 0.05;
+  const interest = Math.max(0, -(r.cash ?? 0)) * 0.05
+    + drawCredit(prepaid, r.cash ?? 0, creditRate(year, r.reputation)).interest;
+  const capacityCost = capacityCosts(capacity, year).total;
   const overhead = base + scale.warrantyCost + scale.bureaucracyCost + scale.portfolioComplexityCost + interest;
-  const cashFlow = revenue - production - storage - r.marketingBudget - overhead;
+  const cashFlow = revenue - production - storage - capacityCost - r.marketingBudget - overhead;
   const profit = cashFlow + stockChange;
   const cash = Math.round((r.cash ?? 0) + cashFlow);
   const books: RivalBooks = {
-    units, revenue: Math.round(revenue), production: Math.round(production), storage: Math.round(storage), marketing: r.marketingBudget,
+    units, revenue: Math.round(revenue), production: Math.round(production), storage: Math.round(storage), capacity: capacityCost, marketing: r.marketingBudget,
     overhead: Math.round(overhead), development: 0, clearance: 0, stockChange, profit: Math.round(profit),
   };
   const next = {
     ...r, models, cash, books,
+    revenueHistory: [...(r.revenueHistory ?? []), books.revenue].slice(-4),
+    // Die Reservierung vom letzten Quartal gilt jetzt.
+    capacity: advanceCapacity(capacity, r.capacityPlan ?? capacity.contract),
+    capacityPlan: undefined,
     lossQuarters: profit < 0 ? (r.lossQuarters ?? 0) + 1 : 0,
     moves: [] as RivalMove[],
   };
@@ -394,9 +421,25 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
   const units = expectedSales(models);
   models = models.map(m => ({ ...m, productionPlan: recommendQuantity(units[m.name] * PRODUCTION_RESERVE, stockOf(m)) }));
 
+  // --- Kapazität fürs übernächste Quartal: Reservierung und eigene Montage ---
+  const later = nextQuarter(at.year, at.quarter);
+  const laterUnits = previewSales({ ...later, firms: input.firms, demand: input.demand }, r.id)(models.map(m => ({ id: m.name, device: toDevice(m) })));
+  let capacity = r.capacity!;
+  const material = models.reduce((s, m) => s + units[m.name] * rivalMaterial(m.spec!, at.year, at.quarter, input.bomMultiplier), 0)
+    / Math.max(1, models.reduce((s, m) => s + units[m.name], 0));
+  const payback = linePayback(capacity, input.unitHistory[r.id] ?? [], material, at.year);
+  if (capacity.building.length === 0 && payback !== null && payback <= LINE_PAYBACK_QUARTERS && cash > lineCost(at.year) * LINE_CASH_MULTIPLE) {
+    capacity = { ...capacity, building: [LINE.buildQuarters] };
+    say({ kind: "new_line", reason: "cheaper_units" });
+  }
+  const funds = cash + creditLimit({ revenues: r.revenueHistory ?? [], stock: stockValue(models) })
+    + models.reduce((s, m) => s + units[m.name] * m.price, 0);
+  const capacityPlan = recommendBooking(
+    capacity, models.reduce((s, m) => s + laterUnits[m.name], 0), affordableUnits(funds, material));
+
   const pull = characterOf(r.id)!.reputation - reputation;
   return {
-    ...r, models, cash, books, generation, overheadFactor, moves,
+    ...r, models, cash, books, capacity, capacityPlan, generation, overheadFactor, moves,
     reputation: Math.max(0, Math.min(100, reputation + pull * 0.1)),
     marketingBudget: Math.round(marketing),
     segmentShares: Object.fromEntries(input.firms.map(f =>

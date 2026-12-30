@@ -6,8 +6,9 @@ import { companyValue, playerValue } from "@/lib/game/CompanyValue";
 import { forecastQuarter } from "@/lib/game/Forecast";
 import { customerFlow, MARKET_SEGMENTS, PLAYER_ID, resolveMarket, withoutStockLimits, type MarketFirm, type MarketInput } from "@/lib/game/Market";
 import {
-  affordableProduction, clearanceValue, clearStock, discontinue, parseQuantity, recommendQuantity, settleStock, stockValue, withProduction,
+  clearanceValue, clearStock, discontinue, parseQuantity, planProduction, recommendQuantity, settleStock, stockValue, withProduction,
 } from "@/lib/game/Production";
+import { newCapacity } from "@/lib/game/Capacity";
 import { analyzeSales, explainSales } from "@/lib/game/SalesAnalysis";
 import { newGame, SENSIBLE_BOTS } from "./bots";
 
@@ -27,7 +28,10 @@ async function selling() {
     SENSIBLE_BOTS[0].play(g, t);
     g = next(g, await GameMechanics.processQuarterTurn(g));
   }
+  // Geld und Plätze im Überfluss: Hier geht es nur um Produktion und Lager.
   g.company = { ...g.company, cash: 5_000_000 };
+  g.capacity = newCapacity(10_000);
+  g.operatingCredit = false;
   return g;
 }
 const next = (g: any, r: any) =>
@@ -73,11 +77,13 @@ describe("Markt mit begrenztem Vorrat", () => {
 
 describe("Lager und Geld", () => {
   it("kürzt alle Bestellungen gleich, wenn das Geld nicht reicht, und verträgt Schulden", () => {
-    const orders = [{ id: "a", wanted: 100, cost: 100 }, { id: "b", wanted: 50, cost: 200 }];
-    expect([...affordableProduction(orders, 20_000).values()]).toEqual([100, 50]);
-    expect([...affordableProduction(orders, 10_000).values()]).toEqual([50, 25]);
-    expect([...affordableProduction(orders, -5).values()]).toEqual([0, 0]);
-    expect([...affordableProduction([{ id: "a", wanted: 0, cost: 100 }], -5).values()]).toEqual([0]);
+    // Ohne eigene Linien kostet jedes Gerät den Aufschlag des Fertigers.
+    const plan = (budget: number, orders = [{ id: "a", wanted: 100, material: 100 }, { id: "b", wanted: 50, material: 200 }]) =>
+      [...planProduction(orders, budget, { units: 1e9, lineUnits: 0 }).units.values()];
+    expect(plan(21_600)).toEqual([100, 50]);
+    expect(plan(10_800)).toEqual([50, 25]);
+    expect(plan(-5)).toEqual([0, 0]);
+    expect(plan(-5, [{ id: "a", wanted: 0, material: 100 }])).toEqual([0]);
   });
 
   it("rechnet mit Durchschnittskosten und schreibt ab, wenn Bauteile billiger werden", () => {
@@ -138,7 +144,7 @@ describe("In der echten Runde", () => {
     const g = await selling();
     const q = (await GameMechanics.processQuarterTurn({ ...g, company: { ...g.company, cash: -1 } })).quarterResults;
     expect(q.modelResults[0].produced).toBe(0);
-    expect(q.production.limited).toBe(true);
+    expect(q.production.limitedBy).toBe("cash");
     expect(Number.isFinite(q.netCashFlow)).toBe(true);
   });
 

@@ -6,6 +6,8 @@ import { DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
 import { emptyPlaythrough } from "@/lib/game/Playthrough";
 import { baseBuyers, PRICE_HIKE_TOLERANCE, soloInterest, type MarketSegment } from "@/lib/game/Market";
 import { buildModel, draftSpec, draftUnitCost, priceGuide, withPrice } from "@/lib/game/ModelFactory";
+import { EconomyModel } from "@/components/EconomyModel";
+import { capacityOf, lineCost, linePayback, lineUnits, orderLine, withBooking } from "@/lib/game/Capacity";
 import { discontinue } from "@/lib/game/Production";
 import { recommendBudget, type Budget } from "@/lib/game/BudgetRules";
 import { LoanService } from "@/services/LoanService";
@@ -93,6 +95,22 @@ export function borrowForProduction(g: Game): void {
   g.loans = [...g.loans, LoanService.create({ principal, annualRate: offer.annualRate, quartersTotal: 12, year: g.year, quarter: g.quarter })];
   g.company = { ...g.company, cash: g.company.cash + principal };
 }
+
+/** Baut eigene Montagelinien, wenn sie sich bald bezahlt machen und die Kasse sie trägt. */
+export function buildLines(g: Game): void {
+  // Betriebskredit: einmal vereinbart, springt er ein, wenn das Geld für die Produktion fehlt.
+  g.operatingCredit = true;
+  const newest = g.models.filter((m: any) => m.status === "released").at(-1);
+  if (!newest || capacityOf(g).building.length > 0 || g.company.cash < lineCost(g.year) * 5) return;
+  const material = draftMaterial(newest, g);
+  const payback = linePayback(capacityOf(g), g.unitHistory ?? [], material, g.year);
+  if (payback !== null && payback <= 10) Object.assign(g, orderLine(g));
+}
+/** Ein neues Gerät verkauft sich etwa doppelt so gut wie das alte im besten Quartal des letzten Jahres. */
+export function bookForLaunch(g: Game): void {
+  Object.assign(g, withBooking(g, 2 * Math.max(0, ...(g.unitHistory ?? []).slice(-4)) - lineUnits(capacityOf(g))));
+}
+const draftMaterial = (m: any, g: Game) => EconomyModel.calculateBOMCostsWithDecay(m, g.year, g.quarter);
 
 export interface RunResult {
   game: Game;
@@ -187,6 +205,9 @@ const firm = ({ cap, every, parts = allround, price = r => r.recommended, jumps 
   if (g.models.at(-1)?.status === "released") retireOld(g, every);
   reprice(g, guide => price(guide, turn), jumps);
   borrowForProduction(g);
+  buildLines(g);
+  // Kommt nächstes Quartal ein neues Gerät, sind heute mehr Plätze zu reservieren.
+  if (age === every - 1) bookForLaunch(g);
   g.budget = recommended(g);
 };
 

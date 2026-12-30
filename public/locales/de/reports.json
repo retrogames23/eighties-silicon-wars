@@ -32,6 +32,8 @@
       "bureaucracy": "Verwaltung",
       "portfolioComplexity": "Modellvielfalt",
       "megaProjects": "Großprojekte",
+      "capacity": "Fertigungsplätze und Montage",
+      "creditInterest": "Zinsen Betriebskredit",
       "storage": "Lagerkosten"
     },
     "netProfit": "Nettogewinn"
@@ -118,7 +120,10 @@
     "parts": "Bauteilkosten {{value}}",
     "noDevice": "In diesem Quartal ist kein Gerät im Verkauf.",
     "production": "Produktion vorab: {{cost}}.",
-    "productionLimited": "Dein Geld reicht nicht für die geplante Produktion. Näheres unter „Entwicklung“."
+    "limitedBy": {
+      "cash": "Dein Geld reicht nicht für die geplante Produktion. Näheres unter „Entwicklung“.",
+      "capacity": "Die Fertigung hat zu wenig Plätze für die geplante Produktion. Näheres unter „Entwicklung“."
+    }
   },
   "analysis": {
     "title": "Warum so viele Verkäufe?",

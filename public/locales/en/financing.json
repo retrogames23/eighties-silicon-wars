@@ -8,6 +8,16 @@
     "loan": "Bank loan",
     "vc": "VC pitch"
   },
+  "operating": {
+    "title": "Operating credit",
+    "intro": "If money for production is short at the start of the quarter, the bank advances it. At the end of the quarter it is repaid from your income. The limit is half your quarterly revenue plus half your stock, minus open loans.",
+    "limit": "Limit:",
+    "rate": "Interest:",
+    "drawn": "Needed this quarter:",
+    "drawnValue": "{{amount}} (interest {{interest}})",
+    "start": "Arrange operating credit",
+    "stop": "End operating credit"
+  },
   "loan": {
     "title": "Bank terms Q{{quarter}}/{{year}}",
     "rateLabel": "Base rate (reputation {{reputation}}):",

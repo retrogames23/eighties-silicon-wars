@@ -32,6 +32,8 @@
       "bureaucracy": "Administration",
       "portfolioComplexity": "Model Variety",
       "megaProjects": "Major Projects",
+      "capacity": "Manufacturing slots and assembly",
+      "creditInterest": "Operating credit interest",
       "storage": "Storage"
     },
     "netProfit": "Net profit"
@@ -118,7 +120,10 @@
     "parts": "part costs {{value}}",
     "noDevice": "No device is on sale this quarter.",
     "production": "Production paid up front: {{cost}}.",
-    "productionLimited": "Your money does not cover the planned production. See “Development” for details."
+    "limitedBy": {
+      "cash": "Your money does not cover the planned production. See “Development” for details.",
+      "capacity": "Manufacturing has too few slots for the planned production. See “Development” for details."
+    }
   },
   "analysis": {
     "title": "Why this many sales?",

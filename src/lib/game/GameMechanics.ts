@@ -1,4 +1,5 @@
 // Game mechanics and AI competition logic
+import type { Capacity } from '@/lib/game/Capacity';
 import type { ComputerModel } from '@/types/ComputerModel';
 import { getNewsForQuarter } from '@/data/NewsEvents';
 import { HardwareManager } from '@/utils/HardwareManager';
@@ -41,6 +42,11 @@ export interface Competitor {
   status?: 'active' | 'bankrupt';
   /** Abrechnung des letzten Quartals. */
   books?: RivalBooks;
+  /** Umsätze der letzten vier Quartale (für den Betriebskredit). */
+  revenueHistory?: number[];
+  /** Kapazität im laufenden Quartal und Reservierung fürs nächste (siehe Capacity.ts). */
+  capacity?: Capacity;
+  capacityPlan?: number;
   /** Gewinne der letzten vier Quartale (für den Firmenwert). */
   profitHistory?: number[];
   /** Entscheidungen fürs laufende Quartal, mit Grund. */
@@ -664,13 +670,27 @@ export class GameMechanics {
       const recommended = Production.recommendQuantity(ownUnits(expected, m.id), Production.stockOf(m));
       return {
         id: m.id, recommended, wanted: m.productionPlan ?? recommended,
-        cost: EconomyModel.productionCost(EconomyModel.calculateBOMCostsWithDecay(m, gameState.year, gameState.quarter, bomMultiplier)),
+        material: EconomyModel.calculateBOMCostsWithDecay(m, gameState.year, gameState.quarter, bomMultiplier),
       };
     });
-    const production = Production.affordableProduction(orders, company.cash);
+    const CapacityRules = await import('@/lib/game/Capacity');
+    const Credit = await import('@/lib/game/OperatingCredit');
+    const capacity = CapacityRules.capacityOf(gameState);
+    const creditTerms = {
+      limit: Credit.creditLimit({
+        revenues: gameState.revenueHistory ?? [], stock: Production.stockValue(models),
+        debt: LoanService.outstandingDebt(gameState.loans),
+      }),
+      rate: Credit.creditRate(gameState.year, company.reputation),
+    };
+    const production = Production.planProduction(
+      orders, company.cash + (gameState.operatingCredit ? creditTerms.limit : 0),
+      { units: CapacityRules.capacityUnits(capacity), lineUnits: CapacityRules.lineUnits(capacity) },
+    );
+    const unitCost = (material: number) => Production.unitCostAt(material, production.contractShare);
 
     const firms = demandInput.firms.map(f => f.id !== Market.PLAYER_ID ? f : {
-      ...f, devices: relevantModels.map(m => ({ id: m.id, device: m, stock: Production.stockOf(m) + production.get(m.id)! })),
+      ...f, devices: relevantModels.map(m => ({ id: m.id, device: m, stock: Production.stockOf(m) + production.units.get(m.id)! })),
     });
     const marketInput: MarketInput = { ...demandInput, firms };
     const market = Market.resolveMarket(marketInput);
@@ -679,15 +699,17 @@ export class GameMechanics {
     let storageCosts = 0;
     let productionCosts = 0;
     for (const model of relevantModels) {
-      const { recommended, wanted, cost } = orders.find(o => o.id === model.id)!;
-      const produced = production.get(model.id)!;
+      const { recommended, wanted, material } = orders.find(o => o.id === model.id)!;
+      const cost = unitCost(material);
+      const produced = production.units.get(model.id)!;
       const segmentSales = market.units[Market.PLAYER_ID][model.id];
       const unitsSold = ownUnits(market, model.id);
       const settled = Production.settleStock({
         stock: Production.stockOf(model), stockCost: model.stockCost ?? 0, produced, cost, sold: unitsSold,
       });
       const breakdown = EconomyModel.calculateProfitBreakdown(
-        model, unitsSold, settled.averageCost / EconomyModel.productionCost(1), effectiveBudget.marketing, gameState.year,
+        model, unitsSold, settled.averageCost / unitCost(1), effectiveBudget.marketing, gameState.year,
+        unitCost(1) - 1,
       );
 
       totalRevenue += breakdown.revenue;
@@ -715,6 +737,28 @@ export class GameMechanics {
         missed: Math.max(0, ownUnits(demanded, model.id) - unitsSold),
       });
     }
+
+    // 5g. Kapazität: Was dieses Quartal kostet, und wie viele Plätze fürs nächste passen.
+    //     Gerechnet mit dem Markt von heute, der Saison von morgen und Geräten, die dann fertig sind.
+    const capacityCost = CapacityRules.capacityCosts(capacity, gameState.year);
+    const creditUse = Credit.drawCredit(productionCosts, company.cash, creditTerms.rate);
+    const nextAt = gameState.quarter === 4 ? { year: gameState.year + 1, quarter: 1 } : { year: gameState.year, quarter: gameState.quarter + 1 };
+    const nextModels = ModelStatusGuard.getMarketRelevantModels(
+      this.updateModelDevelopment(modelsWithObsolescence, effectiveBudget.development, nextAt.year, nextAt.quarter));
+    const nextUnits = Market.previewSales({
+      ...nextAt, demand: demandInput.demand,
+      firms: [playerFirm, ...toMarketFirms(advertised, diff, gameState.year, gameState.quarter)],
+    }, Market.PLAYER_ID)(nextModels.map(m => ({ id: m.id, device: m })));
+    // Erwartete Einnahmen mit mittlerem Zufall: Die Empfehlung verrät den echten nicht.
+    const expectedRevenue = relevantModels.reduce((s, m) => s + m.price * Math.min(
+      ownUnits(expected, m.id), Production.stockOf(m) + production.units.get(m.id)!), 0);
+    const nextDemand = Object.values(nextUnits).reduce((s, n) => s + n, 0);
+    const nextMaterial = nextModels.reduce((s, m) => s + nextUnits[m.id]
+      * EconomyModel.calculateBOMCostsWithDecay(m, nextAt.year, nextAt.quarter, bomMultiplier), 0) / Math.max(1, nextDemand);
+    const recommendedBooking = CapacityRules.recommendBooking(capacity, nextDemand, CapacityRules.affordableUnits(
+      company.cash + (gameState.operatingCredit ? creditTerms.limit : 0) + expectedRevenue, nextMaterial));
+    const booking = gameState.capacityPlan === undefined ? recommendedBooking : CapacityRules.clampBooking(capacity, gameState.capacityPlan);
+    const ordered = orders.reduce((s, o) => s + o.wanted, 0);
 
     // Verkäufe der Rivalen aus demselben Markt.
     const soldBy = (firmId: string, deviceId: string) =>
@@ -790,6 +834,8 @@ export class GameMechanics {
       bureaucracy: Math.round(scale.bureaucracyCost + totalRevenue * EconomyModel.ADMIN_SHARE),
       portfolioComplexity: scale.portfolioComplexityCost,
       megaProjects: megaFx.buildCost + megaFx.upkeep,
+      capacity: capacityCost.total,
+      creditInterest: creditUse.interest,
       overdraftInterest: Math.round(Math.max(0, -company.cash) * OVERDRAFT_RATE_PER_QUARTER),
     };
     const totalPeriodExpenses = Object.values(quarterlyExpenses).reduce((sum, exp) => sum + exp, 0) - quarterlyExpenses.productCosts - megaFx.licenseIncome;
@@ -938,6 +984,8 @@ export class GameMechanics {
       profitHistory,
       stockBookValue,
       clearanceIncome: 0,
+      capacity: CapacityRules.advanceCapacity(capacity, booking),
+      capacityPlan: undefined,
       marketReports: [...(gameState.marketReports ?? []), marketReport].slice(-4),
       marketSnapshot,
       lastSupportCoverage: scale.supportCoverage,
@@ -978,7 +1026,19 @@ export class GameMechanics {
       developmentSpent,
       clearanceIncome,
       stock: { value: stockBookValue, change: stockChange },
-      production: { cost: productionCosts, limited: orders.some(o => production.get(o.id)! < o.wanted) },
+      production: {
+        cost: productionCosts, limitedBy: production.limitedBy,
+        credit: { ...creditTerms, ...creditUse },
+      },
+      capacity: {
+        now: capacity, units: CapacityRules.capacityUnits(capacity), ordered,
+        used: [...production.units.values()].reduce((s, n) => s + n, 0), cost: capacityCost,
+        /** Fürs nächste Quartal. */
+        booking, recommended: recommendedBooking, limit: CapacityRules.bookingLimit(capacity),
+        payback: CapacityRules.linePayback(
+          capacity, unitHistory, ordered > 0 ? orders.reduce((s, o) => s + o.wanted * o.material, 0) / ordered : 0, gameState.year,
+        ),
+      },
       /** Vorquartal zum Vergleich; fehlt im ersten Quartal. */
       previous: company.lastQuarterExpenses && {
         revenue: company.quarterlyRevenue ?? 0,

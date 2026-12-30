@@ -88,7 +88,7 @@
     "title": "💰 Budget-Management",
     "marketing": {
       "title": "Marketing",
-      "description": "Bringt mehr Verkäufe und Markenbekanntheit, aber mit abnehmender Wirkung: Vierfaches Budget verdoppelt höchstens den Effekt."
+      "description": "Macht deine Marke bekannt. Nur wer dich kennt, kauft bei dir. Jeder weitere Dollar wirkt weniger, und ohne Werbung gerätst du langsam in Vergessenheit."
     },
     "development": {
       "title": "Entwicklung",
@@ -129,7 +129,7 @@
   },
   "competitors": {
     "title": "🏆 Deine Konkurrenz",
-    "intro": "Vier Konkurrenten kämpfen um denselben Markt. Sie bringen in festem Takt neue Geräte heraus. Auf Normal und Schwer starten sie einen Preiskrieg, wenn dein Marktanteil 35 % erreicht.",
+    "intro": "Vier Konkurrenten kämpfen um dieselben Käufer. Jeder Käufer vergleicht Technik, Preis, Marke und Alter aller Geräte — oder kauft gar nichts. Ein besseres Rivalengerät kostet dich deshalb Kunden, und umgekehrt. Auf Normal und Schwer senkt der Marktführer einer Zielgruppe seine Preise, wenn dein Marktanteil 35 % erreicht.",
     "apple": { "name": "Apple", "focus": "Premium, Business" },
     "commodore": { "name": "Commodore", "focus": "Masse, Gamer" },
     "ibm": { "name": "IBM", "focus": "Teuer, Professional" },

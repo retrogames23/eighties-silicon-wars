@@ -10,15 +10,12 @@ import { Badge } from '@/components/ui/badge';
 import { Users, Cpu } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { AiCompetitor } from '@/services/CompetitorsService';
-import { getRivalFirms } from '@/lib/game/CompetitorAI';
-import { getDifficultyFromGameState, type DifficultyId } from '@/lib/game/Difficulty';
+import type { Competitor } from '@/lib/game/GameMechanics';
 
 interface AiCompetitorsPanelProps {
   competitors: AiCompetitor[];
-  /** Aktuelles Jahr/Quartal — für das echte Produktportfolio der Konkurrenz. */
-  year?: number;
-  quarter?: number;
-  difficulty?: DifficultyId;
+  /** Rivalen mit Produkten und Marktanteil aus der laufenden Partie. */
+  rivals: Competitor[];
 }
 
 const ACTION_TONE: Record<string, string> = {
@@ -31,12 +28,8 @@ const ACTION_TONE: Record<string, string> = {
   quiet_quarter: 'bg-muted text-muted-foreground border-border',
 };
 
-export const AiCompetitorsPanel = ({ competitors, year, quarter, difficulty }: AiCompetitorsPanelProps) => {
+export const AiCompetitorsPanel = ({ competitors, rivals }: AiCompetitorsPanelProps) => {
   const { t } = useTranslation();
-
-  const rivals = year && quarter
-    ? getRivalFirms(getDifficultyFromGameState({ difficulty }), year, quarter)
-    : [];
 
   if ((!competitors || competitors.length === 0) && rivals.length === 0) return null;
 
@@ -103,9 +96,11 @@ export const AiCompetitorsPanel = ({ competitors, year, quarter, difficulty }: A
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="font-semibold text-sm truncate">{f.name}</div>
-                    <div className="text-xs text-muted-foreground truncate">
-                      {t(`ui:competitors.segments.${f.segment}`, { defaultValue: f.segment })}
-                    </div>
+                    {f.segment && (
+                      <div className="text-xs text-muted-foreground truncate">
+                        {t(`ui:competitors.segments.${f.segment}`, { defaultValue: f.segment })}
+                      </div>
+                    )}
                   </div>
                   <div className="text-right text-xs whitespace-nowrap">
                     <div>{t('ui:competitors.market')}: <span className="font-mono">{f.marketShare.toFixed(1)}%</span></div>

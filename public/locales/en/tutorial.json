@@ -88,7 +88,7 @@
     "title": "💰 Budget Management",
     "marketing": {
       "title": "Marketing",
-      "description": "Brings more sales and brand awareness, but with diminishing returns: four times the budget at most doubles the effect."
+      "description": "Makes your brand known. Only people who know you buy from you. Every extra dollar does less, and without advertising you are slowly forgotten."
     },
     "development": {
       "title": "Development",
@@ -129,7 +129,7 @@
   },
   "competitors": {
     "title": "🏆 Your Competition",
-    "intro": "Four rivals compete for the same market. They launch new machines at a fixed pace. On Normal and Hard they start a price war once your market share reaches 35%.",
+    "intro": "Four rivals compete for the same buyers. Every buyer compares the technology, price, brand and age of all machines — or buys nothing. A better rival machine therefore costs you customers, and vice versa. On Normal and Hard the leader of a target group cuts its prices once your market share reaches 35%.",
     "apple": { "name": "Apple", "focus": "Premium, Business" },
     "commodore": { "name": "Commodore", "focus": "Mass market, Gamer" },
     "ibm": { "name": "IBM", "focus": "Expensive, Professional" },

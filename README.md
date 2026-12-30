@@ -32,7 +32,7 @@ The goal: stay solvent, grow market share, and survive long enough to become an 
 ## Key Systems
 
 ### Economy & Sales
-A single source of truth in `EconomyModel` scores each active product per quarter against era expectations, competitor average, and market events. Sales use a seeded RNG (`rngSeed`) — no `Math.random` in the sales pipeline — so results are reproducible and testable via the headless sim in `scripts/sim/headlessEconomySim.ts`.
+All firms sell in one shared market (`src/lib/game/Market.ts`): in each segment, buyers choose between every device they know and buying nothing, based on technology, price, brand and age. Sales use a seeded RNG (`rngSeed`) — no `Math.random` in the sales pipeline — so results are reproducible; automatic players run the real quarter calculation via `bun scripts/sim/playBots.ts`.
 
 ### Budgets & Staff
 Effective budget throughput scales with the total skill points per role (`BudgetRules.ts`). Spending in an area with no staff is gated; spending above team capacity is capped. The advisor surfaces concrete hire recommendations (e.g. "+1 Engineer unlocks ~€120k effective R&D").
@@ -68,7 +68,7 @@ src/
 
 supabase/functions/    Edge functions (advisor-chat, vc-pitch, competitor-turn, …)
 public/locales/        i18n resources (de, en, glossaries)
-scripts/               i18n tooling, baselines, headless economy sim
+scripts/               i18n tooling, baselines, automatic players
 docs/                  i18n reports, style guide, commit summaries
 ```
 

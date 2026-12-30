@@ -23,8 +23,8 @@ export interface DifficultyProfile {
   startingCash: number;
   /** Multiplikator für Gehälter, Portfolio-Wartung, Overhead. */
   fixedCostMultiplier: number;
-  /** Sättigungspunkt der Marketing-Wirkung (nominal $, vor Inflation). */
-  marketingSaturationPoint: number;
+  /** Budget, bei dem Werbung halb so stark wirkt wie höchstens möglich ($ von 1983). */
+  adHalfEffectBudget: number;
 
   // ----- Risiko / Game Over -----
   /**
@@ -57,21 +57,12 @@ export interface DifficultyProfile {
   bankruptcyNetWorthThreshold: number;
 
   // ----- Welt / KI -----
-  /** Maximaler KI-Druck pro Segment (0..1). 0 = keine KI-Konkurrenz. */
-  aiPressureCeiling: number;
-  /** KI-Druck zu Spielbeginn (0..1). Der Druck rampt bis zum Ceiling hoch. */
-  aiPressureFloor: number;
+  /** Wehren sich Rivalen mit Preiskriegen und Neuheiten? */
+  rivalsFightBack: boolean;
   /** Takt, in dem jede Konkurrenzfirma ein neues Modell veröffentlicht (Quartale). */
   aiReleaseCadenceQuarters: number;
-  /** Aggressivität der KI-Preise/Specs (1 = neutral). */
+  /** Stärke der Rivalen: Budget für Bauteile und Preisnachlass (1 = neutral). */
   aiAggression: number;
-  /**
-   * Stückzahl-Niveau der vier Rivalen (1 = Werksangabe in CompetitorAI).
-   * Achtung: Der Wettbewerbsdruck (aiPressure*) senkt bereits den Absatz des
-   * Spielers; dieser Wert bestimmt zusätzlich, wie viel zum Sieg nötig ist.
-   * Kalibriert mit tests/balance/strategies.test.ts.
-   */
-  rivalVolume: number;
   /** Faktor für Stärke von Welt-Krisen (Rezession, RAM-Knappheit, …). */
   crisisMagnitudeMultiplier: number;
   /** Erwartete Pflicht-Schocks im 1983–1992-Bogen (informativ + Headless). */
@@ -131,7 +122,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     tagline: "Entspannt aufbauen, jeder Fehler ist verzeihbar.",
     startingCash: 1_500_000,
     fixedCostMultiplier: 1.0,
-    marketingSaturationPoint: 500_000,
+    adHalfEffectBudget: 80_000,
     bankruptcyCashThreshold: -2_000_000,
     bankruptcyMode: "game_over",
     emergencyLoanAmount: 0,
@@ -139,11 +130,9 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     emergencyLoanInterest: 0,
     emergencyLoanQuarters: 0,
     bankruptcyNetWorthThreshold: -3_500_000,
-    aiPressureCeiling: 0,
-    aiPressureFloor: 0,
-    aiReleaseCadenceQuarters: 10,
+    rivalsFightBack: false,
+    aiReleaseCadenceQuarters: 8,
     aiAggression: 0.75,
-    rivalVolume: 1.2,
     crisisMagnitudeMultiplier: 1.0,
     scheduledCrises: CRISES_EASY.length,
     crisisCalendar: CRISES_EASY,
@@ -155,7 +144,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     tagline: "Klassische Marktwirtschaft mit echter Konkurrenz und einem Rettungsnetz.",
     startingCash: 1_000_000,
     fixedCostMultiplier: 1.10,
-    marketingSaturationPoint: 400_000,
+    adHalfEffectBudget: 90_000,
     bankruptcyCashThreshold: -1_000_000,
     bankruptcyMode: "emergency_loan_then_game_over",
     emergencyLoanAmount: 500_000,
@@ -163,11 +152,9 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     emergencyLoanInterest: 0.12,
     emergencyLoanQuarters: 8,
     bankruptcyNetWorthThreshold: -2_500_000,
-    aiPressureCeiling: 0.40,
-    aiPressureFloor: 0.05,
-    aiReleaseCadenceQuarters: 7,
+    rivalsFightBack: true,
+    aiReleaseCadenceQuarters: 5,
     aiAggression: 1.0,
-    rivalVolume: 0.8,
     crisisMagnitudeMultiplier: 1.4,
     scheduledCrises: CRISES_NORMAL.length,
     crisisCalendar: CRISES_NORMAL,
@@ -179,7 +166,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     tagline: "Hardcore: wenig Kapital, harte KI, häufige Krisen, kein Rettungsnetz.",
     startingCash: 900_000,
     fixedCostMultiplier: 1.25,
-    marketingSaturationPoint: 300_000,
+    adHalfEffectBudget: 110_000,
     bankruptcyCashThreshold: -900_000,
     // Auch Hardcore braucht eine (teure) zweite Chance, sonst sind
     // investitionsintensive Strategien mathematisch unspielbar.
@@ -189,11 +176,9 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     emergencyLoanInterest: 0.20,
     emergencyLoanQuarters: 6,
     bankruptcyNetWorthThreshold: -1_500_000,
-    aiPressureCeiling: 0.70,
-    aiPressureFloor: 0.12,
-    aiReleaseCadenceQuarters: 5,
-    aiAggression: 1.3,
-    rivalVolume: 0.8,
+    rivalsFightBack: true,
+    aiReleaseCadenceQuarters: 4,
+    aiAggression: 1.2,
     crisisMagnitudeMultiplier: 1.8,
     scheduledCrises: CRISES_HARD.length,
     crisisCalendar: CRISES_HARD,
@@ -232,20 +217,6 @@ export function getActiveCrises(
   const demandMultiplier = Math.max(0.5, 1 + Math.max(-0.5, demandDelta));
   return { active, demandMultiplier, bomMultiplier };
 }
-
-/**
- * KI-Druck rampt über den Spielbogen 1983→1992 linear von Floor auf Ceiling.
- * Workstation bleibt etwas ruhiger (Nischenmarkt).
- */
-export function aiPressureAt(
-  profile: DifficultyProfile,
-  year: number,
-): Record<"gamer" | "business" | "workstation", number> {
-  const t = Math.max(0, Math.min(1, (year - 1983) / 9));
-  const level = profile.aiPressureFloor + (profile.aiPressureCeiling - profile.aiPressureFloor) * t;
-  return { gamer: level, business: level, workstation: level * 0.7 };
-}
-
 
 export const DEFAULT_DIFFICULTY: DifficultyId = "normal";
 

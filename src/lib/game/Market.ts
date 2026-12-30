@@ -1,0 +1,243 @@
+// ============================================================================
+// Market — ein gemeinsamer Markt für alle Firmen.
+//
+// Jede Käuferin und jeder Käufer wählt zwischen allen Geräten, die sie kennen,
+// und "nichts kaufen". Spieler und Rivalen stehen mit denselben Regeln im
+// selben Topf: Was der eine gewinnt, verliert der andere oder der Nichtkauf.
+//
+//   1. Nutzen eines Geräts = Technik − Preis + Alter + Ruf (utility)
+//   2. Geräte derselben Firma teilen sich deren Käufer (kein Vorteil durch Kopien)
+//   3. Bekanntheit entscheidet, wie viele die Firma überhaupt in Betracht ziehen
+//
+// Reine Funktionen: gleiche Eingaben, gleiches Ergebnis.
+// ============================================================================
+
+import { EconomyModel } from "@/components/EconomyModel";
+import { getParadigmSegmentSizeMultiplier } from "@/lib/game/ParadigmEvents";
+import { hashSeed, mulberry32 } from "@/lib/game/rng";
+
+export type MarketSegment = "gamer" | "business" | "workstation";
+export const MARKET_SEGMENTS: MarketSegment[] = ["gamer", "business", "workstation"];
+
+export const PLAYER_ID = "player";
+
+/** Bauteile und Erscheinungsdatum — mehr weiß der Markt nicht über ein Gerät. */
+export interface MarketDevice {
+  cpu: string;
+  gpu?: string;
+  ram: string;
+  sound?: string;
+  accessories?: string[];
+  price: number;
+  releaseYear: number;
+  releaseQuarter: number;
+}
+
+export interface MarketFirm {
+  id: string;
+  /** Anteil der Käufer, die die Firma kennen (0..1). */
+  awareness: number;
+  /** Ruf je Zielgruppe (0..100, 50 = neutral). */
+  reputation: Record<MarketSegment, number>;
+  /** Zugkraft-Faktor aus Großprojekten oder Neuheiten (1 = neutral). */
+  pull?: number;
+  devices: { id: string; device: MarketDevice }[];
+}
+
+/**
+ * Drei Käufertypen je Zielgruppe. Sparsame achten auf den Preis, Anspruchsvolle
+ * auf Technik — dadurch haben billige UND teure Geräte ihren Platz, ohne feste
+ * Obergrenzen je Preisklasse.
+ */
+const BUYER_TYPES = [
+  { share: 0.5, budget: 0.5, quality: 3 },
+  { share: 0.35, budget: 1.0, quality: 5 },
+  { share: 0.15, budget: 2.2, quality: 8 },
+] as const;
+
+/** Technik-Wert (0..100), ab dem ein Gerät mehr überzeugt als stört. */
+const NEUTRAL_APPEAL = 60;
+const PRICE_WEIGHT = 2.8;
+/** Wie viel ein ordentliches Gerät bieten muss, damit jemand überhaupt kauft. */
+const RELUCTANCE = 0.6;
+const REPUTATION_WEIGHT = 1.2;
+/** Verwandtschaft der Geräte einer Firma: 1 = unabhängig, 0 = völlig austauschbar. */
+const SIBLING_INDEPENDENCE = 0.25;
+/** Profis misstrauen Geräten unter diesem Anteil des üblichen Höchstpreises. */
+const PRO_TRUST_PRICE = 0.2;
+/** Zufällige Schwankung je Firma, Zielgruppe und Quartal. */
+const NOISE = 0.1;
+
+/** Käufer, die in diesem Quartal ein Gerät suchen (ohne Konjunktur). */
+export function baseBuyers(segment: MarketSegment, year: number, quarter: number): number {
+  const y = year - 1983;
+  const size = segment === "gamer" ? 90_000 + y * 9_000
+    : segment === "business" ? 30_000 + y * 3_000
+    : year >= 1987 ? 4_000 + (year - 1987) * 1_500 : 0;
+  return size * getParadigmSegmentSizeMultiplier(segment, year, quarter)
+    * EconomyModel.getSeasonalityFactor(quarter);
+}
+
+/** Nutzen ohne Preis und Käufertyp: Alter und Vertrauen. */
+function commonUtility(d: MarketDevice, segment: MarketSegment, reputation: number, year: number, quarter: number): number {
+  const age = EconomyModel.calculateObsolescenceFactor(d.releaseYear, d.releaseQuarter, year, quarter);
+  let u = Math.log(age) + ((reputation - 50) / 100) * REPUTATION_WEIGHT;
+  if (segment !== "gamer") {
+    const trustPrice = EconomyModel.getSegmentMaxPrice(segment, year, quarter) * PRO_TRUST_PRICE;
+    if (d.price < trustPrice) u -= 1 - d.price / trustPrice;
+  }
+  return u;
+}
+
+/** Nutzen je Käufertyp. 0 entspricht "nichts kaufen". */
+function utilities(d: MarketDevice, segment: MarketSegment, reputation: number, year: number, quarter: number): number[] {
+  const appeal = EconomyModel.calculateSegmentAppeal(d, segment, year, quarter);
+  const maxPrice = EconomyModel.getSegmentMaxPrice(segment, year, quarter);
+  const common = commonUtility(d, segment, reputation, year, quarter);
+  return BUYER_TYPES.map(t =>
+    common + t.quality * ((appeal - NEUTRAL_APPEAL) / 50) - PRICE_WEIGHT * (d.price / (maxPrice * t.budget)) - RELUCTANCE);
+}
+
+/**
+ * Anteil (0..1) der Zielgruppe, der das Gerät kaufen würde, wenn es das einzige
+ * am Markt wäre und alle es kennen. Für die Vorschau in der Werkbank.
+ */
+export function soloInterest(d: MarketDevice, segment: MarketSegment, year: number, quarter: number, reputation = 50): number {
+  return utilities(d, segment, reputation, year, quarter)
+    .reduce((sum, u, i) => sum + BUYER_TYPES[i].share / (1 + Math.exp(-u)), 0);
+}
+
+export interface MarketInput {
+  year: number;
+  quarter: number;
+  firms: MarketFirm[];
+  /** Konjunktur und Ereignisse je Zielgruppe (1 = normal). */
+  demand: Record<MarketSegment, number>;
+  seed: number;
+}
+
+export interface MarketResult {
+  /** Verkaufte Geräte je Firma, Gerät und Zielgruppe. */
+  units: Record<string, Record<string, Record<MarketSegment, number>>>;
+  /** Kaufinteressierte je Zielgruppe. */
+  buyers: Record<MarketSegment, number>;
+  /** Davon ohne Kauf. */
+  undecided: Record<MarketSegment, number>;
+}
+
+/**
+ * Kaufanteil je Firma. Käufer vergleichen nur Firmen, die sie kennen; gerechnet
+ * wird über alle Kombinationen bekannter Firmen. Eine Firma verkauft deshalb nie
+ * an mehr Leute, als sie kennen.
+ */
+function choiceShares(pull: number[], awareness: number[]): number[] {
+  const shares = pull.map(() => 0);
+  for (let known = 1; known < 1 << pull.length; known++) {
+    let probability = 1;
+    let total = 1; // "nichts kaufen"
+    for (let i = 0; i < pull.length; i++) {
+      const knows = (known >> i) & 1;
+      probability *= knows ? awareness[i] : 1 - awareness[i];
+      if (knows) total += pull[i];
+    }
+    if (probability === 0) continue;
+    for (let i = 0; i < pull.length; i++) if ((known >> i) & 1) shares[i] += probability * pull[i] / total;
+  }
+  return shares;
+}
+
+export function resolveMarket({ year, quarter, firms, demand, seed }: MarketInput): MarketResult {
+  const zero = (): Record<MarketSegment, number> => ({ gamer: 0, business: 0, workstation: 0 });
+  const units: MarketResult["units"] = {};
+  for (const f of firms) units[f.id] = Object.fromEntries(f.devices.map(d => [d.id, zero()]));
+  const buyers = zero();
+  const undecided = zero();
+
+  for (const segment of MARKET_SEGMENTS) {
+    buyers[segment] = Math.round(baseBuyers(segment, year, quarter) * Math.max(0, demand[segment]));
+    undecided[segment] = buyers[segment];
+    if (buyers[segment] === 0) continue;
+
+    const offers = firms.filter(f => f.devices.length > 0).map(f => ({
+      firm: f,
+      // Eigener Zufall je Firma: Ein neuer Rivale verschiebt nicht die Würfe der anderen.
+      luck: 1 - NOISE + 2 * NOISE * mulberry32(hashSeed(`${seed}|${f.id}|${segment}`))(),
+      utility: f.devices.map(d => utilities(d.device, segment, f.reputation[segment], year, quarter)),
+    }));
+    const sold = offers.map(o => o.firm.devices.map(() => 0));
+
+    BUYER_TYPES.forEach((type, t) => {
+      const nested = offers.map(o => {
+        const parts = o.utility.map(u => Math.exp(u[t] / SIBLING_INDEPENDENCE));
+        const sum = parts.reduce((s, p) => s + p, 0);
+        return { parts, sum, pull: sum > 0 ? Math.pow(sum, SIBLING_INDEPENDENCE) * (o.firm.pull ?? 1) * o.luck : 0 };
+      });
+      const share = choiceShares(nested.map(n => n.pull), offers.map(o => Math.max(0, Math.min(1, o.firm.awareness))));
+      nested.forEach((n, i) => {
+        if (n.sum <= 0) return;
+        const firmUnits = buyers[segment] * type.share * share[i];
+        n.parts.forEach((p, k) => { sold[i][k] += firmUnits * (p / n.sum); });
+      });
+    });
+
+    offers.forEach((o, i) => o.firm.devices.forEach((d, k) => {
+      const n = Math.floor(sold[i][k]);
+      units[o.firm.id][d.id][segment] = n;
+      undecided[segment] -= n;
+    }));
+  }
+  return { units, buyers, undecided };
+}
+
+// ---------------------------------------------------------------------------
+// Bekanntheit
+// ---------------------------------------------------------------------------
+
+/** So viele Käufer stolpern auch über eine völlig unbekannte Firma. */
+const UNKNOWN_REACH = 0.05;
+const AD_REACH = 0.3;
+const FORGETTING = 0.06;
+
+/** Bekanntheit in Punkten (0..100) → Anteil der Käufer, die die Firma kennen. */
+export function awarenessToReach(points: number): number {
+  return UNKNOWN_REACH + (1 - UNKNOWN_REACH) * Math.max(0, Math.min(100, points)) / 100;
+}
+
+/**
+ * Bekanntheit nach Werbung und Mundpropaganda. Werbung erreicht nur Leute, die
+ * die Firma noch nicht kennen; jedes Quartal vergessen einige sie wieder.
+ */
+export function nextAwareness(input: {
+  points: number;
+  /** Wirksames Marketing-Budget in $. */
+  marketing: number;
+  /** Budget, bei dem die Werbung halb so stark wirkt wie höchstens möglich. */
+  halfEffectBudget: number;
+  /** Anteil der Käufer, die im Vorquartal ein eigenes Gerät gekauft haben (0..1). */
+  buyersShare: number;
+}): number {
+  const known = Math.max(0, Math.min(1, input.points / 100));
+  const ads = AD_REACH * input.marketing / (input.marketing + input.halfEffectBudget);
+  const wordOfMouth = Math.min(0.06, input.buyersShare * 0.5);
+  const next = known + (1 - known) * (ads + wordOfMouth) - known * FORGETTING;
+  return Math.max(0, Math.min(100, next * 100));
+}
+
+// ---------------------------------------------------------------------------
+// Preisempfehlung
+// ---------------------------------------------------------------------------
+
+/**
+ * Niedrigster Preis, der ohne Konkurrenz mindestens 90 % des bestmöglichen Gewinns
+ * bringt: fast derselbe Ertrag, aber mehr Kunden. Eine Orientierung nach denselben
+ * Regeln wie der Verkauf, kein Versprechen.
+ */
+export function recommendPrice(d: Omit<MarketDevice, "price">, costPerSale: number, year: number, quarter: number): number {
+  const options = Array.from({ length: 59 }, (_, i) => costPerSale * (1.1 + i * 0.05)).map(price => ({
+    price,
+    profit: (price - costPerSale) * MARKET_SEGMENTS.reduce(
+      (s, seg) => s + baseBuyers(seg, year, quarter) * soloInterest({ ...d, price }, seg, year, quarter), 0),
+  }));
+  const best = Math.max(...options.map(o => o.profit));
+  return Math.round(options.find(o => o.profit >= best * 0.9)!.price / 10) * 10;
+}

@@ -321,7 +321,7 @@
         "price": "Price",
         "margin": "Margin {{pct}}%",
         "recommended": "Recommended: {{price}}",
-        "audience": "Audience match",
+        "audience": "Would buy (no competition)",
         "gamer": "Gamer",
         "business": "Business"
       },

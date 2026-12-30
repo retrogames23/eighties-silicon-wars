@@ -7,6 +7,7 @@ import type { MegaProjects, PriceWar } from "@/lib/game/LateGame";
 import { generateSeedSalt, type LoadGuardState } from "@/lib/game/AntiExploit";
 import { DEFAULT_DIFFICULTY, DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
 import { getCompetitorsAt } from "@/lib/game/CompetitorAI";
+import type { RivalUnitHistory } from "@/lib/game/MarketShare";
 import { emptyPlaythrough, type PlaythroughData } from "@/lib/game/Playthrough";
 import { CompetitorsService } from "@/services/CompetitorsService";
 
@@ -52,6 +53,8 @@ export interface GameState extends PlaythroughData {
   megaProjects?: MegaProjects;
   priceWars?: PriceWar[];
   unitHistory?: number[];
+  /** Verkäufe je Rivale, ältestes Quartal zuerst. */
+  rivalUnitHistory?: RivalUnitHistory;
   lastSupportCoverage?: number;
 }
 

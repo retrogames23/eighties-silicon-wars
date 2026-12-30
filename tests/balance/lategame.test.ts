@@ -19,11 +19,11 @@ describe("LateGame rules", () => {
   });
   it("price war only starts at 35% market share", () => {
     const seg = { gamer: 100, business: 0, workstation: 0 };
-    expect(maybeStartPriceWar(1986, 1, 1, 34, seg, [])).toBeNull();
-    expect(maybeStartPriceWar(1986, 1, 1, 35, seg, [])?.firmId).toBe("commodore");
+    expect(maybeStartPriceWar(1986, 1, true, 34, seg, [])).toBeNull();
+    expect(maybeStartPriceWar(1986, 1, true, 35, seg, [])?.firmId).toBe("commodore");
   });
   it("advisor warns 1-2 quarters before the Macintosh disruption", () => {
-    expect(upcomingThreats(1983, 3, 1, []).some(t => t.id === "macintosh")).toBe(true);
+    expect(upcomingThreats(1983, 3, true, []).some(t => t.id === "macintosh")).toBe(true);
     expect(upcomingThreats(1983, 3, 0, [])).toHaveLength(0);
   });
   it("chip factory unlocks 1987 and cuts component costs by 20% when done", () => {

@@ -28,7 +28,7 @@
     },
     "risc": {
       "name": "Own RISC processor architecture",
-      "effect": "+15% demand, −25% competitor pressure"
+      "effect": "Your computers are 35% more attractive to buyers"
     }
   },
   "threats": {

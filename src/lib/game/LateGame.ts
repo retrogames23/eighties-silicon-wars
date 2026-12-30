@@ -83,21 +83,22 @@ export interface Disruption {
   year: number;
   quarter: number;
   segment: Seg;
-  /** Zusätzlicher KI-Druck im Segment (0..1), abklingend. */
-  pressure: number;
+  /** Zusätzliche Zugkraft des Marktführers in diesem Segment, abklingend. */
+  pull: number;
   durationQ: number;
 }
 
 export const DISRUPTIONS: Disruption[] = [
-  { id: "macintosh", year: 1984, quarter: 1, segment: "workstation", pressure: 0.25, durationQ: 4 },
-  { id: "sixteenBit", year: 1985, quarter: 3, segment: "gamer", pressure: 0.25, durationQ: 5 },
-  { id: "ps2vga", year: 1987, quarter: 2, segment: "business", pressure: 0.2, durationQ: 4 },
-  { id: "multimedia", year: 1990, quarter: 2, segment: "gamer", pressure: 0.2, durationQ: 4 },
+  { id: "macintosh", year: 1984, quarter: 1, segment: "workstation", pull: 0.5, durationQ: 4 },
+  { id: "sixteenBit", year: 1985, quarter: 3, segment: "gamer", pull: 0.5, durationQ: 5 },
+  { id: "ps2vga", year: 1987, quarter: 2, segment: "business", pull: 0.4, durationQ: 4 },
+  { id: "multimedia", year: 1990, quarter: 2, segment: "gamer", pull: 0.4, durationQ: 4 },
 ];
 
 /** Ab diesem Spieler-Anteil (am Gesamtmarkt, %) startet ein Preiskrieg. */
 export const PRICE_WAR_SHARE_THRESHOLD = 35;
-export const PRICE_WAR_PRESSURE = 0.2;
+/** So weit senkt der Marktführer im Preiskrieg seine Preise. */
+export const PRICE_WAR_CUT = 0.25;
 export const PRICE_WAR_DURATION_Q = 3;
 
 export interface PriceWar {
@@ -107,36 +108,18 @@ export interface PriceWar {
   endIdx: number;
 }
 
-const SEG_LEADER: Record<Seg, string> = { gamer: "commodore", business: "ibm", workstation: "apple" };
+export const SEG_LEADER: Record<Seg, string> = { gamer: "commodore", business: "ibm", workstation: "apple" };
 
-export interface MarketThreatState {
-  /** Zusatzdruck je Segment für dieses Quartal. */
-  pressure: Record<Seg, number>;
-  activeDisruptions: Disruption["id"][];
-  activePriceWars: PriceWar[];
+export function activePriceWars(priceWars: PriceWar[], year: number, quarter: number): PriceWar[] {
+  const now = quarterIndex(year, quarter);
+  return priceWars.filter(w => now >= w.startIdx && now <= w.endIdx);
 }
 
-export function computeMarketThreats(
-  year: number,
-  quarter: number,
-  aiAggression: number,
-  priceWars: PriceWar[],
-  priceWarDampen: number,
-): MarketThreatState {
+export function activeDisruptions(year: number, quarter: number): Disruption["id"][] {
   const now = quarterIndex(year, quarter);
-  const pressure: Record<Seg, number> = { gamer: 0, business: 0, workstation: 0 };
-  const activeDisruptions: Disruption["id"][] = [];
-  if (aiAggression > 0) {
-    for (const d of DISRUPTIONS) {
-      const age = now - quarterIndex(d.year, d.quarter);
-      if (age < 0 || age >= d.durationQ) continue;
-      activeDisruptions.push(d.id);
-      pressure[d.segment] += d.pressure * (1 - age / d.durationQ) * Math.min(1, aiAggression + 0.3);
-    }
-  }
-  const activePriceWars = priceWars.filter(w => now >= w.startIdx && now <= w.endIdx);
-  for (const w of activePriceWars) pressure[w.segment] += PRICE_WAR_PRESSURE * priceWarDampen;
-  return { pressure, activeDisruptions, activePriceWars };
+  return DISRUPTIONS
+    .filter(d => { const age = now - quarterIndex(d.year, d.quarter); return age >= 0 && age < d.durationQ; })
+    .map(d => d.id);
 }
 
 /**
@@ -147,12 +130,12 @@ export function computeMarketThreats(
 export function maybeStartPriceWar(
   year: number,
   quarter: number,
-  aiAggression: number,
+  rivalsFightBack: boolean,
   playerShare: number,
   segmentUnits: Record<Seg, number>,
   existing: PriceWar[],
 ): PriceWar | null {
-  if (aiAggression <= 0 || playerShare < PRICE_WAR_SHARE_THRESHOLD) return null;
+  if (!rivalsFightBack || playerShare < PRICE_WAR_SHARE_THRESHOLD) return null;
   const now = quarterIndex(year, quarter);
   // Cooldown: höchstens ein Preiskrieg alle 6 Quartale.
   if (existing.some(w => now - w.startIdx < 6)) return null;
@@ -170,8 +153,8 @@ export interface ThreatWarning {
 }
 
 /** Warnungen für die nächsten 1–2 Quartale (für den Berater). */
-export function upcomingThreats(year: number, quarter: number, aiAggression: number, priceWars: PriceWar[]): ThreatWarning[] {
-  if (aiAggression <= 0) return [];
+export function upcomingThreats(year: number, quarter: number, rivalsFightBack: boolean, priceWars: PriceWar[]): ThreatWarning[] {
+  if (!rivalsFightBack) return [];
   const now = quarterIndex(year, quarter);
   const out: ThreatWarning[] = [];
   for (const d of DISRUPTIONS) {
@@ -215,8 +198,8 @@ export type MegaProjects = Partial<Record<MegaProjectId, MegaProjectState>>;
 
 export interface MegaEffects {
   bomMultiplier: number;
-  demandMultiplier: number;
-  pressureMultiplier: number;
+  /** Zugkraft der eigenen Geräte bei der Kaufentscheidung. */
+  pullMultiplier: number;
   priceWarDampen: number;
   licenseIncome: number;
   upkeep: number;
@@ -237,7 +220,7 @@ export function canStartProject(
 /** Wendet ein Quartal an: Baufortschritt + Effekte fertiger Projekte. */
 export function advanceMegaProjects(projects: MegaProjects, year: number, activeModels: number): { next: MegaProjects; effects: MegaEffects } {
   const f = infl(year);
-  const e: MegaEffects = { bomMultiplier: 1, demandMultiplier: 1, pressureMultiplier: 1, priceWarDampen: 1, licenseIncome: 0, upkeep: 0, buildCost: 0 };
+  const e: MegaEffects = { bomMultiplier: 1, pullMultiplier: 1, priceWarDampen: 1, licenseIncome: 0, upkeep: 0, buildCost: 0 };
   const next: MegaProjects = {};
   for (const def of MEGA_PROJECTS) {
     const s = projects[def.id];
@@ -252,9 +235,9 @@ export function advanceMegaProjects(projects: MegaProjects, year: number, active
     e.upkeep += Math.round(def.upkeep * f);
     switch (def.id) {
       case "fab": e.bomMultiplier *= 0.8; break;
-      case "os": e.demandMultiplier *= 1.15; e.licenseIncome += Math.round(350_000 * f); break;
-      case "distribution": e.demandMultiplier *= 1.2; e.priceWarDampen *= 0.5; break;
-      case "risc": e.demandMultiplier *= activeModels > 0 ? 1.15 : 1; e.pressureMultiplier *= 0.75; break;
+      case "os": e.pullMultiplier *= 1.15; e.licenseIncome += Math.round(350_000 * f); break;
+      case "distribution": e.pullMultiplier *= 1.2; e.priceWarDampen *= 0.5; break;
+      case "risc": e.pullMultiplier *= activeModels > 0 ? 1.35 : 1; break;
     }
   }
   return { next, effects: e };

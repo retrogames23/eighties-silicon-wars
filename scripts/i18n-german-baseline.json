@@ -8,16 +8,6 @@
     "Stärkster Konkurrent",
     "Neues Geschäftsjahr beginnen"
   ],
-  "src/components/EconomyTestSuite.ts": [
-    "console.log(`✅ ASSERTION: Komponentenpreise sinken automatisch pro Quartal`);",
-    "console.log(`✅ ASSERTION: Obsoleszenz-System bereit (-15% Appeal pro Quartal, min 20%)`);",
-    "console.log(`✅ ASSERTION: Gleicher Preis, ältere Hardware → sichtbar weniger Verkäufe ab Q+2`);",
-    "console.log(`✅ ASSERTION: Keine \"Liquidität\"-Anzeige mehr im CompanyAccount`);",
-    "console.log(`✅ ASSERTION: Cashflow-Entwicklung Sektion entfernt`);",
-    "console.log(`✅ ASSERTION: Liquiditäts-Progressbar nicht mehr vorhanden`);",
-    "console.log(`✅ ASSERTION: Quartalsreport zeigt Umsatz ($${testQuarterData.totalRevenue.toLocaleString()}) / Kosten ($${testQuarterData.totalCosts.toLocaleString()}) / Gewinn ($${testQuarterData.totalProfit.toLocaleString()}) getrennt`);",
-    "console.log(`✅ ASSERTION: QuarterlyReports Komponente mit ProfitBreakdown verfügbar`);"
-  ],
   "src/components/EnhancedTestReportGenerator.ts": [
     "['Workstation-Markt existiert noch nicht in den frühen 80er Jahren'];",
     "comments.push(\"Exzellente Grafikleistung setzt neue Maßstäbe für Gaming-Computer\");",
@@ -193,8 +183,7 @@
     "description: `${this.generateCustomChipDescription(chipType, year)} - ${Math.round(((customPerformance/customCost) / (marketEquivalent.performance/marketEquivalent.cost) - 1) * 100)}% besseres Preis/Leistung`,",
     "cpu: `Proprietärer ${year} Prozessor mit optimierter Architektur`,",
     "sound: `Custom Audio-Chip mit proprietären ${year} Sound-Algorithmen`,",
-    "case: `Maßgeschneidertes ${year} Gehäuse-Design mit optimierter Kühlung`",
-    "console.warn('⚠️ EconomyModel not available, fallback sales = 0 (modelle müssen korrekt definiert sein)', error);"
+    "case: `Maßgeschneidertes ${year} Gehäuse-Design mit optimierter Kühlung`"
   ],
   "src/lib/vcCharacters.ts": [
     "tagline: \"Zahlen lügen nicht — Gründer schon.\",",

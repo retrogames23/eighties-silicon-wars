@@ -193,10 +193,9 @@ const Index = () => {
         (gameState.budget.research ?? 0) + (gameState.budget.support ?? 0) + staffAgg.totalSalary,
       headcount: staffAgg.headcount,
       byRole: staffAgg.byRole,
-      threats: (() => {
-        const d = getDifficultyFromGameState(gameState);
-        return upcomingThreats(gameState.year, gameState.quarter, d.aiPressureCeiling > 0 ? d.aiAggression : 0, gameState.priceWars ?? []);
-      })(),
+      threats: upcomingThreats(
+        gameState.year, gameState.quarter, getDifficultyFromGameState(gameState).rivalsFightBack, gameState.priceWars ?? [],
+      ),
       supportCoverage: gameState.lastSupportCoverage,
     });
 

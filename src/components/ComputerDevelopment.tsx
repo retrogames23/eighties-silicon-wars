@@ -26,7 +26,9 @@ import {
 import { TestReport } from "./TestReport";
 import { EnhancedTestReportGenerator } from "./EnhancedTestReportGenerator";
 import { GameMechanics } from "@/lib/game";
-import { averagePerformance, buildModel, draftComplexity, draftDevelopmentCost } from '@/lib/game/ModelFactory';
+import { averagePerformance, buildModel, draftComplexity, draftDevelopmentCost, draftSpec, draftUnitCost } from '@/lib/game/ModelFactory';
+import { recommendPrice } from '@/lib/game/Market';
+import { EconomyModel } from '@/components/EconomyModel';
 import { newId } from '@/lib/game/Playthrough';
 import { HardwareManager, type HardwareComponent } from "@/utils/HardwareManager";
 import { PriceRecommendationManager } from "@/services/PriceRecommendationManager";
@@ -93,6 +95,8 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   const allComponents = HardwareManager.getAvailableComponents(currentYear, currentQuarter, customChips);
 
   const totalCost = selectedComponents.reduce((sum, comp) => sum + comp.cost, 0) + (selectedCase?.price || 0);
+  // Was die Teile beim Verkauf in diesem Quartal kosten.
+  const unitCost = draftUnitCost(selectedComponents, selectedCase?.price || 0, currentYear, currentQuarter);
   const averagePerf = averagePerformance(selectedComponents);
   const developmentCost = draftDevelopmentCost(selectedComponents, currentYear);
 
@@ -118,47 +122,16 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   if (existingRecommendation && !existingRecommendation.adopted) {
     suggestedPrice = existingRecommendation.recommendedPrice;
   } else {
-    // 1) Erwartete Preise gemäß Test-Logik
-    const expectedGamerPrice = 600 + (currentYear - 1983) * 150;
-    const expectedBusinessPrice = 1200 + (currentYear - 1983) * 300;
-    const expectedWorkstationPrice = currentYear >= 1987 ? 3000 + (currentYear - 1987) * 1000 : undefined;
-    
-    // 2) Basiskandidat als gewichteter Mix (Business stärker gewichtet)
-    const candidatePrice = Math.round(
-      expectedBusinessPrice * 0.6 + expectedGamerPrice * 0.4
-    );
-    
-    // 3) Preiswert-Score wie im Test
-    const priceValue = (expected: number, price: number) => {
-      return Math.max(0, Math.min(100, 100 - Math.abs(price - expected) / expected * 100));
-    };
-    const gamingPriceValue = priceValue(expectedGamerPrice, candidatePrice);
-    const businessPriceValue = priceValue(expectedBusinessPrice, candidatePrice);
-    const workstationPriceValue = expectedWorkstationPrice ? priceValue(expectedWorkstationPrice, candidatePrice) : 0;
-    
-    // 4) Empfehlung generieren und speichern (einzige Quelle)
-    const rec = PriceRecommendationManager.generateSafePriceRecommendation(
-      modelId,
-      candidatePrice,
-      gamingPriceValue,
-      businessPriceValue,
-      workstationPriceValue
-    );
-    suggestedPrice = rec.recommendedPrice;
+    suggestedPrice = totalCost > 0
+      ? recommendPrice(
+          { ...draftSpec(selectedComponents), releaseYear: currentYear, releaseQuarter: currentQuarter },
+          EconomyModel.costPerSale(unitCost, currentYear), currentYear, currentQuarter)
+      : 0;
   }
-  
-  // Mindest- und Maximalpreis (konsistent mit EconomicModel)
-  const minPrice = Math.round(totalCost * 1.1); // 10% Mindestmarge
-  const maxPrice = Math.round(totalCost * 4.0); // 300% Maximalmarge
 
-  // Empfehlung muss mindestens die Standard-Marge (80%) abdecken und
-  // im erlaubten Band [minPrice, maxPrice] liegen. Vorher konnte der
-  // marktbasierte Vorschlag unter dem Mindestpreis landen.
-  const costBasedRecommended = Math.round(totalCost * 1.8); // 80% Standardmarge
-  suggestedPrice = Math.min(
-    maxPrice,
-    Math.max(minPrice, costBasedRecommended, suggestedPrice)
-  );
+  const minPrice = Math.round(totalCost * 1.1);
+  const maxPrice = Math.round(totalCost * 4.0);
+  suggestedPrice = Math.min(maxPrice, Math.max(minPrice, suggestedPrice));
 
   // Setze Verkaufspreis automatisch auf empfohlenen Preis wenn noch nicht gesetzt
   if (sellingPrice === 0 && suggestedPrice > 0) {
@@ -239,10 +212,10 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
       if (options.length === 0) return undefined;
       if (kind === 'budget') return options[0];
       if (kind === 'highend') return options[options.length - 1];
-      return options[Math.floor((options.length - 1) / 2)];
+      return options[Math.ceil((options.length - 1) / 2)];
     };
 
-    const picked = (['cpu', 'gpu', 'memory', 'sound'] as HardwareComponent['type'][])
+    const picked = (['cpu', 'gpu', 'memory', 'sound', 'storage'] as HardwareComponent['type'][])
       .map(pick)
       .filter((c): c is HardwareComponent => !!c);
     setSelectedComponents(picked);
@@ -417,6 +390,8 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
               minPrice={minPrice}
               maxPrice={maxPrice}
               totalCost={totalCost}
+              unitCost={unitCost}
+              currentQuarter={currentQuarter}
               performance={averagePerf}
               developmentCost={developmentCost}
               cash={cash}

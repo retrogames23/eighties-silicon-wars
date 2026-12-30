@@ -6,7 +6,7 @@ import { Factory, AlertTriangle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatters } from "@/lib/i18n";
 import {
-  MEGA_PROJECTS, canStartProject, computeMarketThreats,
+  MEGA_PROJECTS, canStartProject, activeDisruptions, activePriceWars,
   type MegaProjects, type MegaProjectId, type PriceWar,
 } from "@/lib/game/LateGame";
 
@@ -17,18 +17,17 @@ interface Props {
   researchStaff: number;
   projects: MegaProjects;
   priceWars: PriceWar[];
-  aiAggression: number;
+  rivalsFightBack: boolean;
   onStart: (id: MegaProjectId) => void;
 }
 
 const FIRM_NAMES: Record<string, string> = { commodore: "Commodore", ibm: "IBM", apple: "Apple", atari: "Atari" };
 
-export function MarketThreatsCard({ year, quarter, priceWars, aiAggression }: Pick<Props, "year" | "quarter" | "priceWars" | "aiAggression">) {
+export function MarketThreatsCard({ year, quarter, priceWars, rivalsFightBack }: Pick<Props, "year" | "quarter" | "priceWars" | "rivalsFightBack">) {
   const { t } = useTranslation("lategame");
-  const threats = computeMarketThreats(year, quarter, aiAggression, priceWars, 1);
   const items = [
-    ...threats.activeDisruptions.map(id => t(`threats.disruption.${id}`)),
-    ...threats.activePriceWars.map(w => t("threats.priceWar", { firm: FIRM_NAMES[w.firmId] ?? w.firmId })),
+    ...(rivalsFightBack ? activeDisruptions(year, quarter) : []).map(id => t(`threats.disruption.${id}`)),
+    ...activePriceWars(priceWars, year, quarter).map(w => t("threats.priceWar", { firm: FIRM_NAMES[w.firmId] ?? w.firmId })),
   ];
   return (
     <Card>

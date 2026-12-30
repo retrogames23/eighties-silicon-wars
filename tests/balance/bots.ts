@@ -4,7 +4,7 @@
 import { GameMechanics, type GameEndCondition } from "@/lib/game";
 import { DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
 import { emptyPlaythrough } from "@/lib/game/Playthrough";
-import { buildModel } from "@/lib/game/ModelFactory";
+import { buildModel, draftUnitCost } from "@/lib/game/ModelFactory";
 import { recommendBudget, type Budget } from "@/lib/game/BudgetRules";
 import { StaffService, type StaffRole } from "@/services/StaffService";
 import { HardwareManager, type HardwareComponent } from "@/utils/HardwareManager";
@@ -37,7 +37,7 @@ export function available(g: Game, type: HardwareComponent["type"], maxCost = In
 /** Startet eine Entwicklung wie die Werkbank — nur, wenn das Geld reicht. */
 export function design(g: Game, parts: (HardwareComponent | undefined)[], price: number | ((unitCost: number) => number)): boolean {
   const components = parts.filter((p): p is HardwareComponent => !!p);
-  const unitCost = components.reduce((s, c) => s + c.cost, 0) + CASE.price;
+  const unitCost = draftUnitCost(components, CASE.price, g.year, g.quarter);
   const model = buildModel({
     name: `Bot ${g.models.length + 1}`, components, case: CASE, year: g.year, quarter: g.quarter,
     price: typeof price === "function" ? Math.round(price(unitCost)) : price,

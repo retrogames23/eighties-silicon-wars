@@ -348,9 +348,9 @@ export const GameDashboard = ({
                 year={gameState.year}
                 quarter={gameState.quarter}
                 priceWars={gameState.priceWars ?? []}
-                aiAggression={(() => { const d = getDifficultyFromGameState(gameState); return d.aiPressureCeiling > 0 ? d.aiAggression : 0; })()}
+                rivalsFightBack={getDifficultyFromGameState(gameState).rivalsFightBack}
               />
-              <AiCompetitorsPanel competitors={aiCompetitors} year={gameState.year} quarter={gameState.quarter} difficulty={gameState.difficulty} />
+              <AiCompetitorsPanel competitors={aiCompetitors} rivals={gameState.competitors} />
               <MarketTab 
                 competitors={gameState.competitors}
                 marketEvents={gameState.marketEvents}
@@ -395,7 +395,7 @@ export const GameDashboard = ({
                 researchStaff={researchStaff}
                 projects={gameState.megaProjects ?? {}}
                 priceWars={gameState.priceWars ?? []}
-                aiAggression={0}
+                rivalsFightBack={getDifficultyFromGameState(gameState).rivalsFightBack}
                 onStart={(id) => onStartMegaProject?.(id)}
               />
               <HeadquartersTab 

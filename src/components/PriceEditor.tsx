@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useTranslation } from "react-i18next";
+import { EconomyModel } from "@/components/EconomyModel";
 import type { ComputerModel } from "@/types/ComputerModel";
+import { priceHikeAnger } from "@/lib/game/Market";
 import { parsePrice, priceGuide } from "@/lib/game/ModelFactory";
 
 interface Props {
@@ -19,8 +21,9 @@ export const PriceEditor = ({ model, year, quarter, onChange }: Props) => {
   const [draft, setDraft] = useState(String(model.price));
   useEffect(() => setDraft(String(model.price)), [model.price]);
 
-  const { cost, recommended } = priceGuide(model, year, quarter);
+  const { breakEven, recommended } = priceGuide(model, year, quarter);
   const price = parsePrice(draft);
+  const anger = price === null ? 0 : Math.round(priceHikeAnger(model.lastQuarterPrice, price));
   const money = (n: number) => `$${Math.round(n).toLocaleString(i18n.language)}`;
   const id = `price-${model.id}`;
 
@@ -37,11 +40,12 @@ export const PriceEditor = ({ model, year, quarter, onChange }: Props) => {
           {t("price.recommended", { price: money(recommended) })}
         </Button>
       </div>
-      <p className={price !== null && price < cost ? "text-red-400" : "text-muted-foreground"}>
-        {price !== null && price < cost
-          ? t("price.belowCost", { loss: money(cost - price) })
-          : t("price.hint", { cost: money(cost) })}
+      <p className={price !== null && price < breakEven ? "text-red-400" : "text-muted-foreground"}>
+        {price !== null && price < breakEven
+          ? t("price.belowCost", { loss: money((breakEven - price) * (1 - EconomyModel.ADMIN_SHARE)) })
+          : t("price.hint", { breakEven: money(breakEven) })}
       </p>
+      {anger > 0 && <p className="text-amber">{t("price.bigHike", { points: anger })}</p>}
     </form>
   );
 };

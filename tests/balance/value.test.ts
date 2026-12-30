@@ -3,7 +3,7 @@
 import { describe, it, expect } from "vitest";
 import { GameMechanics, type Competitor } from "@/lib/game";
 import { companyValue, playerValue, PROFIT_MULTIPLE, rivalValue, valueRanking } from "@/lib/game/CompanyValue";
-import { PLAYER_ID } from "@/lib/game/Market";
+import { PLAYER_ID, priceHikeAnger } from "@/lib/game/Market";
 import { parsePrice, priceGuide, withPrice } from "@/lib/game/ModelFactory";
 import { LoanService } from "@/services/LoanService";
 import { design, newGame, playGame, SENSIBLE_BOTS, available } from "./bots";
@@ -112,8 +112,29 @@ describe("Preise", () => {
   it("die Empfehlung liegt über den Kosten und folgt dem Alter des Geräts nach unten", async () => {
     const m = (await selling()).models[0];
     const now = priceGuide(m, 1983, 4), later = priceGuide(m, 1985, 4);
-    expect(now.recommended).toBeGreaterThan(now.cost);
+    expect(now.recommended).toBeGreaterThan(now.breakEven);
     expect(later.recommended).toBeLessThan(now.recommended);
+  });
+
+  it("ein Verkauf zum kostendeckenden Preis bringt genau nichts ein", async () => {
+    const g = await selling();
+    const m = g.models[0];
+    const { breakEven } = priceGuide(m, g.year, g.quarter);
+    const { quarterResults: q } = await turn({ ...g, models: withPrice(g.models, m.id, breakEven) });
+    expect(q.totalUnitsSold).toBeGreaterThan(0);
+    const left = q.totalRevenue - q.expenses.productCosts - q.expenses.bureaucracy;
+    expect(Math.abs(left)).toBeLessThan(q.totalRevenue * 0.01);
+  });
+
+  it("nur sprunghafte Preiserhöhungen kosten Ruf", async () => {
+    const g = await selling();
+    const m = g.models[0];
+    const reputation = async (factor: number) =>
+      (await turn({ ...g, models: withPrice(g.models, m.id, m.price * factor) })).updatedGameState.company.reputation;
+    expect(priceHikeAnger(m.lastQuarterPrice, m.price * 1.1)).toBeCloseTo(0);
+    expect(await reputation(1.5)).toBeLessThan(await reputation(1.1) - 5);
+    // Neue Geräte und alte Spielstände haben keinen Vergleichspreis.
+    expect(priceHikeAnger(undefined, 1000)).toBe(0);
   });
 
   it("unbrauchbare Eingaben ergeben keinen Preis", () => {

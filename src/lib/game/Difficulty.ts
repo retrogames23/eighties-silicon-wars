@@ -21,10 +21,6 @@ export interface DifficultyProfile {
   // ----- Wirtschaft -----
   /** Startkapital in $. */
   startingCash: number;
-  /** Multiplikator für Gehälter, Portfolio-Wartung, Overhead. */
-  fixedCostMultiplier: number;
-  /** Budget, bei dem Werbung halb so stark wirkt wie höchstens möglich ($ von 1983). */
-  adHalfEffectBudget: number;
 
   // ----- Risiko / Game Over -----
   /**
@@ -63,18 +59,18 @@ export interface DifficultyProfile {
   rivalsFightBack: boolean;
   /** Takt, in dem jede Konkurrenzfirma ein neues Modell veröffentlicht (Quartale). */
   aiReleaseCadenceQuarters: number;
+  /**
+   * Wie gründlich Rivalen ein neues Gerät planen: "simple" nimmt den üblichen
+   * Entwurf zum üblichen Preis, "careful" vergleicht einige Varianten,
+   * "thorough" auch andere Ausstattungen und viele Preise.
+   */
+  rivalPlanning: "simple" | "careful" | "thorough";
   /** Stärke der Rivalen: Budget für Bauteile und Preisnachlass (1 = neutral). */
   aiAggression: number;
   /** Faktor für Stärke von Welt-Krisen (Rezession, RAM-Knappheit, …). */
   crisisMagnitudeMultiplier: number;
-  /** Erwartete Pflicht-Schocks im 1983–1992-Bogen (informativ + Headless). */
-  scheduledCrises: number;
   /** Fester Krisenkalender — Single Source für Live-Spiel UND Headless-Tests. */
   crisisCalendar: ScheduledCrisis[];
-
-  // ----- Reputation -----
-  /** Multiplikator für Reputations-Verlust bei Quartalsverlust. */
-  reputationLossMultiplier: number;
 }
 
 /** Ein geplanter Weltschock (deterministisch, kein LLM). */
@@ -122,9 +118,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     id: "easy",
     label: "Leicht",
     tagline: "Entspannt aufbauen, jeder Fehler ist verzeihbar.",
-    startingCash: 1_500_000,
-    fixedCostMultiplier: 1.0,
-    adHalfEffectBudget: 80_000,
+    startingCash: 1_000_000,
     bankruptcyCashThreshold: -2_000_000,
     bankruptcyMode: "game_over",
     emergencyLoanAmount: 0,
@@ -135,19 +129,16 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     rivalReactionQuarters: 3,
     rivalsFightBack: false,
     aiReleaseCadenceQuarters: 8,
+    rivalPlanning: "simple",
     aiAggression: 0.75,
     crisisMagnitudeMultiplier: 1.0,
-    scheduledCrises: CRISES_EASY.length,
     crisisCalendar: CRISES_EASY,
-    reputationLossMultiplier: 1.0,
   },
   normal: {
     id: "normal",
     label: "Normal",
-    tagline: "Klassische Marktwirtschaft mit echter Konkurrenz und einem Rettungsnetz.",
-    startingCash: 1_000_000,
-    fixedCostMultiplier: 1.10,
-    adHalfEffectBudget: 90_000,
+    tagline: "Klassische Marktwirtschaft mit echter Konkurrenz. Im ersten Jahr ist das Geld knapp.",
+    startingCash: 500_000,
     bankruptcyCashThreshold: -1_000_000,
     bankruptcyMode: "emergency_loan_then_game_over",
     emergencyLoanAmount: 500_000,
@@ -158,19 +149,16 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     rivalReactionQuarters: 2,
     rivalsFightBack: true,
     aiReleaseCadenceQuarters: 5,
+    rivalPlanning: "careful",
     aiAggression: 1.0,
     crisisMagnitudeMultiplier: 1.4,
-    scheduledCrises: CRISES_NORMAL.length,
     crisisCalendar: CRISES_NORMAL,
-    reputationLossMultiplier: 1.5,
   },
   hard: {
     id: "hard",
     label: "Schwer",
-    tagline: "Hardcore: wenig Kapital, harte KI, häufige Krisen, kein Rettungsnetz.",
-    startingCash: 900_000,
-    fixedCostMultiplier: 1.25,
-    adHalfEffectBudget: 110_000,
+    tagline: "Wenig Kapital, sehr starke Rivalen und häufige Krisen. Das einzige Rettungsnetz ist ein teurer Notkredit.",
+    startingCash: 400_000,
     bankruptcyCashThreshold: -900_000,
     // Auch Hardcore braucht eine (teure) zweite Chance, sonst sind
     // investitionsintensive Strategien mathematisch unspielbar.
@@ -183,11 +171,10 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     rivalReactionQuarters: 1,
     rivalsFightBack: true,
     aiReleaseCadenceQuarters: 4,
+    rivalPlanning: "thorough",
     aiAggression: 1.2,
     crisisMagnitudeMultiplier: 1.8,
-    scheduledCrises: CRISES_HARD.length,
     crisisCalendar: CRISES_HARD,
-    reputationLossMultiplier: 2.0,
   },
 };
 

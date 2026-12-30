@@ -3,55 +3,70 @@
 // Sinnlose Strategien dürfen nie gewinnen, mehrere vernünftige müssen es können.
 
 import { describe, it, expect } from "bun:test";
-import { DEGENERATE_BOTS, SENSIBLE_BOTS, playGame } from "./bots";
-import type { DifficultyId } from "@/lib/game/Difficulty";
+import { DEGENERATE_BOTS, SENSIBLE_BOTS, TECH_LEADER, playGame, type Bot } from "./bots";
+import { DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
 
-// Genug Partien, um "kann gewinnen" von Zufall zu trennen.
-const SEEDS = Array.from({ length: 24 }, (_, i) => `s${i}`);
+// 24 Partien, um "kann gewinnen" von Zufall zu trennen; in Portionen wegen der Zeitgrenze je Test.
+const PORTIONS = [0, 8, 16].map(from => Array.from({ length: 8 }, (_, i) => `s${from + i}`));
+
+interface Outcome { rank: number; bankrupt: boolean; lowestFirstYearCash: number }
 
 // Nacheinander, nie gleichzeitig: HardwareManager kennt nur die Chips EINER laufenden Partie.
-const cache = new Map<string, number[]>();
-const ranks = async (bot: (typeof SENSIBLE_BOTS)[number], level: DifficultyId) => {
-  const key = `${bot.name}|${level}`;
-  if (!cache.has(key)) {
-    const out: number[] = [];
-    for (const seed of SEEDS) {
+const cache = new Map<string, Outcome>();
+async function outcomes(bot: Bot, level: DifficultyId, seeds: string[]): Promise<Outcome[]> {
+  const out: Outcome[] = [];
+  for (const seed of seeds) {
+    const key = `${bot.name}|${level}|${seed}`;
+    if (!cache.has(key)) {
       const r = await playGame(bot, level, seed);
-      out.push(r.bankrupt ? 99 : r.end.finalResults!.playerRank);
+      cache.set(key, {
+        rank: r.bankrupt ? 99 : r.end.finalResults!.playerRank,
+        bankrupt: r.bankrupt,
+        lowestFirstYearCash: r.lowestFirstYearCash,
+      });
     }
-    cache.set(key, out);
+    out.push(cache.get(key)!);
   }
-  return cache.get(key)!;
-};
+  return out;
+}
 
 export const describeStrategies = (level: DifficultyId) => describe(`Strategien auf ${level}`, () => {
-  it.each(DEGENERATE_BOTS.map(b => [b.name, b] as const))("verliert immer: %s", async (_name, bot) => {
-    expect(Math.min(...await ranks(bot, level))).toBeGreaterThan(1);
+  PORTIONS.forEach((seeds, portion) => {
+    for (const bot of DEGENERATE_BOTS) {
+      it(`gewinnt nie: ${bot.name} (${portion + 1}/3)`, async () => {
+        expect(Math.min(...(await outcomes(bot, level, seeds)).map(o => o.rank))).toBeGreaterThan(1);
+      });
+    }
+    for (const bot of SENSIBLE_BOTS) {
+      it(`geht nicht pleite: ${bot.name} (${portion + 1}/3)`, async () => {
+        expect((await outcomes(bot, level, seeds)).filter(o => o.bankrupt)).toEqual([]);
+      });
+    }
   });
 
-  // Offen bis Paket 5 (Balance): Diese Spielweisen gehen in einzelnen Partien noch pleite.
-  // it.failing wird rot, sobald das behoben ist — dann hier streichen.
-  const openIssues: Partial<Record<DifficultyId, string[]>> = {
-    normal: [SENSIBLE_BOTS[3].name],
-    hard: [SENSIBLE_BOTS[0].name, SENSIBLE_BOTS[3].name],
-  };
-  for (const bot of SENSIBLE_BOTS) {
-    const open = openIssues[level]?.includes(bot.name);
-    (open ? it.failing : it)(`geht nicht pleite: ${bot.name}`, async () => {
-      expect(await ranks(bot, level)).not.toContain(99);
-    });
-  }
+  // Ab hier sind alle Partien schon gespielt.
+  const all = PORTIONS.flat();
 
-  // Zuletzt: Die Partien sind dann schon gespielt.
-  it("mindestens zwei verschiedene vernünftige Strategien können gewinnen", async () => {
-    const best: number[] = [];
-    for (const b of SENSIBLE_BOTS) best.push(Math.min(...await ranks(b, level)));
-    expect(best.filter(r => r === 1).length).toBeGreaterThanOrEqual(2);
+  it("mindestens drei verschiedene vernünftige Strategien können gewinnen, darunter die teuerste", async () => {
+    const winners: string[] = [];
+    for (const b of SENSIBLE_BOTS) if ((await outcomes(b, level, all)).some(o => o.rank === 1)) winners.push(b.name);
+    expect(winners.length).toBeGreaterThanOrEqual(3);
+    expect(winners).toContain(TECH_LEADER.name);
   });
 
   if (level !== "easy") {
+    it("im ersten Jahr ist das Geld knapp: Jede Strategie muss an mehr als ein Drittel des Startkapitals", async () => {
+      for (const b of SENSIBLE_BOTS) for (const o of await outcomes(b, level, all)) {
+        expect(o.lowestFirstYearCash).toBeLessThan(DIFFICULTY_PROFILES[level].startingCash * 2 / 3);
+      }
+    });
+
+    it("keine Strategie gewinnt sicher", async () => {
+      for (const b of SENSIBLE_BOTS) expect((await outcomes(b, level, all)).some(o => o.rank > 1)).toBe(true);
+    });
+
     it("ein Gerät allein trägt nicht einmal aufs Treppchen", async () => {
-      expect(Math.min(...await ranks(DEGENERATE_BOTS[1], level))).toBeGreaterThan(3);
+      expect(Math.min(...(await outcomes(DEGENERATE_BOTS[1], level, all)).map(o => o.rank))).toBeGreaterThan(3);
     });
   }
 });

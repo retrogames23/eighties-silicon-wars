@@ -16,9 +16,9 @@
     "startingCash": "Startkapital",
     "rivals": {
       "label": "Konkurrenz",
-      "easy": "schwach, wehrt sich nicht",
+      "easy": "schwach, plant einfach, wehrt sich nicht",
       "normal": "stark, führt Preiskriege",
-      "hard": "sehr stark, führt Preiskriege"
+      "hard": "sehr stark, plant gründlich, reagiert jedes Quartal"
     },
     "bankruptcy": "Bei Bankrott",
     "bankruptcyLoan": "einmaliger Notkredit",
@@ -29,11 +29,11 @@
     },
     "normal": {
       "label": "Normal",
-      "tagline": "Klassische Marktwirtschaft mit echter Konkurrenz und einem Rettungsnetz."
+      "tagline": "Klassische Marktwirtschaft mit echter Konkurrenz. Im ersten Jahr ist das Geld knapp."
     },
     "hard": {
       "label": "Schwer",
-      "tagline": "Hardcore: wenig Kapital, harte KI, häufige Krisen, kein Rettungsnetz."
+      "tagline": "Wenig Kapital, sehr starke Rivalen und häufige Krisen. Das einzige Rettungsnetz ist ein teurer Notkredit."
     }
   },
   "selection": {

@@ -16,9 +16,9 @@
     "startingCash": "Starting cash",
     "rivals": {
       "label": "Competition",
-      "easy": "weak, does not fight back",
+      "easy": "weak, plans simply, does not fight back",
       "normal": "strong, starts price wars",
-      "hard": "very strong, starts price wars"
+      "hard": "very strong, plans thoroughly, reacts every quarter"
     },
     "bankruptcy": "On bankruptcy",
     "bankruptcyLoan": "one-time emergency loan",
@@ -29,11 +29,11 @@
     },
     "normal": {
       "label": "Normal",
-      "tagline": "Classic market economy with real competition and a safety net."
+      "tagline": "Classic market economy with real competition. Money is tight in the first year."
     },
     "hard": {
       "label": "Hard",
-      "tagline": "Hardcore: low capital, fierce AI, frequent crises, no safety net."
+      "tagline": "Little capital, very strong rivals and frequent crises. The only safety net is an expensive emergency loan."
     }
   },
   "selection": {

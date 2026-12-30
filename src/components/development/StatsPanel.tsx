@@ -60,8 +60,8 @@ export const StatsPanel = ({
     ...(selectedCase ? [{ slot: 'case' as SlotType, cost: selectedCase.price, name: selectedCase.name }] : []),
   ];
 
-  // Was ein verkauftes Gerät wirklich kostet: Teile, Fertigung und Versand.
-  const salesCost = Math.round(EconomyModel.costPerSale(unitCost, currentYear));
+  // Preis, der alles deckt, was ein Verkauf kostet: Teile, Fertigung, Versand, Vertrieb und Verwaltung.
+  const salesCost = Math.round(EconomyModel.breakEvenPrice(unitCost, currentYear));
   const margin = totalCost > 0 ? Math.round(((sellingPrice - salesCost) / salesCost) * 100) : 0;
   const priceRatio = maxPrice > minPrice
     ? Math.min(1, Math.max(0, (sellingPrice - minPrice) / (maxPrice - minPrice)))

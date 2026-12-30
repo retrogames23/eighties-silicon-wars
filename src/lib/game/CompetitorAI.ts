@@ -150,6 +150,7 @@ export interface RivalDesign {
 /** Entwirft ein Gerät mit einem Höchstpreis je Bauteil. */
 export function designRival(
   c: RivalCharacter, profile: DifficultyProfile, year: number, quarter: number, ambition = 1,
+  withDisplay = c.withDisplay,
 ): RivalDesign {
   // Stärkere Rivalen (Schwierigkeit) leisten sich bessere Teile.
   const budget = (c.partBudget + Math.max(0, year - 1983) * c.partBudgetPerYear)
@@ -160,7 +161,7 @@ export function designRival(
   const gpu = pick(market, "gpu", budget);
   const sound = pick(market, "sound", budget * 0.6);
   const storage = pick(market, "storage", budget);
-  const display = c.withDisplay ? pick(market, "display", budget * 1.5) : undefined;
+  const display = withDisplay ? pick(market, "display", budget * 1.5) : undefined;
   return {
     spec: {
       cpu: cpu.name, gpu: gpu?.name, ram: memory.name, sound: sound?.name,

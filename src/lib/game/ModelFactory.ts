@@ -86,10 +86,13 @@ export function buildModel(draft: ModelDraft): ComputerModel {
   };
 }
 
-/** Kosten je Verkauf in diesem Quartal und empfohlener Preis (ohne Konkurrenz). */
-export function priceGuide(model: ComputerModel, year: number, quarter: number): { cost: number; recommended: number } {
-  const cost = EconomyModel.costPerSale(EconomyModel.calculateBOMCostsWithDecay(model, year, quarter), year);
-  return { cost, recommended: recommendPrice(model, cost, year, quarter) };
+/** Kostendeckender Preis in diesem Quartal und empfohlener Preis (ohne Konkurrenz). */
+export function priceGuide(model: ComputerModel, year: number, quarter: number): { breakEven: number; recommended: number } {
+  const unitCost = EconomyModel.calculateBOMCostsWithDecay(model, year, quarter);
+  return {
+    breakEven: EconomyModel.breakEvenPrice(unitCost, year),
+    recommended: recommendPrice(model, EconomyModel.costPerSale(unitCost, year), year, quarter),
+  };
 }
 
 /** Eingegebener Preis in ganzen Dollar, null bei unbrauchbarer Eingabe. */

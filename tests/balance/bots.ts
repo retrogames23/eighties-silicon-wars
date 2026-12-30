@@ -4,7 +4,8 @@
 import { GameMechanics, type GameEndCondition } from "@/lib/game";
 import { DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
 import { emptyPlaythrough } from "@/lib/game/Playthrough";
-import { buildModel, draftUnitCost } from "@/lib/game/ModelFactory";
+import { baseBuyers, PRICE_HIKE_TOLERANCE, soloInterest, type MarketSegment } from "@/lib/game/Market";
+import { buildModel, draftSpec, draftUnitCost, priceGuide, withPrice } from "@/lib/game/ModelFactory";
 import { recommendBudget, type Budget } from "@/lib/game/BudgetRules";
 import { StaffService, type StaffRole } from "@/services/StaffService";
 import { HardwareManager, type HardwareComponent } from "@/utils/HardwareManager";
@@ -81,12 +82,14 @@ export interface RunResult {
   turns: number;
   bankrupt: boolean;
   minCash: number;
+  lowestFirstYearCash: number;
   quarters: any[];
 }
 
 export async function playGame(bot: Bot, difficulty: DifficultyId, seedSalt?: string): Promise<RunResult> {
   let g = newGame(difficulty, seedSalt);
   let minCash = g.company.cash;
+  let lowestFirstYearCash = minCash;
   const quarters: any[] = [];
   for (let turn = 0; turn < 60; turn++) {
     bot.play(g, turn);
@@ -99,8 +102,9 @@ export async function playGame(bot: Bot, difficulty: DifficultyId, seedSalt?: st
       totalRevenue: g.totalRevenue + (r.quarterResults?.totalRevenue ?? 0),
     };
     minCash = Math.min(minCash, g.company.cash);
+    if (turn < 4) lowestFirstYearCash = minCash;
     if (r.gameEndCondition?.isGameEnded) {
-      return { game: g, end: r.gameEndCondition, turns: turn + 1, bankrupt: !!r.quarterResults?.bankruptcy, minCash, quarters };
+      return { game: g, end: r.gameEndCondition, turns: turn + 1, bankrupt: !!r.quarterResults?.bankruptcy, minCash, lowestFirstYearCash, quarters };
     }
   }
   throw new Error("Partie endet nicht");
@@ -109,16 +113,66 @@ export async function playGame(bot: Bot, difficulty: DifficultyId, seedSalt?: st
 const ALL: StaffRole[] = ["engineer", "marketer", "support", "researcher"];
 const best = (g: Game, t: HardwareComponent["type"], max?: number) => available(g, t, max)[0];
 
-/** Gutes Gerät mit Kostendeckel je Teil, Preis als Aufschlag auf die Materialkosten. */
-const lineup = (g: Game, cap: number, markup: number) =>
-  design(g, [best(g, "cpu", cap), best(g, "gpu", cap), best(g, "memory", cap), best(g, "sound", cap), best(g, "storage", Math.min(cap, 200))], c => c * markup);
+/** Setzt den Preis aller Geräte jedes Quartal neu. */
+const reprice = (g: Game, price: (guide: { breakEven: number; recommended: number }) => number, jumps = false): void => {
+  for (const m of g.models) {
+    if (m.status === "discontinued") continue;
+    const wanted = price(priceGuide(m, g.year, g.quarter));
+    // Sprünge nach oben kosten Ruf; nur der sprunghafte Spieler nimmt das in Kauf.
+    const highest = jumps || !m.lastQuarterPrice ? Infinity : m.lastQuarterPrice * (1 + PRICE_HIKE_TOLERANCE);
+    g.models = withPrice(g.models, m.id, Math.max(1, Math.floor(Math.min(wanted, highest))));
+  }
+};
 
-const steady = (cap: (g: Game) => number, markup: number, every: number, team = 2): Bot["play"] => (g, turn) => {
-  staffUp(g, ALL, turn < 4 ? 1 : team);
-  if (turn % every === 0) lineup(g, cap(g), markup);
-  retireOld(g, every);
+interface Plan {
+  /** Höchstkosten je Bauteil. */
+  cap: (g: Game) => number;
+  /** Alle wie viele Quartale ein neues Gerät kommt (bei Verlust früher). */
+  every: number;
+  parts?: (g: Game, cap: number) => (HardwareComponent | undefined)[];
+  /** Preis je Quartal; ohne Angabe die Empfehlung des Spiels. */
+  price?: (guide: { breakEven: number; recommended: number }, turn: number) => number;
+  /** Erhöht Preise auch sprunghaft. */
+  jumps?: boolean;
+}
+
+const allround = (g: Game, cap: number) =>
+  [best(g, "cpu", cap), best(g, "gpu", cap), best(g, "memory", cap), best(g, "sound", cap), best(g, "storage", Math.min(cap, 200))];
+
+/**
+ * Vergleicht Entwürfe wie in der Werkbank: Interesse der Zielgruppen mal Gewinn je
+ * Gerät beim empfohlenen Preis. Kennt die Konkurrenz nicht.
+ */
+const bestFor = (segments: MarketSegment[]) => (g: Game): (HardwareComponent | undefined)[] => {
+  const value = (parts: HardwareComponent[]) => {
+    const m = { ...draftSpec(parts), case: CASE, releaseYear: g.year, releaseQuarter: g.quarter, price: 0 } as any;
+    const { breakEven, recommended: price } = priceGuide(m, g.year, g.quarter);
+    return (price - breakEven) * segments.reduce(
+      (s, seg) => s + baseBuyers(seg, g.year, g.quarter) * soloInterest({ ...m, price }, seg, g.year, g.quarter), 0);
+  };
+  const drafts = [60, 100, 160, 250, 400, 700].flatMap(cap => [false, true].map(display =>
+    [...allround(g, cap), display ? best(g, "display", cap) : undefined].filter((c): c is HardwareComponent => !!c)));
+  // Gleiche Entwürfe nur einmal bewerten.
+  const distinct = [...new Map(drafts.map(d => [d.map(c => c.name).join("|"), d])).values()];
+  return distinct.map(d => ({ d, value: value(d) })).sort((a, b) => b.value - a.value)[0].d;
+};
+
+/** Führt eine Firma nach Plan: Team, regelmäßig neue Geräte, empfohlene Budgets. */
+const firm = ({ cap, every, parts = allround, price = r => r.recommended, jumps }: Plan): Bot["play"] => (g, turn) => {
+  // Das Team wächst erst, wenn die Kasse es trägt.
+  staffUp(g, ALL, g.company.cash > 1_000_000 ? 2 : 1);
+  // Reicht das Geld nicht, wird im nächsten Quartal wieder gefragt.
+  const newest = g.models.at(-1);
+  const age = newest ? g.year * 4 + g.quarter - (newest.releaseYear * 4 + newest.releaseQuarter) : Infinity;
+  // Schreibt die Firma Verluste, wartet niemand Vernünftiges auf den Kalender.
+  if (age >= every || (age >= 4 && (g.profitHistory?.at(-1) ?? 0) < 0)) design(g, parts(g, cap(g)), c => c * 2);
+  if (g.models.at(-1)?.status === "released") retireOld(g, every);
+  reprice(g, guide => price(guide, turn), jumps);
   g.budget = recommended(g);
 };
+
+const rising = (start: number, perYear: number) => (g: Game) => start + (g.year - 1983) * perYear;
+const MID_RANGE: Plan = { cap: rising(150, 30), every: 4 };
 
 const starter = (g: Game) => [best(g, "cpu"), best(g, "gpu"), best(g, "memory"), best(g, "sound"), best(g, "storage")];
 
@@ -141,6 +195,12 @@ export const DEGENERATE_BOTS: Bot[] = [
     },
   },
   {
+    // Sonst dieselbe Firma wie die Mittelklasse.
+    name: "Preis springt jedes Quartal hin und her",
+    play: firm({ ...MID_RANGE, jumps: true, price: (r, turn) => turn % 2 ? r.recommended * 1.6 : Math.max(r.breakEven * 1.02, r.recommended * 0.6) }),
+  },
+  { name: "Preisdrücker: immer knapp über den Kosten", play: firm({ ...MID_RANGE, price: r => r.breakEven * 1.03 }) },
+  {
     name: "Jedes Quartal dasselbe Gerät neu",
     play: (g, turn) => {
       if (turn === 0) staffUp(g, ALL);
@@ -151,10 +211,14 @@ export const DEGENERATE_BOTS: Bot[] = [
   },
 ];
 
+/** Baut die teuersten Geräte. */
+export const TECH_LEADER: Bot = { name: "Technikführer: beste Teile, jährlich neu", play: firm({ cap: () => Infinity, every: 4 }) };
+
 /** Vernünftige, unterschiedliche Strategien. */
 export const SENSIBLE_BOTS: Bot[] = [
-  { name: "Massenmarkt: günstige Teile, jährlich neu", play: steady(g => 90 + (g.year - 1983) * 15, 1.9, 4) },
-  { name: "Mittelklasse: solide Teile, jährlich neu", play: steady(g => 150 + (g.year - 1983) * 30, 2.0, 4) },
-  { name: "Technikführer: beste Teile, jährlich neu", play: steady(() => Infinity, 1.8, 4) },
-  { name: "Gemächlich: alle zwei Jahre ein Gerät", play: steady(g => 120 + (g.year - 1983) * 25, 1.9, 8) },
+  { name: "Massenmarkt: Spielgeräte zum kleinen Preis, jährlich neu", play: firm({ cap: () => 0, every: 4, parts: bestFor(["gamer"]), price: r => Math.max(r.breakEven * 1.1, r.recommended * 0.85) }) },
+  { name: "Mittelklasse: solide Teile, jährlich neu", play: firm(MID_RANGE) },
+  TECH_LEADER,
+  { name: "Nische: Bürogeräte, jährlich neu", play: firm({ cap: () => 0, every: 4, parts: bestFor(["business", "workstation"]), price: r => r.recommended * 1.15 }) },
+  { name: "Gemächlich: alle zwei Jahre ein Gerät", play: firm({ cap: rising(120, 25), every: 8 }) },
 ];

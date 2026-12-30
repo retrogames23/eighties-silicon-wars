@@ -332,6 +332,25 @@ export function nextAwareness(input: {
 }
 
 // ---------------------------------------------------------------------------
+// Preiserhöhungen
+// ---------------------------------------------------------------------------
+
+/** So viel teurer darf ein Gerät von einem Quartal zum nächsten werden, ohne dass es jemand übel nimmt. */
+export const PRICE_HIKE_TOLERANCE = 0.1;
+/** Rufverlust je 100 % Preiserhöhung über der Toleranz. */
+const HIKE_ANGER = 20;
+const MAX_HIKE_ANGER = 15;
+
+/**
+ * Rufverlust (Punkte), wenn ein Gerät plötzlich viel teurer wird. Rivalen erhöhen
+ * höchstens um 5 % auf einmal und bleiben damit immer unter der Toleranz.
+ */
+export function priceHikeAnger(lastPrice: number | undefined, price: number): number {
+  if (!lastPrice) return 0;
+  return Math.min(MAX_HIKE_ANGER, Math.max(0, price / lastPrice - 1 - PRICE_HIKE_TOLERANCE) * HIKE_ANGER);
+}
+
+// ---------------------------------------------------------------------------
 // Preisempfehlung
 // ---------------------------------------------------------------------------
 
@@ -341,9 +360,9 @@ export function nextAwareness(input: {
  * Regeln wie der Verkauf, kein Versprechen.
  */
 export function recommendPrice(d: Omit<MarketDevice, "price">, costPerSale: number, year: number, quarter: number): number {
-  const options = Array.from({ length: 59 }, (_, i) => costPerSale * (1.1 + i * 0.05)).map(price => ({
+  const options = Array.from({ length: 59 }, (_, i) => costPerSale * (1.25 + i * 0.05)).map(price => ({
     price,
-    profit: (price - costPerSale) * MARKET_SEGMENTS.reduce(
+    profit: (price * (1 - EconomyModel.ADMIN_SHARE) - costPerSale) * MARKET_SEGMENTS.reduce(
       (s, seg) => s + baseBuyers(seg, year, quarter) * soloInterest({ ...d, price }, seg, year, quarter), 0),
   }));
   const best = Math.max(...options.map(o => o.profit));

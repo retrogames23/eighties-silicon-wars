@@ -278,6 +278,12 @@ export const MARKET_EVENTS: MarketEvent[] = [
   }
 ];
 
+/** Werbe-Budget, das halb so stark wirkt wie höchstens möglich (1983er $). */
+const AD_HALF_EFFECT = 90_000;
+
+/** Ruf, auf den sich eine Firma einpendelt, die einfach ordentlich Geräte verkauft. */
+const EVERYDAY_REPUTATION = 70;
+
 export class GameMechanics {
   static calculateModelComplexity(model: any): number {
     // Basis-Komplexität abhängig von Komponenten
@@ -357,9 +363,10 @@ export class GameMechanics {
     if (sameTypeCount >= 3) return null; // Max 3 pro Typ
     
     // Custom Chips sind deutlich besser im Preis/Leistungsverhältnis
+    const maturity = Math.min(1, totalResearchSpent / 1_000_000);
     const marketEquivalent = this.getBestMarketHardware(chipType, year);
-    const customPerformance = Math.round(marketEquivalent.performance * (1.2 + (totalResearchSpent / 1000000) * 0.3)); // 20-50% bessere Performance
-    const customCost = Math.round(marketEquivalent.cost * (0.7 - (totalResearchSpent / 1000000) * 0.1)); // 30-40% günstiger
+    const customPerformance = Math.round(marketEquivalent.performance * (1.1 + maturity * 0.15)); // 10–25 % mehr Leistung
+    const customCost = Math.round(marketEquivalent.cost * (0.85 - maturity * 0.1)); // 15–25 % günstiger
     
     const customChip: CustomChip = {
       id: `custom-${chipType}-${year}-${quarter}`,
@@ -607,7 +614,7 @@ export class GameMechanics {
     const newBrandAwareness = Market.nextAwareness({
       points: company.brandAwareness ?? 0,
       marketing: effectiveBudget.marketing,
-      halfEffectBudget: diff.adHalfEffectBudget * EconomyModel.getInflationFactor(gameState.year),
+      halfEffectBudget: AD_HALF_EFFECT * EconomyModel.getInflationFactor(gameState.year),
       buyersShare: (prevUnitHistory.at(-1) ?? 0) / buyersNow,
     });
 
@@ -684,6 +691,7 @@ export class GameMechanics {
         lifetimeRevenue: (model.lifetimeRevenue || 0) + sales.revenue,
         lifetimeProfit: (model.lifetimeProfit || 0) + sales.profit,
         lastQuarterUnitsSold: sales.unitsSold,
+        lastQuarterPrice: model.price,
         lastQuarterRevenue: sales.revenue,
         lastQuarterProfit: sales.profit,
       };
@@ -699,18 +707,12 @@ export class GameMechanics {
     // Ohne Team zieht nur die Gründerin bzw. der Gründer ein Gehalt.
     const founderSalaryPerQuarter = 6000;
     const employeeCount = Math.max(1, staff.headcount);
-    let salaries = staff.headcount > 0 ? staff.totalSalary : Math.round(founderSalaryPerQuarter * inflation);
+    const salaries = staff.headcount > 0 ? staff.totalSalary : Math.round(founderSalaryPerQuarter * inflation);
     // Portfolio-Wartungskosten: $3k/Quartal je aktivem Modell (Support, Lager).
     const activeModelsCount = ModelStatusGuard.getMarketRelevantModels(modelsWithObsolescence).length;
-    const rawPortfolioMaintenance = Math.round(activeModelsCount * 3000 * inflation);
+    const portfolioMaintenance = Math.round(activeModelsCount * 3000 * inflation);
     // Mindest-Overhead: gesenkt, damit kleine Teams überleben.
-    const rawFixedOverhead = Math.round((10000 + employeeCount * 1000) * inflation);
-    // Schwierigkeits-Multiplikator auf alle Fixkosten (Gehälter, Portfolio, Overhead).
-    // easy 1.00 / normal 1.10 / hard 1.25.
-    const fcm = diff.fixedCostMultiplier;
-    salaries = Math.round(salaries * fcm);
-    const portfolioMaintenance = Math.round(rawPortfolioMaintenance * fcm);
-    const fixedOverhead = Math.round(rawFixedOverhead * fcm);
+    const fixedOverhead = Math.round((10000 + employeeCount * 1000) * inflation);
 
     // Skalierungskosten (Garantie, Bürokratie, Portfolio-Komplexität).
     const unitHistory: number[] = [...prevUnitHistory, totalUnitsSold].slice(-LateGame.WARRANTY_QUARTERS);
@@ -719,7 +721,6 @@ export class GameMechanics {
       unitHistory,
       supportBudget: effectiveBudget.support,
       employees: employeeCount,
-      quarterRevenue: totalRevenue,
       activeModels: activeModelsCount,
       periodCostBase: salaries + fixedOverhead + portfolioMaintenance,
     });
@@ -733,8 +734,9 @@ export class GameMechanics {
       salaries,
       portfolioMaintenance,
       fixedOverhead,
-      warranty: Math.round(scale.warrantyCost * fcm),
-      bureaucracy: Math.round(scale.bureaucracyCost * fcm),
+      warranty: Math.round(scale.warrantyCost),
+      // Vertrieb und Verwaltung: derselbe Anteil am Umsatz wie bei den Rivalen.
+      bureaucracy: Math.round(scale.bureaucracyCost + totalRevenue * EconomyModel.ADMIN_SHARE),
       portfolioComplexity: scale.portfolioComplexityCost,
       megaProjects: megaFx.buildCost + megaFx.upkeep,
       overdraftInterest: Math.round(Math.max(0, -company.cash) * OVERDRAFT_RATE_PER_QUARTER),
@@ -776,8 +778,8 @@ export class GameMechanics {
 
     // Anti-Exploit: Per-Quartal-Cap auf Reputations-Änderung (kein Snowball aus Mega-Quartal).
     const { clampReputationDelta } = await import('@/lib/game/AntiExploit');
-    // Schwierigkeit verstärkt Reputations-Verluste, nicht aber -Gewinne.
-    const baseRepDelta = (modelResults.length > 0 ? 2 : -1) + yearShareChange + loanRun.reputationDelta + scale.reputationDelta;
+    const baseRepDelta = (modelResults.length > 0 ? 2 * (EVERYDAY_REPUTATION - company.reputation) / (EVERYDAY_REPUTATION - 50) : -1) + yearShareChange + loanRun.reputationDelta + scale.reputationDelta
+      - Math.max(0, ...relevantModels.map(m => Market.priceHikeAnger(m.lastQuarterPrice, m.price)));
     // Preiskriege führt der stärkste Rivale der Zielgruppe — solange er sie sich leisten kann.
     const segmentLeaders = Object.fromEntries(SEGMENTS.map(seg => {
       const units = (c: Competitor) => Object.values(market.units[c.id] ?? {}).reduce((s, u) => s + u[seg], 0);
@@ -790,8 +792,7 @@ export class GameMechanics {
       segmentUnits as Record<'gamer' | 'business' | 'workstation', number>, prevPriceWars,
       segmentLeaders,
     );
-    const rawRepDelta = baseRepDelta < 0 ? baseRepDelta * diff.reputationLossMultiplier : baseRepDelta;
-    const cappedRepDelta = clampReputationDelta(rawRepDelta);
+    const cappedRepDelta = clampReputationDelta(baseRepDelta);
     const newReputation = Math.min(100, Math.max(0, company.reputation + cappedRepDelta));
     const reputationChange = newReputation - company.reputation;
 

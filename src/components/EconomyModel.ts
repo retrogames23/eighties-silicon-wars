@@ -142,6 +142,14 @@ export class EconomyModel {
     return unitCost * 1.08 + 50 * this.getInflationFactor(year);
   }
 
+  /** Vertrieb und Verwaltung kosten jede Firma diesen Anteil ihres Umsatzes. */
+  static readonly ADMIN_SHARE = 0.18;
+
+  /** Preis, ab dem ein verkauftes Gerät alle Kosten deckt, die es selbst verursacht. */
+  static breakEvenPrice(unitCost: number, year: number): number {
+    return this.costPerSale(unitCost, year) / (1 - this.ADMIN_SHARE);
+  }
+
   static calculateProfitBreakdown(
     model: any,
     unitsSold: number,

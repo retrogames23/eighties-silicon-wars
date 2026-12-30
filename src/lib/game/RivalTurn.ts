@@ -54,10 +54,6 @@ export interface RivalBooks {
 
 /** Werbe-Budget, das bei jedem Rivalen halb so stark wirkt wie höchstens möglich (1983er $). */
 const RIVAL_AD_HALF_EFFECT = 250_000;
-/** Personal und Verwaltung wachsen mit dem Umsatz. */
-const OVERHEAD_PER_REVENUE = 0.18;
-/** Alteingesessene Firmen werden jedes Jahr etwas schwerfälliger. */
-const OVERHEAD_GROWTH_PER_YEAR = 0.15;
 /** So viele Verlustquartale nacheinander lösen Sparmaßnahmen aus. */
 const LOSSES_BEFORE_LAYOFFS = 3;
 /** Ab so vielen Quartalen laufender Kosten in der Kasse gilt eine Firma als reich. */
@@ -120,7 +116,7 @@ export function runRivalTurn(input: RivalTurnInput): Competitor[] {
 // ---------------------------------------------------------------------------
 
 export const overheadOf = (c: RivalCharacter, r: Competitor, year: number, revenue: number) =>
-  (c.overhead * inflationAt(year) * (1 + OVERHEAD_GROWTH_PER_YEAR * (year - 1983)) + revenue * OVERHEAD_PER_REVENUE) * (r.overheadFactor ?? 1);
+  (c.overhead * inflationAt(year) + revenue * EconomyModel.ADMIN_SHARE) * (r.overheadFactor ?? 1);
 
 function settle(r: Competitor, input: RivalTurnInput): Competitor {
   const { year, quarter, market, bomMultiplier } = input;
@@ -137,7 +133,7 @@ function settle(r: Competitor, input: RivalTurnInput): Competitor {
   const base = overheadOf(c, r, year, revenue);
   const scale = computeScaleCosts({
     year, unitHistory: input.unitHistory[r.id] ?? [units], supportBudget: base * 0.15,
-    employees: 1, quarterRevenue: revenue, activeModels: models.length, periodCostBase: base,
+    employees: 1, activeModels: models.length, periodCostBase: base,
   });
   const interest = Math.max(0, -(r.cash ?? 0)) * 0.05;
   const overhead = base + scale.warrantyCost + scale.bureaucracyCost + scale.portfolioComplexityCost + interest;
@@ -178,8 +174,21 @@ function lostCustomers(r: Competitor, input: RivalTurnInput): { lost: boolean; t
   return { lost: true, to: gains[0]?.gain > 0 ? gains[0].id : undefined };
 }
 
+/** Welche Entwürfe und Preise (Vielfache des üblichen) eine Firma vergleicht. */
+const PLANNING: Record<DifficultyProfile["rivalPlanning"], {
+  ambition: (c: RivalCharacter) => number[]; displays: (c: RivalCharacter) => boolean[]; prices: number[];
+}> = {
+  simple: { ambition: c => c.ambition, displays: c => [c.withDisplay], prices: [1] },
+  careful: { ambition: c => c.ambition, displays: c => [c.withDisplay], prices: [0.85, 1, 1.25] },
+  thorough: {
+    ambition: c => [...new Set([...c.ambition, 0.7, 1.8])], displays: c => c.withDisplay ? [true, false] : [false],
+    prices: [0.85, 1, 1.2, 1.45, 1.75],
+  },
+};
+
 function decide(r: Competitor, input: RivalTurnInput): Competitor {
   const { profile, year, quarter } = input;
+  const plan = PLANNING[profile.rivalPlanning];
   const c = characterOf(r.id)!;
   const at = nextQuarter(year, quarter);
   const now = quarterIndex(year, quarter);
@@ -190,11 +199,14 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
   const cost = (spec: CompetitorModel["spec"]) =>
     EconomyModel.costPerSale(rivalMaterial(spec!, at.year, at.quarter, input.bomMultiplier), at.year);
 
+  /** Preis, ab dem ein Verkauf auch Vertrieb und Verwaltung deckt. */
+  const breakEven = (spec: CompetitorModel["spec"]) => cost(spec) / (1 - EconomyModel.ADMIN_SHARE);
+
   const sales = previewSales({ ...at, firms: input.firms }, r.id);
   /** Was die Firma mit diesem Angebot verdienen würde, wenn alle anderen stillhalten. */
   const outlook = (models: CompetitorModel[]): number => {
     const units = sales(models.map(m => ({ id: m.name, device: toDevice(m) })));
-    return models.reduce((s, m) => s + units[m.name] * (m.listPrice! * (1 + c.hungerForShare) - cost(m.spec)), 0);
+    return models.reduce((s, m) => s + units[m.name] * (m.listPrice! * (1 - EconomyModel.ADMIN_SHARE + c.hungerForShare) - cost(m.spec)), 0);
   };
 
   let cash = r.cash!;
@@ -220,14 +232,14 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
   const early = profile.rivalsFightBack && age >= Math.ceil(cadence * 0.6) && (loss.lost || freshCpu);
   if (age >= cadence || early) {
     const designs: (RivalDesign & { other?: string })[] =
-      c.ambition.map(a => designRival(c, profile, at.year, at.quarter, a));
+      plan.ambition(c).flatMap(a => plan.displays(c).map(d => designRival(c, profile, at.year, at.quarter, a, d)));
     if (c.copies) {
       const copy = bestSellerToCopy(r, input, at);
       if (copy) designs.push(copy);
     }
     const options = designs
       .filter(d => draftDevelopmentCost(d.components, at.year) <= cash * c.riskAppetite)
-      .flatMap(d => [0.85, 1, 1.25].map(p => {
+      .flatMap(d => plan.prices.map(p => {
         const price = Math.round(rivalMaterial(d.spec, at.year, at.quarter) * c.markup * p);
         const model: CompetitorModel = {
           name: `${c.series} ${generation + 100}`, price, listPrice: price,
@@ -236,7 +248,7 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
         };
         return { d, model, value: outlook([model, ...models].slice(0, MAX_RIVAL_MODELS)) };
       }))
-      .filter(o => o.model.price > cost(o.model.spec))
+      .filter(o => o.model.price > breakEven(o.model.spec))
       .sort((a, b) => b.value - a.value);
     if (options.length > 0) {
       const { d, model } = options[0];
@@ -262,7 +274,7 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
   if (!isNew && !atWar && reviewDue) {
     const top = models[0];
     const cuts = profile.rivalsFightBack ? [c.boldestCut, c.boldestCut / 2] : [0.04];
-    const floor = cost(top.spec) * 1.05;
+    const floor = breakEven(top.spec) * 1.02;
     const best = [0, ...cuts.map(x => -x), 0.05]
       .map(change => ({ change, price: Math.max(Math.round(top.listPrice! * (1 + change)), Math.ceil(floor)) }))
       .map(o => ({ ...o, value: outlook([{ ...top, price: o.price, listPrice: o.price }, ...models.slice(1)]) }))
@@ -280,7 +292,7 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
   // Ältere Geräte werden still billiger, aber nie unter Kosten verkauft.
   models = models.map((m, i) => {
     if (i === 0) return m;
-    const price = Math.round(Math.max(cost(m.spec) * 1.05, m.listPrice! * 0.95));
+    const price = Math.round(Math.max(breakEven(m.spec) * 1.02, m.listPrice! * 0.95));
     return { ...m, price, listPrice: price };
   });
 

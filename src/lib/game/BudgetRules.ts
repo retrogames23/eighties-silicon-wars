@@ -94,6 +94,10 @@ export interface RecommendationContext {
   agg: StaffAggregate;
 }
 
+/** Alle Budgets zusammen kosten höchstens diesen Teil der Kasse und des letzten Umsatzes. */
+const AFFORDABLE_CASH_SHARE = 0.12;
+const AFFORDABLE_REVENUE_SHARE = 0.15;
+
 /**
  * Suggest sensible per-area budgets. Numbers scale with cash, revenue and team size,
  * so a growing company gets nudged toward bigger budgets (and bigger teams).
@@ -149,12 +153,11 @@ export function recommendBudget(ctx: RecommendationContext): Budget {
       )
     : 0;
 
-  return {
-    marketing: roundTo(marketing, 1_000),
-    development: roundTo(development, 1_000),
-    research: roundTo(research, 1_000),
-    support: roundTo(support, 1_000),
-  };
+  // Nie mehr empfehlen, als die Firma verkraftet: Eine leere Kasse braucht kein volles Budget.
+  const affordable = Math.max(10_000, safeCash * AFFORDABLE_CASH_SHARE + lastQuarterRevenue * AFFORDABLE_REVENUE_SHARE);
+  const scale = Math.min(1, affordable / Math.max(1, marketing + development + research + support));
+  const plan = (amount: number) => roundTo(amount * scale, 1_000);
+  return { marketing: plan(marketing), development: plan(development), research: plan(research), support: plan(support) };
 }
 
 function clamp(x: number, lo: number, hi: number): number {

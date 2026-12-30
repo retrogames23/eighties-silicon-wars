@@ -317,7 +317,7 @@
         "cost": "Herstellkosten",
         "developmentCost": "Entwicklung (einmalig)",
         "tooExpensive": "Die Entwicklung kostet mehr, als auf dem Konto ist.",
-        "salesCost": "inkl. Fertigung und Versand: {{cost}} pro Gerät",
+        "salesCost": "kostendeckend ab {{cost}} pro Gerät (mit Fertigung, Versand, Vertrieb und Verwaltung)",
         "price": "Preis",
         "margin": "Marge {{pct}}%",
         "recommended": "Empfohlen: {{price}}",
@@ -511,7 +511,8 @@
     "label": "Verkaufspreis ($)",
     "apply": "Übernehmen",
     "recommended": "Empfehlung {{price}}",
-    "hint": "Kosten je Verkauf zurzeit {{cost}}. Der Preis gilt ab diesem Quartal; die Empfehlung kennt die Konkurrenz nicht.",
-    "belowCost": "Unter Kosten: Du verlierst {{loss}} an jedem verkauften Gerät."
+    "hint": "Kostendeckend zurzeit ab {{breakEven}}, einschließlich Vertrieb und Verwaltung. Der Preis gilt ab diesem Quartal; die Empfehlung kennt die Konkurrenz nicht.",
+    "belowCost": "Unter Kosten: Du verlierst {{loss}} an jedem verkauften Gerät.",
+    "bigHike": "Mehr als 10 % teurer als im letzten Quartal: Das nehmen Kunden übel und kostet etwa {{points}} Punkte Ruf."
   }
 }

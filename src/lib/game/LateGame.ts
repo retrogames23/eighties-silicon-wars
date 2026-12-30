@@ -25,7 +25,6 @@ export const SUPPORT_PER_UNIT_FULL = 3;
 export const WARRANTY_COST_COVERED = 1.5;
 export const WARRANTY_COST_UNCOVERED = 10.5;
 export const BUREAUCRACY_HEADCOUNT_FREE = 20;
-export const BUREAUCRACY_REVENUE_FREE = 5_000_000;
 export const PORTFOLIO_FREE_MODELS = 4;
 export const PORTFOLIO_EXTRA_RATE = 0.08;
 
@@ -35,7 +34,6 @@ export interface ScaleCostInput {
   unitHistory: number[];
   supportBudget: number;
   employees: number;
-  quarterRevenue: number;
   activeModels: number;
   /** Basis der Portfolio-Wartung (Bestandsposten), auf den der Zuschlag wirkt. */
   periodCostBase: number;
@@ -61,9 +59,8 @@ export function computeScaleCosts(i: ScaleCostInput): ScaleCostResult {
   const warrantyCost = Math.round(installedBase * perUnit);
 
   const extraHeads = Math.max(0, i.employees - BUREAUCRACY_HEADCOUNT_FREE);
-  const extraRev = Math.max(0, i.quarterRevenue - BUREAUCRACY_REVENUE_FREE * f);
-  // Progressiv: Kosten je Kopf wachsen mit der Größe, Umsatz-Overhead 1,5 %.
-  const bureaucracyCost = Math.round(extraHeads * (2000 + extraHeads * 40) * f + extraRev * 0.015);
+  // Progressiv: Kosten je Kopf wachsen mit der Größe.
+  const bureaucracyCost = Math.round(extraHeads * (2000 + extraHeads * 40) * f);
 
   const extraModels = Math.max(0, i.activeModels - PORTFOLIO_FREE_MODELS);
   const portfolioComplexityCost = Math.round(i.periodCostBase * PORTFOLIO_EXTRA_RATE * extraModels);

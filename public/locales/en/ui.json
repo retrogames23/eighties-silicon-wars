@@ -317,7 +317,7 @@
         "cost": "Build cost",
         "developmentCost": "Development (one-off)",
         "tooExpensive": "Development costs more than you have in the bank.",
-        "salesCost": "incl. production and shipping: {{cost}} per unit",
+        "salesCost": "covers costs from {{cost}} per unit (incl. production, shipping, sales and administration)",
         "price": "Price",
         "margin": "Margin {{pct}}%",
         "recommended": "Recommended: {{price}}",
@@ -511,7 +511,8 @@
     "label": "Selling price ($)",
     "apply": "Apply",
     "recommended": "Recommended {{price}}",
-    "hint": "Current cost per sale {{cost}}. The price applies from this quarter; the recommendation ignores competitors.",
-    "belowCost": "Below cost: you lose {{loss}} on every unit sold."
+    "hint": "Currently covers all costs from {{breakEven}}, including sales and administration. The price applies from this quarter; the recommendation ignores competitors.",
+    "belowCost": "Below cost: you lose {{loss}} on every unit sold.",
+    "bigHike": "More than 10% above last quarter's price: customers resent this, costing about {{points}} reputation points."
   }
 }

@@ -2,12 +2,11 @@
 
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useReportText, YearReportView } from "@/components/YearReportView";
 import { useGoalValue } from "@/components/InvestorsCard";
-import { playerValue, valueRanking } from "@/lib/game/CompanyValue";
-import { measures, type GoalResult } from "@/lib/game/Investors";
-import { PLAYER_ID } from "@/lib/game/Market";
+import { goalLead, yearGoal } from "@/lib/game/Chronicle";
+import type { GoalResult } from "@/lib/game/Investors";
 import type { GameState } from "@/lib/game/NewGame";
 import { investorOf, investorsApprove, lostMajority, shareholders } from "@/lib/game/Shareholders";
 import { vcById } from "@/lib/vcCharacters";
@@ -21,39 +20,22 @@ interface Props {
 }
 
 export const AnnualMeeting = ({ onClose, year, results, gameState }: Props) => {
-  const { t, i18n } = useTranslation(["ui", "financing"]);
+  const { t, i18n } = useTranslation(["ui", "financing", "reports"]);
   const value = useGoalValue();
-  const money = (n: number) => new Intl.NumberFormat(i18n.language, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
   const percent = (n: number) => `${n.toLocaleString(i18n.language, { maximumFractionDigits: 1 })} %`;
-  const { profit, share } = measures(gameState);
-  const ranking = valueRanking(gameState, gameState.competitors);
-  const rank = ranking.findIndex(r => r.id === PLAYER_ID) + 1;
-  const best = ranking.find(r => r.id !== PLAYER_ID);
+  const reports = gameState.chronicle?.reports ?? [];
+  const index = reports.findIndex(r => r.year === year);
+  const report = reports[index];
+  const goal = yearGoal(gameState);
+  const { goal: goalText, money } = useReportText();
   const holders = shareholders(gameState.vcRounds);
-  const rows: [string, string][] = [
-    [t("meeting.revenue"), money((gameState.revenueHistory ?? []).reduce((s, r) => s + r, 0))],
-    [t("meeting.profit"), money(profit)],
-    [t("meeting.share"), percent(share)],
-    [t("meeting.cash"), money(gameState.company.cash)],
-    [t("meeting.models"), String(gameState.models.filter(m => m.status !== "development" && m.releaseYear === year).length)],
-    [t("value.title"), t("value.withRank", { value: money(playerValue(gameState).total), rank })],
-    ...(best ? [[t("meeting.rival", { name: best.name }), money(best.value)] as [string, string]] : []),
-  ];
 
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle className="text-xl">{t("meeting.title", { year })}</DialogTitle></DialogHeader>
         <div className="space-y-4 text-sm">
-          <Card>
-            <CardContent className="pt-4 space-y-2">
-              {rows.map(([label, amount]) => (
-                <div key={label} className="flex justify-between gap-3">
-                  <span className="text-muted-foreground">{label}</span><span className="font-mono text-right">{amount}</span>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
+          {report && <YearReportView report={report} previous={reports[index - 1]} />}
 
           {results.map(r => (
             <div key={r.investor} className="flex gap-3 rounded-md border p-3">
@@ -81,9 +63,15 @@ export const AnnualMeeting = ({ onClose, year, results, gameState }: Props) => {
                 ))}
               </ul>
             </div>
-          ) : <p className="text-muted-foreground">{t(rank === 1 ? "meeting.aloneFirst" : "meeting.alone")}</p>}
+          ) : <p className="text-muted-foreground">{t(report?.rank === 1 ? "meeting.aloneFirst" : "meeting.alone")}</p>}
           {lostMajority(gameState.vcRounds) && (
             <p className="text-yellow-300">{t(investorsApprove(gameState.vcRounds) ? "financing:investors.minorityApproved" : "financing:investors.minorityRefused")}</p>
+          )}
+          {goal && (
+            <p className="rounded-md border border-neon-cyan/40 p-3">
+              <span className="font-semibold">{t("reports:year.goalTitle", { year: goal.year })}:</span> {goalText(goal)}{" "}
+              {t(goal.defend ? "reports:year.ahead" : "reports:year.behind", { amount: money(Math.abs(goalLead(gameState, goal))) })}
+            </p>
           )}
           <Button className="w-full" onClick={onClose}>{t("meeting.close")}</Button>
         </div>

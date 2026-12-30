@@ -4,22 +4,28 @@ import { Card } from "@/components/ui/card";
 import { Trophy } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Competitor } from "@/lib/game";
+import { useReportText } from "@/components/YearReportView";
+import { goalLead, yearGoal } from "@/lib/game/Chronicle";
 import { playerValue, PROFIT_MULTIPLE, valueRanking } from "@/lib/game/CompanyValue";
 import { PLAYER_ID } from "@/lib/game/Market";
 
 interface Props {
-  gameState: Parameters<typeof valueRanking>[0];
+  gameState: Parameters<typeof yearGoal>[0];
   competitors: Competitor[];
 }
 
 export const CompanyValueCard = ({ gameState, competitors }: Props) => {
-  const { t, i18n } = useTranslation("ui");
+  const { t, i18n } = useTranslation(["ui", "reports"]);
+  const { goal: goalText } = useReportText();
   const money = (n: number) => new Intl.NumberFormat(i18n.language, {
     style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1,
   }).format(n);
   const value = playerValue(gameState);
   const ranking = valueRanking(gameState, competitors);
   const rank = ranking.findIndex(r => r.id === PLAYER_ID) + 1;
+
+  const goal = yearGoal(gameState);
+  const lead = goal ? goalLead(gameState, goal) : 0;
 
   const steps: [string, string][] = [
     [t("value.cash"), money(value.cash)],
@@ -35,6 +41,12 @@ export const CompanyValueCard = ({ gameState, competitors }: Props) => {
         <Trophy className="w-5 h-5 mr-2" />{t("value.title")}
       </h3>
       <p className="text-sm text-muted-foreground mb-4">{t("value.goal")}</p>
+      {goal && (
+        <p className="text-sm mb-4" data-goal>
+          <span className="font-semibold text-neon-cyan">{t("reports:year.goalTitle", { year: goal.year })}:</span> {goalText(goal)}{" "}
+          <span className="text-muted-foreground">{t(lead >= 0 ? "reports:year.ahead" : "reports:year.behind", { amount: money(Math.abs(lead)) })}</span>
+        </p>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
         <div className="space-y-1">
           {steps.map(([label, amount]) => (

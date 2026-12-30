@@ -195,5 +195,111 @@
     "gamer": "Gamer",
     "business": "Büro",
     "workstation": "Workstation"
+  },
+  "year": {
+    "goalTitle": "Jahresziel {{year}}",
+    "goalOvertake": "{{firm}} beim Firmenwert überholen.",
+    "goalDefend": "Platz 1 vor {{firm}} verteidigen.",
+    "goalMet": "Jahresziel erreicht: {{goal}}",
+    "goalMissed": "Jahresziel verfehlt: {{goal}}",
+    "behind": "Es fehlen {{amount}}.",
+    "ahead": "Vorsprung: {{amount}}.",
+    "rankBefore": "Platz im Vorjahr",
+    "bestDevice": "Meistverkauft",
+    "bestDeviceUnits": "{{name}} ({{units}})",
+    "partial": "Aufgezeichnet sind {{quarters}} Quartale dieses Jahres.",
+    "whyTitle": "Warum sich die Verkäufe geändert haben",
+    "why": "Im vierten Quartal: {{after}} Geräte, ein Jahr davor {{before}}.",
+    "whyPartial": "Zuletzt {{after}} Geräte im Quartal, zu Beginn der Aufzeichnung {{before}}.",
+    "soldOut": {
+      "up": "Deine Regale waren seltener leer",
+      "down": "Deine Regale waren öfter leer"
+    },
+    "rivalsSoldOut": {
+      "up": "Rivalen waren öfter ausverkauft",
+      "down": "Rivalen waren seltener ausverkauft"
+    },
+    "otherCauses": "Alles Übrige",
+    "missed": "{{units}} Käufer gingen im Lauf des Jahres leer aus.",
+    "eventsTitle": "Was dieses Jahr geschah",
+    "events": {
+      "device": "Neues Gerät: {{name}}",
+      "project": "Großprojekt begonnen: {{name}}, Stufe {{level}}",
+      "projectDone": "Großprojekt fertig: {{name}}, Stufe {{level}}",
+      "investor": "{{name}} steigt mit {{amount}} ein",
+      "loan": "Kredit über {{amount}}",
+      "line": "Eigene Montagelinie fertig",
+      "rivalGone": "{{firm}} ist pleite"
+    },
+    "archive": "Jahresberichte",
+    "archiveEmpty": "Der erste Bericht erscheint nach dem vierten Quartal.",
+    "summary": "Platz {{rank}} · Firmenwert {{value}} · Gewinn {{profit}}"
+  },
+  "review": {
+    "title": "Rückblick",
+    "since": "Dieser Spielstand wird erst seit Q{{quarter}}/{{year}} aufgezeichnet. Was davor war, fehlt hier.",
+    "decisions": "Was deine Partie geprägt hat",
+    "items": {
+      "bestDevice": {
+        "title": "Bestes Gerät: {{name}}",
+        "text": "{{units}} verkauft. So viel blieb nach Herstellung, Verwaltung und Entwicklung übrig."
+      },
+      "worstDevice": {
+        "title": "Schwächstes Gerät: {{name}}",
+        "text": "{{units}} verkauft. Das deckte Herstellung, Verwaltung und Entwicklung nicht.",
+        "advice": "Prüfe vor dem Entwurf, für welche Zielgruppe ein Gerät gedacht ist, und lass genug Zeit bis zum nächsten."
+      },
+      "soldOut": {
+        "title": "Leere Regale",
+        "text": "{{units}} Käufer wollten ein Gerät, das es nicht mehr gab. So viel Gewinn ist dir entgangen.",
+        "advice": "Reserviere mehr Fertigungsplätze, bevor ein neues Gerät erscheint, und schließe vor einem Engpass einen Liefervertrag."
+      },
+      "storage": {
+        "title": "Volle Lager",
+        "text": "So viel kosteten unverkaufte Geräte an Lagermiete.",
+        "advice": "Halte dich bei der Produktion näher an die Empfehlung und räume alte Geräte früher ab."
+      },
+      "projects": {
+        "title": "Großprojekte",
+        "text": "Sie brachten bis zum Schluss {{got}} und kosteten {{paid}}.",
+        "advice": "Beginne Großprojekte früher oder gar nicht: Sie brauchen Jahre, bis sie sich auszahlen."
+      },
+      "investors": {
+        "title": "Investoren",
+        "text": "Geld und Hilfe waren {{got}} wert. Ihre Anteile und Rückkäufe kosten am Ende {{paid}}.",
+        "advice": "Verkaufe weniger Anteile oder kaufe sie früher zurück: Je wertvoller die Firma wird, desto teurer wird jeder Prozentpunkt."
+      },
+      "interest": {
+        "title": "Zinsen",
+        "text": "So viel ging für Kredite und ein überzogenes Konto an die Bank.",
+        "advice": "Nimm kleinere Kredite auf und nur für Ausgaben, die schnell Umsatz bringen."
+      }
+    },
+    "leadTitle": "Dein Vorsprung vor {{firm}}",
+    "gapTitle": "Warum {{firm}} mehr wert ist",
+    "you": "Du",
+    "difference": "Unterschied",
+    "parts": {
+      "cash": "Kasse minus Schulden",
+      "stock": "Lager",
+      "profit": "Fünffacher Jahresgewinn",
+      "investors": "Anteil der Investoren"
+    },
+    "years": "Jahr für Jahr",
+    "columns": {
+      "year": "Jahr",
+      "revenue": "Umsatz",
+      "profit": "Gewinn",
+      "value": "Firmenwert",
+      "rank": "Platz",
+      "goal": "Jahresziel"
+    },
+    "goalMet": "✓ {{firm}} überholt",
+    "goalMissed": "✗ {{firm}} nicht überholt",
+    "goalMet_defend": "✓ {{firm}} abgewehrt",
+    "goalMissed_defend": "✗ {{firm}} zog vorbei",
+    "turningPoint": "Wendepunkt {{year}}: von Platz {{from}} auf Platz {{to}}.",
+    "turningCause": "Bei den Verkäufen wirkte in dieselbe Richtung am stärksten: {{cause}}.",
+    "nextTime": "Fürs nächste Mal:"
   }
 }

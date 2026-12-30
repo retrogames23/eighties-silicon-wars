@@ -1116,7 +1116,7 @@ export class GameMechanics {
       brandAwareness: newBrandAwareness,
       market: { buyers: market.buyers, undecided: market.undecided },
 
-      loanInfo: { paid: loanCashOut, defaults: loanRun.defaults, called: loanRun.cancellations, outstandingDebt },
+      loanInfo: { paid: loanCashOut, interest: loanInterest, defaults: loanRun.defaults, called: loanRun.cancellations, outstandingDebt },
       investorGoals: meeting,
       emergencyLoanGranted,
       bankruptcy: triggeredBankruptcy,

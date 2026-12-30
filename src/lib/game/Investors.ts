@@ -202,7 +202,7 @@ export function buyBack<T extends InvestorState>(g: T, roundId: string, points: 
   const left = round1(stakeOf(r) - points);
   return {
     ...g, company: { ...g.company, cash: g.company.cash - cost },
-    vcRounds: g.vcRounds!.map(x => x.id === roundId ? { ...x, stake_pct: left < 0.5 ? 0 : left } : x),
+    vcRounds: g.vcRounds!.map(x => x.id === roundId ? { ...x, stake_pct: left < 0.5 ? 0 : left, buyback_paid: (x.buyback_paid ?? 0) + cost } : x),
   };
 }
 

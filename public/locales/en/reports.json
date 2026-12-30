@@ -195,5 +195,111 @@
     "gamer": "Gamers",
     "business": "Office",
     "workstation": "Workstation"
+  },
+  "year": {
+    "goalTitle": "Goal for {{year}}",
+    "goalOvertake": "Overtake {{firm}} in company value.",
+    "goalDefend": "Defend first place against {{firm}}.",
+    "goalMet": "Goal reached: {{goal}}",
+    "goalMissed": "Goal missed: {{goal}}",
+    "behind": "{{amount}} to go.",
+    "ahead": "Lead: {{amount}}.",
+    "rankBefore": "Rank last year",
+    "bestDevice": "Best seller",
+    "bestDeviceUnits": "{{name}} ({{units}})",
+    "partial": "{{quarters}} quarters of this year were recorded.",
+    "whyTitle": "Why your sales changed",
+    "why": "Fourth quarter: {{after}} machines, one year earlier {{before}}.",
+    "whyPartial": "Most recently {{after}} machines in a quarter, {{before}} when recording began.",
+    "soldOut": {
+      "up": "Your shelves were empty less often",
+      "down": "Your shelves were empty more often"
+    },
+    "rivalsSoldOut": {
+      "up": "Rivals sold out more often",
+      "down": "Rivals sold out less often"
+    },
+    "otherCauses": "Everything else",
+    "missed": "{{units}} buyers left empty-handed during the year.",
+    "eventsTitle": "What happened this year",
+    "events": {
+      "device": "New computer: {{name}}",
+      "project": "Major project started: {{name}}, level {{level}}",
+      "projectDone": "Major project finished: {{name}}, level {{level}}",
+      "investor": "{{name}} invests {{amount}}",
+      "loan": "Loan of {{amount}}",
+      "line": "Own assembly line finished",
+      "rivalGone": "{{firm}} is bankrupt"
+    },
+    "archive": "Annual reports",
+    "archiveEmpty": "The first report appears after the fourth quarter.",
+    "summary": "Rank {{rank}} · company value {{value}} · profit {{profit}}"
+  },
+  "review": {
+    "title": "Looking back",
+    "since": "This save has only been recorded since Q{{quarter}}/{{year}}. Anything earlier is missing here.",
+    "decisions": "What shaped your game",
+    "items": {
+      "bestDevice": {
+        "title": "Best computer: {{name}}",
+        "text": "{{units}} sold. This is what remained after production, administration and development."
+      },
+      "worstDevice": {
+        "title": "Weakest computer: {{name}}",
+        "text": "{{units}} sold. That did not cover production, administration and development.",
+        "advice": "Before designing, check which customers a machine is for, and leave enough time before the next one."
+      },
+      "soldOut": {
+        "title": "Empty shelves",
+        "text": "{{units}} buyers wanted a machine that was sold out. This is the profit you missed.",
+        "advice": "Book more production slots before a new machine arrives, and sign a supply contract before a shortage."
+      },
+      "storage": {
+        "title": "Full warehouses",
+        "text": "This is what storing unsold machines cost.",
+        "advice": "Stay closer to the recommended production and clear out old machines earlier."
+      },
+      "projects": {
+        "title": "Major projects",
+        "text": "By the end they brought in {{got}} and cost {{paid}}.",
+        "advice": "Start major projects earlier or not at all: they need years to pay off."
+      },
+      "investors": {
+        "title": "Investors",
+        "text": "Their money and help were worth {{got}}. Their shares and buybacks cost {{paid}} in the end.",
+        "advice": "Sell fewer shares or buy them back earlier: the more valuable the company, the more each percentage point costs."
+      },
+      "interest": {
+        "title": "Interest",
+        "text": "This went to the bank for loans and an overdrawn account.",
+        "advice": "Take smaller loans, and only for spending that quickly brings in revenue."
+      }
+    },
+    "leadTitle": "Your lead over {{firm}}",
+    "gapTitle": "Why {{firm}} is worth more",
+    "you": "You",
+    "difference": "Difference",
+    "parts": {
+      "cash": "Cash minus debt",
+      "stock": "Stock",
+      "profit": "Five times annual profit",
+      "investors": "Investors' share"
+    },
+    "years": "Year by year",
+    "columns": {
+      "year": "Year",
+      "revenue": "Revenue",
+      "profit": "Profit",
+      "value": "Company value",
+      "rank": "Rank",
+      "goal": "Goal"
+    },
+    "goalMet": "✓ overtook {{firm}}",
+    "goalMissed": "✗ did not overtake {{firm}}",
+    "goalMet_defend": "✓ held off {{firm}}",
+    "goalMissed_defend": "✗ {{firm}} moved ahead",
+    "turningPoint": "Turning point {{year}}: from rank {{from}} to rank {{to}}.",
+    "turningCause": "The strongest influence on sales in the same direction: {{cause}}.",
+    "nextTime": "Next time:"
   }
 }

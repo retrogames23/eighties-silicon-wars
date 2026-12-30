@@ -32,6 +32,8 @@ export interface VcRound {
   trust?: number;
   goal?: InvestorGoal;
   results?: GoalResult[];
+  /** Für Rückkäufe bezahlt. */
+  buyback_paid?: number;
   proposed_valuation: number;
   use_of_funds: string;
   vc_persona: string;

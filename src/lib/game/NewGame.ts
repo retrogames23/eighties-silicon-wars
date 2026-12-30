@@ -7,6 +7,7 @@ import type { Competitor, CustomChip } from "@/lib/game/GameMechanics";
 import type { ComputerModel } from "@/types/ComputerModel";
 import type { Budget } from "@/lib/game/BudgetRules";
 import type { PriceWar } from "@/lib/game/LateGame";
+import type { Chronicle } from "@/lib/game/Chronicle";
 import type { MegaProjects } from "@/lib/game/Projects";
 import { generateSeedSalt, type LoadGuardState } from "@/lib/game/AntiExploit";
 import { DEFAULT_DIFFICULTY, DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
@@ -78,6 +79,8 @@ export interface GameState extends PlaythroughData {
   /** Markt des letzten Quartals und warum sich die Verkäufe geändert haben. */
   marketSnapshot?: MarketSnapshot;
   salesAnalysis?: SalesAnalysis;
+  /** Jahresberichte, Jahresziel und Summen für den Rückblick (siehe Chronicle.ts). */
+  chronicle?: Chronicle;
 }
 
 export function createNewGame(

@@ -19,6 +19,8 @@ import { CompanyManagement } from "@/components/CompanyManagement";
 import EmployeesPanel from "@/components/EmployeesPanel";
 import { HeadquartersTab } from "@/components/HeadquartersTab";
 import { FinancingPanel } from "@/components/FinancingPanel";
+import { YearArchiveCard } from "@/components/YearArchiveCard";
+import type { Chronicle } from "@/lib/game/Chronicle";
 import { MegaProjectsPanel, MarketThreatsCard } from "@/components/MegaProjectsPanel";
 import type { PriceWar } from "@/lib/game/LateGame";
 import { playerProjectFirm, type MegaProjectId, type MegaProjects } from "@/lib/game/Projects";
@@ -78,6 +80,7 @@ interface GameState {
   /** Schwierigkeitsgrad (siehe Difficulty.ts). Legacy-Saves → "easy". */
   difficulty?: import("@/lib/game/Difficulty").DifficultyId;
   megaProjects?: MegaProjects;
+  chronicle?: Chronicle;
   priceWars?: PriceWar[];
   staff: StaffMember[];
   loans: Loan[];
@@ -431,6 +434,7 @@ export const GameDashboard = ({
                 onStart={(id) => onStartMegaProject?.(id)}
                 onCancel={(id) => onCancelMegaProject?.(id)}
               />
+              <YearArchiveCard chronicle={gameState.chronicle} />
               <HeadquartersTab 
                 cash={gameState.company.cash}
                 employees={gameState.company.employees}

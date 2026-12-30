@@ -134,14 +134,17 @@ export function maybeStartPriceWar(
   playerShare: number,
   segmentUnits: Record<Seg, number>,
   existing: PriceWar[],
+  /** Stärkster Rivale je Zielgruppe; ohne ihn gibt es keinen Preiskrieg. */
+  leaders: Partial<Record<Seg, string>> = SEG_LEADER,
 ): PriceWar | null {
   if (!rivalsFightBack || playerShare < PRICE_WAR_SHARE_THRESHOLD) return null;
   const now = quarterIndex(year, quarter);
   // Cooldown: höchstens ein Preiskrieg alle 6 Quartale.
   if (existing.some(w => now - w.startIdx < 6)) return null;
   const seg = SEGS.reduce((a, b) => (segmentUnits[b] > segmentUnits[a] ? b : a), "gamer" as Seg);
-  if (segmentUnits[seg] <= 0) return null;
-  return { firmId: SEG_LEADER[seg], segment: seg, startIdx: now + 2, endIdx: now + 1 + PRICE_WAR_DURATION_Q };
+  const firmId = leaders[seg];
+  if (segmentUnits[seg] <= 0 || !firmId) return null;
+  return { firmId, segment: seg, startIdx: now + 2, endIdx: now + 1 + PRICE_WAR_DURATION_Q };
 }
 
 export interface ThreatWarning {

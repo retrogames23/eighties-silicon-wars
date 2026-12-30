@@ -269,6 +269,18 @@ export const GameTutorial = ({ onClose }: GameTutorialProps) => {
                 <div className="font-bold text-yellow-400">{t('tutorial:competitors.atari.name')}</div>
                 <div className="text-muted-foreground">{t('tutorial:competitors.atari.focus')}</div>
               </div>
+              <div className="text-center p-2 bg-cyan-500/10 rounded">
+                <div className="font-bold text-cyan-400">{t('tutorial:competitors.bluechip.name')}</div>
+                <div className="text-muted-foreground">{t('tutorial:competitors.bluechip.focus')}</div>
+              </div>
+              <div className="text-center p-2 bg-pink-500/10 rounded">
+                <div className="font-bold text-pink-400">{t('tutorial:competitors.garage.name')}</div>
+                <div className="text-muted-foreground">{t('tutorial:competitors.garage.focus')}</div>
+              </div>
+              <div className="text-center p-2 bg-orange-500/10 rounded">
+                <div className="font-bold text-orange-400">{t('tutorial:competitors.crimson.name')}</div>
+                <div className="text-muted-foreground">{t('tutorial:competitors.crimson.focus')}</div>
+              </div>
             </div>
           </div>
 

@@ -6,10 +6,9 @@ import type { Budget } from "@/lib/game/BudgetRules";
 import type { MegaProjects, PriceWar } from "@/lib/game/LateGame";
 import { generateSeedSalt, type LoadGuardState } from "@/lib/game/AntiExploit";
 import { DEFAULT_DIFFICULTY, DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
-import { getCompetitorsAt } from "@/lib/game/CompetitorAI";
+import { seedRivals } from "@/lib/game/CompetitorAI";
 import type { RivalUnitHistory } from "@/lib/game/MarketShare";
 import { emptyPlaythrough, type PlaythroughData } from "@/lib/game/Playthrough";
-import { CompetitorsService } from "@/services/CompetitorsService";
 
 export interface GameState extends PlaythroughData {
   company: {
@@ -64,7 +63,6 @@ export function createNewGame(
   const profile = DIFFICULTY_PROFILES[difficulty] ?? DIFFICULTY_PROFILES[DEFAULT_DIFFICULTY];
   return {
     ...emptyPlaythrough(),
-    aiCompetitors: CompetitorsService.seed(),
     company: {
       ...company,
       cash: profile.startingCash,
@@ -79,7 +77,7 @@ export function createNewGame(
     year: 1983,
     models: [],
     budget: { marketing: 0, development: 0, research: 0, support: 0 },
-    competitors: getCompetitorsAt(profile, 1983, 1),
+    competitors: seedRivals(profile),
     marketEvents: [],
     totalMarketSize: 1000000,
     customChips: [],

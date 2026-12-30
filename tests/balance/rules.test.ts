@@ -134,7 +134,7 @@ describe("Daten je Partie", () => {
   it("ein neues Spiel beginnt ohne Team, Schulden, Ereignisse und Chips", () => {
     const g = createNewGame("normal", { name: "Neu", logo: "" });
     expect([g.staff, g.loans, g.vcRounds, g.worldEvents, g.pressArticles, g.customChips, g.models]).toEqual([[], [], [], [], [], [], []]);
-    expect(g.aiCompetitors.length).toBeGreaterThan(0);
+    expect(g.competitors.length).toBe(7);
     expect(createNewGame().seedSalt).not.toBe(g.seedSalt);
     expect(isLegacySave(g)).toBe(false);
     expect(isLegacySave({})).toBe(true);

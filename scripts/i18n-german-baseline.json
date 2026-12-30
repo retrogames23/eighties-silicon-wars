@@ -206,13 +206,6 @@
     "description: `Dasselbe Quartal wurde ≥${SAVE_SCUM_THRESHOLD}× geladen. Reputation −${SAVE_SCUM_REPUTATION_PENALTY}.`,",
     "description: `Quartal Q${loadedGameState.quarter}/${loadedGameState.year} wurde bereits ${next.loadCount}× geladen — RNG bleibt identisch.`,"
   ],
-  "src/services/CompetitorsService.ts": [
-    "archetype: \"konservativer Bürocomputer-Riese\",",
-    "description: \"Solide, langsam, gute Bilanz. Setzt auf Büro-Großkunden und Serviceverträge.\",",
-    "archetype: \"risikofreudiges Startup aus dem Hobby-Markt\",",
-    "description: \"Klein, frech, oft pleite. Liebling der Hacker- und Heimcomputer-Szene.\",",
-    "description: \"Kopiert Erfolge der Branche, drückt Preise, gibt viel für Marketing aus.\","
-  ],
   "src/services/MarketEventsService.ts": [
     ": `${priceChange}% günstiger`;",
     "timeRemaining: `${event.remaining_quarters} Quartal${event.remaining_quarters !== 1 ? 'e' : ''}`,",

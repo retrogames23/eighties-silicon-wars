@@ -57,6 +57,8 @@ export interface DifficultyProfile {
   bankruptcyNetWorthThreshold: number;
 
   // ----- Welt / KI -----
+  /** Alle wie viele Quartale Rivalen ihre Preise überprüfen. */
+  rivalReactionQuarters: number;
   /** Wehren sich Rivalen mit Preiskriegen und Neuheiten? */
   rivalsFightBack: boolean;
   /** Takt, in dem jede Konkurrenzfirma ein neues Modell veröffentlicht (Quartale). */
@@ -130,6 +132,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     emergencyLoanInterest: 0,
     emergencyLoanQuarters: 0,
     bankruptcyNetWorthThreshold: -3_500_000,
+    rivalReactionQuarters: 3,
     rivalsFightBack: false,
     aiReleaseCadenceQuarters: 8,
     aiAggression: 0.75,
@@ -152,6 +155,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     emergencyLoanInterest: 0.12,
     emergencyLoanQuarters: 8,
     bankruptcyNetWorthThreshold: -2_500_000,
+    rivalReactionQuarters: 2,
     rivalsFightBack: true,
     aiReleaseCadenceQuarters: 5,
     aiAggression: 1.0,
@@ -176,6 +180,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     emergencyLoanInterest: 0.20,
     emergencyLoanQuarters: 6,
     bankruptcyNetWorthThreshold: -1_500_000,
+    rivalReactionQuarters: 1,
     rivalsFightBack: true,
     aiReleaseCadenceQuarters: 4,
     aiAggression: 1.2,

@@ -5,8 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CompanyAccount } from "@/components/CompanyAccount";
 import { DevelopmentTab } from "@/components/DevelopmentTab";
 import { MarketTab } from "@/components/MarketTab";
-import { AiCompetitorsPanel } from "@/components/AiCompetitorsPanel";
-import type { AiCompetitor } from "@/services/CompetitorsService";
+import { RivalsPanel } from "@/components/RivalsPanel";
 import { CompanyManagement } from "@/components/CompanyManagement";
 import EmployeesPanel from "@/components/EmployeesPanel";
 import { HeadquartersTab } from "@/components/HeadquartersTab";
@@ -88,7 +87,6 @@ interface GameDashboardProps {
   onLoanTaken: (loan: Loan) => void;
   onVcRoundChange: (round: VcRound) => void;
   user?: any;
-  aiCompetitors?: AiCompetitor[];
   /** Laufende Quartalsverarbeitung → Button zeigt Ladezustand. */
   isProcessingTurn?: boolean;
   /** Von außen angeforderter Tab (z.B. aus der Berater-Checkliste). */
@@ -108,7 +106,6 @@ export const GameDashboard = ({
   onLoanTaken,
   onVcRoundChange,
   user,
-  aiCompetitors = [],
   isProcessingTurn = false,
   focusTab = null,
   researchStaff = 0,
@@ -350,7 +347,7 @@ export const GameDashboard = ({
                 priceWars={gameState.priceWars ?? []}
                 rivalsFightBack={getDifficultyFromGameState(gameState).rivalsFightBack}
               />
-              <AiCompetitorsPanel competitors={aiCompetitors} rivals={gameState.competitors} />
+              <RivalsPanel rivals={gameState.competitors} />
               <MarketTab 
                 competitors={gameState.competitors}
                 marketEvents={gameState.marketEvents}

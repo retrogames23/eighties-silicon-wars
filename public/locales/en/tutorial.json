@@ -129,11 +129,14 @@
   },
   "competitors": {
     "title": "🏆 Your Competition",
-    "intro": "Four rivals compete for the same buyers. Every buyer compares the technology, price, brand and age of all machines — or buys nothing. A better rival machine therefore costs you customers, and vice versa. On Normal and Hard the leader of a target group cuts its prices once your market share reaches 35%.",
+    "intro": "Seven rivals with their own cash compete for the same buyers. Every buyer compares the technology, price, brand and age of all machines — or buys nothing. A better rival machine therefore costs you customers, and vice versa. Every quarter they settle their books and decide on prices, advertising and new machines — the Market tab shows what they do and why. Those who run out of money go bankrupt. On Normal and Hard the strongest rival of a target group starts a price war once your market share reaches 35%.",
     "apple": { "name": "Apple", "focus": "Premium, Business" },
     "commodore": { "name": "Commodore", "focus": "Mass market, Gamer" },
     "ibm": { "name": "IBM", "focus": "Expensive, Professional" },
-    "atari": { "name": "Atari", "focus": "Cheap, Gaming" }
+    "atari": { "name": "Atari", "focus": "Cheap, Gaming" },
+    "bluechip": { "name": "BlueChip", "focus": "Office, cautious" },
+    "garage": { "name": "Pixel Garage", "focus": "Gamer, risky" },
+    "crimson": { "name": "Crimson", "focus": "Office, price breaker" }
   },
   "startButton": "Let's go! 🚀"
 }

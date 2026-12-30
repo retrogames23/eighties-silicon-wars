@@ -339,26 +339,56 @@
     }
   },
   "competitors": {
-    "title": "Lebende Konkurrenz",
+    "title": "Konkurrenz",
     "market": "Markt",
     "reputation": "Ruf",
-    "actions": {
-      "price_cut": "Preissenkung",
-      "price_hike": "Preiserhöhung",
-      "new_model_announce": "Neues Modell",
-      "marketing_push": "Marketing-Offensive",
-      "layoffs": "Stellenabbau",
-      "partnership": "Partnerschaft",
-      "quiet_quarter": "Stilles Quartal"
-    },
-    "productsTitle": "Produkte der Konkurrenz",
     "segments": {
       "gamer": "Zielgruppe: Gamer",
       "business": "Zielgruppe: Büro",
       "workstation": "Zielgruppe: Workstation"
     },
     "performance": "Leistung",
-    "noProducts": "Aktuell keine aktuellen Modelle am Markt"
+    "cash": "Kasse",
+    "profit": "Gewinn",
+    "gone": "Nicht mehr am Markt.",
+    "characters": {
+      "apple": "Premium-Hersteller: hält Preise, setzt auf Technik",
+      "commodore": "Massenhersteller: verteidigt Stückzahlen mit dem Preis",
+      "ibm": "Marktführer im Büro: groß, teuer, bedächtig",
+      "atari": "Heimcomputer mit etwas mehr Technik",
+      "bluechip": "Konservativ: selten neue Geräte, solide Bilanz",
+      "garage": "Risikofreudiges Startup: viel Technik, kaum Reserven",
+      "crimson": "Preisbrecher: baut Erfolge nach und unterbietet sie"
+    },
+    "moves": {
+      "price_cut": "{{model}} jetzt {{to}} statt {{from}}",
+      "price_hike": "{{model}} wird teurer: {{to}} statt {{from}}",
+      "new_model": "Neu im Handel: {{model}} für {{to}}",
+      "marketing_push": "Große Werbekampagne",
+      "layoffs": "Stellenabbau",
+      "bankrupt": "Insolvenz angemeldet"
+    },
+    "reasons": {
+      "lost_customers": {
+        "player": "Kunden sind zu dir gewechselt.",
+        "rival": "Kunden sind zu {{other}} gewechselt.",
+        "unknown": "Die Zielgruppe kauft weniger bei dieser Firma."
+      },
+      "copied": {
+        "player": "Das Gerät ist deinem Verkaufsschlager nachgebaut.",
+        "rival": "Das Gerät ist einem Verkaufsschlager von {{other}} nachgebaut.",
+        "unknown": "Das Gerät ist einem Verkaufsschlager nachgebaut."
+      },
+      "better_profit": "Der niedrigere Preis soll mehr Gewinn bringen.",
+      "more_demand": "Die Nachfrage trägt einen höheren Preis.",
+      "old_lineup": "Die alte Produktreihe war in die Jahre gekommen.",
+      "new_technology": "Neue Prozessoren sind erhältlich.",
+      "unknown_brand": "Zu wenige Käufer kennen die Marke.",
+      "losses": "Mehrere Verlustquartale in Folge.",
+      "out_of_money": "Die Kasse ist leer, und keine Bank leiht mehr Geld."
+    },
+    "units": "{{units}} verkauft",
+    "portrait": "Kurzporträt {{firm}} — {{character}}."
   },
   "employees": {
     "title": "Personal",

@@ -149,7 +149,6 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
                     isPlayer: true 
                   }]
                     .sort((a, b) => b.marketShare - a.marketShare)
-                    .slice(0, 5)
                     .map((company, index) => (
                       <div 
                         key={company.name} 

@@ -131,19 +131,39 @@ export interface MarketResult {
  * an mehr Leute, als sie kennen.
  */
 function choiceShares(pull: number[], awareness: number[]): number[] {
+  const { probability, total } = knownSets(pull, awareness);
   const shares = pull.map(() => 0);
-  for (let known = 1; known < 1 << pull.length; known++) {
-    let probability = 1;
-    let total = 1; // "nichts kaufen"
-    for (let i = 0; i < pull.length; i++) {
-      const knows = (known >> i) & 1;
-      probability *= knows ? awareness[i] : 1 - awareness[i];
-      if (knows) total += pull[i];
-    }
-    if (probability === 0) continue;
-    for (let i = 0; i < pull.length; i++) if ((known >> i) & 1) shares[i] += probability * pull[i] / total;
+  for (let known = 1; known < total.length; known++) {
+    const perPull = probability[known] / total[known];
+    for (let i = 0, rest = known; rest; i++, rest >>= 1) if (rest & 1) shares[i] += perPull * pull[i];
   }
   return shares;
+}
+
+/** Je Kombination bekannter Firmen (Bitmuster): Wahrscheinlichkeit und Gesamtzugkraft inklusive Nichtkauf. */
+function knownSets(pull: number[], awareness: number[]): { probability: Float64Array; total: Float64Array } {
+  const size = 1 << pull.length;
+  const probability = new Float64Array(size);
+  const total = new Float64Array(size);
+  probability[0] = 1;
+  total[0] = 1; // "nichts kaufen"
+  for (let i = 0; i < pull.length; i++) {
+    for (let set = 0, bit = 1 << i; set < bit; set++) {
+      probability[set | bit] = probability[set] * awareness[i];
+      probability[set] *= 1 - awareness[i];
+      total[set | bit] = total[set] + pull[i];
+    }
+  }
+  return { probability, total };
+}
+
+const reachOf = (f: MarketFirm) => Math.max(0, Math.min(1, f.awareness));
+
+/** Zugkraft einer Firma auf einen Käufertyp und deren Aufteilung auf ihre Geräte. */
+function firmPull(utility: number[][], type: number, factor: number): { parts: number[]; sum: number; pull: number } {
+  const parts = utility.map(u => Math.exp(u[type] / SIBLING_INDEPENDENCE));
+  const sum = parts.reduce((s, p) => s + p, 0);
+  return { parts, sum, pull: sum > 0 ? Math.pow(sum, SIBLING_INDEPENDENCE) * factor : 0 };
 }
 
 export function resolveMarket({ year, quarter, firms, demand, seed }: MarketInput): MarketResult {
@@ -167,12 +187,8 @@ export function resolveMarket({ year, quarter, firms, demand, seed }: MarketInpu
     const sold = offers.map(o => o.firm.devices.map(() => 0));
 
     BUYER_TYPES.forEach((type, t) => {
-      const nested = offers.map(o => {
-        const parts = o.utility.map(u => Math.exp(u[t] / SIBLING_INDEPENDENCE));
-        const sum = parts.reduce((s, p) => s + p, 0);
-        return { parts, sum, pull: sum > 0 ? Math.pow(sum, SIBLING_INDEPENDENCE) * (o.firm.pull ?? 1) * o.luck : 0 };
-      });
-      const share = choiceShares(nested.map(n => n.pull), offers.map(o => Math.max(0, Math.min(1, o.firm.awareness))));
+      const nested = offers.map(o => firmPull(o.utility, t, (o.firm.pull ?? 1) * o.luck));
+      const share = choiceShares(nested.map(n => n.pull), offers.map(o => reachOf(o.firm)));
       nested.forEach((n, i) => {
         if (n.sum <= 0) return;
         const firmUnits = buyers[segment] * type.share * share[i];
@@ -187,6 +203,44 @@ export function resolveMarket({ year, quarter, firms, demand, seed }: MarketInpu
     }));
   }
   return { units, buyers, undecided };
+}
+
+/**
+ * Was eine Firma mit anderen Geräten verkaufen würde, wenn alle übrigen
+ * stillhalten: dieselbe Rechnung wie resolveMarket ohne Zufall und bei normaler
+ * Konjunktur, aber viele Varianten nacheinander schnell. Ergebnis je Gerät.
+ */
+export function previewSales(
+  { year, quarter, firms }: Pick<MarketInput, "year" | "quarter" | "firms">, firmId: string,
+): (devices: MarketFirm["devices"]) => Record<string, number> {
+  const own = firms.find(f => f.id === firmId)!;
+  const others = firms.filter(f => f.id !== firmId && f.devices.length > 0);
+  const reach = others.map(reachOf);
+  const segments = MARKET_SEGMENTS.map(segment => {
+    const buyers = Math.round(baseBuyers(segment, year, quarter));
+    if (buyers === 0) return null;
+    const utility = others.map(f => f.devices.map(d => utilities(d.device, segment, f.reputation[segment], year, quarter)));
+    return {
+      segment, buyers,
+      rivals: BUYER_TYPES.map((_, t) => knownSets(others.map((f, i) => firmPull(utility[i], t, f.pull ?? 1).pull), reach)),
+    };
+  }).filter(s => s !== null);
+
+  return devices => {
+    const units: Record<string, number> = Object.fromEntries(devices.map(d => [d.id, 0]));
+    for (const { segment, buyers, rivals } of segments) {
+      const utility = devices.map(d => utilities(d.device, segment, own.reputation[segment], year, quarter));
+      BUYER_TYPES.forEach((type, t) => {
+        const { parts, sum, pull } = firmPull(utility, t, own.pull ?? 1);
+        if (sum <= 0) return;
+        const { probability, total } = rivals[t];
+        let share = 0;
+        for (let set = 0; set < total.length; set++) share += probability[set] * pull / (total[set] + pull);
+        parts.forEach((p, k) => { units[devices[k].id] += buyers * type.share * reachOf(own) * share * (p / sum); });
+      });
+    }
+    return units;
+  };
 }
 
 // ---------------------------------------------------------------------------

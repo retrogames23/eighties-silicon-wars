@@ -126,7 +126,7 @@ export const Newspaper = ({
                   {t('byline')} • {t('title')}
                 </div>
               </div>
-              <div className="columns-2 gap-6 text-justify text-sm leading-relaxed">
+              <div className={`text-sm leading-relaxed ${mainNews[0].content.length > 250 ? 'columns-2 gap-6 text-justify' : ''}`}>
                 <p className="mb-4 first-letter:text-4xl first-letter:font-bold first-letter:float-left first-letter:mr-1 first-letter:mt-1">
                   {mainNews[0].content.startsWith('news:') ? t(mainNews[0].content) : mainNews[0].content}
                 </p>

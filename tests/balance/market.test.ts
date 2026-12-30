@@ -2,8 +2,6 @@
 
 import { describe, it, expect } from "vitest";
 import { GameMechanics } from "@/lib/game";
-import { getCompetitorsAt } from "@/lib/game/CompetitorAI";
-import { DIFFICULTY_PROFILES, quarterIndex } from "@/lib/game/Difficulty";
 import {
   awarenessToReach, baseBuyers, MARKET_SEGMENTS, nextAwareness, recommendPrice, resolveMarket, soloInterest,
   type MarketDevice, type MarketFirm,
@@ -114,29 +112,6 @@ describe("Bekanntheit", () => {
     expect(after(200_000)).toBeGreaterThan(30);
     expect(after(400_000) - after(200_000)).toBeLessThan(after(200_000) - after(0));
     expect(after(1e12, 100)).toBeLessThanOrEqual(100);
-  });
-});
-
-describe("Rivalen", () => {
-  const at = (level: "easy" | "normal" | "hard", year: number, wars: any[] = []) =>
-    getCompetitorsAt(DIFFICULTY_PROFILES[level], year, 4, wars);
-
-  it("haben immer Geräte aus echten Bauteilen im Angebot", () => {
-    for (const level of ["easy", "normal", "hard"] as const) for (let y = 1983; y <= 1992; y++) for (const c of at(level, y)) {
-      expect(c.models.length).toBeGreaterThan(0);
-      for (const m of c.models) {
-        expect(m.price).toBeGreaterThan(0);
-        expect([1, 2, 3, 4]).toContain(m.releaseQuarter);
-        expect(m.spec!.cpu).toBeTruthy();
-      }
-    }
-  });
-
-  it("senken im Preiskrieg wirklich die Preise", () => {
-    const now = quarterIndex(1987, 4);
-    const war = [{ segment: "business", firmId: "ibm", startIdx: now, endIdx: now + 3 }];
-    const price = (wars: any[]) => at("normal", 1987, wars).find(c => c.id === "ibm")!.models[0].price;
-    expect(price(war)).toBeLessThan(price([]) * 0.8);
   });
 });
 

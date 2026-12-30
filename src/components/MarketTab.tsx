@@ -1,5 +1,4 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { useTranslation } from 'react-i18next';
 import { TrendingUp, TrendingDown, Building2, Cpu, Users, DollarSign } from "lucide-react";
@@ -24,27 +23,12 @@ export const MarketTab = ({ competitors, marketEvents, totalMarketSize, playerMa
     }).format(amount);
   };
 
-  const getCompanyColor = (companyName: string) => {
-    switch (companyName) {
-      case 'Apple Computer': return 'text-blue-400';
-      case 'Commodore': return 'text-red-400';
-      case 'IBM': return 'text-green-400';
-      case 'Atari': return 'text-yellow-400';
-      default: return 'text-gray-400';
-    }
-  };
-
   // Calculate market data
-  const averagePrice = competitors.length > 0 ? competitors.reduce((sum, comp) => {
-    const compPrice = comp.models.length > 0 ? comp.models.reduce((compSum, model) => compSum + model.price, 0) / comp.models.length : 0;
-    return sum + compPrice;
-  }, 0) / competitors.length : 1000;
+  const prices = competitors.flatMap(c => c.models.map(m => m.price));
+  const averagePrice = prices.length > 0 ? prices.reduce((sum, p) => sum + p, 0) / prices.length : 0;
 
   const quarterlyGrowth = 8.5; // Fixed for now, could be dynamic
   
-  // Sort competitors by market share
-  const sortedCompetitors = [...competitors].sort((a, b) => b.marketShare - a.marketShare);
-
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -132,105 +116,6 @@ export const MarketTab = ({ competitors, marketEvents, totalMarketSize, playerMa
             </CardContent>
           </Card>
         )}
-
-        {/* Competitor Analysis */}
-        <Card className="retro-border bg-card/80 backdrop-blur-sm">
-          <CardHeader>
-            <CardTitle className="text-xl text-neon-green">{t('economy:market.competitorAnalysis')}</CardTitle>
-            <CardDescription>{t('economy:market.competitorAnalysisDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-6">
-              {sortedCompetitors.slice(0, 4).map((competitor) => (
-                <div key={competitor.id} className="border rounded-lg p-4 space-y-4">
-                  <div className="flex justify-between items-start mb-3">
-                    <div>
-                      <h4 className={`font-semibold text-lg ${getCompanyColor(competitor.name)}`}>
-                        {competitor.name}
-                      </h4>
-                      <p className="text-sm text-muted-foreground">
-                        {competitor.models.length} {t('economy:market.activeModels', { count: competitor.models.length })}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <Badge variant="secondary" className="mb-2">
-                        {t('economy:market.reputation')}: {competitor.reputation}
-                      </Badge>
-                      <div className="text-sm text-muted-foreground">
-                        {t('economy:market.marketShare')}: <span className="font-mono text-neon-cyan">{competitor.marketShare.toFixed(1)}%</span>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {/* Modell-Details */}
-                  <div className="space-y-3">
-                    <h5 className="font-medium text-neon-cyan">{t('economy:market.currentModels')}:</h5>
-                    {competitor.models.slice(0, 3).map((model, idx) => (
-                      <div key={idx} className="bg-card/20 p-3 rounded border border-terminal-green/20">
-                        <div className="flex justify-between items-start mb-2">
-                          <div>
-                            <h6 className="font-medium text-terminal-green">{model.name}</h6>
-                            <p className="text-xs text-muted-foreground">
-                              {t('economy:market.released')}: Q{model.releaseQuarter} {model.releaseYear}
-                            </p>
-                          </div>
-                          <div className="text-right">
-                            <div className="text-lg font-bold font-mono text-yellow-400">
-                              {formatCurrency(model.price)}
-                            </div>
-                            <div className="text-xs text-muted-foreground">
-                              {t('economy:market.performance')}: {model.performance}/100
-                            </div>
-                          </div>
-                        </div>
-                        
-                        <div className="flex justify-between items-center text-sm">
-                          <span className="text-muted-foreground">{t('economy:market.sold')}:</span>
-                          <span className="font-mono text-neon-green">
-                            {model.unitsSold.toLocaleString()} {t('economy:market.units')}
-                          </span>
-                        </div>
-                        
-                        {/* Preis-Leistungs-Verhältnis */}
-                        <div className="mt-2 pt-2 border-t border-terminal-green/20">
-                          <div className="flex justify-between text-xs">
-                            <span className="text-muted-foreground">{t('economy:market.pricePerformance')}:</span>
-                            <span className={`font-mono ${
-                              (model.price / model.performance) < 50 ? 'text-green-400' :
-                              (model.price / model.performance) < 100 ? 'text-yellow-400' : 'text-red-400'
-                            }`}>
-                              ${Math.round(model.price / model.performance)}/{t('economy:market.point')}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  
-                  {/* Marktposition */}
-                  <div className="pt-3 border-t">
-                    <div className="flex justify-between text-sm mb-2">
-                      <span>{t('economy:market.marketShare')}:</span>
-                      <span className="font-mono">{competitor.marketShare.toFixed(1)}%</span>
-                    </div>
-                    <Progress value={competitor.marketShare} className="h-1" />
-                    
-                    <div className="mt-2 text-xs text-muted-foreground">
-                      <span>{t('economy:market.averagePrice')}: </span>
-                      <span className="text-neon-cyan font-mono">
-                        {formatCurrency(
-                          competitor.models.length > 0 
-                            ? competitor.models.reduce((sum, m) => sum + m.price, 0) / competitor.models.length 
-                            : 0
-                        )}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
 
         {/* Market Trends & Price Analysis */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

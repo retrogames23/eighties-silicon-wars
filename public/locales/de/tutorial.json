@@ -129,11 +129,14 @@
   },
   "competitors": {
     "title": "🏆 Deine Konkurrenz",
-    "intro": "Vier Konkurrenten kämpfen um dieselben Käufer. Jeder Käufer vergleicht Technik, Preis, Marke und Alter aller Geräte — oder kauft gar nichts. Ein besseres Rivalengerät kostet dich deshalb Kunden, und umgekehrt. Auf Normal und Schwer senkt der Marktführer einer Zielgruppe seine Preise, wenn dein Marktanteil 35 % erreicht.",
+    "intro": "Sieben Konkurrenten mit eigener Kasse kämpfen um dieselben Käufer. Jeder Käufer vergleicht Technik, Preis, Marke und Alter aller Geräte — oder kauft gar nichts. Ein besseres Rivalengerät kostet dich deshalb Kunden, und umgekehrt. Jedes Quartal rechnen sie ab und entscheiden über Preise, Werbung und neue Geräte — im Tab „Markt“ steht, was sie tun und warum. Wer kein Geld mehr hat, geht pleite. Auf Normal und Schwer beginnt der stärkste Rivale einer Zielgruppe einen Preiskrieg, wenn dein Marktanteil 35 % erreicht.",
     "apple": { "name": "Apple", "focus": "Premium, Business" },
     "commodore": { "name": "Commodore", "focus": "Masse, Gamer" },
     "ibm": { "name": "IBM", "focus": "Teuer, Professional" },
-    "atari": { "name": "Atari", "focus": "Günstig, Gaming" }
+    "atari": { "name": "Atari", "focus": "Günstig, Gaming" },
+    "bluechip": { "name": "BlueChip", "focus": "Büro, vorsichtig" },
+    "garage": { "name": "Pixel Garage", "focus": "Gamer, riskant" },
+    "crimson": { "name": "Crimson", "focus": "Büro, Preisbrecher" }
   },
   "startButton": "Los geht's! 🚀"
 }

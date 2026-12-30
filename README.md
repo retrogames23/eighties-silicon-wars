@@ -42,7 +42,7 @@ Effective budget throughput scales with the total skill points per role (`Budget
 - **VC pitches:** LLM-driven character interactions with offer terms (equity, valuation, conditions).
 
 ### AI Competitors
-Seeded per user. A `competitor-turn` edge function advances rival companies each quarter — they ship new models, adjust pricing, and apply market-share pressure.
+Seven rival companies live in the save game with their own cash, products, brand awareness and character (`src/lib/game/CompetitorAI.ts`). Every quarter they settle their books and decide on prices, new models, advertising and layoffs by fixed rules — or go bankrupt (`src/lib/game/RivalTurn.ts`). The `competitor-turn` edge function only retells those decisions as newspaper items; without it the game prints fixed texts.
 
 ### Internationalization
 - Two locales: `de` (fallback) and `en`, organized by namespace under `public/locales/`.
@@ -60,7 +60,7 @@ src/
 │   ├── game/          Core mechanics: BudgetRules, GameMechanics, ParadigmEvents, rng
 │   ├── i18n.ts        i18next configuration
 │   └── formatters.ts  Shared utilities
-├── services/          StaffService, CompetitorsService, LoanService, MarketEventsService, …
+├── services/          StaffService, RivalPressService, LoanService, MarketEventsService, …
 ├── hooks/             useGameState, useAudioManager, useMobileNavigation, …
 ├── contexts/          LanguageContext
 ├── integrations/      Auto-generated Supabase client and types

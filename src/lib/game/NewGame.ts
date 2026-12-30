@@ -1,6 +1,6 @@
 // Der eine Startzustand einer neuen Partie (Neues Spiel UND Neustart).
 
-import type { Competitor, CustomChip, MarketEvent } from "@/lib/game/GameMechanics";
+import type { Competitor, CustomChip } from "@/lib/game/GameMechanics";
 import type { ComputerModel } from "@/types/ComputerModel";
 import type { Budget } from "@/lib/game/BudgetRules";
 import type { MegaProjects, PriceWar } from "@/lib/game/LateGame";
@@ -8,6 +8,8 @@ import { generateSeedSalt, type LoadGuardState } from "@/lib/game/AntiExploit";
 import { DEFAULT_DIFFICULTY, DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
 import { seedRivals } from "@/lib/game/CompetitorAI";
 import type { RivalUnitHistory } from "@/lib/game/MarketShare";
+import type { MarketReport } from "@/lib/game/MarketReport";
+import type { MarketSnapshot, SalesAnalysis } from "@/lib/game/SalesAnalysis";
 import { emptyPlaythrough, type PlaythroughData } from "@/lib/game/Playthrough";
 
 export interface GameState extends PlaythroughData {
@@ -34,8 +36,6 @@ export interface GameState extends PlaythroughData {
   models: ComputerModel[];
   budget: Budget;
   competitors: Competitor[];
-  marketEvents: MarketEvent[];
-  totalMarketSize: number;
   customChips: CustomChip[];
   totalRevenue: number;
   /** Umsätze der letzten vier Quartale (neuestes zuletzt) — Grundlage der Kreditprüfung. */
@@ -57,6 +57,11 @@ export interface GameState extends PlaythroughData {
   lastSupportCoverage?: number;
   /** Gewinne der letzten vier Quartale nach Entwicklungskosten und Zinsen (für den Firmenwert). */
   profitHistory?: number[];
+  /** Marktberichte der letzten vier Quartale, neuester zuletzt. */
+  marketReports?: MarketReport[];
+  /** Markt des letzten Quartals und warum sich die Verkäufe geändert haben. */
+  marketSnapshot?: MarketSnapshot;
+  salesAnalysis?: SalesAnalysis;
 }
 
 export function createNewGame(
@@ -80,8 +85,6 @@ export function createNewGame(
     models: [],
     budget: { marketing: 0, development: 0, research: 0, support: 0 },
     competitors: seedRivals(profile),
-    marketEvents: [],
-    totalMarketSize: 1000000,
     customChips: [],
     totalRevenue: 0,
     revenueHistory: [],

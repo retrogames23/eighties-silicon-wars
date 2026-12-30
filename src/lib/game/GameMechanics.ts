@@ -5,7 +5,9 @@ import { HardwareManager } from '@/utils/HardwareManager';
 import { ModelStatusGuard } from '@/services/ModelStatusGuard';
 import { quarterSeed, quarterRng } from '@/lib/game/rng';
 import { addProfit, playerValue, valueRanking, type RankedCompany } from '@/lib/game/CompanyValue';
-import { PLAYER_ID } from '@/lib/game/Market';
+import { PLAYER_ID, type MarketInput } from '@/lib/game/Market';
+import { snapshotOf } from '@/lib/game/SalesAnalysis';
+import { reportMarket, type MarketReport } from '@/lib/game/MarketReport';
 import type { RivalBooks, RivalMove } from '@/lib/game/RivalTurn';
 import type { MarketShares, RivalUnitHistory } from '@/lib/game/MarketShare';
 import { StaffService } from '@/services/StaffService';
@@ -112,7 +114,7 @@ export interface QuarterTurnResult {
   updatedCompetitors: Competitor[];
   quarterResults: any;
   newsEvents: any[];
-  marketData: any;
+  marketData: MarketReport | null;
   newCustomChip?: CustomChip;
   gameEndCondition?: GameEndCondition;
 }
@@ -450,8 +452,11 @@ export class GameMechanics {
   /**
    * Berechnet ein Quartal. Rein aus dem übergebenen Spielstand: keine
    * Datenbank, kein Netz, kein Math.random — gleicher Stand, gleiches Ergebnis.
+   * Mit `forecast` gilt ein vorgegebener Zufall (siehe Forecast.ts).
    */
-  static async processQuarterTurn(gameState: any, _competitors?: Competitor[]): Promise<QuarterTurnResult> {
+  static async processQuarterTurn(
+    gameState: any, _competitors?: Competitor[], forecast?: { luck: (firmId: string) => number },
+  ): Promise<QuarterTurnResult> {
     const { budget, models, company } = gameState;
     
     // Difficulty-Profil aus dem GameState lesen (Legacy-Saves → "easy").
@@ -481,7 +486,7 @@ export class GameMechanics {
         updatedCompetitors: finalCompetitors,
         gameEndCondition: this.calculateFinalResults(gameState, shares, finalCompetitors),
         newsEvents: [],
-        marketData: {}
+        marketData: null
       };
     }
 
@@ -621,14 +626,16 @@ export class GameMechanics {
       ...toMarketFirms(competitors, diff, gameState.year, gameState.quarter),
     ];
 
-    const market = Market.resolveMarket({
+    const marketInput: MarketInput = {
       year: gameState.year,
       quarter: gameState.quarter,
       seed: rngSeed,
       demand: Object.fromEntries(SEGMENTS.map(seg =>
         [seg, demandMultiplier * (segmentDemandMultiplier[seg] ?? 1)])) as Record<typeof SEGMENTS[number], number>,
       firms,
-    });
+      luck: forecast?.luck,
+    };
+    const market = Market.resolveMarket(marketInput);
 
     for (const model of relevantModels) {
       const segmentSales = market.units[Market.PLAYER_ID][model.id];
@@ -848,6 +855,10 @@ export class GameMechanics {
       unitHistory: rivalUnitHistory,
     });
 
+    // 8d. Nachvollziehbarkeit: Marktbericht und Markt dieses Quartals (Auswertung: SalesAnalysis.ts).
+    const marketReport = reportMarket(marketInput, market, { ...company, id: PLAYER_ID }, competitors, relevantModels, gameState.marketReports);
+    const marketSnapshot = snapshotOf(marketInput);
+
     // 9. Aktualisierter Spielzustand
     const updatedGameState = {
       ...gameState,
@@ -864,6 +875,8 @@ export class GameMechanics {
       unitHistory,
       rivalUnitHistory,
       profitHistory,
+      marketReports: [...(gameState.marketReports ?? []), marketReport].slice(-4),
+      marketSnapshot,
       lastSupportCoverage: scale.supportCoverage,
       megaProjects: megaRun.next,
       priceWars,
@@ -884,6 +897,7 @@ export class GameMechanics {
         quarterlyRevenue: totalRevenue,
         lastQuarterExpenses: { ...quarterlyExpenses, loanPayments: loanCashOut },
         lastQuarterNetCashFlow: netCashFlow,
+        lastQuarterLicenseIncome: megaFx.licenseIncome,
       },
     };
 
@@ -895,13 +909,24 @@ export class GameMechanics {
       modelResults,
       profitMargin: totalRevenue > 0 ? (totalProfit / totalRevenue) * 100 : 0,
       expenses: { ...quarterlyExpenses, loanPayments: loanCashOut },
+      licenseIncome: megaFx.licenseIncome,
       netCashFlow,
+      cashBefore: company.cash,
+      developmentSpent,
+      /** Vorquartal zum Vergleich; fehlt im ersten Quartal. */
+      previous: company.lastQuarterExpenses && {
+        revenue: company.quarterlyRevenue ?? 0,
+        licenseIncome: company.lastQuarterLicenseIncome ?? 0,
+        expenses: company.lastQuarterExpenses,
+        netCashFlow: company.lastQuarterNetCashFlow ?? 0,
+      },
       marketShare: newMarketShare,
       marketShareChange,
       reputation: newReputation,
       reputationChange,
       marketEventMultipliers: { bomMultiplier, demandMultiplier, segmentDemandMultiplier },
       activeCrises: activeCrisisKeys,
+      crisisEffect: { demand: crisisState.demandMultiplier - 1, parts: crisisState.bomMultiplier - 1 },
       activeWorldEvents,
       effectiveBudget,
       segmentReputation: newSegmentReputation,
@@ -954,7 +979,7 @@ export class GameMechanics {
 
       newCustomChip,
       newsEvents,
-      marketData: this.generateMarketData(stateWithSales, competitorsAfterSales, modelResults),
+      marketData: marketReport,
       gameEndCondition: bankruptcyEnd ?? timeEnd,
     };
   }
@@ -1000,52 +1025,6 @@ export class GameMechanics {
     const quartersSinceRelease = (currentYear - releaseYear) * 4 + (currentQuarter - releaseQuarter);
     const factor = Math.pow(0.9, Math.max(0, quartersSinceRelease));
     return { factor, quarters: quartersSinceRelease };
-  }
-
-  static generateMarketData(gameState: any, competitors: Competitor[], modelResults: any[]): any {
-    // Calculate total market size growth
-    const baseMarketSize = 5000000; // $5M base market
-    const yearGrowth = (gameState.year - 1983) * 0.3; // 30% growth per year
-    const totalMarketSize = Math.floor(baseMarketSize * (1 + yearGrowth));
-    const marketGrowth = yearGrowth > 0 ? 0.3 : 0.15; // Growth rate
-    
-    // Top computers in the market (player + competitors)
-    const topComputers: any[] = [];
-    
-    // Add player models
-    modelResults.forEach(result => {
-      if (result.unitsSold > 0) {
-        topComputers.push({
-          name: result.modelName,
-          company: gameState.company.name,
-          unitsSold: result.unitsSold,
-          marketShare: (result.unitsSold / 100000) * 100 // Rough market share calc
-        });
-      }
-    });
-    
-    // Add competitor models (simulated)
-    competitors.forEach(comp => {
-      comp.models.forEach(model => {
-        if (model.unitsSold > 0) {
-          topComputers.push({
-            name: model.name,
-            company: comp.name,
-            unitsSold: model.unitsSold,
-            marketShare: (model.unitsSold / 100000) * 100
-          });
-        }
-      });
-    });
-    
-    // Sort by units sold and take top 5
-    topComputers.sort((a, b) => b.unitsSold - a.unitsSold);
-    
-    return {
-      totalMarketSize,
-      marketGrowth,
-      topComputers: topComputers.slice(0, 5)
-    };
   }
 
   // Legacy compatibility function

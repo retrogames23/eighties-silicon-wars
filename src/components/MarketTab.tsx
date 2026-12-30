@@ -1,195 +1,94 @@
+// Was am Markt tatsächlich verkauft wurde — alle Zahlen aus der letzten Runde.
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { useTranslation } from 'react-i18next';
-import { TrendingUp, TrendingDown, Building2, Cpu, Users, DollarSign } from "lucide-react";
-import { type Competitor, type MarketEvent } from "@/lib/game";
+import { useTranslation } from "react-i18next";
+import { Cpu, DollarSign, TrendingUp } from "lucide-react";
+import { SalesAnalysisCard } from "@/components/SalesAnalysisCard";
+import { formatters } from "@/lib/i18n";
+import { MARKET_SEGMENTS } from "@/lib/game/Market";
+import type { MarketReport } from "@/lib/game/MarketReport";
+import type { SalesAnalysis } from "@/lib/game/SalesAnalysis";
 
 interface MarketTabProps {
-  competitors: Competitor[];
-  marketEvents: MarketEvent[];
-  totalMarketSize: number;
-  playerMarketShare: number;
+  /** Berichte der letzten Quartale, neuester zuletzt. */
+  reports: MarketReport[];
+  analysis?: SalesAnalysis;
 }
 
-export const MarketTab = ({ competitors, marketEvents, totalMarketSize, playerMarketShare }: MarketTabProps) => {
-  const { t } = useTranslation(['economy', 'common']);
-  
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('de-DE', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
+export const MarketTab = ({ reports, analysis }: MarketTabProps) => {
+  const { t } = useTranslation(["economy", "reports"]);
+  const report = reports.at(-1);
+  const money = (n: number) => `$${formatters.number(Math.round(n))}`;
+  const count = (n: number) => formatters.number(n);
 
-  // Calculate market data
-  const prices = competitors.flatMap(c => c.models.map(m => m.price));
-  const averagePrice = prices.length > 0 ? prices.reduce((sum, p) => sum + p, 0) / prices.length : 0;
+  if (!report) return <p className="text-muted-foreground">{t("economy:market.noData")}</p>;
+  const { growth } = report;
 
-  const quarterlyGrowth = 8.5; // Fixed for now, could be dynamic
-  
+  const cards = [
+    { key: "totalMarket", icon: DollarSign, value: money(report.value), note: t("economy:market.estimatedMarketVolume", { units: count(report.units) }) },
+    {
+      key: "growth", icon: TrendingUp,
+      value: growth === null ? "–" : `${growth >= 0 ? "+" : "−"}${formatters.number(Math.abs(Math.round(growth * 1000) / 10))} %`,
+      note: t(growth === null ? "economy:market.noGrowth" : "economy:market.yearlyGrowth"),
+    },
+    { key: "avgPrice", icon: Cpu, value: report.units > 0 ? money(report.value / report.units) : "–", note: t("economy:market.averagePrice") },
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-3xl font-bold neon-text text-neon-green">{t('economy:market.marketAnalysis')}</h2>
-          <p className="text-neon-cyan font-mono">{t('economy:market.currentMarketSituation')}</p>
-        </div>
+      <div>
+        <h2 className="text-3xl font-bold neon-text text-neon-green">{t("economy:market.marketAnalysis")}</h2>
+        <p className="text-neon-cyan font-mono">
+          {t("economy:market.currentMarketSituation", { quarter: formatters.quarter(report.quarter, report.year) })}
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6">
-        {/* Market Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card className="retro-border bg-card/80 backdrop-blur-sm">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {cards.map(({ key, icon: Icon, value, note }) => (
+          <Card key={key} className="retro-border bg-card/80 backdrop-blur-sm">
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg text-neon-green flex items-center gap-2">
-                <DollarSign className="w-5 h-5" />
-                {t('economy:market.totalMarket')}
-              </CardTitle>
+              <CardTitle className="text-lg text-neon-green flex items-center gap-2"><Icon className="w-5 h-5" />{t(`economy:market.${key}`)}</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold font-mono text-neon-cyan">
-                {formatCurrency(totalMarketSize)}
-              </div>
-              <p className="text-sm text-muted-foreground mt-1">
-                {t('economy:market.estimatedMarketVolume')}
-              </p>
+              <div className="text-3xl font-bold font-mono text-neon-cyan">{value}</div>
+              <p className="text-sm text-muted-foreground mt-1">{note}</p>
             </CardContent>
           </Card>
+        ))}
+      </div>
 
-          <Card className="retro-border bg-card/80 backdrop-blur-sm">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg text-neon-green flex items-center gap-2">
-                <TrendingUp className="w-5 h-5" />
-                {t('economy:market.growth')}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold font-mono text-neon-cyan">
-                +{quarterlyGrowth}%
-              </div>
-              <p className="text-sm text-muted-foreground mt-1">
-                {t('economy:market.quarterlyGrowth')}
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="retro-border bg-card/80 backdrop-blur-sm">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg text-neon-green flex items-center gap-2">
-                <Cpu className="w-5 h-5" />
-                {t('economy:market.avgPrice')}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold font-mono text-neon-cyan">
-                {formatCurrency(averagePrice)}
-              </div>
-              <p className="text-sm text-muted-foreground mt-1">
-                {t('economy:market.averagePrice')}
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-
-
-        {/* Market Events */}
-        {marketEvents.length > 0 && (
-          <Card className="retro-border bg-card/80 backdrop-blur-sm">
-            <CardHeader>
-              <CardTitle className="text-xl text-neon-green">{t('economy:market.marketEvents')}</CardTitle>
-              <CardDescription>{t('economy:market.marketEventsDescription')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {marketEvents.slice(-3).map((event, index) => (
-                  <div key={event.id} className="p-4 border rounded-lg">
-                    <h4 className="font-semibold text-neon-cyan">{event.title}</h4>
-                    <p className="text-sm text-muted-foreground mt-1">{event.description}</p>
-                    <Badge variant="outline" className="mt-2">
-                      {event.effect}
-                    </Badge>
+      <Card className="retro-border bg-card/80 backdrop-blur-sm">
+        <CardHeader>
+          <CardTitle className="text-xl text-neon-green">{t("economy:market.segments")}</CardTitle>
+          <CardDescription>{t("economy:market.segmentsDescription")}</CardDescription>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 lg:grid-cols-3 gap-4 text-sm">
+          {MARKET_SEGMENTS.map(s => {
+            const r = report.segments[s];
+            const rows: [string, string][] = [
+              ["buyers", count(r.buyers)], ["sold", count(r.sold)],
+              ["paid", r.sold > 0 ? money(r.averagePrice) : "–"], ["yourUnits", count(r.playerUnits)],
+            ];
+            return (
+              <div key={s} className="p-4 border rounded-lg space-y-1">
+                <h4 className="font-semibold text-neon-cyan">{t(`reports:segments.${s}`)}</h4>
+                {r.buyers === 0 ? <p className="text-muted-foreground">{t("economy:market.empty")}</p> : rows.map(([key, value]) => (
+                  <div key={key} className="flex justify-between gap-2">
+                    <span className="text-muted-foreground">{t(`economy:market.${key}`)}</span><span className="font-mono">{value}</span>
                   </div>
                 ))}
+                {r.bestseller && (
+                  <p className="text-xs text-muted-foreground pt-1">
+                    {t("economy:market.bestseller")}: {r.bestseller.name} ({r.bestseller.firm}), {money(r.bestseller.price)}
+                  </p>
+                )}
               </div>
-            </CardContent>
-          </Card>
-        )}
+            );
+          })}
+        </CardContent>
+      </Card>
 
-        {/* Market Trends & Price Analysis */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Market Trends */}
-          <Card className="retro-border bg-card/80 backdrop-blur-sm">
-            <CardHeader>
-              <CardTitle className="text-xl text-neon-green">{t('economy:market.marketTrends')}</CardTitle>
-              <CardDescription>{t('economy:market.marketTrendsDescription')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 gap-4">
-                <div className="p-4 border rounded-lg">
-                  <div className="flex items-center gap-2 mb-2">
-                    <TrendingUp className="w-4 h-4 text-green-400" />
-                    <span className="font-semibold text-green-400">{t('economy:market.growingSegments')}</span>
-                  </div>
-                  <ul className="space-y-1 text-sm">
-                    <li>• {t('economy:market.homeComputers')} (+25%)</li>
-                    <li>• {t('economy:market.gamingSoftwareLicenses')} (+40%)</li>
-                    <li>• {t('economy:market.educationMarket')} (+18%)</li>
-                  </ul>
-                </div>
-                
-                <div className="p-4 border rounded-lg">
-                  <div className="flex items-center gap-2 mb-2">
-                    <TrendingDown className="w-4 h-4 text-red-400" />
-                    <span className="font-semibold text-red-400">{t('economy:market.shrinkingSegments')}</span>
-                  </div>
-                  <ul className="space-y-1 text-sm">
-                    <li>• {t('economy:market.videoGameConsoles')} (-15%)</li>
-                    <li>• {t('economy:market.calculators')} (-8%)</li>
-                    <li>• {t('economy:market.arcadeMachines')} (-22%)</li>
-                  </ul>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          {/* Price Analysis */}
-          <Card className="retro-border bg-card/80 backdrop-blur-sm">
-            <CardHeader>
-              <CardTitle className="text-xl text-neon-green">{t('economy:market.priceAnalysis')}</CardTitle>
-              <CardDescription>{t('economy:market.priceAnalysisDescription')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="p-4 border rounded-lg">
-                  <h4 className="font-semibold text-neon-cyan mb-2">{t('economy:market.budgetSegment')}</h4>
-                  <p className="text-2xl font-mono text-green-400">$300 - $800</p>
-                  <p className="text-xs text-muted-foreground">
-                    {t('economy:market.budgetSegmentDescription')}
-                  </p>
-                </div>
-                
-                <div className="p-4 border rounded-lg">
-                  <h4 className="font-semibold text-neon-cyan mb-2">{t('economy:market.midrange')}</h4>
-                  <p className="text-2xl font-mono text-yellow-400">$800 - $2,500</p>
-                  <p className="text-xs text-muted-foreground">
-                    {t('economy:market.midrangeDescription')}
-                  </p>
-                </div>
-                
-                <div className="p-4 border rounded-lg">
-                  <h4 className="font-semibold text-neon-cyan mb-2">{t('economy:market.premiumWorkstation')}</h4>
-                  <p className="text-2xl font-mono text-red-400">$2,500+</p>
-                  <p className="text-xs text-muted-foreground">
-                    {t('economy:market.premiumWorkstationDescription')}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+      {analysis && <SalesAnalysisCard analysis={analysis} />}
     </div>
   );
 };

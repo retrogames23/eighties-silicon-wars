@@ -10,7 +10,8 @@
     "revenue": {
       "title": "Revenue",
       "total": "Total revenue",
-      "unitsSold": "Units sold"
+      "unitsSold": "Units sold",
+      "licenses": "Licence income"
     },
     "expenses": {
       "title": "Expenses",
@@ -98,5 +99,76 @@
     "meta": "Strength {{magnitude}}/5 · {{remaining}} Q left",
     "price": "Component costs {{value}}",
     "demand": "Demand {{value}}"
+  },
+  "forecast": {
+    "title": "Forecast for {{quarter}}",
+    "units": "Sales",
+    "revenue": "Revenue",
+    "cashFlow": "Change in cash",
+    "cash": "Cash at end of quarter",
+    "hint": "Based on your current decisions. The range runs from the worst to the best luck.",
+    "models": "Per device",
+    "possible": "With bad luck your company becomes insolvent this quarter.",
+    "certain": "At this rate your company becomes insolvent this quarter.",
+    "crisis": "Right now: {{names}}.",
+    "demand": "demand {{value}}",
+    "parts": "part costs {{value}}",
+    "noDevice": "No device is on sale this quarter."
+  },
+  "analysis": {
+    "title": "Why this many sales?",
+    "summary": "{{after}} units, compared with {{before}} last quarter.",
+    "first": "{{after}} units. From next quarter on you will see here what changed.",
+    "unchanged": "Nothing changed your sales.",
+    "total": "Total",
+    "versusLast": "{{change}} vs last quarter",
+    "cashBridge": "Cash: {{from}} → {{to}}",
+    "developmentPaid": "You already paid for new devices ({{amount}}) when designing them. That is not deducted again here.",
+    "forecastWas": "The forecast was: {{units}} sales, change in cash {{cash}}.",
+    "causes": {
+      "season": "Season and market size",
+      "economy": "Economy and events",
+      "aging": "Ageing and technical progress",
+      "lineup": "New or discontinued devices",
+      "price": "Your price changes",
+      "awareness": "Awareness of your brand",
+      "reputation": "Reputation with target groups",
+      "projects": "Mega projects",
+      "luck": "Luck",
+      "rival": "{{firm}}"
+    },
+    "crisisOver": "{{name}} is over",
+    "rivalQuiet": "Awareness, reputation and earlier decisions",
+    "flowTitle": "Where the buyers went",
+    "buyers": "{{formatted}} potential buyers",
+    "own": "Bought from you",
+    "unaware": "Did not know you",
+    "nothing": "Knew you, bought nothing",
+    "others": "Knew you, bought elsewhere",
+    "lostTo": "{{firm}} ({{units}})",
+    "lostDevice": "{{device}} at {{price}}",
+    "edges": {
+      "cheaper": "cheaper",
+      "better": "better suited technology",
+      "newer": "newer",
+      "trusted": "better reputation"
+    },
+    "noEdge": "not better in a direct comparison"
+  },
+  "crises": {
+    "dip1985": "1985 slump",
+    "recession1985": "1985 recession",
+    "recession1990": "1990/91 recession",
+    "techShift1986": "Technology shift",
+    "ramShortage1988": "RAM shortage",
+    "priceWar1984": "Retail price battle",
+    "priceWar1989": "Retail price battle",
+    "patentFight1989": "Patent dispute",
+    "rateShock1991": "Interest rate shock"
+  },
+  "segments": {
+    "gamer": "Gamers",
+    "business": "Office",
+    "workstation": "Workstation"
   }
 }

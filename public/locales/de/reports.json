@@ -10,7 +10,8 @@
     "revenue": {
       "title": "Einnahmen",
       "total": "Gesamtumsatz",
-      "unitsSold": "Verkaufte Einheiten"
+      "unitsSold": "Verkaufte Einheiten",
+      "licenses": "Lizenzeinnahmen"
     },
     "expenses": {
       "title": "Ausgaben",
@@ -98,5 +99,76 @@
     "meta": "Stärke {{magnitude}}/5 · noch {{remaining}} Q",
     "price": "Bauteilkosten {{value}}",
     "demand": "Nachfrage {{value}}"
+  },
+  "forecast": {
+    "title": "Prognose für {{quarter}}",
+    "units": "Verkäufe",
+    "revenue": "Umsatz",
+    "cashFlow": "Veränderung der Kasse",
+    "cash": "Kasse am Quartalsende",
+    "hint": "Gerechnet mit deinen jetzigen Entscheidungen. Die Spanne reicht vom ungünstigsten bis zum günstigsten Zufall.",
+    "models": "Je Gerät",
+    "possible": "Mit Pech rutscht deine Firma in diesem Quartal in die Zahlungsunfähigkeit.",
+    "certain": "So wird deine Firma in diesem Quartal zahlungsunfähig.",
+    "crisis": "Zurzeit: {{names}}.",
+    "demand": "Nachfrage {{value}}",
+    "parts": "Bauteilkosten {{value}}",
+    "noDevice": "In diesem Quartal ist kein Gerät im Verkauf."
+  },
+  "analysis": {
+    "title": "Warum so viele Verkäufe?",
+    "summary": "{{after}} Geräte, im Vorquartal waren es {{before}}.",
+    "first": "{{after}} Geräte. Ab dem nächsten Quartal siehst du hier, was sich verändert hat.",
+    "unchanged": "Nichts hat die Verkäufe verändert.",
+    "total": "Zusammen",
+    "versusLast": "{{change}} zum Vorquartal",
+    "cashBridge": "Kasse: {{from}} → {{to}}",
+    "developmentPaid": "Neue Geräte ({{amount}}) hast du schon beim Entwurf bezahlt. Das ist hier nicht noch einmal abgezogen.",
+    "forecastWas": "Prognose war: {{units}} Verkäufe, Veränderung der Kasse {{cash}}.",
+    "causes": {
+      "season": "Saison und Marktgröße",
+      "economy": "Konjunktur und Ereignisse",
+      "aging": "Alterung und technischer Fortschritt",
+      "lineup": "Neue oder eingestellte Geräte",
+      "price": "Deine Preisänderungen",
+      "awareness": "Bekanntheit deiner Marke",
+      "reputation": "Ruf bei den Zielgruppen",
+      "projects": "Großprojekte",
+      "luck": "Zufall",
+      "rival": "{{firm}}"
+    },
+    "crisisOver": "{{name}} ist vorbei",
+    "rivalQuiet": "Bekanntheit, Ruf und ältere Entscheidungen",
+    "flowTitle": "Wohin die Käufer gingen",
+    "buyers": "{{formatted}} Kaufinteressierte",
+    "own": "Bei dir gekauft",
+    "unaware": "Kannten dich nicht",
+    "nothing": "Kannten dich, kauften nichts",
+    "others": "Kannten dich, kauften woanders",
+    "lostTo": "{{firm}} ({{units}})",
+    "lostDevice": "{{device}} für {{price}}",
+    "edges": {
+      "cheaper": "billiger",
+      "better": "passendere Technik",
+      "newer": "neuer",
+      "trusted": "besserer Ruf"
+    },
+    "noEdge": "im direkten Vergleich nicht besser"
+  },
+  "crises": {
+    "dip1985": "Flaute 1985",
+    "recession1985": "Rezession 1985",
+    "recession1990": "Rezession 1990/91",
+    "techShift1986": "Technik-Umbruch",
+    "ramShortage1988": "RAM-Knappheit",
+    "priceWar1984": "Preisschlacht im Handel",
+    "priceWar1989": "Preisschlacht im Handel",
+    "patentFight1989": "Patentstreit",
+    "rateShock1991": "Zinsschock"
+  },
+  "segments": {
+    "gamer": "Gamer",
+    "business": "Büro",
+    "workstation": "Workstation"
   }
 }

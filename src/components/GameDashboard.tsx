@@ -2,6 +2,9 @@ import { useState, useCallback, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ForecastCard } from "@/components/ForecastCard";
+import type { MarketReport } from "@/lib/game/MarketReport";
+import type { SalesAnalysis } from "@/lib/game/SalesAnalysis";
 import { CompanyValueCard } from "@/components/CompanyValueCard";
 import { CompanyAccount } from "@/components/CompanyAccount";
 import { DevelopmentTab } from "@/components/DevelopmentTab";
@@ -35,7 +38,7 @@ import {
   Loader2
 } from "lucide-react";
 
-import { type Competitor, type MarketEvent } from "@/lib/game";
+import { type Competitor } from "@/lib/game";
 
 import type { ComputerModel } from '@/types/ComputerModel';
 import type { Loan, VcRound } from '@/types/financing';
@@ -64,8 +67,8 @@ interface GameState {
   models: ComputerModel[];
   budget: Budget;
   competitors: Competitor[];
-  marketEvents: MarketEvent[];
-  totalMarketSize: number;
+  marketReports?: MarketReport[];
+  salesAnalysis?: SalesAnalysis;
   /** Schwierigkeitsgrad (siehe Difficulty.ts). Legacy-Saves → "easy". */
   difficulty?: import("@/lib/game/Difficulty").DifficultyId;
   megaProjects?: MegaProjects;
@@ -332,6 +335,8 @@ export const GameDashboard = ({
               </TabsList>
             </div>
 
+            <ForecastCard gameState={gameState} />
+
             <TabsContent value="account" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>
               <CompanyValueCard gameState={gameState} competitors={gameState.competitors} />
               <CompanyAccount gameState={gameState} />
@@ -356,12 +361,7 @@ export const GameDashboard = ({
                 rivalsFightBack={getDifficultyFromGameState(gameState).rivalsFightBack}
               />
               <RivalsPanel rivals={gameState.competitors} />
-              <MarketTab 
-                competitors={gameState.competitors}
-                marketEvents={gameState.marketEvents}
-                totalMarketSize={gameState.totalMarketSize}
-                playerMarketShare={gameState.company.marketShare}
-              />
+              <MarketTab reports={gameState.marketReports ?? []} analysis={gameState.salesAnalysis} />
             </TabsContent>
 
             <TabsContent value="management" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>

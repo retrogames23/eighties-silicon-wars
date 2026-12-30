@@ -5,6 +5,10 @@ import { TrendingUp, TrendingDown, Package, DollarSign, Users, Target } from "lu
 import { formatCurrency } from "@/lib/formatters";
 import { useTranslation } from "react-i18next";
 import { formatters } from "@/lib/i18n";
+import { SalesAnalysisCard } from "@/components/SalesAnalysisCard";
+import { rangeText } from "@/components/ForecastCard";
+import type { Forecast } from "@/lib/game/Forecast";
+import type { SalesAnalysis } from "@/lib/game/SalesAnalysis";
 import { WhyPanel } from "@/components/WhyPanel";
 import type { AiWorldEvent } from "@/services/LivingWorldService";
 
@@ -44,6 +48,13 @@ interface QuarterResultsProps {
     };
     netProfit: number;
     netCashFlow?: number;
+    licenseIncome?: number;
+    /** Kasse zu Beginn der Abrechnung (Geräte dieses Quartals schon bezahlt). */
+    cashBefore?: number;
+    developmentSpent?: number;
+    previous?: { revenue: number; licenseIncome: number; expenses: Record<string, number>; netCashFlow: number };
+    salesAnalysis?: SalesAnalysis;
+    activeCrises?: string[];
     competitorActions?: string[]; // Make optional
     marketEvent?: {
       title: string;
@@ -56,11 +67,13 @@ interface QuarterResultsProps {
   aiEvents?: AiWorldEvent[];
   /** Neu gemeldete Events — wirken ab dem nächsten Quartal. */
   upcomingEvents?: AiWorldEvent[];
+  /** Die Prognose, die vor der Runde galt. */
+  forecast?: Forecast | null;
   /** Letztes Quartal der Partie: weiter geht es zur Schlusswertung. */
   isFinal?: boolean;
 }
 
-export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = [], upcomingEvents = [], isFinal = false }: QuarterResultsProps) => {
+export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = [], upcomingEvents = [], forecast, isFinal = false }: QuarterResultsProps) => {
   const { t } = useTranslation(['reports', 'common']);
   
   // Handle both old and new data structures from GameMechanics
@@ -81,7 +94,18 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
     { key: 'megaProjects', amount: results?.expenses?.megaProjects ?? 0 },
     { key: 'overdraftInterest', amount: results?.expenses?.overdraftInterest ?? 0 },
     { key: 'loanPayments', amount: results?.expenses?.loanPayments ?? 0 },
-  ].filter(row => row.amount > 0);
+  ].filter(row => row.amount > 0 || (results.previous?.expenses[row.key] ?? 0) > 0);
+  const prev = results.previous;
+  /** Veränderung zum Vorquartal; `good` heißt: mehr davon ist besser. */
+  const change = (now: number, before: number | undefined, good: boolean) => {
+    const diff = Math.round(now - (before ?? 0));
+    if (!prev || diff === 0) return null;
+    return (
+      <span className={`block text-xs text-right ${diff > 0 === good ? 'text-green-400' : 'text-red-400'}`}>
+        {t('analysis.versusLast', { change: `${diff > 0 ? '+' : '−'}${formatCurrency(Math.abs(diff))}` })}
+      </span>
+    );
+  };
   const expensesTotal = expenseRows.reduce((sum, row) => sum + row.amount, 0);
   const revenue = results.totalRevenue ?? 0;
   const computedProfit = revenue - expensesTotal;
@@ -142,8 +166,14 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
                 <div className="space-y-2">
                   <div className="flex justify-between">
                     <span>{t('financial.revenue.total')}:</span>
-                    <span className="font-mono text-green-400">{formatCurrency(results.totalRevenue)}</span>
+                    <span className="font-mono text-right text-green-400">{formatCurrency(results.totalRevenue)}{change(results.totalRevenue, prev?.revenue, true)}</span>
                   </div>
+                  {(results.licenseIncome ?? 0) > 0 && (
+                    <div className="flex justify-between">
+                      <span>{t('financial.revenue.licenses')}:</span>
+                      <span className="font-mono text-green-400">{formatCurrency(results.licenseIncome!)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between">
                     <span>{t('financial.revenue.unitsSold')}:</span>
                     <span className="font-mono">{results.totalUnitsSold}</span>
@@ -164,7 +194,7 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
                   {expenseRows.map(row => (
                     <div key={row.key} className="flex justify-between gap-3">
                       <span>{t(`financial.expenses.${row.key}`)}:</span>
-                      <span className="font-mono text-red-400">{formatCurrency(row.amount)}</span>
+                      <span className="font-mono text-right text-red-400">{formatCurrency(row.amount)}{change(row.amount, prev?.expenses[row.key], false)}</span>
                     </div>
                   ))}
                   <div className="flex justify-between border-t border-border pt-2 font-semibold">
@@ -188,8 +218,22 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
                   {totalProfit >= 0 ? '+' : ''}{formatCurrency(totalProfit)}
                 </Badge>
               </div>
+              <div className="text-sm text-muted-foreground mt-3 space-y-1">
+                {change(totalProfit, prev?.netCashFlow, true)}
+                {results.cashBefore !== undefined && (
+                  <p>{t('analysis.cashBridge', { from: formatCurrency(results.cashBefore), to: formatCurrency(results.cashBefore + totalProfit) })}</p>
+                )}
+                {(results.developmentSpent ?? 0) > 0 && <p>{t('analysis.developmentPaid', { amount: formatCurrency(results.developmentSpent!) })}</p>}
+                {forecast && (
+                  <p>{t('analysis.forecastWas', {
+                    units: rangeText(forecast.units, n => formatters.number(n)), cash: rangeText(forecast.cashFlow, n => `${n < 0 ? '−' : '+'}${formatCurrency(Math.abs(n))}`),
+                  })}</p>
+                )}
+              </div>
             </CardContent>
           </Card>
+
+          {results.salesAnalysis && <SalesAnalysisCard analysis={results.salesAnalysis} />}
 
           {/* Marktposition */}
           <div className="grid md:grid-cols-2 gap-4">

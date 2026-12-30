@@ -25,6 +25,8 @@ import type { Budget } from "@/lib/game/BudgetRules";
 import { importLegacyPlaythrough } from "@/services/LegacyAccountImport";
 import { HardwareManager } from "@/utils/HardwareManager";
 import { LivingWorldService, type AiWorldEvent } from "@/services/LivingWorldService";
+import { forecastQuarter } from "@/lib/game/Forecast";
+import { analyzeSales } from "@/lib/game/SalesAnalysis";
 import { withPrice } from "@/lib/game/ModelFactory";
 import { playerValue, valueRanking } from "@/lib/game/CompanyValue";
 import { PLAYER_ID } from "@/lib/game/Market";
@@ -218,6 +220,8 @@ const Index = () => {
     // Check for new hardware before processing turn
     const previousResearchBudget = gameState.budget.research;
     
+    const forecast = await forecastQuarter(gameState);
+
     // Verarbeite das Quartal mit der neuen GameMechanics Logik (async)
     const result = await GameMechanics.processQuarterTurn(gameState, gameState.competitors);
     
@@ -358,15 +362,18 @@ const Index = () => {
       }
     }
 
+    const salesAnalysis = analyzeSales(gameState, result);
+
     // Zeige Quartalsresultate
     setQuarterResults({
       quarter: gameState.quarter,
       year: gameState.year,
-      results: result.quarterResults,
+      results: { ...result.quarterResults, salesAnalysis },
       newsEvents: result.newsEvents,
       marketData: result.marketData,
       activeEvents: result.quarterResults.activeWorldEvents ?? [],
       upcomingEvents: aiEvents,
+      forecast,
     });
     
     // Aktualisiere den Spielzustand für das nächste Quartal
@@ -378,6 +385,7 @@ const Index = () => {
       quarter: nextQuarter,
       year: nextYear,
       competitors: result.updatedCompetitors,
+      salesAnalysis,
       totalRevenue: (gameState.totalRevenue || 0) + (result.quarterResults?.totalRevenue || 0),
       worldEvents: [
         ...tickWorldEvents(gameState.worldEvents ?? [], gameState.year, gameState.quarter),
@@ -702,6 +710,7 @@ const Index = () => {
             results={quarterResults.results}
             aiEvents={quarterResults.activeEvents ?? []}
             upcomingEvents={quarterResults.upcomingEvents ?? []}
+            forecast={quarterResults.forecast}
             isFinal={!!gameEndCondition}
             onContinue={handleContinueFromResults}
           />

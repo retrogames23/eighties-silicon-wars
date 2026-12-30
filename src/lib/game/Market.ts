@@ -114,7 +114,14 @@ export interface MarketInput {
   /** Konjunktur und Ereignisse je Zielgruppe (1 = normal). */
   demand: Record<MarketSegment, number>;
   seed: number;
+  /** Quartal, dessen Käuferzahl gilt. Nur für die Ursachen-Rechnung, sonst year/quarter. */
+  buyersAt?: { year: number; quarter: number };
+  /** Ersetzt den Zufall je Firma. Nur für die Prognose. */
+  luck?: (firmId: string) => number;
 }
+
+/** Der Zufall verschiebt die Zugkraft einer Firma höchstens um diesen Anteil. */
+export const LUCK_RANGE = NOISE;
 
 export interface MarketResult {
   /** Verkaufte Geräte je Firma, Gerät und Zielgruppe. */
@@ -166,7 +173,21 @@ function firmPull(utility: number[][], type: number, factor: number): { parts: n
   return { parts, sum, pull: sum > 0 ? Math.pow(sum, SIBLING_INDEPENDENCE) * factor : 0 };
 }
 
-export function resolveMarket({ year, quarter, firms, demand, seed }: MarketInput): MarketResult {
+const buyersIn = ({ year, quarter, buyersAt, demand }: MarketInput, segment: MarketSegment): number =>
+  Math.round(baseBuyers(segment, buyersAt?.year ?? year, buyersAt?.quarter ?? quarter) * Math.max(0, demand[segment]));
+
+/** Angebote einer Zielgruppe: Nutzen je Gerät und Zugkraft je Käufertyp. */
+function offersIn({ year, quarter, firms, seed, luck }: MarketInput, segment: MarketSegment) {
+  return firms.filter(f => f.devices.length > 0).map(f => {
+    // Eigener Zufall je Firma: Ein neuer Rivale verschiebt nicht die Würfe der anderen.
+    const factor = luck?.(f.id) ?? 1 - NOISE + 2 * NOISE * mulberry32(hashSeed(`${seed}|${f.id}|${segment}`))();
+    const utility = f.devices.map(d => utilities(d.device, segment, f.reputation[segment], year, quarter));
+    return { firm: f, pulls: BUYER_TYPES.map((_, t) => firmPull(utility, t, (f.pull ?? 1) * factor)) };
+  });
+}
+
+export function resolveMarket(input: MarketInput): MarketResult {
+  const { firms } = input;
   const zero = (): Record<MarketSegment, number> => ({ gamer: 0, business: 0, workstation: 0 });
   const units: MarketResult["units"] = {};
   for (const f of firms) units[f.id] = Object.fromEntries(f.devices.map(d => [d.id, zero()]));
@@ -174,20 +195,15 @@ export function resolveMarket({ year, quarter, firms, demand, seed }: MarketInpu
   const undecided = zero();
 
   for (const segment of MARKET_SEGMENTS) {
-    buyers[segment] = Math.round(baseBuyers(segment, year, quarter) * Math.max(0, demand[segment]));
+    buyers[segment] = buyersIn(input, segment);
     undecided[segment] = buyers[segment];
     if (buyers[segment] === 0) continue;
 
-    const offers = firms.filter(f => f.devices.length > 0).map(f => ({
-      firm: f,
-      // Eigener Zufall je Firma: Ein neuer Rivale verschiebt nicht die Würfe der anderen.
-      luck: 1 - NOISE + 2 * NOISE * mulberry32(hashSeed(`${seed}|${f.id}|${segment}`))(),
-      utility: f.devices.map(d => utilities(d.device, segment, f.reputation[segment], year, quarter)),
-    }));
+    const offers = offersIn(input, segment);
     const sold = offers.map(o => o.firm.devices.map(() => 0));
 
     BUYER_TYPES.forEach((type, t) => {
-      const nested = offers.map(o => firmPull(o.utility, t, (o.firm.pull ?? 1) * o.luck));
+      const nested = offers.map(o => o.pulls[t]);
       const share = choiceShares(nested.map(n => n.pull), offers.map(o => reachOf(o.firm)));
       nested.forEach((n, i) => {
         if (n.sum <= 0) return;
@@ -203,6 +219,44 @@ export function resolveMarket({ year, quarter, firms, demand, seed }: MarketInpu
     }));
   }
   return { units, buyers, undecided };
+}
+
+export interface CustomerFlow {
+  buyers: number;
+  /** Kennen die Firma nicht. */
+  unaware: number;
+  /** Kennen die Firma, kaufen aber gar nichts. */
+  nothing: number;
+  /** Kennen die Firma und kaufen bei ihr. */
+  own: number;
+  /** Kennen die Firma und kaufen woanders, je Firma. */
+  others: Record<string, number>;
+}
+
+/** Wohin die Käufer einer Zielgruppe gehen, aus Sicht einer Firma. Dieselbe Rechnung wie der Verkauf. */
+export function customerFlow(input: MarketInput, firmId: string, segment: MarketSegment): CustomerFlow {
+  const buyers = buyersIn(input, segment);
+  const offers = offersIn(input, segment);
+  const own = offers.findIndex(o => o.firm.id === firmId);
+  const reach = reachOf(input.firms.find(f => f.id === firmId)!);
+  const sold = offers.map(() => 0);
+  if (own >= 0 && buyers > 0) BUYER_TYPES.forEach((type, t) => {
+    const pulls = offers.map(o => o.pulls[t].pull);
+    const { probability, total } = knownSets(pulls, offers.map(o => reachOf(o.firm)));
+    for (let set = 0; set < total.length; set++) {
+      if (!(set >> own & 1)) continue;
+      const perPull = buyers * type.share * probability[set] / total[set];
+      for (let i = 0; i < pulls.length; i++) if (set >> i & 1) sold[i] += perPull * pulls[i];
+    }
+  });
+  const others: Record<string, number> = {};
+  offers.forEach((o, i) => { if (i !== own) others[o.firm.id] = Math.round(sold[i]); });
+  const mine = own >= 0 ? Math.floor(sold[own]) : 0;
+  const unaware = Math.round(buyers * (1 - reach));
+  return {
+    buyers, unaware, own: mine, others,
+    nothing: Math.max(0, buyers - unaware - mine - Object.values(others).reduce((s, n) => s + n, 0)),
+  };
 }
 
 /**

@@ -11,6 +11,7 @@ import type { DifficultyProfile } from "@/lib/game/Difficulty";
 import { quarterIndex } from "@/lib/game/Difficulty";
 import { DISRUPTIONS, SEG_LEADER } from "@/lib/game/LateGame";
 import { awarenessToReach, type MarketFirm } from "@/lib/game/Market";
+import { stockOf } from "@/lib/game/Production";
 import { EconomyModel } from "@/components/EconomyModel";
 import { HardwareManager, type HardwareComponent } from "@/utils/HardwareManager";
 
@@ -172,8 +173,8 @@ export function designRival(
 }
 
 /** Materialkosten eines Rivalengeräts — dieselbe Rechnung wie beim Spieler. */
-export const rivalMaterial = (spec: RivalSpec, year: number, quarter: number, bomMultiplier = 1): number =>
-  EconomyModel.calculateBOMCostsWithDecay({ ...spec, case: { price: RIVAL_CASE_COST } }, year, quarter, bomMultiplier);
+export const rivalMaterial = (spec: RivalSpec, year: number, quarter: number): number =>
+  EconomyModel.calculateBOMCostsWithDecay({ ...spec, case: { price: RIVAL_CASE_COST } }, year, quarter);
 
 export const averagePartPerformance = (components: HardwareComponent[]): number =>
   Math.round(components.reduce((s, p) => s + p.performance, 0) / Math.max(1, components.length));
@@ -254,7 +255,9 @@ export function toMarketFirms(
       awareness: awarenessToReach((c.awareness ?? 0) * 100),
       reputation: { gamer: c.reputation, business: c.reputation, workstation: c.reputation },
       pull,
-      devices: c.models.filter(m => m.spec).map(m => ({ id: m.name, device: toDevice(m) })),
+      devices: c.models.filter(m => m.spec).map(m => ({
+        id: m.name, device: toDevice(m), ...(m.produced !== undefined && { stock: stockOf(m) + m.produced }),
+      })),
     };
   });
 }

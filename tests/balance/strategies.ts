@@ -7,7 +7,12 @@ import { DEGENERATE_BOTS, SENSIBLE_BOTS, TECH_LEADER, playGame, type Bot } from 
 import { DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
 
 // 24 Partien, um "kann gewinnen" von Zufall zu trennen; in Portionen wegen der Zeitgrenze je Test.
-const PORTIONS = [0, 8, 16].map(from => Array.from({ length: 8 }, (_, i) => `s${from + i}`));
+const PORTIONS = [0, 4, 8, 12, 16, 20].map(from => Array.from({ length: 4 }, (_, i) => `s${from + i}`));
+
+/** Siegquote der besten Strategie: Die Stufen dürfen sich nicht überlappen. */
+const BEST_WIN_RATE: Record<DifficultyId, [min: number, max: number]> = { easy: [0.85, 1], normal: [0.6, 0.8], hard: [0.3, 0.55] };
+/** So oft muss eine Strategie gewinnen, um als Weg zum Sieg zu zählen. */
+const VIABLE = 0.2;
 
 interface Outcome { rank: number; bankrupt: boolean; lowestFirstYearCash: number }
 
@@ -33,12 +38,12 @@ async function outcomes(bot: Bot, level: DifficultyId, seeds: string[]): Promise
 export const describeStrategies = (level: DifficultyId) => describe(`Strategien auf ${level}`, () => {
   PORTIONS.forEach((seeds, portion) => {
     for (const bot of DEGENERATE_BOTS) {
-      it(`gewinnt nie: ${bot.name} (${portion + 1}/3)`, async () => {
+      it(`gewinnt nie: ${bot.name} (${portion + 1}/${PORTIONS.length})`, async () => {
         expect(Math.min(...(await outcomes(bot, level, seeds)).map(o => o.rank))).toBeGreaterThan(1);
       });
     }
     for (const bot of SENSIBLE_BOTS) {
-      it(`geht nicht pleite: ${bot.name} (${portion + 1}/3)`, async () => {
+      it(`geht nicht pleite: ${bot.name} (${portion + 1}/${PORTIONS.length})`, async () => {
         expect((await outcomes(bot, level, seeds)).filter(o => o.bankrupt)).toEqual([]);
       });
     }
@@ -47,11 +52,15 @@ export const describeStrategies = (level: DifficultyId) => describe(`Strategien 
   // Ab hier sind alle Partien schon gespielt.
   const all = PORTIONS.flat();
 
-  it("mindestens drei verschiedene vernünftige Strategien können gewinnen, darunter die teuerste", async () => {
-    const winners: string[] = [];
-    for (const b of SENSIBLE_BOTS) if ((await outcomes(b, level, all)).some(o => o.rank === 1)) winners.push(b.name);
+  it("mindestens drei verschiedene vernünftige Strategien gewinnen regelmäßig, darunter die teuerste, und keine zu oft oder zu selten", async () => {
+    const rates = new Map<string, number>();
+    for (const b of SENSIBLE_BOTS) rates.set(b.name, (await outcomes(b, level, all)).filter(o => o.rank === 1).length / all.length);
+    const winners = [...rates].filter(([, rate]) => rate >= VIABLE).map(([name]) => name);
     expect(winners.length).toBeGreaterThanOrEqual(3);
     expect(winners).toContain(TECH_LEADER.name);
+    const best = Math.max(...rates.values());
+    expect(best).toBeGreaterThanOrEqual(BEST_WIN_RATE[level][0]);
+    expect(best).toBeLessThanOrEqual(BEST_WIN_RATE[level][1]);
   });
 
   if (level !== "easy") {

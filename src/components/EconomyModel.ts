@@ -139,7 +139,17 @@ export class EconomyModel {
    */
   /** Kosten je verkauftem Gerät: Material, 8 % Fertigung, Versand. */
   static costPerSale(unitCost: number, year: number): number {
-    return unitCost * 1.08 + 50 * this.getInflationFactor(year);
+    return this.productionCost(unitCost) + this.shippingCost(year);
+  }
+
+  /** Herstellung eines Geräts: Material und 8 % Fertigung. Fällig, sobald es gebaut wird. */
+  static productionCost(unitCost: number): number {
+    return unitCost * 1.08;
+  }
+
+  /** Versand je Gerät. Fällig erst beim Verkauf. */
+  static shippingCost(year: number): number {
+    return 50 * this.getInflationFactor(year);
   }
 
   /** Vertrieb und Verwaltung kosten jede Firma diesen Anteil ihres Umsatzes. */
@@ -155,7 +165,9 @@ export class EconomyModel {
     unitsSold: number,
     bomCosts: number,
     marketingBudget: number,
-    year: number
+    year: number,
+    /** Fertigungsaufschlag; auf eigenen Montagelinien entfällt er. */
+    surcharge = 0.08,
   ): ProfitBreakdown {
     const revenue = unitsSold * model.price;
     const totalBOMCosts = bomCosts * unitsSold;
@@ -174,7 +186,7 @@ export class EconomyModel {
     const marketingCosts = unitsSold > 0 ? marketingBudget : 0;
 
     // Direct: Fertigungs-Overhead.
-    const productionCosts = totalBOMCosts * 0.08;
+    const productionCosts = totalBOMCosts * surcharge;
 
     // Direct: Logistik/Verpackung pro Einheit, mit Inflation.
     const fixedOverhead = unitsSold * 50 * this.getInflationFactor(year);

@@ -56,7 +56,7 @@ describe("Firmenwert", () => {
     expect(plain.updatedGameState.profitHistory[0] - withLoan.updatedGameState.profitHistory[0]).toBeCloseTo(200_000 * 0.03, -1);
   });
 
-  it("ohne Kreditaufnahme erklärt die Summe der Gewinne die ganze Kasse", async () => {
+  it("die Summe der Gewinne erklärt Kasse und Lager nach Abzug der Schulden", async () => {
     let g = newGame("easy", "summe");
     const start = g.company.cash;
     let profits = 0;
@@ -66,7 +66,7 @@ describe("Firmenwert", () => {
       profits += r.updatedGameState.profitHistory.at(-1);
       g = { ...r.updatedGameState, competitors: r.updatedCompetitors, quarter: g.quarter % 4 + 1, year: g.year + (g.quarter === 4 ? 1 : 0) };
     }
-    expect(Math.abs(g.company.cash - start - profits)).toBeLessThan(20);
+    expect(Math.abs(g.company.cash + g.stockBookValue - LoanService.outstandingDebt(g.loans) - start - profits)).toBeLessThan(20);
   });
 
   it("die Schlusswertung ordnet nach Wert, nicht nach Marktanteil", async () => {
@@ -119,10 +119,12 @@ describe("Preise", () => {
   it("ein Verkauf zum kostendeckenden Preis bringt genau nichts ein", async () => {
     const g = await selling();
     const m = g.models[0];
-    const { breakEven } = priceGuide(m, g.year, g.quarter);
+    const { costFactor } = (await turn(g)).quarterResults.supply;
+    const { breakEven } = priceGuide(m, g.year, g.quarter, costFactor);
     const { quarterResults: q } = await turn({ ...g, models: withPrice(g.models, m.id, breakEven) });
     expect(q.totalUnitsSold).toBeGreaterThan(0);
-    const left = q.totalRevenue - q.expenses.productCosts - q.expenses.bureaucracy;
+    // Herstellung nur der verkauften Geräte; der Rest liegt noch im Lager.
+    const left = q.modelResults[0].profit - q.expenses.bureaucracy;
     expect(Math.abs(left)).toBeLessThan(q.totalRevenue * 0.01);
   });
 

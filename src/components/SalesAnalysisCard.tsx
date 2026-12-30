@@ -22,6 +22,9 @@ export const SalesAnalysisCard = ({ analysis }: { analysis: SalesAnalysis }) => 
     if (c.cause === "rival") {
       return (moves[c.rival!] ?? []).map(m => describeMove(m, t, i18n.language).what).join(" · ") || t("analysis.rivalQuiet");
     }
+    if (c.cause === "soldOut") return t(c.units > 0 ? "analysis.soldOutLess" : "analysis.soldOutMore");
+    if (c.cause === "rivalsSoldOut") return c.units < 0 ? t("analysis.rivalsSoldOutLess")
+      : t("analysis.rivalsSoldOutMore", { firms: (analysis.soldOutRivals ?? []).map(firmName).join(", ") });
     if (c.cause !== "economy") return "";
     return [
       ...crises.map(k => t(`crises.${k}`)),
@@ -72,6 +75,7 @@ export const SalesAnalysisCard = ({ analysis }: { analysis: SalesAnalysis }) => 
                       <span>{t(`analysis.${key}`)}</span><span className={`font-mono ${key === "own" ? "text-neon-green" : ""}`}>{count(n)}</span>
                     </div>
                   ))}
+                  {f.missed > 0 && <div className="text-xs text-yellow-300">{t("analysis.missed", { units: count(f.missed) })}</div>}
                   {f.lost.map(l => (
                     <div key={l.rival} className="text-xs text-muted-foreground border-t border-border/50 pt-1">
                       <span className="text-foreground">{t("analysis.lostTo", { firm: firmName(l.rival), units: count(l.units) })}</span>{" "}

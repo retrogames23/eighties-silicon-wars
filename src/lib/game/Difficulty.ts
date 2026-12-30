@@ -56,11 +56,10 @@ export interface DifficultyProfile {
   /** Takt, in dem jede Konkurrenzfirma ein neues Modell veröffentlicht (Quartale). */
   aiReleaseCadenceQuarters: number;
   /**
-   * Wie gründlich Rivalen ein neues Gerät planen: "simple" nimmt den üblichen
-   * Entwurf zum üblichen Preis, "careful" vergleicht einige Varianten,
-   * "thorough" auch andere Ausstattungen und viele Preise.
+   * Wie gründlich Rivalen ein neues Gerät planen: "careful" vergleicht einige
+   * Varianten, "thorough" auch andere Ausstattungen und viele Preise.
    */
-  rivalPlanning: "simple" | "careful" | "thorough";
+  rivalPlanning: "careful" | "thorough";
   /** Stärke der Rivalen: Budget für Bauteile und Preisnachlass (1 = neutral). */
   aiAggression: number;
   /** Faktor für Stärke von Welt-Krisen (Rezession, RAM-Knappheit, …). */
@@ -81,11 +80,13 @@ export interface ScheduledCrisis {
   demandDeltaPerQuarter: number;
   /** Optionaler BOM-Multiplikator (z. B. RAM-Knappheit 1.25). */
   bomMultiplier?: number;
+  /** Engpass: Anteil des Vorjahresbedarfs, den Lieferanten ohne Vertrag zuteilen. */
+  supplyShare?: number;
 }
 
 const CRISES_EASY: ScheduledCrisis[] = [
   { key: "dip1985", year: 1985, quarter: 1, durationQuarters: 3, demandDeltaPerQuarter: -0.08 },
-  { key: "ramShortage1988", year: 1988, quarter: 2, durationQuarters: 2, demandDeltaPerQuarter: 0, bomMultiplier: 1.10 },
+  { key: "ramShortage1988", year: 1988, quarter: 2, durationQuarters: 2, demandDeltaPerQuarter: 0, bomMultiplier: 1.10, supplyShare: 0.9 },
   { key: "techShift1986", year: 1986, quarter: 1, durationQuarters: 4, demandDeltaPerQuarter: -0.05 },
   { key: "recession1990", year: 1990, quarter: 4, durationQuarters: 3, demandDeltaPerQuarter: -0.06 },
 ];
@@ -93,7 +94,7 @@ const CRISES_EASY: ScheduledCrisis[] = [
 const CRISES_NORMAL: ScheduledCrisis[] = [
   { key: "recession1985", year: 1985, quarter: 1, durationQuarters: 4, demandDeltaPerQuarter: -0.15 },
   { key: "techShift1986", year: 1986, quarter: 1, durationQuarters: 6, demandDeltaPerQuarter: -0.10 },
-  { key: "ramShortage1988", year: 1988, quarter: 2, durationQuarters: 3, demandDeltaPerQuarter: 0, bomMultiplier: 1.25 },
+  { key: "ramShortage1988", year: 1988, quarter: 2, durationQuarters: 3, demandDeltaPerQuarter: 0, bomMultiplier: 1.25, supplyShare: 0.7 },
   { key: "priceWar1989", year: 1989, quarter: 2, durationQuarters: 3, demandDeltaPerQuarter: -0.08 },
   { key: "recession1990", year: 1990, quarter: 4, durationQuarters: 4, demandDeltaPerQuarter: -0.12 },
 ];
@@ -102,7 +103,7 @@ const CRISES_HARD: ScheduledCrisis[] = [
   { key: "priceWar1984", year: 1984, quarter: 3, durationQuarters: 3, demandDeltaPerQuarter: -0.10 },
   { key: "recession1985", year: 1985, quarter: 1, durationQuarters: 5, demandDeltaPerQuarter: -0.18 },
   { key: "techShift1986", year: 1986, quarter: 1, durationQuarters: 8, demandDeltaPerQuarter: -0.12 },
-  { key: "ramShortage1988", year: 1988, quarter: 2, durationQuarters: 4, demandDeltaPerQuarter: 0, bomMultiplier: 1.45 },
+  { key: "ramShortage1988", year: 1988, quarter: 2, durationQuarters: 4, demandDeltaPerQuarter: 0, bomMultiplier: 1.45, supplyShare: 0.55 },
   { key: "patentFight1989", year: 1989, quarter: 3, durationQuarters: 3, demandDeltaPerQuarter: -0.08 },
   { key: "recession1990", year: 1990, quarter: 4, durationQuarters: 5, demandDeltaPerQuarter: -0.20 },
   { key: "rateShock1991", year: 1991, quarter: 2, durationQuarters: 3, demandDeltaPerQuarter: -0.05, bomMultiplier: 1.20 },
@@ -122,9 +123,9 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     bankruptcyNetWorthThreshold: -3_500_000,
     rivalReactionQuarters: 3,
     rivalsFightBack: false,
-    aiReleaseCadenceQuarters: 8,
-    rivalPlanning: "simple",
-    aiAggression: 0.75,
+    aiReleaseCadenceQuarters: 6,
+    rivalPlanning: "careful",
+    aiAggression: 1.0,
     crisisMagnitudeMultiplier: 1.0,
     crisisCalendar: CRISES_EASY,
   },
@@ -181,7 +182,7 @@ export function getActiveCrises(
   profile: DifficultyProfile,
   year: number,
   quarter: number,
-): { active: ScheduledCrisis[]; demandMultiplier: number; bomMultiplier: number } {
+): { active: ScheduledCrisis[]; demandMultiplier: number; bomMultiplier: number; supplyShare: number } {
   const now = quarterIndex(year, quarter);
   const m = profile.crisisMagnitudeMultiplier;
   const active = profile.crisisCalendar.filter(c => {
@@ -197,7 +198,7 @@ export function getActiveCrises(
   }
   // Nachfrage darf durch Krisen maximal halbiert werden.
   const demandMultiplier = Math.max(0.5, 1 + Math.max(-0.5, demandDelta));
-  return { active, demandMultiplier, bomMultiplier };
+  return { active, demandMultiplier, bomMultiplier, supplyShare: Math.min(1, ...active.map(c => c.supplyShare ?? 1)) };
 }
 
 export const DEFAULT_DIFFICULTY: DifficultyId = "normal";

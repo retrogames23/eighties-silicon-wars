@@ -57,6 +57,14 @@ export interface ComputerModel {
   lastQuarterPrice?: number;
   lastQuarterRevenue?: number;
   lastQuarterProfit?: number;
+
+  // Production
+  /** Unverkaufte Geräte im Lager. */
+  stock?: number;
+  /** Lagerwert je Gerät. */
+  stockCost?: number;
+  /** Bestellte Stückzahl für dieses Quartal; ohne Angabe gilt die Empfehlung. */
+  productionPlan?: number;
   releaseQuarter: number;
   releaseYear: number;
   

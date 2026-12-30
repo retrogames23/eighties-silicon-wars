@@ -48,7 +48,7 @@ describe("Rivalen und Spieler teilen sich dieselben Käufer", () => {
     const play = async (withDevice: boolean) => {
       const g = newGame("normal", "x");
       g.year = YEAR; g.quarter = QUARTER;
-      g.company = { ...g.company, brandAwareness: 70 };
+      g.company = { ...g.company, brandAwareness: 70, cash: 1e9 }; // Geld für die Produktion ist hier nicht das Thema
       if (withDevice) g.models = [{ ...device(better), id: "m", name: "M", status: "released", developmentCost: 0, performance: 50 }] as any;
       const r = await GameMechanics.processQuarterTurn(g, []);
       return Object.values(r.updatedGameState.rivalUnitHistory as Record<string, number[]>).reduce((s, u) => s + u.at(-1)!, 0);

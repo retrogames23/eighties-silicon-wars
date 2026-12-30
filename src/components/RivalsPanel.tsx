@@ -16,6 +16,9 @@ const MOVE_TONE: Record<RivalMoveKind, string> = {
   price_cut: 'bg-orange-500/15 text-orange-400 border-orange-500/30',
   price_hike: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
   new_model: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+  clearance_sale: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30',
+  new_line: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
+  supply_deal: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
   marketing_push: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
   layoffs: 'bg-red-500/15 text-red-400 border-red-500/30',
   bankrupt: 'bg-red-500/15 text-red-400 border-red-500/30',
@@ -80,11 +83,17 @@ export const RivalsPanel = ({ rivals }: { rivals: Competitor[] }) => {
               );
             })}
 
+            {(f.capacity?.lines ?? 0) > 0 && f.status !== 'bankrupt' && (
+              <p className="text-xs text-muted-foreground">{t('ui:competitors.lines', { lines: f.capacity!.lines })}</p>
+            )}
             {f.models.map(m => (
               <div key={m.name} className="flex flex-wrap items-center justify-between gap-x-2 text-xs">
                 <span className="truncate font-mono">{m.name}</span>
                 <span className="flex items-center gap-2 whitespace-nowrap text-muted-foreground">
                   <span>{t('ui:competitors.units', { units: m.unitsSold.toLocaleString(i18n.language) })}</span>
+                  {m.soldOut
+                    ? <span className="text-yellow-300">{t('ui:competitors.soldOut')}</span>
+                    : (m.stock ?? 0) > 0 && <span>{t('ui:competitors.stock', { units: m.stock!.toLocaleString(i18n.language) })}</span>}
                   <span className="font-mono">${m.price.toLocaleString(i18n.language)}</span>
                   <Badge variant="outline" className="text-[10px]">{t('ui:competitors.performance')} {m.performance}</Badge>
                   <span>Q{m.releaseQuarter}/{m.releaseYear}</span>

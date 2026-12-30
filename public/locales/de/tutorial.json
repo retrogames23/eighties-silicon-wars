@@ -5,7 +5,7 @@
     "title": "🎯 Spielziel",
     "marketLeader": {
       "title": "Wertvollste Firma werden",
-      "description": "Ende 1992 gewinnt die Firma mit dem höchsten Wert: Kasse minus Schulden plus das Fünffache des letzten Jahresgewinns, mal deinem eigenen Anteil. Kredite und verkaufte Anteile zählen also mit.",
+      "description": "Ende 1992 gewinnt die Firma mit dem höchsten Wert: Kasse und halber Lagerwert minus Schulden plus das Fünffache des letzten Jahresgewinns, mal deinem eigenen Anteil. Kredite und verkaufte Anteile zählen also mit.",
       "badge": "Hauptziel"
     },
     "wealthy": {
@@ -32,6 +32,18 @@
     "step3": {
       "title": "Personal einstellen",
       "description": "Jedes Budget wirkt nur mit passenden Leuten: Ohne Fachkraft verpufft das Geld, mit mehr Können im Team wirkt mehr davon."
+    },
+    "production": {
+      "title": "Produktion planen",
+      "description": "Geräte baust und bezahlst du vor dem Verkauf. Baust du zu wenig, kaufen die Leute woanders; baust du zu viel, kostet das Lager Geld. Ohne eigene Eingabe gilt die Empfehlung."
+    },
+    "capacity": {
+      "title": "Fertigung ausbauen",
+      "description": "Der Auftragsfertiger hat nur so viele Plätze, wie du ein Quartal vorher reservierst. Reserviere mehr, bevor ein neues Gerät oder das Weihnachtsgeschäft kommt. Ab großen Stückzahlen lohnt sich eine eigene Montage."
+    },
+    "supply": {
+      "title": "Bauteile sichern",
+      "description": "Der Tagespreis der Teile schwankt. Vor einem Engpass warnt die Prognose ein Quartal vorher. Ein Liefervertrag sichert dann Preis und Menge für ein Jahr. Vereinbare nicht mehr, als du auch im schwächsten Quartal brauchst."
     },
     "step4": {
       "title": "Finanzierung sichern",

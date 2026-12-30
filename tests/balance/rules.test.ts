@@ -69,7 +69,7 @@ describe("Marktanteil und Spielende", () => {
   });
 
   it("das vierte Quartal 1992 wird gespielt und gewertet", async () => {
-    const run = await playGame(SENSIBLE_BOTS[1], "easy");
+    const run = await playGame(SENSIBLE_BOTS[2], "easy");
     const last = run.quarters.at(-1);
     expect(run.turns).toBe(40);
     expect([last.year, last.quarter]).toEqual([1992, 4]);

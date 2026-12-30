@@ -5,6 +5,7 @@ import { GameMechanics, type Competitor } from "@/lib/game";
 import { characterOf, RIVALS, rivalsOf, seedRivals, toMarketFirms } from "@/lib/game/CompetitorAI";
 import { DIFFICULTY_PROFILES, quarterIndex, type DifficultyId } from "@/lib/game/Difficulty";
 import { previewSales, resolveMarket } from "@/lib/game/Market";
+import { stockValue } from "@/lib/game/Production";
 import { article, describeMove, newsworthyMoves } from "@/lib/game/RivalNews";
 import de from "../../public/locales/de/ui.json";
 import en from "../../public/locales/en/ui.json";
@@ -35,15 +36,16 @@ describe("Rivalen", () => {
     }
   });
 
-  it("jeder Dollar ist nachvollziehbar: Kasse = Kasse davor + Umsatz − alle Ausgaben", async () => {
+  it("jeder Dollar ist nachvollziehbar: Kasse = Kasse davor + Umsatz − alle Ausgaben, Gewinn zählt das Lager mit", async () => {
     for (const level of LEVELS) {
       const { seen } = await watch(level);
       for (let i = 1; i < seen.length; i++) for (const f of seen[i]) {
         const before = seen[i - 1].find(x => x.id === f.id)!;
         if (before.status === "bankrupt") continue;
         const b = f.books!;
-        expect(Math.abs(b.profit - (b.revenue - b.production - b.marketing - b.overhead - b.development))).toBeLessThanOrEqual(3);
-        expect(Math.abs(f.cash! - before.cash! - b.profit)).toBeLessThanOrEqual(3);
+        expect(Math.abs(b.profit - (b.revenue + b.clearance + b.stockChange - b.production - b.storage - b.capacity - b.marketing - b.overhead - b.development))).toBeLessThanOrEqual(4);
+        expect(Math.abs(f.cash! - before.cash! - b.profit + b.stockChange)).toBeLessThanOrEqual(4);
+        expect(b.stockChange).toBe(stockValue(f.models) - stockValue(before.models));
         expect(b.marketing).toBe(before.marketingBudget);
       }
     }
@@ -88,7 +90,8 @@ describe("Rivalen", () => {
   });
 
   it("verlieren sie Kunden an den Spieler, reagieren sie und benennen ihn", async () => {
-    const { seen } = await watch("hard", SENSIBLE_BOTS[1]);
+    // Der Massenmarkt greift sie mit kleinen Preisen an.
+    const { seen } = await watch("hard", SENSIBLE_BOTS[0]);
     const answers = seen.flatMap(s => s.flatMap(f => f.moves ?? [])).filter(m => m.reason === "lost_customers" && m.other === "player");
     expect(answers.length).toBeGreaterThan(0);
   });

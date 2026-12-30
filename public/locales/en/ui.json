@@ -116,7 +116,11 @@
       "warranty": "Warranty & Service",
       "bureaucracy": "Administration",
       "portfolioComplexity": "Model Variety",
-      "megaProjects": "Major Projects"
+      "megaProjects": "Major Projects",
+      "capacity": "Manufacturing slots and assembly",
+      "partsShortfall": "Unused contract parts",
+      "creditInterest": "Operating credit interest",
+      "storage": "Storage"
     },
     "income": {
       "computerSales": "Computer Sales",
@@ -364,6 +368,9 @@
       "price_cut": "{{model}} now {{to}}, down from {{from}}",
       "price_hike": "{{model}} gets pricier: {{to}}, up from {{from}}",
       "new_model": "Now on sale: {{model}} for {{to}}",
+      "clearance_sale": "Clearance sale: {{model}} for {{to}}, down from {{from}}",
+      "new_line": "New assembly line of its own",
+      "supply_deal": "Signed a supply contract",
       "marketing_push": "Big advertising campaign",
       "layoffs": "Layoffs",
       "bankrupt": "Filed for bankruptcy"
@@ -383,11 +390,18 @@
       "more_demand": "Demand supports a higher price.",
       "old_lineup": "The old lineup had grown dated.",
       "new_technology": "New processors are available.",
+      "full_stock": "The warehouse is too full.",
+      "cheaper_units": "Building in-house makes the machines cheaper.",
+      "shortage_ahead": "A parts shortage is coming.",
+      "cheap_parts": "The fixed price is favourable right now.",
       "unknown_brand": "Too few buyers know the brand.",
       "losses": "Several loss-making quarters in a row.",
       "out_of_money": "The till is empty and no bank will lend any more."
     },
     "units": "{{units}} sold",
+    "stock": "{{units}} in stock",
+    "soldOut": "sold out",
+    "lines": "Own assembly lines: {{lines}}",
     "portrait": "About {{firm}} — {{character}}.",
     "value": "Value"
   },
@@ -505,7 +519,8 @@
     "total": "Company value",
     "rank": "Rank {{rank}} of {{of}}",
     "withRank": "{{value}} (rank {{rank}})",
-    "bankrupt": "bankrupt"
+    "bankrupt": "bankrupt",
+    "stock": "Stock at clearance price"
   },
   "price": {
     "label": "Selling price ($)",
@@ -514,5 +529,76 @@
     "hint": "Currently covers all costs from {{breakEven}}, including sales and administration. The price applies from this quarter; the recommendation ignores competitors.",
     "belowCost": "Below cost: you lose {{loss}} on every unit sold.",
     "bigHike": "More than 10% above last quarter's price: customers resent this, costing about {{points}} reputation points."
+  },
+  "capacity": {
+    "title": "Manufacturing",
+    "intro": "A contract manufacturer builds your machines. You reserve its slots one quarter ahead.",
+    "used": "In use: {{used}} of {{units}} slots",
+    "split": "Contractor {{contract}} · own assembly {{own}}",
+    "short": "There is no room this quarter for {{units}} of the planned machines.",
+    "free": "Up to {{units}} slots are free of charge.",
+    "cost": "Cost this quarter: {{total}} (reservation {{reservation}}, upkeep {{upkeep}}, construction {{construction}}).",
+    "next": "Slots for next quarter",
+    "book": "Reserve",
+    "nextCost": "Fee {{cost}}, even if slots stay empty ({{fee}} per slot above {{free}}).",
+    "range": "You can book {{min}} to {{max}}: at most twice your largest reservation of the past year.",
+    "automatic": "The recommendation applies: expected sales plus 20%, as far as you can pay for the machines. A machine you have not designed yet is not included.",
+    "manual": "Your reservation applies to next quarter, then the recommendation takes over again.",
+    "lines": "Own assembly lines: {{lines}}",
+    "lineInfo": "A line builds {{units}} machines per quarter without the contractor's surcharge ({{surcharge}}% of parts cost) and without a fee. It costs {{cost}}, takes {{quarters}} quarters to build and then needs {{upkeep}} per quarter, even when idle.",
+    "payback": "At the sales of the last four quarters, another line would have paid for itself after about {{quarters}} quarters.",
+    "noPayback": "At current sales, another line does not pay off.",
+    "building": "Under construction: {{list}}",
+    "buildingItem": "ready in {{quarters}} Q",
+    "build": "Build a line ({{cost}})",
+    "tooExpensive": "Not enough money ({{cost}})",
+    "cancel": "Cancel order",
+    "close": "Close a line without proceeds"
+  },
+  "supply": {
+    "title": "Parts",
+    "intro": "You buy parts at the daily price, which changes every quarter, or at a fixed price with a supply contract.",
+    "list": "exactly list price",
+    "versusList": "{{value}} versus list",
+    "spot": "Daily price this quarter: {{value}}",
+    "warning": "Suppliers announce a shortage: next quarter the daily price rises by about {{rise}}%, and without a contract there will not be enough parts.",
+    "shortage": "Shortage: you only get parts for {{units}} machines.",
+    "running": "Supply contract: {{units}} machines per quarter, price: {{value}}.",
+    "left_one": "It ends with this quarter.",
+    "left_other": "It runs for {{count}} more quarters.",
+    "none": "No supply contract.",
+    "shortfall": "You are building fewer than agreed and pay {{cost}} for unused parts.",
+    "offer": "Offer for the coming year: {{value}}",
+    "offerInfo": "The contract starts next quarter and lasts {{quarters}} quarters. Price and quantity are guaranteed, even in a shortage. Parts you do not need cost you {{rate}}%.",
+    "advice": {
+      "shortage_ahead": "Likely worth it: a shortage is coming.",
+      "cheap_parts": "Good price: the fixed price is no higher than list.",
+      "none": "No shortage in sight. In the long run, the daily price is slightly cheaper on average."
+    },
+    "units": "Machines per quarter",
+    "sign": "Sign contract",
+    "withdraw": "Withdraw",
+    "range": "You can agree on {{min}} to {{max}}.",
+    "risk": "If you build nothing, this costs {{cost}} per quarter.",
+    "signed": "Agreed: {{units}} machines per quarter from next quarter.",
+    "bound": "You can sign a new contract in the last quarter of the current one.",
+    "noDevice": "You can sign a contract once a machine is on sale."
+  },
+  "production": {
+    "label": "Production (units)",
+    "apply": "Apply",
+    "recommended": "Recommended {{units}}",
+    "cost": "Costs {{cost}} ({{each}} per device), due before the sale.",
+    "automatic": "The quantity follows the recommendation.",
+    "manual": "Your quantity applies to this quarter only.",
+    "limitedBy": {
+      "cash": "Your money only covers {{units}} machines. The operating credit under “Financing” can advance more.",
+      "parts": "There are only parts for {{units}} machines. A supply contract under “Parts” secures more from next quarter.",
+      "capacity": "There are only slots for {{units}} machines. Reserve more for next quarter under “Manufacturing”."
+    },
+    "missed": "Sold out: {{units}} buyers may leave empty-handed.",
+    "left": "Expected to remain: {{units}} devices. Storage costs {{rate}} % of their value per quarter.",
+    "stock": "In stock: {{units}}",
+    "clear": "Clear out now for {{amount}}"
   }
 }

@@ -86,12 +86,17 @@ export function buildModel(draft: ModelDraft): ComputerModel {
   };
 }
 
-/** Kostendeckender Preis in diesem Quartal und empfohlener Preis (ohne Konkurrenz). */
-export function priceGuide(model: ComputerModel, year: number, quarter: number): { breakEven: number; recommended: number } {
+/**
+ * Kostendeckender Preis in diesem Quartal und empfohlener Preis (ohne Konkurrenz).
+ * `costFactor`: heutiger Teilepreis gegenüber Liste. Die Empfehlung rechnet wie die
+ * Rivalen mit Listenpreisen und gibt Schwankungen nur weiter, wenn sonst Verlust droht.
+ */
+export function priceGuide(model: ComputerModel, year: number, quarter: number, costFactor = 1): { breakEven: number; recommended: number } {
   const unitCost = EconomyModel.calculateBOMCostsWithDecay(model, year, quarter);
+  const breakEven = EconomyModel.breakEvenPrice(unitCost * costFactor, year);
   return {
-    breakEven: EconomyModel.breakEvenPrice(unitCost, year),
-    recommended: recommendPrice(model, EconomyModel.costPerSale(unitCost, year), year, quarter),
+    breakEven,
+    recommended: Math.max(recommendPrice(model, EconomyModel.costPerSale(unitCost, year), year, quarter), breakEven),
   };
 }
 

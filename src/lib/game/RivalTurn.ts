@@ -1,9 +1,10 @@
 // ============================================================================
 // RivalTurn — Abrechnung und Entscheidungen der Rivalen am Quartalsende.
 //
-//   1. Abrechnen: Umsatz − Herstellung − Werbung − laufende Kosten = neue Kasse
+//   0. Zu Beginn: bauen und bezahlen, was im Vorquartal bestellt wurde
+//   1. Abrechnen: Umsatz − Herstellung − Lager − Werbung − laufende Kosten = neue Kasse
 //   2. Pleite? Dann verschwindet die Firma vom Markt.
-//   3. Entscheiden nach Charakter: neues Gerät, Preis, Werbung, Sparen
+//   3. Entscheiden nach Charakter: neues Gerät, Preis, Abverkauf, Menge, Werbung, Sparen
 //
 // Die Firmen sehen nur, was am Markt sichtbar war, und handeln fürs nächste
 // Quartal — der Spieler kann also darauf antworten. Kein Zufall, kein LLM:
@@ -19,15 +20,23 @@ import {
 import { addProfit } from "@/lib/game/CompanyValue";
 import { activePriceWars, computeScaleCosts, PRICE_WAR_CUT, type PriceWar } from "@/lib/game/LateGame";
 import {
-  MARKET_SEGMENTS, nextAwareness, previewSales, type MarketFirm, type MarketResult, type MarketSegment,
+  MARKET_SEGMENTS, nextAwareness, previewSales, type MarketFirm, type MarketInput, type MarketResult, type MarketSegment,
 } from "@/lib/game/Market";
+import { clearanceValue, planProduction, recommendQuantity, settleStock, stockOf, stockValue, unitCostAt } from "@/lib/game/Production";
+import {
+  advanceCapacity, affordableUnits, capacityCosts, capacityUnits, LINE, lineCost, linePayback, lineUnits, newCapacity, recommendBooking,
+} from "@/lib/game/Capacity";
+import {
+  advanceContract, averageIndex, canSign, contractAdvice, expectedIndex, offerIndex, partsAvailable, recommendContract, shortfallCost, type PartsMarket,
+} from "@/lib/game/Supply";
+import { creditLimit, creditRate, drawCredit } from "@/lib/game/OperatingCredit";
 import { draftDevelopmentCost } from "@/lib/game/ModelFactory";
 import { EconomyModel } from "@/components/EconomyModel";
 
-export type RivalMoveKind = "price_cut" | "price_hike" | "new_model" | "marketing_push" | "layoffs" | "bankrupt";
+export type RivalMoveKind = "price_cut" | "price_hike" | "new_model" | "clearance_sale" | "new_line" | "supply_deal" | "marketing_push" | "layoffs" | "bankrupt";
 export type RivalMoveReason =
   | "lost_customers" | "better_profit" | "more_demand" | "old_lineup" | "new_technology" | "copied"
-  | "unknown_brand" | "losses" | "out_of_money";
+  | "full_stock" | "cheaper_units" | "shortage_ahead" | "cheap_parts" | "unknown_brand" | "losses" | "out_of_money";
 
 export interface RivalMove {
   kind: RivalMoveKind;
@@ -45,10 +54,18 @@ export interface RivalMove {
 export interface RivalBooks {
   units: number;
   revenue: number;
+  /** Herstellung, Versand und nicht abgenommene Teile. */
   production: number;
+  storage: number;
+  /** Reservierte Plätze und eigene Montage. */
+  capacity: number;
   marketing: number;
   overhead: number;
   development: number;
+  /** Erlös für Restbestände eingestellter Geräte. */
+  clearance: number;
+  /** Veränderung des Lagerwerts: zählt zum Gewinn, aber nicht zur Kasse. */
+  stockChange: number;
   profit: number;
 }
 
@@ -60,6 +77,14 @@ const LOSSES_BEFORE_LAYOFFS = 3;
 const RICH_QUARTERS = 60;
 /** Kredit, den eine Firma höchstens bekommt: Vielfaches ihrer laufenden Kosten. */
 const CREDIT_LINE_QUARTERS = 3;
+/** Reserve auf die erwarteten Verkäufe: Ausverkauft zu sein ist teurer als ein kleiner Rest. */
+const PRODUCTION_RESERVE = 1.05;
+/** Ab diesem Vielfachen der erwarteten Verkäufe gilt ein Lager als zu voll. */
+const FULL_STOCK = 1.25;
+const CLEARANCE_DISCOUNTS = [0.1, 0.2, 0.3];
+/** Eine eigene Linie baut, wer sie so schnell wieder verdient und so oft bezahlen könnte. */
+const LINE_PAYBACK_QUARTERS = 10;
+const LINE_CASH_MULTIPLE = 5;
 
 export interface RivalTurnInput {
   rivals: Competitor[];
@@ -69,7 +94,10 @@ export interface RivalTurnInput {
   profile: DifficultyProfile;
   year: number;
   quarter: number;
-  bomMultiplier: number;
+  /** Teilemarkt: derselbe Tagespreis wie beim Spieler. */
+  parts: PartsMarket;
+  /** Konjunktur dieses Quartals. Die Rivalen nehmen an, dass sie so bleibt. */
+  demand: MarketInput["demand"];
   priceWars: PriceWar[];
   priceWarDampen: number;
   /** Verkäufe je Firma, neuestes Quartal zuletzt (für die Garantiekosten). */
@@ -100,6 +128,40 @@ export function rivalsAfterAds(rivals: Competitor[], buyers: number, unitHistory
   });
 }
 
+const creditLine = (c: RivalCharacter, year: number) => CREDIT_LINE_QUARTERS * c.overhead * inflationAt(year);
+
+/**
+ * Quartalsbeginn: Jede Firma baut, was sie bestellt hat und bezahlen kann. Ohne
+ * Bestellung (Spielbeginn, ältere Spielstände) gilt die erwartete Nachfrage.
+ */
+export function rivalsAfterProduction(
+  rivals: Competitor[], expected: MarketResult, year: number, quarter: number,
+  parts: PartsMarket, unitHistory: Record<string, number[]> = {},
+): Competitor[] {
+  return rivals.map(r => {
+    if (r.status === "bankrupt") return r;
+    const orders = r.models.map(m => {
+      const wanted = expected.units[r.id]?.[m.name];
+      return {
+        id: m.name, material: rivalMaterial(m.spec!, year, quarter),
+        wanted: m.productionPlan ?? recommendQuantity(wanted ? total(wanted) : 0, stockOf(m)),
+      };
+    });
+    // Betriebskredit wie beim Spieler; vor dem ersten Umsatz zählt der Kreditrahmen der Firma.
+    const credit = r.revenueHistory
+      ? creditLimit({ revenues: r.revenueHistory, stock: stockValue(r.models) }) : creditLine(characterOf(r.id)!, year);
+    const budget = (r.cash ?? 0) + credit;
+    // Wer noch keine Kapazität im Spielstand hat, steigt mit genug Plätzen für das ein, was er bezahlen kann.
+    const wanted = orders.reduce((s, o) => s + o.wanted, 0);
+    const material = orders.reduce((s, o) => s + o.wanted * o.material, 0) / Math.max(1, wanted);
+    const capacity = r.capacity ?? newCapacity(Math.min(wanted * 1.5, affordableUnits(Math.max(0, budget), material * parts.index)));
+    const plan = planProduction(orders, budget, { units: capacityUnits(capacity), lineUnits: lineUnits(capacity) }, {
+      units: partsAvailable(r.supply, parts, unitHistory[r.id] ?? []), indexAt: units => averageIndex(r.supply, parts.index, units),
+    });
+    return { ...r, capacity, models: r.models.map(m => ({ ...m, produced: plan.units.get(m.name)! })) };
+  });
+}
+
 /** Schließt das Quartal für alle Rivalen ab und trifft ihre Entscheidungen fürs nächste. */
 export function runRivalTurn(input: RivalTurnInput): Competitor[] {
   const settled = input.rivals.map(r => r.status === "bankrupt" ? { ...r, moves: [] } : settle(r, input));
@@ -119,38 +181,59 @@ export const overheadOf = (c: RivalCharacter, r: Competitor, year: number, reven
   (c.overhead * inflationAt(year) + revenue * EconomyModel.ADMIN_SHARE) * (r.overheadFactor ?? 1);
 
 function settle(r: Competitor, input: RivalTurnInput): Competitor {
-  const { year, quarter, market, bomMultiplier } = input;
+  const { year, quarter, market, parts } = input;
   const c = characterOf(r.id)!;
-  let revenue = 0, production = 0;
+  let revenue = 0, production = 0, storage = 0;
+  const capacity = r.capacity!;
+  const built = r.models.reduce((s, m) => s + (m.produced ?? 0), 0);
+  const contractShare = built > 0 ? Math.max(0, 1 - lineUnits(capacity) / built) : 1;
+  const partsIndex = averageIndex(r.supply, parts.index, built);
+  let prepaid = 0;
   const models = r.models.map(m => {
     const sold = market.units[r.id]?.[m.name];
     const unitsSold = sold ? total(sold) : 0;
+    const cost = unitCostAt(rivalMaterial(m.spec!, year, quarter) * partsIndex, contractShare);
+    const { produced = 0, productionPlan: _, ...rest } = m;
+    const settled = settleStock({ stock: stockOf(m), stockCost: m.stockCost ?? 0, produced, cost, sold: unitsSold });
     revenue += unitsSold * m.price;
-    production += unitsSold * EconomyModel.costPerSale(rivalMaterial(m.spec!, year, quarter, bomMultiplier), year);
-    return { ...m, unitsSold };
+    prepaid += produced * cost;
+    production += produced * cost + unitsSold * EconomyModel.shippingCost(year);
+    storage += settled.storage;
+    return { ...rest, unitsSold, stock: settled.left, stockCost: settled.stockCost, soldOut: settled.left === 0 };
   });
+  production += shortfallCost(r.supply, built);
+  const stockChange = stockValue(models) - stockValue(r.models);
   const units = models.reduce((s, m) => s + m.unitsSold, 0);
   const base = overheadOf(c, r, year, revenue);
   const scale = computeScaleCosts({
     year, unitHistory: input.unitHistory[r.id] ?? [units], supportBudget: base * 0.15,
     employees: 1, activeModels: models.length, periodCostBase: base,
   });
-  const interest = Math.max(0, -(r.cash ?? 0)) * 0.05;
+  const interest = Math.max(0, -(r.cash ?? 0)) * 0.05
+    + drawCredit(prepaid, r.cash ?? 0, creditRate(year, r.reputation)).interest;
+  const capacityCost = capacityCosts(capacity, year).total;
   const overhead = base + scale.warrantyCost + scale.bureaucracyCost + scale.portfolioComplexityCost + interest;
-  const profit = revenue - production - r.marketingBudget - overhead;
-  const cash = Math.round((r.cash ?? 0) + profit);
+  const cashFlow = revenue - production - storage - capacityCost - r.marketingBudget - overhead;
+  const profit = cashFlow + stockChange;
+  const cash = Math.round((r.cash ?? 0) + cashFlow);
   const books: RivalBooks = {
-    units, revenue: Math.round(revenue), production: Math.round(production), marketing: r.marketingBudget,
-    overhead: Math.round(overhead), development: 0, profit: Math.round(profit),
+    units, revenue: Math.round(revenue), production: Math.round(production), storage: Math.round(storage), capacity: capacityCost, marketing: r.marketingBudget,
+    overhead: Math.round(overhead), development: 0, clearance: 0, stockChange, profit: Math.round(profit),
   };
   const next = {
     ...r, models, cash, books,
+    revenueHistory: [...(r.revenueHistory ?? []), books.revenue].slice(-4),
+    // Die Reservierung vom letzten Quartal gilt jetzt.
+    capacity: advanceCapacity(capacity, r.capacityPlan ?? capacity.contract),
+    capacityPlan: undefined,
     lossQuarters: profit < 0 ? (r.lossQuarters ?? 0) + 1 : 0,
     moves: [] as RivalMove[],
   };
-  if (cash < -CREDIT_LINE_QUARTERS * c.overhead * inflationAt(year)) {
+  if (cash < -creditLine(c, year)) {
+    // Das restliche Lager geht an die Gläubiger.
+    const lost = stockValue(models);
     return {
-      ...next, status: "bankrupt", models: [], marketingBudget: 0, marketShare: 0,
+      ...next, books: { ...books, stockChange: stockChange - lost, profit: books.profit - lost }, status: "bankrupt", models: [], marketingBudget: 0, marketShare: 0,
       moves: [{ kind: "bankrupt", reason: "out_of_money", year, quarter }],
     };
   }
@@ -163,6 +246,8 @@ function settle(r: Competitor, input: RivalTurnInput): Competitor {
 
 /** Wem die Firma in ihrer Hauptzielgruppe Kunden überlassen musste. */
 function lostCustomers(r: Competitor, input: RivalTurnInput): { lost: boolean; to?: string } {
+  // Ausverkauft: Die Kunden wollten kaufen, der Preis war nicht schuld.
+  if (r.models[0]?.soldOut) return { lost: false };
   const seg = r.segment!;
   const shareNow = (id: string) => segmentUnitsOf(input.market, id)[seg] / Math.max(1, input.market.buyers[seg]);
   const before = r.segmentShares;
@@ -178,7 +263,6 @@ function lostCustomers(r: Competitor, input: RivalTurnInput): { lost: boolean; t
 const PLANNING: Record<DifficultyProfile["rivalPlanning"], {
   ambition: (c: RivalCharacter) => number[]; displays: (c: RivalCharacter) => boolean[]; prices: number[];
 }> = {
-  simple: { ambition: c => c.ambition, displays: c => [c.withDisplay], prices: [1] },
   careful: { ambition: c => c.ambition, displays: c => [c.withDisplay], prices: [0.85, 1, 1.25] },
   thorough: {
     ambition: c => [...new Set([...c.ambition, 0.7, 1.8])], displays: c => c.withDisplay ? [true, false] : [false],
@@ -196,16 +280,30 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
   const moves: RivalMove[] = [];
   const say = (m: Omit<RivalMove, "year" | "quarter">) => moves.push({ ...m, year, quarter });
   const loss = lostCustomers(r, input);
+
+  // --- Bauteile: Liefervertrag, wenn er günstig ist oder ein Engpass droht ---
+  const recentUnits = input.unitHistory[r.id] ?? [];
+  const contractUnits = recommendContract(recentUnits, input.parts);
+  const advice = contractAdvice(input.parts);
+  const signs = canSign(r.supply) && advice !== null && contractUnits > 0;
+  if (signs) say({ kind: "supply_deal", reason: advice });
+  const supply = advanceContract(r.supply, !signs ? null : {
+    units: contractUnits, index: offerIndex(input.parts),
+    material: Math.round(rivalMaterial(r.models[0].spec!, year, quarter)),
+  });
+  /** Womit die Firma nächstes Quartal für Teile rechnet. */
+  const partsIndex = averageIndex(supply, expectedIndex(input.parts), recentUnits.at(-1) ?? 0);
   const cost = (spec: CompetitorModel["spec"]) =>
-    EconomyModel.costPerSale(rivalMaterial(spec!, at.year, at.quarter, input.bomMultiplier), at.year);
+    EconomyModel.costPerSale(rivalMaterial(spec!, at.year, at.quarter) * partsIndex, at.year);
 
   /** Preis, ab dem ein Verkauf auch Vertrieb und Verwaltung deckt. */
   const breakEven = (spec: CompetitorModel["spec"]) => cost(spec) / (1 - EconomyModel.ADMIN_SHARE);
 
-  const sales = previewSales({ ...at, firms: input.firms }, r.id);
+  const sales = previewSales({ ...at, firms: input.firms, demand: input.demand }, r.id);
+  const expectedSales = (models: CompetitorModel[]) => sales(models.map(m => ({ id: m.name, device: toDevice(m) })));
   /** Was die Firma mit diesem Angebot verdienen würde, wenn alle anderen stillhalten. */
   const outlook = (models: CompetitorModel[]): number => {
-    const units = sales(models.map(m => ({ id: m.name, device: toDevice(m) })));
+    const units = expectedSales(models);
     return models.reduce((s, m) => s + units[m.name] * (m.listPrice! * (1 - EconomyModel.ADMIN_SHARE + c.hungerForShare) - cost(m.spec)), 0);
   };
 
@@ -319,9 +417,52 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
     models = models.map(m => ({ ...m, price: Math.round(m.listPrice! * factor) }));
   }
 
+  // --- Eingestellte Geräte gehen an den Restpostenhändler -------------------
+  const dropped = r.models.filter(m => !models.some(x => x.name === m.name));
+  const clearance = clearanceValue(dropped);
+  cash += clearance;
+  const writeOff = stockValue(r.models) - stockValue(models);
+  books = {
+    ...books, clearance, stockChange: books.stockChange - writeOff, profit: books.profit + clearance - writeOff,
+  };
+
+  // --- Volles Lager: befristeter Nachlass, bis es zum Absatz passt ----------
+  const listed = expectedSales(models);
+  const crowded = models.filter(m => stockOf(m) > listed[m.name] * FULL_STOCK);
+  for (const m of crowded) {
+    const offer = (discount: number) => Math.round(Math.min(m.price, m.listPrice! * (1 - discount)));
+    const enough = CLEARANCE_DISCOUNTS.find(d =>
+      expectedSales(models.map(x => x.name === m.name ? { ...m, price: offer(d) } : x))[m.name] * FULL_STOCK >= stockOf(m));
+    const price = offer(enough ?? CLEARANCE_DISCOUNTS.at(-1)!);
+    models = models.map(x => x.name === m.name ? { ...m, price } : x);
+  }
+  // Gemeldet wird der Nachlass auf das größte Lager.
+  const biggest = models.filter(m => crowded.some(x => x.name === m.name && m.price < x.price)).sort((a, b) => stockOf(b) - stockOf(a))[0];
+  if (biggest) say({ kind: "clearance_sale", reason: "full_stock", model: biggest.name, from: biggest.listPrice, to: biggest.price });
+
+  // --- Menge fürs nächste Quartal ------------------------------------------
+  const units = expectedSales(models);
+  models = models.map(m => ({ ...m, productionPlan: recommendQuantity(units[m.name] * PRODUCTION_RESERVE, stockOf(m)) }));
+
+  // --- Kapazität fürs übernächste Quartal: Reservierung und eigene Montage ---
+  const later = nextQuarter(at.year, at.quarter);
+  const laterUnits = previewSales({ ...later, firms: input.firms, demand: input.demand }, r.id)(models.map(m => ({ id: m.name, device: toDevice(m) })));
+  let capacity = r.capacity!;
+  const material = models.reduce((s, m) => s + units[m.name] * rivalMaterial(m.spec!, at.year, at.quarter) * partsIndex, 0)
+    / Math.max(1, models.reduce((s, m) => s + units[m.name], 0));
+  const payback = linePayback(capacity, input.unitHistory[r.id] ?? [], material, at.year);
+  if (capacity.building.length === 0 && payback !== null && payback <= LINE_PAYBACK_QUARTERS && cash > lineCost(at.year) * LINE_CASH_MULTIPLE) {
+    capacity = { ...capacity, building: [LINE.buildQuarters] };
+    say({ kind: "new_line", reason: "cheaper_units" });
+  }
+  const funds = cash + creditLimit({ revenues: r.revenueHistory ?? [], stock: stockValue(models) })
+    + models.reduce((s, m) => s + units[m.name] * m.price, 0);
+  const capacityPlan = recommendBooking(
+    capacity, models.reduce((s, m) => s + laterUnits[m.name], 0), affordableUnits(funds, material));
+
   const pull = characterOf(r.id)!.reputation - reputation;
   return {
-    ...r, models, cash, books, generation, overheadFactor, moves,
+    ...r, models, cash, books, capacity, capacityPlan, supply, generation, overheadFactor, moves,
     reputation: Math.max(0, Math.min(100, reputation + pull * 0.1)),
     marketingBudget: Math.round(marketing),
     segmentShares: Object.fromEntries(input.firms.map(f =>

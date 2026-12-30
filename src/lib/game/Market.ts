@@ -8,6 +8,7 @@
 //   1. Nutzen eines Geräts = Technik − Preis + Alter + Ruf (utility)
 //   2. Geräte derselben Firma teilen sich deren Käufer (kein Vorteil durch Kopien)
 //   3. Bekanntheit entscheidet, wie viele die Firma überhaupt in Betracht ziehen
+//   4. Verkauft wird nur, was lieferbar ist; wer zu spät kommt, wählt neu
 //
 // Reine Funktionen: gleiche Eingaben, gleiches Ergebnis.
 // ============================================================================
@@ -41,7 +42,8 @@ export interface MarketFirm {
   reputation: Record<MarketSegment, number>;
   /** Zugkraft-Faktor aus Großprojekten oder Neuheiten (1 = neutral). */
   pull?: number;
-  devices: { id: string; device: MarketDevice }[];
+  /** `stock`: lieferbare Stückzahl; ohne Angabe unbegrenzt. */
+  devices: { id: string; device: MarketDevice; stock?: number }[];
 }
 
 /**
@@ -167,8 +169,8 @@ function knownSets(pull: number[], awareness: number[]): { probability: Float64A
 const reachOf = (f: MarketFirm) => Math.max(0, Math.min(1, f.awareness));
 
 /** Zugkraft einer Firma auf einen Käufertyp und deren Aufteilung auf ihre Geräte. */
-function firmPull(utility: number[][], type: number, factor: number): { parts: number[]; sum: number; pull: number } {
-  const parts = utility.map(u => Math.exp(u[type] / SIBLING_INDEPENDENCE));
+function firmPull(utility: number[][], type: number, factor: number, open?: boolean[]): { parts: number[]; sum: number; pull: number } {
+  const parts = utility.map((u, k) => open && !open[k] ? 0 : Math.exp(u[type] / SIBLING_INDEPENDENCE));
   const sum = parts.reduce((s, p) => s + p, 0);
   return { parts, sum, pull: sum > 0 ? Math.pow(sum, SIBLING_INDEPENDENCE) * factor : 0 };
 }
@@ -176,50 +178,103 @@ function firmPull(utility: number[][], type: number, factor: number): { parts: n
 const buyersIn = ({ year, quarter, buyersAt, demand }: MarketInput, segment: MarketSegment): number =>
   Math.round(baseBuyers(segment, buyersAt?.year ?? year, buyersAt?.quarter ?? quarter) * Math.max(0, demand[segment]));
 
-/** Angebote einer Zielgruppe: Nutzen je Gerät und Zugkraft je Käufertyp. */
-function offersIn({ year, quarter, firms, seed, luck }: MarketInput, segment: MarketSegment) {
-  return firms.filter(f => f.devices.length > 0).map(f => {
+interface Offer {
+  firm: MarketFirm;
+  /** Zugkraft-Faktor aus Großprojekten und Zufall. */
+  factor: number;
+  /** Nutzen je Gerät und Käufertyp. */
+  utility: number[][];
+}
+
+function offersIn({ year, quarter, firms, seed, luck }: MarketInput, segment: MarketSegment): Offer[] {
+  return firms.filter(f => f.devices.length > 0).map(f => ({
+    firm: f,
     // Eigener Zufall je Firma: Ein neuer Rivale verschiebt nicht die Würfe der anderen.
-    const factor = luck?.(f.id) ?? 1 - NOISE + 2 * NOISE * mulberry32(hashSeed(`${seed}|${f.id}|${segment}`))();
-    const utility = f.devices.map(d => utilities(d.device, segment, f.reputation[segment], year, quarter));
-    return { firm: f, pulls: BUYER_TYPES.map((_, t) => firmPull(utility, t, (f.pull ?? 1) * factor)) };
-  });
+    factor: (f.pull ?? 1) * (luck?.(f.id) ?? 1 - NOISE + 2 * NOISE * mulberry32(hashSeed(`${seed}|${f.id}|${segment}`))()),
+    utility: f.devices.map(d => utilities(d.device, segment, f.reputation[segment], year, quarter)),
+  }));
+}
+
+/** Ein Teil des Quartals, in dem dieselben Geräte lieferbar sind. */
+interface Phase {
+  /** Anteil des Quartals (alle zusammen 1). */
+  share: number;
+  /** Lieferbar? Je Firma mit Geräten und Gerät. */
+  open: boolean[][];
+}
+
+/**
+ * Käufer kommen gleichmäßig über das Quartal. Ist ein Gerät ausverkauft, wählen
+ * alle Späteren unter dem, was noch da ist: ein anderes Gerät oder nichts.
+ */
+function sellThrough(input: MarketInput) {
+  const segments = MARKET_SEGMENTS.map(segment => ({ segment, buyers: buyersIn(input, segment), offers: offersIn(input, segment) }));
+  const firms = input.firms.filter(f => f.devices.length > 0);
+  const left = firms.map(f => f.devices.map(d => d.stock ?? Infinity));
+  const sold = segments.map(() => firms.map(f => f.devices.map(() => 0)));
+  const phases: Phase[] = [];
+
+  for (let rest = 1; rest > 0;) {
+    const open = left.map(devices => devices.map(n => n > 0));
+    // Verkäufe, wenn es das ganze Quartal so bliebe.
+    const pace = segments.map(({ buyers, offers }) => {
+      const units = firms.map(f => f.devices.map(() => 0));
+      if (buyers > 0) BUYER_TYPES.forEach((type, t) => {
+        const nested = offers.map((o, i) => firmPull(o.utility, t, o.factor, open[i]));
+        const share = choiceShares(nested.map(n => n.pull), firms.map(reachOf));
+        nested.forEach((n, i) => {
+          if (n.sum <= 0) return;
+          const firmUnits = buyers * type.share * share[i];
+          n.parts.forEach((p, k) => { units[i][k] += firmUnits * (p / n.sum); });
+        });
+      });
+      return units;
+    });
+    const paceOf = (i: number, k: number) => pace.reduce((s, units) => s + units[i][k], 0);
+    let share = rest;
+    left.forEach((devices, i) => devices.forEach((n, k) => { if (open[i][k] && paceOf(i, k) > 0) share = Math.min(share, n / paceOf(i, k)); }));
+    left.forEach((devices, i) => devices.forEach((n, k) => {
+      const units = paceOf(i, k) * share;
+      pace.forEach((p, s) => { sold[s][i][k] += p[i][k] * share; });
+      devices[k] = n - units < 1e-6 ? 0 : n - units;
+    }));
+    phases.push({ share, open });
+    rest = share >= rest ? 0 : rest - share;
+  }
+  return { segments, firms, left, sold, phases };
 }
 
 export function resolveMarket(input: MarketInput): MarketResult {
-  const { firms } = input;
   const zero = (): Record<MarketSegment, number> => ({ gamer: 0, business: 0, workstation: 0 });
+  const { segments, firms, left, sold } = sellThrough(input);
   const units: MarketResult["units"] = {};
-  for (const f of firms) units[f.id] = Object.fromEntries(f.devices.map(d => [d.id, zero()]));
+  for (const f of input.firms) units[f.id] = Object.fromEntries(f.devices.map(d => [d.id, zero()]));
   const buyers = zero();
-  const undecided = zero();
+  for (const s of segments) buyers[s.segment] = s.buyers;
+  const undecided = { ...buyers };
 
-  for (const segment of MARKET_SEGMENTS) {
-    buyers[segment] = buyersIn(input, segment);
-    undecided[segment] = buyers[segment];
-    if (buyers[segment] === 0) continue;
-
-    const offers = offersIn(input, segment);
-    const sold = offers.map(o => o.firm.devices.map(() => 0));
-
-    BUYER_TYPES.forEach((type, t) => {
-      const nested = offers.map(o => o.pulls[t]);
-      const share = choiceShares(nested.map(n => n.pull), offers.map(o => reachOf(o.firm)));
-      nested.forEach((n, i) => {
-        if (n.sum <= 0) return;
-        const firmUnits = buyers[segment] * type.share * share[i];
-        n.parts.forEach((p, k) => { sold[i][k] += firmUnits * (p / n.sum); });
-      });
+  firms.forEach((f, i) => f.devices.forEach((d, k) => {
+    const exact = segments.map((_, s) => sold[s][i][k]);
+    const whole = exact.map(Math.floor);
+    // Ausverkauft heißt: Auch das letzte Gerät ist weg.
+    if (d.stock !== undefined && left[i][k] === 0) {
+      const byRest = exact.map((n, s) => ({ s, rest: n - whole[s] })).sort((a, b) => b.rest - a.rest);
+      const missing = d.stock - whole.reduce((sum, n) => sum + n, 0);
+      for (let j = 0; j < missing; j++) whole[byRest[j % byRest.length].s]++;
+    }
+    segments.forEach(({ segment }, s) => {
+      units[f.id][d.id][segment] = whole[s];
+      undecided[segment] -= whole[s];
     });
-
-    offers.forEach((o, i) => o.firm.devices.forEach((d, k) => {
-      const n = Math.floor(sold[i][k]);
-      units[o.firm.id][d.id][segment] = n;
-      undecided[segment] -= n;
-    }));
-  }
+  }));
   return { units, buyers, undecided };
 }
+
+/** Derselbe Markt, in dem niemand (oder nur die genannte Firma nicht) ausverkauft sein kann: was die Käufer haben wollten. */
+export const withoutStockLimits = <T extends { firms: MarketFirm[] }>(input: T, firmId?: string): T => ({
+  ...input,
+  firms: input.firms.map(f => firmId && f.id !== firmId ? f : { ...f, devices: f.devices.map(({ id, device }) => ({ id, device })) }),
+});
 
 export interface CustomerFlow {
   buyers: number;
@@ -235,23 +290,24 @@ export interface CustomerFlow {
 
 /** Wohin die Käufer einer Zielgruppe gehen, aus Sicht einer Firma. Dieselbe Rechnung wie der Verkauf. */
 export function customerFlow(input: MarketInput, firmId: string, segment: MarketSegment): CustomerFlow {
-  const buyers = buyersIn(input, segment);
-  const offers = offersIn(input, segment);
+  const { segments, phases } = sellThrough(input);
+  const { buyers, offers } = segments.find(s => s.segment === segment)!;
   const own = offers.findIndex(o => o.firm.id === firmId);
   const reach = reachOf(input.firms.find(f => f.id === firmId)!);
   const sold = offers.map(() => 0);
-  if (own >= 0 && buyers > 0) BUYER_TYPES.forEach((type, t) => {
-    const pulls = offers.map(o => o.pulls[t].pull);
+  if (own >= 0 && buyers > 0) for (const phase of phases) BUYER_TYPES.forEach((type, t) => {
+    const pulls = offers.map((o, i) => firmPull(o.utility, t, o.factor, phase.open[i]).pull);
     const { probability, total } = knownSets(pulls, offers.map(o => reachOf(o.firm)));
     for (let set = 0; set < total.length; set++) {
       if (!(set >> own & 1)) continue;
-      const perPull = buyers * type.share * probability[set] / total[set];
+      const perPull = buyers * phase.share * type.share * probability[set] / total[set];
       for (let i = 0; i < pulls.length; i++) if (set >> i & 1) sold[i] += perPull * pulls[i];
     }
   });
   const others: Record<string, number> = {};
   offers.forEach((o, i) => { if (i !== own) others[o.firm.id] = Math.round(sold[i]); });
-  const mine = own >= 0 ? Math.floor(sold[own]) : 0;
+  // Dieselbe Zahl wie in der Abrechnung, dort sind die letzten Geräte verteilt.
+  const mine = Object.values(resolveMarket(input).units[firmId]).reduce((s, d) => s + d[segment], 0);
   const unaware = Math.round(buyers * (1 - reach));
   return {
     buyers, unaware, own: mine, others,
@@ -261,17 +317,17 @@ export function customerFlow(input: MarketInput, firmId: string, segment: Market
 
 /**
  * Was eine Firma mit anderen Geräten verkaufen würde, wenn alle übrigen
- * stillhalten: dieselbe Rechnung wie resolveMarket ohne Zufall und bei normaler
- * Konjunktur, aber viele Varianten nacheinander schnell. Ergebnis je Gerät.
+ * stillhalten: dieselbe Rechnung wie resolveMarket ohne Zufall und Ausverkauf (ohne
+ * `demand` bei normaler Konjunktur), aber viele Varianten nacheinander schnell. Ergebnis je Gerät.
  */
 export function previewSales(
-  { year, quarter, firms }: Pick<MarketInput, "year" | "quarter" | "firms">, firmId: string,
+  { year, quarter, firms, demand }: Pick<MarketInput, "year" | "quarter" | "firms"> & Partial<Pick<MarketInput, "demand">>, firmId: string,
 ): (devices: MarketFirm["devices"]) => Record<string, number> {
   const own = firms.find(f => f.id === firmId)!;
   const others = firms.filter(f => f.id !== firmId && f.devices.length > 0);
   const reach = others.map(reachOf);
   const segments = MARKET_SEGMENTS.map(segment => {
-    const buyers = Math.round(baseBuyers(segment, year, quarter));
+    const buyers = Math.round(baseBuyers(segment, year, quarter) * (demand?.[segment] ?? 1));
     if (buyers === 0) return null;
     const utility = others.map(f => f.devices.map(d => utilities(d.device, segment, f.reputation[segment], year, quarter)));
     return {

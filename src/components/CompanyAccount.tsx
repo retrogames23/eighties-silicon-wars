@@ -78,7 +78,7 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
     + monthlyExpense('development', gameState.budget.development)
     + monthlyExpense('research', gameState.budget.research)
     + monthlyExpense('support', gameState.budget.support ?? 0);
-  const lateGameKeys = ['warranty', 'bureaucracy', 'portfolioComplexity', 'megaProjects', 'overdraftInterest'] as const;
+  const lateGameKeys = ['storage', 'capacity', 'creditInterest', 'partsShortfall', 'warranty', 'bureaucracy', 'portfolioComplexity', 'megaProjects', 'overdraftInterest'] as const;
   const lateGameRows = lateGameKeys.map(k => ({ k, amount: monthlyExpense(k) }));
   const knownExpenseBreakdown = productCosts + reportedBudgetExpenses + salaries + portfolioMaintenance + fixedOverhead + loanPayments
     + lateGameRows.reduce((s, r) => s + r.amount, 0);

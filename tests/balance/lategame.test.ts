@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { computeScaleCosts, maybeStartPriceWar, canStartProject, advanceMegaProjects, MEGA_PROJECTS, upcomingThreats } from "@/lib/game/LateGame";
+import { computeScaleCosts, maybeStartPriceWar, upcomingThreats } from "@/lib/game/LateGame";
+import { advanceMegaProjects, canStartProject, MEGA_PROJECTS } from "@/lib/game/Projects";
 
 const base = { year: 1983, unitHistory: [1000], supportBudget: 0, employees: 10, quarterRevenue: 0, activeModels: 1, periodCostBase: 100_000 };
 
@@ -26,11 +27,11 @@ describe("LateGame rules", () => {
     expect(upcomingThreats(1983, 3, true, []).some(t => t.id === "macintosh")).toBe(true);
     expect(upcomingThreats(1983, 3, 0, [])).toHaveLength(0);
   });
-  it("chip factory unlocks 1987 and cuts component costs by 20% when done", () => {
+  it("chip factory unlocks 1987 and cuts component costs by 8% when done", () => {
     const fab = MEGA_PROJECTS.find(p => p.id === "fab")!;
-    expect(canStartProject(fab, 1986, 1e8, 10, {}).reason).toBe("year");
-    expect(canStartProject(fab, 1987, 1e8, 10, {}).ok).toBe(true);
-    const r = advanceMegaProjects({ fab: { status: "done", quartersDone: 4 } }, 1983, 1);
-    expect(r.effects.bomMultiplier).toBeCloseTo(0.8);
+    expect(canStartProject(fab, 1986, 1e8, 10, {}, 0).reason).toBe("year");
+    expect(canStartProject(fab, 1987, 1e8, 10, {}, 0).ok).toBe(true);
+    const r = advanceMegaProjects({ fab: { status: "done", quartersDone: 4 } }, 0);
+    expect(r.effects.bomMultiplier).toBeCloseTo(0.92);
   });
 });

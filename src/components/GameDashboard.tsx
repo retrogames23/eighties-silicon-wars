@@ -20,7 +20,8 @@ import EmployeesPanel from "@/components/EmployeesPanel";
 import { HeadquartersTab } from "@/components/HeadquartersTab";
 import { FinancingPanel } from "@/components/FinancingPanel";
 import { MegaProjectsPanel, MarketThreatsCard } from "@/components/MegaProjectsPanel";
-import type { MegaProjectId, MegaProjects, PriceWar } from "@/lib/game/LateGame";
+import type { PriceWar } from "@/lib/game/LateGame";
+import { playerProjectFirm, type MegaProjectId, type MegaProjects } from "@/lib/game/Projects";
 import { getDifficultyFromGameState } from "@/lib/game/Difficulty";
 import { GameTutorial } from "@/components/GameTutorial";
 import { UserProfile } from "@/components/UserProfile";
@@ -107,6 +108,7 @@ interface GameDashboardProps {
   focusTab?: string | null;
   researchStaff?: number;
   onStartMegaProject?: (id: MegaProjectId) => void;
+  onCancelMegaProject?: (id: MegaProjectId) => void;
 }
 
 export const GameDashboard = ({ 
@@ -127,6 +129,7 @@ export const GameDashboard = ({
   focusTab = null,
   researchStaff = 0,
   onStartMegaProject,
+  onCancelMegaProject,
 }: GameDashboardProps) => {
   const { t } = useTranslation(['ui', 'common', 'company']);
   const forecast = useForecast(gameState);
@@ -424,9 +427,9 @@ export const GameDashboard = ({
                 researchStaff={researchStaff}
                 projects={gameState.megaProjects ?? {}}
                 approved={investorsApprove(gameState.vcRounds)}
-                priceWars={gameState.priceWars ?? []}
-                rivalsFightBack={getDifficultyFromGameState(gameState).rivalsFightBack}
+                firm={playerProjectFirm(gameState)}
                 onStart={(id) => onStartMegaProject?.(id)}
+                onCancel={(id) => onCancelMegaProject?.(id)}
               />
               <HeadquartersTab 
                 cash={gameState.company.cash}

@@ -1,12 +1,20 @@
 {
   "title": "Großprojekte",
-  "subtitle": "Langfristige Investitionen, die dein Unternehmen grundlegend verändern. Die Kosten werden über die Bauzeit verteilt.",
+  "subtitle": "Langfristige Investitionen in drei Stufen. Preis und Nutzen wachsen mit deinem Umsatz; der Preis steht ab Baubeginn fest und wird in Raten über die Bauzeit bezahlt. Auch Rivalen bauen Großprojekte.",
   "cost": "Kosten",
   "buildTime": "Bauzeit: {{q}} Quartale",
   "upkeep": "Betrieb: {{amount}}/Quartal",
   "start": "Projekt starten",
-  "building": "Im Bau ({{done}}/{{total}})",
-  "done": "In Betrieb",
+  "building": "Im Bau: {{done}} von {{total}} Raten bezahlt, je {{rate}}",
+  "level": "Stufe {{level}} von {{max}}",
+  "firstLevel": "{{effect}}",
+  "nextLevel": "Nächste Stufe zusätzlich: {{effect}}",
+  "priceWarHelp": "Preiskriege treffen dich nur halb so stark.",
+  "worthIt": "Schätzung: {{yearly}} mehr Gewinn pro Jahr. Firmenwert Ende 1992: +{{gain}}, denn der letzte Jahresgewinn zählt fünffach.",
+  "notWorthIt": "Schätzung: lohnt sich bis Ende 1992 nicht mehr (Firmenwert −{{loss}}).",
+  "expand": "Ausbauen",
+  "cancel": "Baubeginn zurücknehmen",
+  "complete": "Voll ausgebaut.",
   "locked": {
     "year": "Ab {{year}} verfügbar",
     "staff": "Benötigt {{n}} Forscher:innen",
@@ -17,19 +25,19 @@
   "projects": {
     "distribution": {
       "name": "Weltweites Händlernetz",
-      "effect": "+20 % Nachfrage, Preiskriege nur halb so wirksam"
+      "effect": "Käufer finden deine Rechner {{pull}} % attraktiver."
     },
     "os": {
       "name": "Eigenes Betriebssystem mit grafischer Oberfläche",
-      "effect": "+15 % Nachfrage, Lizenzeinnahmen jedes Quartal"
+      "effect": "Käufer finden deine Rechner {{pull}} % attraktiver, dazu Lizenzeinnahmen von {{licence}} % deines Umsatzes."
     },
     "fab": {
       "name": "Eigene Chipfabrik",
-      "effect": "−20 % Bauteilkosten auf alle Rechner"
+      "effect": "Bauteile kosten {{parts}} % weniger."
     },
     "risc": {
       "name": "Eigene RISC-Prozessorarchitektur",
-      "effect": "Deine Rechner sind für Käufer 35 % attraktiver"
+      "effect": "Käufer finden deine Rechner {{pull}} % attraktiver."
     }
   },
   "threats": {

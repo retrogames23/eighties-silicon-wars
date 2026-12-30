@@ -11,6 +11,7 @@ import type { DifficultyProfile } from "@/lib/game/Difficulty";
 import { quarterIndex } from "@/lib/game/Difficulty";
 import { DISRUPTIONS, SEG_LEADER } from "@/lib/game/LateGame";
 import { awarenessToReach, usualBuyers, type MarketFirm } from "@/lib/game/Market";
+import { projectBonus } from "@/lib/game/Projects";
 import { loyaltyOf } from "@/lib/game/Family";
 import { stockOf } from "@/lib/game/Production";
 import { EconomyModel } from "@/components/EconomyModel";
@@ -259,7 +260,7 @@ export function toMarketFirms(
       id: c.id,
       awareness: awarenessToReach((c.awareness ?? 0) * 100),
       reputation: { gamer: c.reputation, business: c.reputation, workstation: c.reputation },
-      pull,
+      pull: pull * projectBonus(c.projects).pull,
       loyalty: loyaltyOf(c.owners, buyers),
       devices: c.models.filter(m => m.spec).map(m => ({
         id: m.name, device: toDevice(m), ...(m.produced !== undefined && { stock: stockOf(m) + m.produced }),

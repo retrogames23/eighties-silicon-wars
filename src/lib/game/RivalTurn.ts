@@ -31,17 +31,20 @@ import {
 } from "@/lib/game/Supply";
 import { creditLimit, creditRate, drawCredit } from "@/lib/game/OperatingCredit";
 import { draftDevelopmentCost } from "@/lib/game/ModelFactory";
+import { advanceMegaProjects, bestProject, projectBonus, projectFirm, startProject, type MegaProjectId } from "@/lib/game/Projects";
 import { advanceOwners, familyOf } from "@/lib/game/Family";
 import { EconomyModel } from "@/components/EconomyModel";
 
-export type RivalMoveKind = "price_cut" | "price_hike" | "new_model" | "clearance_sale" | "new_line" | "supply_deal" | "marketing_push" | "layoffs" | "bankrupt";
+export type RivalMoveKind = "price_cut" | "price_hike" | "new_model" | "clearance_sale" | "new_line" | "new_project" | "supply_deal" | "marketing_push" | "layoffs" | "bankrupt";
 export type RivalMoveReason =
   | "lost_customers" | "better_profit" | "more_demand" | "old_lineup" | "new_technology" | "copied" | "fresh_start"
-  | "full_stock" | "cheaper_units" | "shortage_ahead" | "cheap_parts" | "unknown_brand" | "losses" | "out_of_money";
+  | "full_stock" | "cheaper_units" | "long_term" | "shortage_ahead" | "cheap_parts" | "unknown_brand" | "losses" | "out_of_money";
 
 export interface RivalMove {
   kind: RivalMoveKind;
   reason: RivalMoveReason;
+  /** Begonnenes Großprojekt. */
+  project?: MegaProjectId;
   /** Betroffenes Gerät, alter und neuer Preis. */
   model?: string;
   from?: number;
@@ -62,6 +65,8 @@ export interface RivalBooks {
   capacity: number;
   marketing: number;
   overhead: number;
+  /** Großprojekte: Raten und Betrieb abzüglich Lizenzen. */
+  projects?: number;
   development: number;
   /** Erlös für Restbestände eingestellter Geräte. */
   clearance: number;
@@ -144,7 +149,7 @@ export function rivalsAfterProduction(
     const orders = r.models.map(m => {
       const wanted = expected.units[r.id]?.[m.name];
       return {
-        id: m.name, material: rivalMaterial(m.spec!, year, quarter),
+        id: m.name, material: rivalMaterial(m.spec!, year, quarter) * projectBonus(r.projects).parts,
         wanted: m.productionPlan ?? recommendQuantity(wanted ? total(wanted) : 0, stockOf(m)),
       };
     });
@@ -188,7 +193,9 @@ function settle(r: Competitor, input: RivalTurnInput): Competitor {
   const capacity = r.capacity!;
   const built = r.models.reduce((s, m) => s + (m.produced ?? 0), 0);
   const contractShare = built > 0 ? Math.max(0, 1 - lineUnits(capacity) / built) : 1;
-  const partsIndex = averageIndex(r.supply, parts.index, built);
+  const projects = advanceMegaProjects(r.projects ?? {}, projectFirm(r.revenueHistory, 0).yearRevenue);
+  const projectCosts = projects.effects.buildCost + projects.effects.upkeep - projects.effects.licenseIncome;
+  const partsIndex = averageIndex(r.supply, parts.index, built) * projects.effects.bomMultiplier;
   let prepaid = 0;
   const models = r.models.map(m => {
     const sold = market.units[r.id]?.[m.name];
@@ -214,15 +221,15 @@ function settle(r: Competitor, input: RivalTurnInput): Competitor {
     + drawCredit(prepaid, r.cash ?? 0, creditRate(year, r.reputation)).interest;
   const capacityCost = capacityCosts(capacity, year).total;
   const overhead = base + scale.warrantyCost + scale.bureaucracyCost + scale.portfolioComplexityCost + interest;
-  const cashFlow = revenue - production - storage - capacityCost - r.marketingBudget - overhead;
+  const cashFlow = revenue - production - storage - capacityCost - r.marketingBudget - overhead - projectCosts;
   const profit = cashFlow + stockChange;
   const cash = Math.round((r.cash ?? 0) + cashFlow);
   const books: RivalBooks = {
     units, revenue: Math.round(revenue), production: Math.round(production), storage: Math.round(storage), capacity: capacityCost, marketing: r.marketingBudget,
-    overhead: Math.round(overhead), development: 0, clearance: 0, stockChange, profit: Math.round(profit),
+    overhead: Math.round(overhead), projects: projectCosts, development: 0, clearance: 0, stockChange, profit: Math.round(profit),
   };
   const next = {
-    ...r, models, cash, books,
+    ...r, models, cash, books, projects: projects.next,
     revenueHistory: [...(r.revenueHistory ?? []), books.revenue].slice(-4),
     // Die Reservierung vom letzten Quartal gilt jetzt.
     capacity: advanceCapacity(capacity, r.capacityPlan ?? capacity.contract),
@@ -296,7 +303,7 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
     material: Math.round(rivalMaterial(r.models[0].spec!, year, quarter)),
   });
   /** Womit die Firma nächstes Quartal für Teile rechnet. */
-  const partsIndex = averageIndex(supply, expectedIndex(input.parts), recentUnits.at(-1) ?? 0);
+  const partsIndex = averageIndex(supply, expectedIndex(input.parts), recentUnits.at(-1) ?? 0) * projectBonus(r.projects).parts;
   const cost = (spec: CompetitorModel["spec"]) =>
     EconomyModel.costPerSale(rivalMaterial(spec!, at.year, at.quarter) * partsIndex, at.year);
 
@@ -469,6 +476,14 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
     capacity = { ...capacity, building: [LINE.buildQuarters] };
     say({ kind: "new_line", reason: "cheaper_units" });
   }
+  // --- Großprojekte: nach derselben Schätzung, die auch der Spieler sieht ----
+  let projects = r.projects ?? {};
+  const firm = projectFirm(r.revenueHistory, books.production - books.stockChange);
+  const project = bestProject(projects, firm, at.year, at.quarter, cash * c.riskAppetite);
+  if (project) {
+    projects = startProject(projects, project, firm.yearRevenue);
+    say({ kind: "new_project", reason: "long_term", project });
+  }
   const funds = cash + creditLimit({ revenues: r.revenueHistory ?? [], stock: stockValue(models) })
     + models.reduce((s, m) => s + units[m.name] * m.price, 0);
   const capacityPlan = recommendBooking(
@@ -476,7 +491,7 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
 
   const pull = characterOf(r.id)!.reputation - reputation;
   return {
-    ...r, models, cash, books, capacity, capacityPlan, supply, generation, overheadFactor, moves,
+    ...r, models, cash, books, capacity, capacityPlan, supply, projects, generation, overheadFactor, moves,
     reputation: Math.max(0, Math.min(100, reputation + pull * 0.1)),
     marketingBudget: Math.round(marketing),
     segmentShares: Object.fromEntries(input.firms.map(f =>

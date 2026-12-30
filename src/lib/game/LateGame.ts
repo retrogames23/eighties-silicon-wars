@@ -1,5 +1,5 @@
 // ============================================================================
-// LateGame — Skalierungskosten, Marktdisruptionen/Preiskriege, Großprojekte.
+// LateGame — Skalierungskosten und Marktdisruptionen/Preiskriege (Großprojekte: Projects.ts).
 //
 // Rein deterministisch (keine RNG, kein LLM): wird identisch vom Live-Spiel
 // (GameMechanics.processQuarterTurn) und vom Headless-Balance-Runner genutzt.
@@ -166,80 +166,4 @@ export function upcomingThreats(year: number, quarter: number, rivalsFightBack: 
     if (ahead >= 1 && ahead <= 2) out.push({ kind: "priceWar", id: w.firmId, segment: w.segment, firmId: w.firmId, quartersAhead: ahead });
   }
   return out;
-}
-
-// ---------------------------------------------------------------------------
-// 3. Großprojekte
-// ---------------------------------------------------------------------------
-
-export type MegaProjectId = "fab" | "os" | "distribution" | "risc";
-
-export interface MegaProjectDef {
-  id: MegaProjectId;
-  cost: number;          // Gesamtkosten (nominal, wird über buildQuarters verteilt)
-  buildQuarters: number;
-  upkeep: number;        // pro Quartal nach Fertigstellung (1983er $)
-  minYear: number;
-  minResearchStaff: number;
-}
-
-export const MEGA_PROJECTS: MegaProjectDef[] = [
-  { id: "distribution", cost: 4_000_000, buildQuarters: 2, upkeep: 100_000, minYear: 1985, minResearchStaff: 0 },
-  { id: "os", cost: 5_000_000, buildQuarters: 4, upkeep: 150_000, minYear: 1986, minResearchStaff: 3 },
-  { id: "fab", cost: 8_000_000, buildQuarters: 4, upkeep: 400_000, minYear: 1987, minResearchStaff: 2 },
-  { id: "risc", cost: 12_000_000, buildQuarters: 6, upkeep: 250_000, minYear: 1988, minResearchStaff: 4 },
-];
-
-export interface MegaProjectState {
-  status: "building" | "done";
-  quartersDone: number;
-}
-export type MegaProjects = Partial<Record<MegaProjectId, MegaProjectState>>;
-
-export interface MegaEffects {
-  bomMultiplier: number;
-  /** Zugkraft der eigenen Geräte bei der Kaufentscheidung. */
-  pullMultiplier: number;
-  priceWarDampen: number;
-  licenseIncome: number;
-  upkeep: number;
-  /** Bau-Raten in diesem Quartal. */
-  buildCost: number;
-}
-
-export function canStartProject(
-  def: MegaProjectDef, year: number, cash: number, researchStaff: number, projects: MegaProjects, approved = true,
-): { ok: boolean; reason?: "year" | "cash" | "staff" | "active" | "investors" } {
-  if (projects[def.id]) return { ok: false, reason: "active" };
-  if (year < def.minYear) return { ok: false, reason: "year" };
-  if (researchStaff < def.minResearchStaff) return { ok: false, reason: "staff" };
-  if (cash < def.cost / def.buildQuarters + 250_000) return { ok: false, reason: "cash" };
-  if (!approved) return { ok: false, reason: "investors" };
-  return { ok: true };
-}
-
-/** Wendet ein Quartal an: Baufortschritt + Effekte fertiger Projekte. */
-export function advanceMegaProjects(projects: MegaProjects, year: number, activeModels: number): { next: MegaProjects; effects: MegaEffects } {
-  const f = infl(year);
-  const e: MegaEffects = { bomMultiplier: 1, pullMultiplier: 1, priceWarDampen: 1, licenseIncome: 0, upkeep: 0, buildCost: 0 };
-  const next: MegaProjects = {};
-  for (const def of MEGA_PROJECTS) {
-    const s = projects[def.id];
-    if (!s) continue;
-    if (s.status === "building") {
-      e.buildCost += Math.round(def.cost / def.buildQuarters);
-      const q = s.quartersDone + 1;
-      next[def.id] = q >= def.buildQuarters ? { status: "done", quartersDone: q } : { status: "building", quartersDone: q };
-      continue;
-    }
-    next[def.id] = s;
-    e.upkeep += Math.round(def.upkeep * f);
-    switch (def.id) {
-      case "fab": e.bomMultiplier *= 0.8; break;
-      case "os": e.pullMultiplier *= 1.15; e.licenseIncome += Math.round(350_000 * f); break;
-      case "distribution": e.pullMultiplier *= 1.2; e.priceWarDampen *= 0.5; break;
-      case "risc": e.pullMultiplier *= activeModels > 0 ? 1.35 : 1; break;
-    }
-  }
-  return { next, effects: e };
 }

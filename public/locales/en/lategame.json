@@ -1,12 +1,20 @@
 {
   "title": "Major projects",
-  "subtitle": "Long-term investments that fundamentally change your company. Costs are spread across the build time.",
+  "subtitle": "Long-term investments in three levels. Price and benefit grow with your revenue; the price is fixed when building starts and paid in instalments over the build time. Rivals build major projects too.",
   "cost": "Cost",
   "buildTime": "Build time: {{q}} quarters",
   "upkeep": "Running cost: {{amount}}/quarter",
   "start": "Start project",
-  "building": "Under construction ({{done}}/{{total}})",
-  "done": "Operational",
+  "building": "Under construction: {{done}} of {{total}} instalments paid, {{rate}} each",
+  "level": "Level {{level}} of {{max}}",
+  "firstLevel": "{{effect}}",
+  "nextLevel": "Next level adds: {{effect}}",
+  "priceWarHelp": "Price wars hit you only half as hard.",
+  "worthIt": "Estimate: {{yearly}} more profit per year. Company value at the end of 1992: +{{gain}}, because the last year's profit counts five times.",
+  "notWorthIt": "Estimate: no longer pays off by the end of 1992 (company value −{{loss}}).",
+  "expand": "Expand",
+  "cancel": "Undo start of construction",
+  "complete": "Fully expanded.",
   "locked": {
     "year": "Available from {{year}}",
     "staff": "Requires {{n}} researchers",
@@ -17,19 +25,19 @@
   "projects": {
     "distribution": {
       "name": "Worldwide dealer network",
-      "effect": "+20% demand, price wars only half as effective"
+      "effect": "Buyers find your computers {{pull}}% more attractive."
     },
     "os": {
       "name": "Own operating system with graphical interface",
-      "effect": "+15% demand, licence income every quarter"
+      "effect": "Buyers find your computers {{pull}}% more attractive, plus licence income of {{licence}}% of your revenue."
     },
     "fab": {
       "name": "Own chip factory",
-      "effect": "−20% component costs on all computers"
+      "effect": "Components cost {{parts}}% less."
     },
     "risc": {
       "name": "Own RISC processor architecture",
-      "effect": "Your computers are 35% more attractive to buyers"
+      "effect": "Buyers find your computers {{pull}}% more attractive."
     }
   },
   "threats": {

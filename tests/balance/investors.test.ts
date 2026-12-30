@@ -7,7 +7,7 @@ import { playerValue } from "@/lib/game/CompanyValue";
 import {
   annualMeeting, buyBack, buybackCost, goalFor, invest, maxOffer, measures, negotiated, offerCash, openInvestors, pitchBlock, RATCHET, valuation,
 } from "@/lib/game/Investors";
-import { canStartProject, MEGA_PROJECTS } from "@/lib/game/LateGame";
+import { canStartProject, MEGA_PROJECTS } from "@/lib/game/Projects";
 import { ACTIVE_STAKE, averageTrust, equityGivenAway, investorHelp, investorOf, investorsApprove, stakeOf } from "@/lib/game/Shareholders";
 import { newGame, playGame, SENSIBLE_BOTS, TECH_LEADER, withInvestor, type Game } from "./bots";
 
@@ -127,7 +127,7 @@ describe("Mehrheit, Beitrag und Rückkauf", () => {
     expect([canOrderLine(g(80)), canOrderLine(g(20)), canOrderLine(g(20, 40))]).toEqual([true, false, true]);
     const refused = g(20);
     expect(orderLine(refused)).toBe(refused);
-    expect(canStartProject(MEGA_PROJECTS[0], 1990, 1e9, 10, {}, investorsApprove(refused.vcRounds)).reason).toBe("investors");
+    expect(canStartProject(MEGA_PROJECTS[0], 1990, 1e9, 10, {}, 0, investorsApprove(refused.vcRounds)).reason).toBe("investors");
     expect(averageTrust([holder({ stake_pct: 30, trust: 100 }), holder({ stake_pct: 10, trust: 0 })])).toBe(75);
   });
 

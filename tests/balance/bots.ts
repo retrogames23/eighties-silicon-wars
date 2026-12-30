@@ -12,6 +12,9 @@ import { capacityOf, lineCost, linePayback, lineUnits, orderLine, withBooking } 
 import { averageIndex, canSign, contractAdvice, contractLimit, partsMarket, recommendContract } from "@/lib/game/Supply";
 import { buyBack, buybackCost, invest, type InvestorId } from "@/lib/game/Investors";
 import { ACTIVE_STAKE, shareholders, stakeOf } from "@/lib/game/Shareholders";
+import {
+  bestProject, canStartProject, levelOf, MAX_LEVEL, MEGA_PROJECTS, playerProjectFirm, projectDef, startProject, type MegaProjectId,
+} from "@/lib/game/Projects";
 import { discontinue, withProduction } from "@/lib/game/Production";
 import { recommendBudget, type Budget } from "@/lib/game/BudgetRules";
 import { LoanService } from "@/services/LoanService";
@@ -326,6 +329,22 @@ export const withInvestor = (investor: InvestorId): Bot => ({
       if (points > 0 && buybackCost(g, r, points) * 1.5 < g.company.cash) Object.assign(g, buyBack(g, r.id, points));
     }
     return TECH_LEADER.play(g, turn);
+  },
+});
+
+/** Folgt der Schätzung für Großprojekte (`share`: höchster Anteil der Kasse), oder baut mit "all", was die Kasse irgend hergibt. */
+export const withProjects = (bot: Bot, share: number | "all"): Bot => ({
+  name: `${bot.name} (${share === "all" ? "alle Projekte sofort" : "Projekte nach Schätzung"})`,
+  play: async (g, turn) => {
+    await bot.play(g, turn);
+    const own = playerProjectFirm(g), projects = g.megaProjects ?? {};
+    const team = () => g.staff.filter((s: any) => s.role === "researcher").length;
+    const ready = (id: MegaProjectId) => canStartProject(projectDef(id), g.year, g.company.cash, team(), projects, own.yearRevenue).ok;
+    const id = share === "all" ? MEGA_PROJECTS.find(p => g.year >= p.minYear && projects[p.id]?.status !== "building" && levelOf(projects[p.id]) < MAX_LEVEL)?.id
+      : bestProject(projects, own, g.year, g.quarter, g.company.cash * share);
+    // Fehlende Forscher:innen einstellen, eine Person je Quartal.
+    if (id && team() < projectDef(id).minResearchStaff) staffUp(g, ["researcher"], projectDef(id).minResearchStaff);
+    if (id && ready(id)) g.megaProjects = startProject(projects, id, own.yearRevenue);
   },
 });
 

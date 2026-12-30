@@ -41,7 +41,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { evaluateTurnReadiness, type ReadinessTab, type TurnReadinessResult } from "@/lib/game/TurnReadiness";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { upcomingThreats, type MegaProjectId } from "@/lib/game/LateGame";
+import { upcomingThreats } from "@/lib/game/LateGame";
+import { cancelProject, playerProjectFirm, startProject, type MegaProjectId } from "@/lib/game/Projects";
 import { getDifficultyFromGameState } from "@/lib/game/Difficulty";
 import { sfx } from "@/lib/sfx";
 
@@ -456,9 +457,13 @@ const Index = () => {
   const handleStartMegaProject = (id: MegaProjectId) => {
     setGameState(prev => ({
       ...prev,
-      megaProjects: { ...(prev.megaProjects ?? {}), [id]: { status: 'building' as const, quartersDone: 0 } },
+      megaProjects: startProject(prev.megaProjects, id, playerProjectFirm(prev).yearRevenue),
     }));
     toast({ title: tt('lategame:started', { name: tt(`lategame:projects.${id}.name`) }) });
+  };
+
+  const handleCancelMegaProject = (id: MegaProjectId) => {
+    setGameState(prev => ({ ...prev, megaProjects: cancelProject(prev.megaProjects, id) }));
   };
 
   const handlePriceChange = (modelId: string, price: number) => {
@@ -642,6 +647,7 @@ const Index = () => {
           focusTab={focusTab}
           researchStaff={staffAgg.byRole?.researcher ?? 0}
           onStartMegaProject={handleStartMegaProject}
+          onCancelMegaProject={handleCancelMegaProject}
         />
         );
       

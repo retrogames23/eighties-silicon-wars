@@ -1,5 +1,6 @@
 // Game mechanics and AI competition logic
 import { investorHelp } from '@/lib/game/Shareholders';
+import { advanceMegaProjects, projectFirm, type MegaProjects } from '@/lib/game/Projects';
 import { advanceOwners, familyOf, loyaltyOf, type Owners } from "@/lib/game/Family";
 import type { Capacity } from '@/lib/game/Capacity';
 import type { SupplyContract } from '@/lib/game/Supply';
@@ -62,6 +63,8 @@ export interface Competitor {
   overheadFactor?: number;
   /** Benutzte Geräte je Produktfamilie. */
   owners?: Owners;
+  /** Großprojekte (siehe Projects.ts). */
+  projects?: MegaProjects;
   /** Modellnummer des neuesten Geräts. */
   generation?: number;
   /** Anteile aller Firmen in der Hauptzielgruppe im letzten Quartal (0..1). */
@@ -606,9 +609,8 @@ export class GameMechanics {
     // 5c. Großprojekte und Preiskriege.
     const LateGame = await import('@/lib/game/LateGame');
     const prevPriceWars: import('@/lib/game/LateGame').PriceWar[] = gameState.priceWars ?? [];
-    const megaRun = LateGame.advanceMegaProjects(
-      gameState.megaProjects ?? {}, gameState.year,
-      ModelStatusGuard.getMarketRelevantModels(modelsWithObsolescence).length,
+    const megaRun = advanceMegaProjects(
+      gameState.megaProjects ?? {}, projectFirm(gameState.revenueHistory, 0).yearRevenue,
     );
     // Was Investoren mitbringen, wirkt auf dieselben Größen wie die Großprojekte.
     const help = investorHelp(gameState.vcRounds);
@@ -1043,6 +1045,7 @@ export class GameMechanics {
         quarterlyProfit: totalProfit,
         quarterlyRevenue: totalRevenue,
         lastQuarterExpenses: { ...quarterlyExpenses, loanPayments: loanCashOut },
+        lastQuarterCostOfSales: Math.round(quarterlyExpenses.productCosts - stockChange),
         lastQuarterNetCashFlow: netCashFlow,
         lastQuarterLicenseIncome: megaFx.licenseIncome,
       },

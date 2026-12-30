@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useState, useCallback, useMemo } from 'react';
+import React, { memo, useCallback, useMemo } from 'react';
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -18,8 +18,7 @@ import {
   Wand2,
 } from "lucide-react";
 import { formatCurrency } from "@/lib/formatters";
-import { supabase } from "@/integrations/supabase/client";
-import { StaffService, type StaffAggregate } from "@/services/StaffService";
+import type { StaffAggregate } from "@/services/StaffService";
 import {
   type Budget,
   type BudgetArea,
@@ -29,6 +28,7 @@ import {
 
 interface CompanyManagementProps {
   budget: Budget;
+  staffAgg: StaffAggregate;
   /** Unused now — kept for API back-compat. */
   totalBudget?: number;
   onBudgetChange: (newBudget: Budget) => void;
@@ -38,18 +38,6 @@ interface CompanyManagementProps {
   hasActiveModels?: boolean;
   onOpenTeam?: () => void;
 }
-
-const EMPTY_AGG: StaffAggregate = {
-  totalSalary: 0,
-  headcount: 0,
-  byRole: { engineer: 0, marketer: 0, support: 0, researcher: 0 },
-  byRoleSumSkill: { engineer: 0, marketer: 0, support: 0, researcher: 0 },
-  engineerBonusPct: 0,
-  marketerBonusPct: 0,
-  supportBonusPct: 0,
-  researcherBonusPct: 0,
-  averageMorale: 0,
-};
 
 const AREA_META: Record<BudgetArea, { icon: typeof Cpu; color: string }> = {
   marketing:   { icon: Megaphone,     color: 'text-neon-magenta' },
@@ -62,6 +50,7 @@ const AREAS: BudgetArea[] = ['development', 'marketing', 'research', 'support'];
 
 export const CompanyManagement = memo<CompanyManagementProps>(({
   budget,
+  staffAgg: agg,
   onBudgetChange,
   lastQuarterRevenue = 0,
   cash = 0,
@@ -71,25 +60,6 @@ export const CompanyManagement = memo<CompanyManagementProps>(({
   const isMobile = useIsMobile();
   const { t } = useTranslation(['economy', 'common']);
   useRenderTracking('CompanyManagement');
-
-  const [agg, setAgg] = useState<StaffAggregate>(EMPTY_AGG);
-
-  // Load staff aggregate from DB so gates & caps reflect the real team.
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) return;
-        const team = await StaffService.list(user.id);
-        if (cancelled) return;
-        setAgg(StaffService.aggregate(team));
-      } catch (e) {
-        console.warn('[CompanyManagement] staff load failed', e);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
 
   const summary = useMemo(() =>
     summarize(budget, agg, { cash, lastQuarterRevenue, hasActiveModels }),

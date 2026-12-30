@@ -52,12 +52,12 @@ export type PriceTier = keyof typeof MARGIN_CORRIDORS;
 export interface ProfitBreakdown {
   revenue: number;
   bomCosts: number;            // Direct: Bill of Materials × Stückzahl
-  developmentCosts: number;    // Amortized: anteilige Dev-Kosten
+  developmentCosts: number;    // INFO ONLY: anteilige Dev-Kosten (beim Start bezahlt)
   marketingCosts: number;      // INFO ONLY (nicht in netProfit!)
   productionCosts: number;     // Direct: Fertigung 8 % BOM
   fixedOverhead: number;       // Direct: $50 / Einheit (Logistik etc.)
   grossProfit: number;         // revenue − bomCosts
-  netProfit: number;           // revenue − (bom + dev + production + overhead)
+  netProfit: number;           // revenue − (bom + production + overhead)
   grossMargin: number;         // grossProfit / revenue (0..1)
   priceTier: PriceTier;
 }
@@ -315,16 +315,15 @@ export class EconomyModel {
       const shareOverride = context.segmentShareOverride?.[segment];
 
       // Tier-spezifische Marktdurchdringung:
-      //   Budget   = Massenmarkt → höheres Cap und Floor (kommt auch ohne Marketing an).
+      //   Budget   = Massenmarkt → höheres Cap.
       //   Midrange = klassischer Mittelweg.
-      //   Premium  = Nische → kleineres Cap, kleinerer Floor.
+      //   Premium  = Nische → kleineres Cap.
       // So skaliert eine konsequente Billig-Strategie über Stückzahl mit Premium,
       // und Premium kann nicht 60 % eines Segments allein abgreifen.
       const tier = this.classifyPriceTier(model.price, year);
-      const band =
-        tier === 'budget'   ? { floor: 0.018, cap: 0.26 } :
-        tier === 'midrange' ? { floor: 0.007, cap: 0.10 } :
-                              { floor: 0.003, cap: 0.032 };
+      // Kein Mindestabsatz: Ein garantierter Sockel machte Fantasiepreise und
+      // veraltete Geräte zu sicheren Einnahmen.
+      const tierCap = tier === 'budget' ? 0.26 : tier === 'midrange' ? 0.10 : 0.032;
 
       // Segment-Fit: Strategie-Konsistenz wird belohnt, Mismatch stark bestraft.
       //   Premium gehört in die Workstation (zahlungskräftige Profis).
@@ -343,12 +342,12 @@ export class EconomyModel {
         (tier === 'budget'   && segment === 'gamer')       ? 1.25 :
         1.0;
 
-      const cap = band.cap * fit;
+      const cap = tierCap * fit;
       // Tier-spezifische Konversionsrate: Massenmarkt konvertiert deutlich leichter
       // (Heimcomputer wurden in den 80ern oft impulsgetrieben gekauft), Premium ist
       // ein langer Verkaufszyklus mit hoher Hürde.
       const conv = tier === 'budget' ? 0.14 : tier === 'midrange' ? 0.06 : 0.014;
-      const marketPenetration = Math.min(cap, Math.max(band.floor, demandMultiplier * conv));
+      const marketPenetration = Math.min(cap, demandMultiplier * conv);
       const baseUnits = segmentSize * marketPenetration;
       const segmentUnits = Math.floor(
         (shareOverride !== undefined ? baseUnits * shareOverride : baseUnits) *
@@ -397,17 +396,21 @@ export class EconomyModel {
     return Math.max(0.2, 1.0 - (quartersSinceRelease * 0.15));
   }
 
+  /**
+   * Preisbereitschaft 0..1: bis 70 % des Segment-Höchstpreises voll, danach
+   * fallend. Die Kurve ist über den Höchstpreis hinaus stetig und monoton —
+   * ein höherer Preis darf nie wieder mehr Käufer bringen.
+   */
   static calculatePriceElasticity(price: number, maxPrice: number, segment: string): number {
     const elasticityFactors = { gamer: 0.7, business: 0.4, workstation: 0.2 };
     const elasticity = elasticityFactors[segment as keyof typeof elasticityFactors] || 0.5;
 
-    if (price > maxPrice) {
-      return Math.exp(-((price - maxPrice) / maxPrice) * elasticity * 3);
-    }
     const optimalPrice = maxPrice * 0.7;
     if (price <= optimalPrice) return 1.0;
-    const x = (price - optimalPrice) / (maxPrice - optimalPrice);
-    return 1 / (1 + Math.exp((x - 0.5) * 8));
+    const x = (Math.min(price, maxPrice) - optimalPrice) / (maxPrice - optimalPrice);
+    const upToMax = 1 / (1 + Math.exp((x - 0.5) * 8));
+    if (price <= maxPrice) return upToMax;
+    return upToMax * Math.exp(-((price - maxPrice) / maxPrice) * elasticity * 3);
   }
 
   /**
@@ -444,7 +447,9 @@ export class EconomyModel {
     const fixedOverhead = unitsSold * 50 * this.getInflationFactor(year);
 
     const grossProfit = revenue - totalBOMCosts;
-    const netProfit = revenue - (totalBOMCosts + developmentCosts + productionCosts + fixedOverhead);
+    // Entwicklungskosten wurden beim Projektstart vollständig bezahlt und sind
+    // hier nur Kennzahl — sonst würden sie ein zweites Mal vom Konto abgehen.
+    const netProfit = revenue - (totalBOMCosts + productionCosts + fixedOverhead);
     const grossMargin = revenue > 0 ? grossProfit / revenue : 0;
     const priceTier = this.classifyPriceTier(model.price, year);
 

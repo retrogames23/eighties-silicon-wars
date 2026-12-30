@@ -2,7 +2,21 @@
 import { getNewsForQuarter } from '@/data/NewsEvents';
 import { HardwareManager } from '@/utils/HardwareManager';
 import { ModelStatusGuard } from '@/services/ModelStatusGuard';
-import { quarterSeed } from '@/lib/game/rng';
+import { quarterSeed, quarterRng } from '@/lib/game/rng';
+import type { MarketShares } from '@/lib/game/MarketShare';
+import { StaffService } from '@/services/StaffService';
+import { LoanService } from '@/services/LoanService';
+import { activeWorldEvents as eventsInEffect } from '@/lib/game/Playthrough';
+import { AREA_TO_ROLE, capForArea, effectiveSpend, type BudgetArea } from '@/lib/game/BudgetRules';
+
+/** Entwicklungskosten: Grundbetrag plus Aufwand je Komplexitätspunkt (1983er $). */
+export const DEVELOPMENT_COST_BASE = 50_000;
+export const DEVELOPMENT_COST_PER_COMPLEXITY = 2_500;
+/** Überziehungszins je Quartal auf ein negatives Konto (20 % p. a.). */
+export const OVERDRAFT_RATE_PER_QUARTER = 0.05;
+/** Letztes gespieltes Quartal. */
+export const FINAL_YEAR = 1992;
+export const FINAL_QUARTER = 4;
 
 export interface Competitor {
   id: string;
@@ -49,7 +63,10 @@ export interface CustomChip {
 
 export interface GameEndCondition {
   isGameEnded: boolean;
-  winner?: string;
+  /** Ausgang als Schlüssel — den Text setzt die Oberfläche (game:end.result.*). */
+  outcome?: 'win' | 'podium' | 'other' | 'bankrupt';
+  /** Nur bei Bankrott: Quartal und Kontogrenze. */
+  bankruptcy?: { quarter: number; year: number; limit: number };
   finalResults?: {
     playerRank: number;
     finalMarketShare: number;
@@ -334,55 +351,48 @@ export class GameMechanics {
     return 2; // Maximal 2 Quartale statt 3
   }
 
-  static updateModelDevelopment(models: any[], developmentBudget: number): any[] {
-    const budgetSpeedMultiplier = Math.max(0.5, Math.min(2.0, developmentBudget / 30000)); // Angepasst: 30k = 1x Speed
-    
-    console.log(`Development Budget: $${developmentBudget}, Speed Multiplier: ${budgetSpeedMultiplier.toFixed(2)}`);
-    
+  /**
+   * Einmalige Kosten eines neuen Modells (Konstruktion, Prototypen, Werkzeuge).
+   * Unabhängig von den Stückkosten, die je verkauftem Gerät anfallen.
+   */
+  static calculateDevelopmentCost(complexity: number, year: number): number {
+    const inflation = Math.pow(1.03, Math.max(0, year - 1983));
+    const raw = (DEVELOPMENT_COST_BASE + complexity * DEVELOPMENT_COST_PER_COMPLEXITY) * inflation;
+    return Math.round(raw / 1000) * 1000;
+  }
+
+  /**
+   * Entwicklungsfortschritt eines Quartals. `developmentSpend` ist das
+   * WIRKSAME Budget (siehe BudgetRules.effectiveSpend). Als Erscheinungstermin
+   * gilt das Quartal der Fertigstellung — erst ab da altert das Modell.
+   */
+  static updateModelDevelopment(models: any[], developmentSpend: number, year: number, quarter: number): any[] {
+    const speed = Math.max(0.5, Math.min(2.0, developmentSpend / 30000)); // 30k = 1x
     return models.map(model => {
-      if (model.status === 'development') {
-        const progressIncrement = (100 / model.developmentTime) * budgetSpeedMultiplier;
-        const newProgress = Math.min(100, model.developmentProgress + progressIncrement);
-        
-        console.log(`Model: ${model.name}, Progress: ${model.developmentProgress}% → ${newProgress.toFixed(1)}% (+${progressIncrement.toFixed(1)}%)`);
-        
-        if (newProgress >= 100) {
-          console.log(`🎉 Model ${model.name} is now RELEASED!`);
-          return {
-            ...model,
-            status: 'released',
-            developmentProgress: 100
-          };
-        }
-        
-        return {
-          ...model,
-          developmentProgress: newProgress
-        };
-      }
-      return model;
+      if (model.status !== 'development') return model;
+      const progress = Math.min(100, (model.developmentProgress ?? 0) + (100 / (model.developmentTime || 1)) * speed);
+      return progress >= 100
+        ? { ...model, status: 'released', developmentProgress: 100, releaseYear: year, releaseQuarter: quarter }
+        : { ...model, developmentProgress: progress };
     });
   }
 
   // Custom Hardware Development durch kumulative Forschungsausgaben
   static attemptCustomHardwareDevelopment(
-    researchBudget: number, 
-    developmentBudget: number, 
-    year: number, 
+    year: number,
     quarter: number,
     existingCustomChips: CustomChip[] = [],
-    totalResearchSpent: number = 0 // Neue kumulative Forschungsausgaben
+    /** Kumulierte WIRKSAME Forschungsausgaben. */
+    totalResearchSpent: number = 0,
+    /** Quartals-RNG der Partie: Neuladen ändert das Ergebnis nicht. */
+    rand: () => number = Math.random,
   ): CustomChip | null {
-    const totalBudget = researchBudget + developmentBudget;
-    
-    // Basis-Chance basiert auf kumulativen Forschungsausgaben: 2% pro 50k$ investiert
-    const cumulativeThresholds = [100000, 250000, 500000, 750000, 1000000]; // Schwellen für Custom Chips
+    // Chance: 2 % je $50k kumulierter Forschung, höchstens 25 % pro Quartal.
     const baseChance = Math.min(0.25, (totalResearchSpent / 50000) * 0.02);
-    
-    if (Math.random() > baseChance) return null;
+    if (rand() >= baseChance) return null;
     
     // Nur GPU und Sound Custom Chips (besseres Preis/Leistungsverhältnis)
-    const chipType = Math.random() > 0.5 ? 'gpu' : 'sound';
+    const chipType = rand() > 0.5 ? 'gpu' : 'sound';
     
     // Verhindere zu viele Custom Chips des gleichen Typs
     const sameTypeCount = existingCustomChips.filter(c => c.type === chipType).length;
@@ -395,7 +405,7 @@ export class GameMechanics {
     
     const customChip: CustomChip = {
       id: `custom-${chipType}-${year}-${quarter}`,
-      name: this.generateCustomChipName(chipType, year),
+      name: this.generateCustomChipName(chipType, year, existingCustomChips.map(c => c.name), rand),
       type: chipType,
       performance: customPerformance,
       cost: customCost,
@@ -435,18 +445,18 @@ export class GameMechanics {
     return yearData;
   }
 
-  static generateCustomChipName(type: string, year: number): string {
+  /** Name eines neuen Chips — eindeutig, weil Modelle ihre Teile über den Namen finden. */
+  static generateCustomChipName(type: string, year: number, taken: string[] = [], rand: () => number = Math.random): string {
     const prefixes = {
       cpu: ['Phoenix', 'Quantum', 'Nova', 'Apex', 'Vector'],
       gpu: ['Vision', 'Pixel', 'Render', 'Crystal', 'Spectrum'],  
       sound: ['Audio', 'Sonic', 'Wave', 'Echo', 'Harmony'],
       case: ['Elite', 'Professional', 'Master', 'Premium', 'Custom']
     };
-    
-    const prefix = prefixes[type as keyof typeof prefixes];
-    const randomPrefix = prefix[Math.floor(Math.random() * prefix.length)];
-    
-    return `${randomPrefix} ${type.toUpperCase()}-${year}`;
+    const names = prefixes[type as keyof typeof prefixes].map(p => `${p} ${type.toUpperCase()}-${year}`);
+    const free = names.filter(n => !taken.includes(n));
+    const pool = free.length > 0 ? free : names;
+    return pool[Math.floor(rand() * pool.length)];
   }
 
   static calculateCustomChipPerformance(type: string, budget: number, year: number): number {
@@ -482,16 +492,16 @@ export class GameMechanics {
   }
 
   /**
-   * ÜBERARBEITETER processQuarterTurn mit korrekter Gewinn-Kalkulation
+   * Berechnet ein Quartal. Rein aus dem übergebenen Spielstand: keine
+   * Datenbank, kein Netz, kein Math.random — gleicher Stand, gleiches Ergebnis.
    */
   static async processQuarterTurn(gameState: any, competitorsInput: Competitor[]): Promise<QuarterTurnResult> {
     const { budget, models, company } = gameState;
     
-    console.log(`🎮 [GameMechanics] Processing Q${gameState.quarter}/${gameState.year} with EconomyModel integration`);
-    
     // Difficulty-Profil aus dem GameState lesen (Legacy-Saves → "easy").
     const { getDifficultyFromGameState, getActiveCrises, aiPressureAt } = await import('@/lib/game/Difficulty');
     const { getCompetitorsAt } = await import('@/lib/game/CompetitorAI');
+    const { quarterShares, trailingShares, withShares } = await import('@/lib/game/MarketShare');
     const diff = getDifficultyFromGameState(gameState);
 
     // Konkurrenz ist kein eingefrorenes Array mehr: Das Feld wird deterministisch
@@ -500,22 +510,39 @@ export class GameMechanics {
     void competitorsInput;
 
 
-    // 1. Prüfe auf Spielende (Zeit)
-    const gameEndCondition = this.checkGameEnd(gameState.year, gameState.quarter);
-    if (gameEndCondition.isGameEnded) {
-      const finalResults = this.calculateFinalResults(gameState, competitors);
+    // 1. Spielstand von nach dem Spielende: nichts mehr zu rechnen.
+    if (gameState.year > FINAL_YEAR) {
+      const shares = trailingShares(gameState.unitHistory ?? [], diff, FINAL_YEAR, FINAL_QUARTER);
       return {
         updatedGameState: gameState,
         quarterResults: null,
-        updatedCompetitors: competitors,
-        gameEndCondition: finalResults,
+        updatedCompetitors: withShares(competitors, shares),
+        gameEndCondition: this.calculateFinalResults(gameState, shares),
         newsEvents: [],
         marketData: {}
       };
     }
-    
+
+    // Eigene Chips für alle Bauteil-Abfragen dieser Partie bekannt machen.
+    HardwareManager.setCustomChips(gameState.customChips);
+
+    // Wirksames Budget: Geld ohne passende Leute verpufft, über der Team-
+    // Kapazität wirkt es nur noch gebremst. Bezahlt wird immer das volle Budget.
+    const team = gameState.staff ?? [];
+    const staff = StaffService.aggregate(team);
+    const effective = (area: BudgetArea) =>
+      effectiveSpend(budget[area] ?? 0, capForArea(area, staff), staff.byRole[AREA_TO_ROLE[area]] > 0);
+    const effectiveBudget = {
+      marketing: effective('marketing'),
+      development: effective('development'),
+      research: effective('research'),
+      support: effective('support'),
+    };
+
     // 2. Entwicklungsfortschritt aktualisieren
-    const updatedModels = this.updateModelDevelopment(models, budget.development);
+    const updatedModels = this.updateModelDevelopment(
+      models, effectiveBudget.development, gameState.year, gameState.quarter,
+    );
     
     // Preisverfall: Single Source of Truth ist EconomyModel.calculateBOMCostsWithDecay
     // (wird pro Modell in der Sales-Sim angewandt). Der frühere PriceDecayManager-Call
@@ -541,14 +568,13 @@ export class GameMechanics {
     });
     
     // 3. Custom Hardware Development
-    const totalResearchSpent = (gameState.totalResearchSpent || 0) + budget.research;
+    const totalResearchSpent = (gameState.totalResearchSpent || 0) + effectiveBudget.research;
     const newCustomChip = this.attemptCustomHardwareDevelopment(
-      budget.research,
-      budget.development,
       gameState.year,
       gameState.quarter,
-      gameState.customChips,
-      totalResearchSpent
+      gameState.customChips ?? [],
+      totalResearchSpent,
+      quarterRng('chips', gameState.year, gameState.quarter, gameState.seedSalt),
     );
     
     // 4. NEWS EVENTS
@@ -563,32 +589,14 @@ export class GameMechanics {
     const modelResults: any[] = [];
     const salesByModelId = new Map<string, { unitsSold: number; revenue: number; profit: number }>();
 
-    // 5a. User-ID einmalig holen (für Market-Events, AI-Konkurrenz, RNG-Seed).
-    let userId: string | null = null;
-    try {
-      const { supabase } = await import('@/integrations/supabase/client');
-      const { data } = await supabase.auth.getUser();
-      userId = data.user?.id ?? null;
-    } catch (e) {
-      console.log('⚠️ User lookup failed, sim runs in anon mode');
-    }
-
     // 5b. KI-Welt-Events (LLM-Narrativ, geclampt) → Sim-Multiplikatoren.
     //     Das LLM liefert nur Stärke/Segmente; die Wirkung rechnet worldEventsToSimEffects.
-    let bomMultiplier = 1;
+    const activeWorldEvents = eventsInEffect(gameState.worldEvents);
+    const { worldEventsToSimEffects } = await import('@/lib/game/WorldDirector');
+    const worldFx = worldEventsToSimEffects(activeWorldEvents);
+    let bomMultiplier = worldFx.bomMultiplier;
     let demandMultiplier = 1;
-    let segmentDemandMultiplier: Partial<Record<'gamer' | 'business' | 'workstation', number>> = {};
-    try {
-      if (userId) {
-        const { LivingWorldService } = await import('@/services/LivingWorldService');
-        const { worldEventsToSimEffects } = await import('@/lib/game/WorldDirector');
-        const worldFx = worldEventsToSimEffects(await LivingWorldService.getActive(userId));
-        bomMultiplier *= worldFx.bomMultiplier;
-        segmentDemandMultiplier = worldFx.segmentDemandMultiplier;
-      }
-    } catch (e) {
-      console.log('⚠️ World events not available, using neutral multipliers');
-    }
+    const segmentDemandMultiplier: Partial<Record<'gamer' | 'business' | 'workstation', number>> = worldFx.segmentDemandMultiplier;
 
     // 5b-2. Deterministischer Krisenkalender (Single Source für Live-Spiel und
     //       Headless-Balance-Runner). Wirkt zusätzlich zu LLM-/DB-Events.
@@ -603,29 +611,20 @@ export class GameMechanics {
     const aiCompetitorPressure: Partial<Record<'gamer' | 'business' | 'workstation', number>> = {
       ...baselinePressure,
     };
-    try {
-      if (userId) {
-        const { CompetitorsService } = await import('@/services/CompetitorsService');
-        const aiComps = await CompetitorsService.getAll(userId);
-        const segs = ['gamer', 'business', 'workstation'] as const;
-        for (const seg of segs) {
-          let pressure = 0;
-          for (const c of aiComps) {
-            const shareWeight = Math.min(0.4, (c.market_share || 0) / 100);
-            const targetsMe = c.last_action?.target_segment === seg ? 1.0 : 0.35;
-            const intensity = Math.min(3, c.last_action?.intensity ?? 1) / 3;
-            pressure += shareWeight * targetsMe * (0.5 + 0.5 * intensity);
-          }
-          // Personas wirken nur noch halb so stark — echte Konkurrenzprodukte
-          // tragen jetzt den Hauptteil des Wettbewerbsdrucks.
-          aiCompetitorPressure[seg] = Math.min(
-            diff.aiPressureCeiling,
-            (baselinePressure[seg] ?? 0) + pressure * 0.5,
-          );
-        }
+    for (const seg of ['gamer', 'business', 'workstation'] as const) {
+      let pressure = 0;
+      for (const c of gameState.aiCompetitors ?? []) {
+        const shareWeight = Math.min(0.4, (c.market_share || 0) / 100);
+        const targetsMe = c.last_action?.target_segment === seg ? 1.0 : 0.35;
+        const intensity = Math.min(3, c.last_action?.intensity ?? 1) / 3;
+        pressure += shareWeight * targetsMe * (0.5 + 0.5 * intensity);
       }
-    } catch (e) {
-      console.log('⚠️ AI competitors not available, using baseline pressure');
+      // Personas wirken nur noch halb so stark — echte Konkurrenzprodukte
+      // tragen jetzt den Hauptteil des Wettbewerbsdrucks.
+      aiCompetitorPressure[seg] = Math.min(
+        diff.aiPressureCeiling,
+        (baselinePressure[seg] ?? 0) + pressure * 0.5,
+      );
     }
 
     // 5c-2. Late-Game: Großprojekte, Disruptionen, Preiskriege (deterministisch).
@@ -649,7 +648,7 @@ export class GameMechanics {
 
 
     // 5d. Deterministischer Quartals-Seed (Anti-Save-Scumming) inkl. Spiel-Salt.
-    const rngSeed = quarterSeed(userId, gameState.year, gameState.quarter, gameState.seedSalt);
+    const rngSeed = quarterSeed(null, gameState.year, gameState.quarter, gameState.seedSalt);
 
 
     // Brand-Awareness aus Vorquartal (Persistent), 0 falls erstes Quartal.
@@ -678,11 +677,16 @@ export class GameMechanics {
         gamer: [], business: [], workstation: [],
       };
       for (const m of relevantModels) {
+        // Ein veraltetes Gerät, das kaum noch jemand kauft, darf dem Nachfolger
+        // auch kaum Käufer wegnehmen (früher zählte es mit voller Stärke).
+        const freshness = EconomyModel.calculateObsolescenceFactor(
+          m.releaseYear, m.releaseQuarter, gameState.year, gameState.quarter,
+        ) * EconomyModel.calculateGenerationFactor(m, gameState.year, gameState.quarter);
         for (const seg of segments) {
           const appeal = EconomyModel.calculateSegmentAppeal(m, seg, gameState.year, gameState.quarter);
           const maxPrice = EconomyModel.getSegmentMaxPrice(seg, gameState.year, gameState.quarter);
           const elasticity = EconomyModel.calculatePriceElasticity(m.price, maxPrice, seg);
-          segmentAppeal[seg].push({ model: m, appeal: appeal * elasticity });
+          segmentAppeal[seg].push({ model: m, appeal: appeal * elasticity * freshness });
         }
       }
       const segmentTotals: Record<string, number> = {};
@@ -704,7 +708,7 @@ export class GameMechanics {
 
         const salesResult = EconomyModel.simulateModelSales(
           model,
-          budget.marketing,
+          effectiveBudget.marketing,
           company.reputation,
           competitors,
           gameState.year,
@@ -749,8 +753,8 @@ export class GameMechanics {
       // Brand-Awareness-Update: Marketing baut auf, Inaktivität zerfällt.
       // Aufbau: bis +8 pro Quartal bei hohem Budget, Decay −5 ohne Marketing.
       const infl = Math.pow(1.03, Math.max(0, gameState.year - 1983));
-      const buildup = Math.min(8, (budget.marketing / (200000 * infl)) * 4);
-      const decay = budget.marketing < 50000 * infl ? 5 : 0;
+      const buildup = Math.min(8, (effectiveBudget.marketing / (200000 * infl)) * 4);
+      const decay = effectiveBudget.marketing < 50000 * infl ? 5 : 0;
       newBrandAwareness = Math.max(0, Math.min(100, prevBrandAwareness + buildup - decay));
     } catch (error) {
       console.warn('⚠️ EconomyModel not available, fallback sales = 0 (modelle müssen korrekt definiert sein)', error);
@@ -786,24 +790,12 @@ export class GameMechanics {
     //    deshalb hier sauber als Periodenkosten abziehen.
     //    Gehälter skalieren mit der Mitarbeiterzahl (kein doppelter Flat-Posten).
     const inflation = Math.pow(1.03, Math.max(0, gameState.year - 1983));
-    let employeeCount = Math.max(1, company.employees ?? 8);
     // Step-2-Tuning: Garagenfirma 1983 darf nicht an Fixkosten ersticken.
     // $24k/Jahr Basis-Gehalt (vorher $30k) — entspricht eher 80er-Junior-Engineer.
-    const salaryPerEmployeePerQuarter = 6000;
-    let salaries = Math.round(employeeCount * salaryPerEmployeePerQuarter * inflation);
-    if (userId) {
-      try {
-        const { StaffService } = await import('@/services/StaffService');
-        const team = await StaffService.list(userId);
-        const staff = StaffService.aggregate(team);
-        if (staff.headcount > 0) {
-          employeeCount = staff.headcount;
-          salaries = staff.totalSalary;
-        }
-      } catch (e) {
-        console.warn('[Staff] salary lookup failed, using estimated payroll', e);
-      }
-    }
+    // Ohne Team zieht nur die Gründerin bzw. der Gründer ein Gehalt.
+    const founderSalaryPerQuarter = 6000;
+    const employeeCount = Math.max(1, staff.headcount);
+    let salaries = staff.headcount > 0 ? staff.totalSalary : Math.round(founderSalaryPerQuarter * inflation);
     // Portfolio-Wartungskosten: $3k/Quartal je aktivem Modell (Support, Lager).
     const activeModelsCount = ModelStatusGuard.getMarketRelevantModels(modelsWithObsolescence).length;
     const rawPortfolioMaintenance = Math.round(activeModelsCount * 3000 * inflation);
@@ -821,7 +813,7 @@ export class GameMechanics {
     const scale = LateGame.computeScaleCosts({
       year: gameState.year,
       unitHistory,
-      supportBudget: budget.support ?? 0,
+      supportBudget: effectiveBudget.support,
       employees: employeeCount,
       quarterRevenue: totalRevenue,
       activeModels: activeModelsCount,
@@ -841,6 +833,7 @@ export class GameMechanics {
       bureaucracy: Math.round(scale.bureaucracyCost * fcm),
       portfolioComplexity: scale.portfolioComplexityCost,
       megaProjects: megaFx.buildCost + megaFx.upkeep,
+      overdraftInterest: Math.round(Math.max(0, -company.cash) * OVERDRAFT_RATE_PER_QUARTER),
     };
     const totalPeriodExpenses = Object.values(quarterlyExpenses).reduce((sum, exp) => sum + exp, 0) - quarterlyExpenses.productCosts - megaFx.licenseIncome;
     const totalExpensesForReporting = Math.round(totalProductCosts + totalPeriodExpenses);
@@ -849,41 +842,29 @@ export class GameMechanics {
     let totalProfit = totalGrossProfit - totalPeriodExpenses;
     let cashAfterOps = company.cash + totalProfit;
 
-    // 7b. Kredit-Annuitäten (LoanService) — ZIEHT vor Mitteilung, nutzt verfügbares Cash.
-    let loanReputationDelta = 0;
-    let loanCashOut = 0;
-    let loanDefaults = 0;
-    const loanLogs: string[] = [];
-    let outstandingDebt = 0;
-    if (userId) {
-      try {
-        const { LoanService } = await import('@/services/LoanService');
-        const loanResult = await LoanService.processQuarterPayments({
-          userId, availableCash: cashAfterOps, year: gameState.year, quarter: gameState.quarter,
-        });
-        loanCashOut = loanResult.totalPaid;
-        loanDefaults = loanResult.defaults;
-        loanReputationDelta = loanResult.reputationDelta;
-        loanLogs.push(...loanResult.logs);
-        cashAfterOps -= loanCashOut;
-        outstandingDebt = await LoanService.getOutstandingDebt(userId);
-      } catch (e) {
-        console.warn('Loan processing failed (anon mode?)', e);
-      }
-    }
+    // 7b. Kreditraten. Nach drei verpassten Raten zieht die Bank die Restschuld ein.
+    const loanRun = LoanService.processQuarterPayments(gameState.loans, cashAfterOps);
+    let loans = loanRun.loans;
+    const loanCashOut = loanRun.totalPaid;
+    cashAfterOps -= loanCashOut;
+    let outstandingDebt = LoanService.outstandingDebt(loans);
     const netCashFlow = cashAfterOps - company.cash;
-
-    console.log(`💰 [Q${gameState.quarter}/${gameState.year}] Revenue $${totalRevenue.toLocaleString()} | GrossProfit $${totalGrossProfit.toLocaleString()} | Expenses $${totalExpensesForReporting.toLocaleString()} | Loans $${loanCashOut.toLocaleString()} | Net $${netCashFlow.toLocaleString()} | Brand ${Math.round(newBrandAwareness)} | Debt $${outstandingDebt.toLocaleString()}`);
 
     // 8. Marktanteil und Reputation Updates (inkl. Kredit-Default-Schaden).
     const stateWithSales = { ...gameState, models: modelsAfterSales };
-    const newMarketShare = this.calculatePlayerMarketShare(stateWithSales, competitors);
+    const shares = quarterShares(totalUnitsSold, competitors);
+    const newMarketShare = shares.player;
     const marketShareChange = newMarketShare - (company.marketShare || 0);
+    // Der Ruf folgt dem Anteil der letzten vier Quartale: Ein Einzelquartal
+    // schwankt schon durch Saison und Produktstarts der Rivalen zu stark.
+    const [prevYear, prevQuarter] = gameState.quarter === 1 ? [gameState.year - 1, 4] : [gameState.year, gameState.quarter - 1];
+    const yearShareChange = trailingShares(unitHistory, diff, gameState.year, gameState.quarter).player
+      - trailingShares(gameState.unitHistory ?? [], diff, prevYear, prevQuarter).player;
 
     // Anti-Exploit: Per-Quartal-Cap auf Reputations-Änderung (kein Snowball aus Mega-Quartal).
     const { clampReputationDelta } = await import('@/lib/game/AntiExploit');
     // Schwierigkeit verstärkt Reputations-Verluste, nicht aber -Gewinne.
-    const baseRepDelta = (modelResults.length > 0 ? 2 : -1) + marketShareChange + loanReputationDelta + scale.reputationDelta;
+    const baseRepDelta = (modelResults.length > 0 ? 2 : -1) + yearShareChange + loanRun.reputationDelta + scale.reputationDelta;
     const newPriceWar = LateGame.maybeStartPriceWar(
       gameState.year, gameState.quarter, diff.aiPressureCeiling > 0 ? diff.aiAggression : 0, newMarketShare,
       segmentUnits as Record<'gamer' | 'business' | 'workstation', number>, prevPriceWars,
@@ -931,22 +912,14 @@ export class GameMechanics {
         );
         cashAfterOps += principal;
         emergencyLoanGranted = true;
-        if (userId) {
-          try {
-            const { LoanService } = await import('@/services/LoanService');
-            await LoanService.create({
-              userId,
-              principal,
-              annualRate: diff.emergencyLoanInterest,
-              quartersTotal: diff.emergencyLoanQuarters,
-              year: gameState.year,
-              quarter: gameState.quarter,
-            });
-            outstandingDebt = await LoanService.getOutstandingDebt(userId);
-          } catch (e) {
-            console.warn('[Difficulty] emergency loan persist failed', e);
-          }
-        }
+        loans = [...loans, LoanService.create({
+          principal,
+          annualRate: diff.emergencyLoanInterest,
+          quartersTotal: diff.emergencyLoanQuarters,
+          year: gameState.year,
+          quarter: gameState.quarter,
+        })];
+        outstandingDebt = LoanService.outstandingDebt(loans);
       } else {
         triggeredBankruptcy = true;
       }
@@ -957,9 +930,12 @@ export class GameMechanics {
     const updatedGameState = {
       ...gameState,
       models: modelsAfterSales,
+      revenueHistory: [...(gameState.revenueHistory ?? []), totalRevenue].slice(-4),
+      staff: StaffService.afterPayday(team, cashAfterOps >= 0),
+      loans,
       customChips: newCustomChip
-        ? [...gameState.customChips, newCustomChip]
-        : gameState.customChips,
+        ? [...(gameState.customChips ?? []), newCustomChip]
+        : (gameState.customChips ?? []),
       totalResearchSpent: totalResearchSpent,
       // Notkredit-Marker: einmal pro Partie. Persistiert auch über Save-Loads.
       emergencyLoanUsed: gameState.emergencyLoanUsed || emergencyLoanGranted,
@@ -969,6 +945,7 @@ export class GameMechanics {
       priceWars: [...prevPriceWars, ...(newPriceWar ? [newPriceWar] : [])].slice(-6),
       company: {
         ...company,
+        employees: staff.headcount,
         cash: cashAfterOps,
         marketShare: newMarketShare,
         reputation: newReputation,
@@ -1000,9 +977,11 @@ export class GameMechanics {
       reputationChange,
       marketEventMultipliers: { bomMultiplier, demandMultiplier, segmentDemandMultiplier },
       activeCrises: activeCrisisKeys,
+      activeWorldEvents,
+      effectiveBudget,
       segmentReputation: newSegmentReputation,
 
-      loanInfo: { paid: loanCashOut, defaults: loanDefaults, outstandingDebt, logs: loanLogs },
+      loanInfo: { paid: loanCashOut, defaults: loanRun.defaults, called: loanRun.cancellations, outstandingDebt },
       emergencyLoanGranted,
       bankruptcy: triggeredBankruptcy,
       lateGame: {
@@ -1017,30 +996,42 @@ export class GameMechanics {
     // Bei Bankrott: GameEnd-Condition mit aussagekräftigem Text zurückgeben.
     const bankruptcyEnd = triggeredBankruptcy ? {
       isGameEnded: true,
-      winner: `💸 Bankrott in Q${gameState.quarter}/${gameState.year}. Cash unter Schwelle ($${Math.round(diff.bankruptcyCashThreshold).toLocaleString()}). Spiel beendet auf Schwierigkeitsgrad „${diff.label}".`,
+      outcome: 'bankrupt',
+      bankruptcy: { quarter: gameState.quarter, year: gameState.year, limit: diff.bankruptcyCashThreshold },
       finalResults: {
         playerRank: 99,
         finalMarketShare: newMarketShare,
-        totalRevenue: gameState.totalRevenue || 0,
-        customChipsCount: gameState.customChips?.length || 0,
+        totalRevenue: (gameState.totalRevenue || 0) + totalRevenue,
+        customChipsCount: updatedGameState.customChips.length,
       },
     } as GameEndCondition : undefined;
+
+    // Das letzte Quartal wird gespielt und zählt — erst danach endet die Partie.
+    const isFinalQuarter = gameState.year === FINAL_YEAR && gameState.quarter >= FINAL_QUARTER;
+    const finalShares = isFinalQuarter
+      ? trailingShares(unitHistory, diff, gameState.year, gameState.quarter)
+      : null;
+    const timeEnd = finalShares
+      ? this.calculateFinalResults(
+          { ...updatedGameState, totalRevenue: (gameState.totalRevenue || 0) + totalRevenue }, finalShares)
+      : undefined;
 
     return {
       updatedGameState,
       quarterResults,
       // Nächstes Quartal: Roster deterministisch neu erzeugen (neue Releases,
       // auslaufende Modelle, verschobene Marktanteile).
-      updatedCompetitors: getCompetitorsAt(
+      // Anteile zeigen das zuletzt abgeschlossene Quartal (am Ende: das Schlussjahr).
+      updatedCompetitors: withShares(getCompetitorsAt(
         diff,
         gameState.quarter === 4 ? gameState.year + 1 : gameState.year,
         gameState.quarter === 4 ? 1 : gameState.quarter + 1,
-      ),
+      ), finalShares ?? shares),
 
       newCustomChip,
       newsEvents,
       marketData: this.generateMarketData(stateWithSales, competitors, modelResults),
-      gameEndCondition: bankruptcyEnd,
+      gameEndCondition: bankruptcyEnd ?? timeEnd,
     };
   }
 
@@ -1096,38 +1087,16 @@ export class GameMechanics {
     };
   }
 
-  // Game End Detection
-  static checkGameEnd(year: number, quarter: number): GameEndCondition {
-    if (year > 1992 || (year === 1992 && quarter >= 4)) {
-      return {
-        isGameEnded: true,
-        winner: 'Zeit abgelaufen - Die PC-Ära beginnt!'
-      };
-    }
+  /** Schlusswertung: Rang nach Marktanteil im letzten Geschäftsjahr. */
+  static calculateFinalResults(gameState: any, shares: MarketShares): GameEndCondition {
+    const playerMarketShare = shares.player;
+    const playerRank = Object.values(shares.rivals).filter(r => r > playerMarketShare).length + 1;
     
-    return { isGameEnded: false };
-  }
+    const outcome = playerRank === 1 ? 'win' : playerRank <= 3 ? 'podium' : 'other';
 
-  static calculateFinalResults(gameState: any, competitors: Competitor[]): GameEndCondition {
-    const playerMarketShare = gameState.company.marketShare || 0;
-    
-    // Bestimme Spieler-Rang
-    const competitorsAbove = competitors.filter(c => c.marketShare > playerMarketShare).length;
-    const playerRank = competitorsAbove + 1;
-    
-    // Bestimme Gewinner
-    let winner = '';
-    if (playerRank === 1) {
-      winner = `🏆 Du hast gewonnen! Mit ${playerMarketShare.toFixed(1)}% Marktanteil bist du der König der Heimcomputer-Ära!`;
-    } else if (playerRank <= 3) {
-      winner = `🥈 Starke Leistung! Platz ${playerRank} in der Heimcomputer-Ära. Ein respektables Ergebnis!`;
-    } else {
-      winner = `📊 Platz ${playerRank} erreicht. Die Heimcomputer-Ära ist vorbei, aber du hast Erfahrungen gesammelt!`;
-    }
-    
     return {
       isGameEnded: true,
-      winner,
+      outcome,
       finalResults: {
         playerRank,
         finalMarketShare: playerMarketShare,
@@ -1135,23 +1104,6 @@ export class GameMechanics {
         customChipsCount: gameState.customChips?.length || 0
       }
     };
-  }
-
-  static calculatePlayerMarketShare(gameState: any, competitors: Competitor[]): number {
-    const playerModels = ModelStatusGuard.getMarketShareModels(gameState.models);
-    const playerSales = playerModels.reduce((total: number, model: any) => {
-      return total + (model.unitsSold || 0);
-    }, 0);
-
-    const competitorSales = competitors.reduce((total, comp) => {
-      return total + comp.models.reduce((compTotal, model) => {
-        return compTotal + model.unitsSold;
-      }, 0);
-    }, 0);
-
-    const totalMarketActivity = playerSales + competitorSales;
-    
-    return Math.min(100, totalMarketActivity > 0 ? (playerSales / totalMarketActivity) * 100 : 0);
   }
 
   static getRandomMarketEvent(): MarketEvent | null {

@@ -13,6 +13,8 @@ import type { AiWorldEvent } from "@/services/LivingWorldService";
 
 interface WhyPanelProps {
   events: AiWorldEvent[];
+  /** Neu gemeldet, wirkt erst ab dem nächsten Quartal. */
+  upcoming?: boolean;
 }
 
 const categoryColor: Record<string, string> = {
@@ -33,7 +35,7 @@ function pct(n: number) {
   return v >= 0 ? `+${v}%` : `${v}%`;
 }
 
-export const WhyPanel = ({ events }: WhyPanelProps) => {
+export const WhyPanel = ({ events, upcoming = false }: WhyPanelProps) => {
   const { t } = useTranslation("reports");
   if (!events.length) return null;
 
@@ -42,10 +44,10 @@ export const WhyPanel = ({ events }: WhyPanelProps) => {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-lg">
           <Sparkles className="w-5 h-5 text-primary" />
-          {t("whyPanel.title")}
+          {t(upcoming ? "whyPanel.upcomingTitle" : "whyPanel.title")}
         </CardTitle>
         <p className="text-xs text-muted-foreground">
-          {t("whyPanel.subtitle")}
+          {t(upcoming ? "whyPanel.upcomingSubtitle" : "whyPanel.subtitle")}
         </p>
       </CardHeader>
       <CardContent className="space-y-3">

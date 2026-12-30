@@ -48,7 +48,7 @@ interface GameState {
 
 interface SaveGameManagerProps {
   gameState: GameState;
-  onLoadGame: (gameState: GameState) => void;
+  onLoadGame: (gameState: any) => void | Promise<void>;
   isOpen: boolean;
   onClose: () => void;
   user?: User | null;
@@ -100,7 +100,7 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
       setSaves(data || []);
     } catch (error) {
       console.error('Fehler beim Laden der Spielstände:', error);
-      toast.error(t('toast.saveGame.loadListError'));
+      toast.error(t('toast:saveGame.loadListError'));
     } finally {
       setLoading(false);
     }
@@ -135,13 +135,13 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
 
       if (error) throw error;
       
-      toast.success(t('toast.saveGame.saved'));
+      toast.success(t('toast:saveGame.saved'));
       loadSaves();
       setSaveName('');
       setSelectedSlot(null);
     } catch (error) {
       console.error('Fehler beim Speichern:', error);
-      toast.error(t('toast.saveGame.saveError'));
+      toast.error(t('toast:saveGame.saveError'));
     } finally {
       setLoading(false);
     }
@@ -149,12 +149,12 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
 
   const loadGame = async (save: SaveGame) => {
     try {
-      onLoadGame(save.game_state as unknown as GameState);
-      toast.success(t('toast.saveGame.loaded'));
+      await onLoadGame(save.game_state as unknown as GameState);
+      toast.success(t('toast:saveGame.loaded'));
       onClose();
     } catch (error) {
       console.error('Fehler beim Laden:', error);
-      toast.error(t('toast.saveGame.loadError'));
+      toast.error(t('toast:saveGame.loadError'));
     }
   };
 
@@ -173,11 +173,11 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
 
       if (error) throw error;
       
-      toast.success(t('toast.saveGame.deleted'));
+      toast.success(t('toast:saveGame.deleted'));
       loadSaves();
     } catch (error) {
       console.error('Fehler beim Löschen:', error);
-      toast.error(t('toast.saveGame.deleteError'));
+      toast.error(t('toast:saveGame.deleteError'));
     } finally {
       setLoading(false);
     }

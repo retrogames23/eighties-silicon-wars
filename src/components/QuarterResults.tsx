@@ -40,6 +40,7 @@ interface QuarterResultsProps {
       bureaucracy?: number;
       portfolioComplexity?: number;
       megaProjects?: number;
+      overdraftInterest?: number;
     };
     netProfit: number;
     netCashFlow?: number;
@@ -51,10 +52,15 @@ interface QuarterResultsProps {
     };
   };
   onContinue: () => void;
+  /** Events, die in DIESEM Quartal auf die Verkäufe gewirkt haben. */
   aiEvents?: AiWorldEvent[];
+  /** Neu gemeldete Events — wirken ab dem nächsten Quartal. */
+  upcomingEvents?: AiWorldEvent[];
+  /** Letztes Quartal der Partie: weiter geht es zur Schlusswertung. */
+  isFinal?: boolean;
 }
 
-export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = [] }: QuarterResultsProps) => {
+export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = [], upcomingEvents = [], isFinal = false }: QuarterResultsProps) => {
   const { t } = useTranslation(['reports', 'common']);
   
   // Handle both old and new data structures from GameMechanics
@@ -73,6 +79,7 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
     { key: 'bureaucracy', amount: results?.expenses?.bureaucracy ?? 0 },
     { key: 'portfolioComplexity', amount: results?.expenses?.portfolioComplexity ?? 0 },
     { key: 'megaProjects', amount: results?.expenses?.megaProjects ?? 0 },
+    { key: 'overdraftInterest', amount: results?.expenses?.overdraftInterest ?? 0 },
     { key: 'loanPayments', amount: results?.expenses?.loanPayments ?? 0 },
   ].filter(row => row.amount > 0);
   const expensesTotal = expenseRows.reduce((sum, row) => sum + row.amount, 0);
@@ -237,6 +244,7 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
 
           {/* KI-Welt: Warum-Panel */}
           <WhyPanel events={aiEvents} />
+          <WhyPanel events={upcomingEvents} upcoming />
 
           {/* Konkurrenz-Aktivitäten */}
           {competitorActions && competitorActions.length > 0 && (
@@ -262,7 +270,7 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
               onClick={onContinue}
               className="px-8 py-2 font-mono"
             >
-              {t('continue')} {formatters.quarter(quarter === 4 ? 1 : quarter + 1, quarter === 4 ? year + 1 : year)}
+              {isFinal ? t('toFinalResults') : `${t('continue')} ${formatters.quarter(quarter === 4 ? 1 : quarter + 1, quarter === 4 ? year + 1 : year)}`}
             </Button>
           </div>
         </CardContent>

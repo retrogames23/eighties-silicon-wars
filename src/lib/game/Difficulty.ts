@@ -65,6 +65,13 @@ export interface DifficultyProfile {
   aiReleaseCadenceQuarters: number;
   /** Aggressivität der KI-Preise/Specs (1 = neutral). */
   aiAggression: number;
+  /**
+   * Stückzahl-Niveau der vier Rivalen (1 = Werksangabe in CompetitorAI).
+   * Achtung: Der Wettbewerbsdruck (aiPressure*) senkt bereits den Absatz des
+   * Spielers; dieser Wert bestimmt zusätzlich, wie viel zum Sieg nötig ist.
+   * Kalibriert mit tests/balance/strategies.test.ts.
+   */
+  rivalVolume: number;
   /** Faktor für Stärke von Welt-Krisen (Rezession, RAM-Knappheit, …). */
   crisisMagnitudeMultiplier: number;
   /** Erwartete Pflicht-Schocks im 1983–1992-Bogen (informativ + Headless). */
@@ -136,6 +143,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     aiPressureFloor: 0,
     aiReleaseCadenceQuarters: 10,
     aiAggression: 0.75,
+    rivalVolume: 1.2,
     crisisMagnitudeMultiplier: 1.0,
     scheduledCrises: CRISES_EASY.length,
     crisisCalendar: CRISES_EASY,
@@ -159,6 +167,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     aiPressureFloor: 0.05,
     aiReleaseCadenceQuarters: 7,
     aiAggression: 1.0,
+    rivalVolume: 0.8,
     crisisMagnitudeMultiplier: 1.4,
     scheduledCrises: CRISES_NORMAL.length,
     crisisCalendar: CRISES_NORMAL,
@@ -184,6 +193,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     aiPressureFloor: 0.12,
     aiReleaseCadenceQuarters: 5,
     aiAggression: 1.3,
+    rivalVolume: 0.8,
     crisisMagnitudeMultiplier: 1.8,
     scheduledCrises: CRISES_HARD.length,
     crisisCalendar: CRISES_HARD,

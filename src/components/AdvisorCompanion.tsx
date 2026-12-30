@@ -13,7 +13,7 @@ import { X, MessageCircle, Loader2, Send, Lightbulb, ArrowRight } from 'lucide-r
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency } from '@/lib/formatters';
 import { supabase } from '@/integrations/supabase/client';
-import { StaffService, type StaffAggregate } from '@/services/StaffService';
+import type { StaffAggregate } from '@/services/StaffService';
 import advisorImg from '@/assets/advisor-dilbert.webp';
 import {
   summarize,
@@ -24,6 +24,7 @@ import {
 import type { ReadinessIssue, ReadinessTab, TurnReadinessResult } from '@/lib/game/TurnReadiness';
 
 interface AdvisorCompanionProps {
+  staffAgg: StaffAggregate;
   budget: Budget;
   cash: number;
   lastQuarterRevenue: number;
@@ -72,17 +73,8 @@ function saveDismissed(s: Set<string>) {
   try { localStorage.setItem(LS_DISMISSED, JSON.stringify([...s])); } catch { /* ignore */ }
 }
 
-const EMPTY_AGG: StaffAggregate = {
-  totalSalary: 0,
-  headcount: 0,
-  byRole: { engineer: 0, marketer: 0, support: 0, researcher: 0 },
-  byRoleSumSkill: { engineer: 0, marketer: 0, support: 0, researcher: 0 },
-  engineerBonusPct: 0, marketerBonusPct: 0, supportBonusPct: 0, researcherBonusPct: 0,
-  averageMorale: 0,
-};
-
 export const AdvisorCompanion = ({
-  budget, cash, lastQuarterRevenue, hasActiveModels,
+  budget, staffAgg: agg, cash, lastQuarterRevenue, hasActiveModels,
   companyName, quarter, year, reputation, marketShare,
   activeModelsCount, competitorAvgMarketShare,
   readiness = null, checklistOpen = false, onCloseChecklist, onProceedAnyway, onNavigateTab,
@@ -93,7 +85,6 @@ export const AdvisorCompanion = ({
   const [mode, setMode] = useState<Mode>(
     localStorage.getItem(LS_TOUR_DONE) === '1' ? 'tips' : 'tour',
   );
-  const [agg, setAgg] = useState<StaffAggregate>(EMPTY_AGG);
   const [dismissed, setDismissed] = useState<Set<string>>(() => loadDismissed());
   const [tourStep, setTourStep] = useState<number>(() =>
     localStorage.getItem(LS_TOUR_DONE) === '1' ? -1 : 0,
@@ -104,18 +95,6 @@ export const AdvisorCompanion = ({
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const chatScrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-      const team = await StaffService.list(user.id);
-      if (cancelled) return;
-      setAgg(StaffService.aggregate(team));
-    })();
-    return () => { cancelled = true; };
-  }, [quarter, year]);
 
   const showChecklist = Boolean(checklistOpen && readiness && (readiness.blockers.length > 0 || readiness.warnings.length > 0));
 

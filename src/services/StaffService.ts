@@ -1,14 +1,11 @@
-// Phase 4a — Mitarbeiter-System.
-// Verwaltet das angestellte Team (Tabelle `staff`), erzeugt Bewerber-Pools
-// und liefert Aggregat-Boni + Payroll.
-
-import { supabase } from "@/integrations/supabase/client";
+// Mitarbeiter-System einer Partie: Bewerber-Pool, Team-Aggregat und Moral.
+// Das Team liegt im Spielstand (siehe Playthrough.ts), hier nur reine Funktionen.
+// Wirkung des Teams: BudgetRules.effectiveSpend — Geld ohne passende Leute verpufft.
 
 export type StaffRole = "engineer" | "marketer" | "support" | "researcher";
 
 export interface StaffMember {
   id: string;
-  user_id: string;
   name: string;
   role: StaffRole;
   specialty: string;
@@ -20,6 +17,8 @@ export interface StaffMember {
 }
 
 export interface Candidate {
+  /** Stabil je Partie und Quartal — wer eingestellt ist, bewirbt sich nicht erneut. */
+  id: string;
   name: string;
   role: StaffRole;
   specialty: string;
@@ -32,10 +31,6 @@ export interface StaffAggregate {
   headcount: number;
   byRole: Record<StaffRole, number>;
   byRoleSumSkill: Record<StaffRole, number>;
-  engineerBonusPct: number;   // Dev-Speed bonus
-  marketerBonusPct: number;   // Sales bonus
-  supportBonusPct: number;    // Reputation upkeep
-  researcherBonusPct: number; // Research speed
   averageMorale: number;
 }
 
@@ -94,27 +89,16 @@ function baseSalaryForRole(role: StaffRole): number {
 
 // ------- Public API -------
 export const StaffService = {
-  async list(userId: string): Promise<StaffMember[]> {
-    const { data, error } = await supabase
-      .from("staff")
-      .select("*")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: true });
-    if (error) {
-      console.warn("[StaffService.list]", error);
-      return [];
-    }
-    return (data ?? []) as StaffMember[];
-  },
-
-  generateCandidates(year: number, quarter: number, userId: string, count = 5): Candidate[] {
-    const rng = mulberry32(hashSeed(`${userId}-${year}-${quarter}`));
+  generateCandidates(year: number, quarter: number, seedKey: string, count = 5): Candidate[] {
+    const rng = mulberry32(hashSeed(`${seedKey}-${year}-${quarter}`));
     const factor = eraSalaryFactor(year);
-    const roles: StaffRole[] = ["engineer","engineer","marketer","support","researcher"];
+    const roles: StaffRole[] = ["engineer","marketer","support","researcher"];
     // Ab 1986 tauchen gelegentlich Senior-Bewerber:innen (Skill 70..95) auf.
     const seniorChance = year >= 1986 ? 0.35 : 0.05;
     return Array.from({ length: count }).map((_, i) => {
-      const role = roles[Math.floor(rng() * roles.length)] ?? "engineer";
+      // Jede Rolle ist mindestens einmal dabei: Ohne passende Leute verpufft das
+      // Budget, also darf niemand am Bewerberpool scheitern.
+      const role = roles[i] ?? roles[Math.floor(rng() * roles.length)];
       const first = FIRST_NAMES[Math.floor(rng() * FIRST_NAMES.length)];
       const last  = LAST_NAMES[Math.floor(rng() * LAST_NAMES.length)];
       const isSenior = rng() < seniorChance;
@@ -129,44 +113,12 @@ export const StaffService = {
       const seniorMul = isSenior ? 1.15 : 1.0;
       const noise = 0.9 + rng() * 0.2;
       const salary = Math.round((base * skillMul * seniorMul * noise) / 100) * 100;
-      return { name: `${first} ${last}`, role, specialty, skill, salary_per_quarter: salary };
+      return { id: `staff-${year}-${quarter}-${i}`, name: `${first} ${last}`, role, specialty, skill, salary_per_quarter: salary };
     });
   },
 
-  async hire(userId: string, c: Candidate, year: number, quarter: number): Promise<StaffMember | null> {
-    const { data, error } = await supabase
-      .from("staff")
-      .insert({
-        user_id: userId,
-        name: c.name,
-        role: c.role,
-        specialty: c.specialty,
-        skill: c.skill,
-        salary_per_quarter: c.salary_per_quarter,
-        morale: 75,
-        hired_year: year,
-        hired_quarter: quarter,
-      })
-      .select()
-      .single();
-    if (error) {
-      console.warn("[StaffService.hire]", error);
-      return null;
-    }
-    return data as StaffMember;
-  },
-
-  async fire(userId: string, id: string): Promise<boolean> {
-    const { error } = await supabase
-      .from("staff")
-      .delete()
-      .eq("id", id)
-      .eq("user_id", userId);
-    if (error) {
-      console.warn("[StaffService.fire]", error);
-      return false;
-    }
-    return true;
+  hire(c: Candidate, year: number, quarter: number): StaffMember {
+    return { ...c, morale: 75, hired_year: year, hired_quarter: quarter };
   },
 
   aggregate(staff: StaffMember[]): StaffAggregate {
@@ -180,55 +132,18 @@ export const StaffService = {
       totalSalary += s.salary_per_quarter;
       moraleSum += s.morale;
     }
-    // Boni: jede 100 Skill-Punkte ≈ 4 % Bonus, gedeckelt bei 40 %.
-    const cap = (x: number) => Math.min(40, Math.round((x / 100) * 4));
     return {
       headcount: staff.length,
       totalSalary,
       byRole,
       byRoleSumSkill,
-      engineerBonusPct:   cap(byRoleSumSkill.engineer),
-      marketerBonusPct:   cap(byRoleSumSkill.marketer),
-      supportBonusPct:    cap(byRoleSumSkill.support),
-      researcherBonusPct: cap(byRoleSumSkill.researcher),
       averageMorale: staff.length ? Math.round(moraleSum / staff.length) : 0,
     };
   },
 
-  /**
-   * Bezahlt das Team aus dem übergebenen Cash-Stand. Bei zu wenig Geld
-   * werden Moral und (langfristig) Loyalität leiden.
-   */
-  async runPayroll(userId: string, cash: number): Promise<{
-    paid: number;
-    newCash: number;
-    underpaid: boolean;
-    moraleDelta: number;
-  }> {
-    const team = await this.list(userId);
-    const agg = this.aggregate(team);
-    if (agg.totalSalary <= 0) {
-      return { paid: 0, newCash: cash, underpaid: false, moraleDelta: 0 };
-    }
-    if (cash >= agg.totalSalary) {
-      // alles bezahlt → Moral leicht +
-      const moraleDelta = 2;
-      await this.adjustMorale(team, moraleDelta);
-      return { paid: agg.totalSalary, newCash: cash - agg.totalSalary, underpaid: false, moraleDelta };
-    }
-    // Nicht alles bezahlt — wir ziehen, was geht, Moral fällt hart.
-    const moraleDelta = -15;
-    await this.adjustMorale(team, moraleDelta);
-    return { paid: Math.max(0, cash), newCash: Math.max(0, cash - agg.totalSalary), underpaid: true, moraleDelta };
-  },
-
-  async adjustMorale(team: StaffMember[], delta: number): Promise<void> {
-    if (team.length === 0 || delta === 0) return;
-    await Promise.all(team.map(s => {
-      const next = Math.max(0, Math.min(100, s.morale + delta));
-      if (next === s.morale) return Promise.resolve();
-      return supabase.from("staff").update({ morale: next, updated_at: new Date().toISOString() })
-        .eq("id", s.id);
-    }));
+  /** Moral nach dem Zahltag: volles Konto +2, Gehalt auf Pump −15. */
+  afterPayday(team: StaffMember[], paidInFull: boolean): StaffMember[] {
+    const delta = paidInFull ? 2 : -15;
+    return team.map(m => ({ ...m, morale: Math.max(0, Math.min(100, m.morale + delta)) }));
   },
 };

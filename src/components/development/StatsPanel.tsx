@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ArrowUp, ArrowDown } from 'lucide-react';
 import type { HardwareComponent } from '@/utils/HardwareManager';
+import { EconomyModel } from '@/components/EconomyModel';
 import { slotColor, type SlotType, type WorkbenchCase } from './partTokens';
 
 interface StatsPanelProps {
@@ -9,6 +10,9 @@ interface StatsPanelProps {
   performance: number;
   eraScore: number;
   totalCost: number;
+  /** Einmalige Entwicklungskosten, fällig beim Start. */
+  developmentCost: number;
+  cash: number;
   sellingPrice: number;
   suggestedPrice: number;
   minPrice: number;
@@ -40,7 +44,7 @@ const Ring = ({ value, label }: { value: number; label: string }) => {
 };
 
 export const StatsPanel = ({
-  selected, selectedCase, performance, eraScore, totalCost, sellingPrice,
+  selected, selectedCase, performance, eraScore, totalCost, developmentCost, cash, sellingPrice,
   suggestedPrice, minPrice, maxPrice, currentYear, delta,
 }: StatsPanelProps) => {
   const { t } = useTranslation(['ui']);
@@ -52,19 +56,29 @@ export const StatsPanel = ({
     ...(selectedCase ? [{ slot: 'case' as SlotType, cost: selectedCase.price, name: selectedCase.name }] : []),
   ];
 
-  const margin = totalCost > 0 ? Math.round(((sellingPrice - totalCost) / totalCost) * 100) : 0;
+  // Was ein verkauftes Gerät wirklich kostet: Teile, Fertigung und Versand.
+  const salesCost = Math.round(totalCost * 1.08 + 50 * EconomyModel.getInflationFactor(currentYear));
+  const margin = totalCost > 0 ? Math.round(((sellingPrice - salesCost) / salesCost) * 100) : 0;
   const priceRatio = maxPrice > minPrice
     ? Math.min(1, Math.max(0, (sellingPrice - minPrice) / (maxPrice - minPrice)))
     : 0;
 
-  // Presentational audience hint (display only, no simulation logic).
-  const expectedGamer = 600 + (currentYear - 1983) * 150;
-  const expectedBusiness = 1200 + (currentYear - 1983) * 300;
-  const fit = (expected: number) =>
-    sellingPrice > 0 ? Math.round(Math.max(0, 100 - (Math.abs(sellingPrice - expected) / expected) * 100)) : 0;
-  const designBonus = selectedCase ? (selectedCase.type === 'gamer' ? 10 : -5) : 0;
-  const gamerFit = Math.min(100, Math.max(0, Math.round(fit(expectedGamer) * 0.7 + performance * 0.3) + designBonus));
-  const businessFit = Math.min(100, Math.max(0, Math.round(fit(expectedBusiness) * 0.7 + eraScore * 0.3) - designBonus));
+  // Dieselben Regeln wie im Verkauf: Technik-Anspruch der Käufer × Preisbereitschaft.
+  const draft = {
+    cpu: selected.cpu?.name,
+    gpu: selected.gpu?.name,
+    ram: selected.memory?.name,
+    sound: selected.sound?.name,
+    accessories: [selected.storage?.name, selected.display?.name].filter(Boolean),
+  };
+  const fit = (segment: 'gamer' | 'business') =>
+    totalCost > 0 && sellingPrice > 0
+      ? Math.round(
+          EconomyModel.calculateSegmentAppeal(draft, segment, currentYear) *
+          EconomyModel.calculatePriceElasticity(sellingPrice, EconomyModel.getSegmentMaxPrice(segment, currentYear), segment))
+      : 0;
+  const gamerFit = fit('gamer');
+  const businessFit = fit('business');
 
   return (
     <div className="space-y-5">
@@ -103,6 +117,18 @@ export const StatsPanel = ({
             />
           ))}
         </div>
+        <p className="text-[11px] text-muted-foreground mt-1">
+          {t('ui:development.workbench.stats.salesCost', { cost: `$${salesCost.toLocaleString()}` })}
+        </p>
+        <div className="flex justify-between text-xs mt-2">
+          <span className="text-muted-foreground">{t('ui:development.workbench.stats.developmentCost')}</span>
+          <span className={`font-mono ${developmentCost > cash ? 'text-destructive' : 'text-amber'}`}>
+            ${developmentCost.toLocaleString()}
+          </span>
+        </div>
+        {developmentCost > cash && (
+          <p className="text-[11px] text-destructive mt-1">{t('ui:development.workbench.stats.tooExpensive')}</p>
+        )}
       </div>
 
       {/* Price / margin */}

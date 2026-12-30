@@ -22,6 +22,17 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
   const totalRevenue = gameEndCondition.finalResults?.totalRevenue || gameState.totalRevenue || 0;
   const customChipsCount = gameEndCondition.finalResults?.customChipsCount || 0;
   
+  const bankruptcy = gameEndCondition.bankruptcy;
+  const resultText = gameEndCondition.outcome
+    ? t(`game:end.result.${gameEndCondition.outcome}`, {
+        rank: playerRank,
+        share: finalMarketShare.toFixed(1),
+        quarter: bankruptcy?.quarter,
+        year: bankruptcy?.year,
+        limit: formatCurrency(bankruptcy?.limit ?? 0),
+      })
+    : '';
+
   const getRankColor = (rank: number) => {
     if (rank === 1) return 'text-yellow-400';
     if (rank <= 3) return 'text-gray-300';
@@ -57,7 +68,7 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
             <CardContent className="pt-8 pb-8">
               <div className="text-center">
                 <h2 className={`text-3xl font-bold mb-4 ${getRankColor(playerRank)}`}>
-                  {gameEndCondition.winner}
+                  {resultText}
                 </h2>
                 <div className="flex justify-center items-center gap-4 flex-wrap">
                   <Badge variant="secondary" className="text-lg px-4 py-2">

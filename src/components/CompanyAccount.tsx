@@ -3,6 +3,8 @@ import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { DollarSign, TrendingUp, TrendingDown, Calculator, Landmark, PieChart } from "lucide-react";
 import { formatCurrency } from "@/lib/formatters";
+import { LoanService } from '@/services/LoanService';
+import type { Loan, VcRound } from '@/types/financing';
 import { useTranslation } from 'react-i18next';
 import { useEconomyTranslation } from '@/utils/i18nHelpers';
 
@@ -13,8 +15,6 @@ interface CompanyAccountProps {
       monthlyIncome: number;
       monthlyExpenses: number;
       hardwareIncome?: number;
-      outstandingDebt?: number;
-      equityGivenAwayPct?: number;
       additionalRevenue?: {
         softwareLicenses: { games: number; office: number };
         supportService: { b2c: number; b2b: number };
@@ -27,6 +27,8 @@ interface CompanyAccountProps {
       research: number;
       support?: number;
     };
+    loans?: Loan[];
+    vcRounds?: VcRound[];
   };
 }
 
@@ -36,6 +38,10 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
 
   // Engine-Werte sind die Source of Truth (siehe GameMechanics.processQuarter)
   const totalIncome = Math.max(0, Math.round(gameState.company.monthlyIncome ?? 0));
+  const outstandingDebt = LoanService.outstandingDebt(gameState.loans);
+  const equityGivenAway = (gameState.vcRounds ?? [])
+    .filter(r => r.status === 'accepted')
+    .reduce((sum, r) => sum + Number(r.offered_equity_pct), 0);
   const totalExpenses = Math.max(0, Math.round(gameState.company.monthlyExpenses ?? 0));
   const monthlyProfit = totalIncome - totalExpenses;
 
@@ -73,7 +79,7 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
     + monthlyExpense('development', gameState.budget.development)
     + monthlyExpense('research', gameState.budget.research)
     + monthlyExpense('support', gameState.budget.support ?? 0);
-  const lateGameKeys = ['warranty', 'bureaucracy', 'portfolioComplexity', 'megaProjects'] as const;
+  const lateGameKeys = ['warranty', 'bureaucracy', 'portfolioComplexity', 'megaProjects', 'overdraftInterest'] as const;
   const lateGameRows = lateGameKeys.map(k => ({ k, amount: monthlyExpense(k) }));
   const knownExpenseBreakdown = productCosts + reportedBudgetExpenses + salaries + portfolioMaintenance + fixedOverhead + loanPayments
     + lateGameRows.reduce((s, r) => s + r.amount, 0);
@@ -149,11 +155,11 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">Schulden</p>
-              <p className={`text-xl font-bold font-mono ${(gameState.company.outstandingDebt ?? 0) > 0 ? 'text-orange-400' : 'text-muted-foreground'}`}>
-                {formatCurrency(Math.round(gameState.company.outstandingDebt ?? 0))}
+              <p className={`text-xl font-bold font-mono ${outstandingDebt > 0 ? 'text-orange-400' : 'text-muted-foreground'}`}>
+                {formatCurrency(Math.round(outstandingDebt))}
               </p>
             </div>
-            <Landmark className={`w-6 h-6 ${(gameState.company.outstandingDebt ?? 0) > 0 ? 'text-orange-400' : 'text-muted-foreground'}`} />
+            <Landmark className={`w-6 h-6 ${outstandingDebt > 0 ? 'text-orange-400' : 'text-muted-foreground'}`} />
           </div>
         </Card>
 
@@ -162,11 +168,11 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
             <div>
               <p className="text-sm text-muted-foreground">Equity-frei</p>
               <p className="text-xl font-bold text-neon-magenta neon-text font-mono">
-                {(100 - (gameState.company.equityGivenAwayPct ?? 0)).toFixed(1)}%
+                {(100 - equityGivenAway).toFixed(1)}%
               </p>
-              {(gameState.company.equityGivenAwayPct ?? 0) > 0 && (
+              {equityGivenAway > 0 && (
                 <p className="text-[10px] text-muted-foreground">
-                  −{(gameState.company.equityGivenAwayPct ?? 0).toFixed(1)}% an VCs
+                  −{equityGivenAway.toFixed(1)}% an VCs
                 </p>
               )}
             </div>

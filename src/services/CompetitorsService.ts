@@ -1,13 +1,14 @@
 /**
  * CompetitorsService
  *
- * Lebende KI-Konkurrenz: 3 persistente Persona-Firmen pro Spieler.
+ * Lebende KI-Konkurrenz: 3 Persona-Firmen, die mit der Partie gespeichert werden.
  * Pro Quartal ein LLM-Aufruf, der für jede Persona eine Aktion aus einer geschlossenen
  * Liste wählt. Deterministische Effekte werden hier (Client) angewandt – das LLM liefert
  * nur Aktion + Tonfall + Begründung.
  */
 
 import { supabase } from "@/integrations/supabase/client";
+import { newId, type PressArticle } from "@/lib/game/Playthrough";
 
 export type CompetitorAction =
   | "price_cut"
@@ -20,7 +21,6 @@ export type CompetitorAction =
 
 export interface AiCompetitor {
   id: string;
-  user_id: string;
   persona_key: string;
   name: string;
   archetype: string;
@@ -129,51 +129,30 @@ function clamp(v: number, lo: number, hi: number) {
 }
 
 export class CompetitorsService {
-  /**
-   * Stellt sicher, dass die 3 Seed-Personas für den Spieler in der DB existieren.
-   * Idempotent — bei Konflikten passiert nichts.
-   */
-  static async ensureSeeded(userId: string): Promise<AiCompetitor[]> {
-    const { data: existing } = await supabase
-      .from("ai_competitors")
-      .select("*")
-      .eq("user_id", userId);
-
-    if (existing && existing.length >= SEED_PERSONAS.length) {
-      return existing as unknown as AiCompetitor[];
-    }
-
-    const have = new Set((existing ?? []).map((c: any) => c.persona_key));
-    const toInsert = SEED_PERSONAS
-      .filter(p => !have.has(p.persona_key))
-      .map(p => ({ user_id: userId, ...p }));
-
-    if (toInsert.length > 0) {
-      await supabase.from("ai_competitors").insert(toInsert);
-    }
-
-    const { data: all } = await supabase
-      .from("ai_competitors")
-      .select("*")
-      .eq("user_id", userId);
-    return (all ?? []) as unknown as AiCompetitor[];
+  /** Die drei Startfirmen einer neuen Partie. */
+  static seed(): AiCompetitor[] {
+    return SEED_PERSONAS.map(p => ({
+      ...p,
+      id: p.persona_key,
+      relationship_score: 0,
+      last_action: {},
+      last_action_year: null,
+      last_action_quarter: null,
+    }));
   }
 
-  static async getAll(userId: string): Promise<AiCompetitor[]> {
-    const { data } = await supabase
-      .from("ai_competitors")
-      .select("*")
-      .eq("user_id", userId)
-      .order("market_share", { ascending: false });
-    return (data ?? []) as unknown as AiCompetitor[];
+  /** Größter Marktanteil zuerst. */
+  static ranked(competitors: AiCompetitor[]): AiCompetitor[] {
+    return [...competitors].sort((a, b) => b.market_share - a.market_share);
   }
 
   /**
-   * Hauptaufruf pro Quartal: LLM wählt Aktion je Persona, Service wendet deterministische
-   * Effekte an und schreibt einen Pressartikel pro Aktion.
+   * Hauptaufruf pro Quartal: LLM wählt Aktion je Persona, Service wendet
+   * deterministische Effekte an und liefert einen Pressartikel pro Aktion.
+   * Bei Fehlern bleibt die Konkurrenz unverändert.
    */
   static async runQuarter(params: {
-    userId: string;
+    competitors: AiCompetitor[];
     year: number;
     quarter: number;
     playerSnapshot: {
@@ -182,11 +161,9 @@ export class CompetitorsService {
       market_share: number;
       active_models: number;
     };
-  }): Promise<DirectorAction[]> {
-    const { userId, year, quarter, playerSnapshot } = params;
-
-    const competitors = await this.ensureSeeded(userId);
-    if (competitors.length === 0) return [];
+  }): Promise<{ competitors: AiCompetitor[]; press: PressArticle[] }> {
+    const { competitors, year, quarter, playerSnapshot } = params;
+    const unchanged = { competitors, press: [] };
 
     let actions: DirectorAction[] = [];
     try {
@@ -208,63 +185,46 @@ export class CompetitorsService {
       });
       if (error) {
         console.warn("[Competitors] turn call failed:", error.message);
-        return [];
+        return unchanged;
       }
       actions = (data as { actions?: DirectorAction[] })?.actions ?? [];
     } catch (err) {
       console.warn("[Competitors] turn invoke threw:", err);
-      return [];
+      return unchanged;
     }
 
-    if (actions.length === 0) return [];
+    const byPersona = new Map(actions.map(a => [a.persona_key, a]));
+    const known = actions.filter(a => competitors.some(c => c.persona_key === a.persona_key));
 
-    // Update competitor state + write press article
-    await Promise.all(
-      actions.map(async action => {
-        const competitor = competitors.find(c => c.persona_key === action.persona_key);
-        if (!competitor) return;
-
-        const next = applyActionEffects(competitor, action);
-
-        await supabase
-          .from("ai_competitors")
-          .update({
-            ...next,
-            last_action: {
-              action_kind: action.action_kind,
-              intensity: action.intensity,
-              target_segment: action.target_segment,
-              headline: action.headline,
-              body: action.body,
-              rationale: action.rationale,
-              year,
-              quarter,
-            },
-            last_action_year: year,
-            last_action_quarter: quarter,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", competitor.id);
-
-        // Press article for the newspaper feed
-        try {
-          await supabase.from("ai_press_articles").insert({
-            user_id: userId,
-            game_quarter: quarter,
-            game_year: year,
-            kind: "competitor",
-            category: "competitor",
+    return {
+      competitors: competitors.map(c => {
+        const action = byPersona.get(c.persona_key);
+        if (!action) return c;
+        return {
+          ...c,
+          ...applyActionEffects(c, action),
+          last_action: {
+            action_kind: action.action_kind,
+            intensity: action.intensity,
+            target_segment: action.target_segment,
             headline: action.headline,
             body: action.body,
-            era: String(year),
-            tone: "trade-press",
-          });
-        } catch (err) {
-          console.warn("[Competitors] press insert failed", err);
-        }
+            rationale: action.rationale,
+            year,
+            quarter,
+          },
+          last_action_year: year,
+          last_action_quarter: quarter,
+        };
       }),
-    );
-
-    return actions;
+      press: known.map(action => ({
+        id: newId("press"),
+        game_year: year,
+        game_quarter: quarter,
+        category: "competitor",
+        headline: action.headline,
+        body: action.body,
+      })),
+    };
   }
 }

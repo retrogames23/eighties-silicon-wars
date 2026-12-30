@@ -26,6 +26,8 @@ import {
 import { TestReport } from "./TestReport";
 import { EnhancedTestReportGenerator } from "./EnhancedTestReportGenerator";
 import { GameMechanics } from "@/lib/game";
+import { averagePerformance, buildModel, draftComplexity, draftDevelopmentCost } from '@/lib/game/ModelFactory';
+import { newId } from '@/lib/game/Playthrough';
 import { HardwareManager, type HardwareComponent } from "@/utils/HardwareManager";
 import { PriceRecommendationManager } from "@/services/PriceRecommendationManager";
 import { TestScoringMatrix } from "@/services/TestScoringMatrix";
@@ -71,9 +73,11 @@ interface ComputerDevelopmentProps {
   currentYear: number;
   currentQuarter: number;
   customChips: any[];
+  /** Kontostand — die Entwicklung wird beim Start vollständig bezahlt. */
+  cash: number;
 }
 
-export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, currentQuarter, customChips, existingModels = [], editingModel }: ComputerDevelopmentProps) => {
+export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, currentQuarter, customChips, cash, existingModels = [], editingModel }: ComputerDevelopmentProps) => {
   const { t } = useTranslation(['hardware', 'common']);
   const computerCases = getComputerCases(t, currentYear, currentQuarter);
   
@@ -85,23 +89,13 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   const [developedModel, setDevelopedModel] = useState<ComputerModel | null>(null);
 
 
-  // Debug logging
-  console.log('ComputerDevelopment State:', {
-    currentStep,
-    selectedCase: selectedCase?.name || 'none',
-    selectedComponents: selectedComponents.map(c => c.name),
-    canProceedToCase: selectedComponents.some(c => c.type === 'cpu') && 
-                                            selectedComponents.some(c => c.type === 'memory')
-  });
-
   // Lade verfügbare Komponenten über zentralen HardwareManager
   const allComponents = HardwareManager.getAvailableComponents(currentYear, currentQuarter, customChips);
 
   const totalCost = selectedComponents.reduce((sum, comp) => sum + comp.cost, 0) + (selectedCase?.price || 0);
-  const averagePerformance = selectedComponents.length > 0 
-    ? Math.round(selectedComponents.reduce((sum, comp) => sum + comp.performance, 0) / selectedComponents.length)
-    : 0;
-    
+  const averagePerf = averagePerformance(selectedComponents);
+  const developmentCost = draftDevelopmentCost(selectedComponents, currentYear);
+
   // Era-relative preview score (what the test report will likely show)
   const cpuName = selectedComponents.find(c => c.type === 'cpu')?.name || '';
   const gpuName = selectedComponents.find(c => c.type === 'gpu')?.name || '';
@@ -114,7 +108,10 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
     : 0;
     
   // Preisempfehlung auf Basis der Test-Logik (ohne Testlauf)
-  const modelId = editingModel?.id || `temp_${currentYear}_${currentQuarter}`;
+  // Je Entwurf eine eigene ID — sonst teilen sich zwei Geräte desselben Quartals
+  // Verkäufe, Preisempfehlung und Einstellung.
+  const [draftId] = useState(() => newId('model'));
+  const modelId = editingModel?.id || draftId;
   const existingRecommendation = PriceRecommendationManager.getPriceRecommendation(modelId);
   
   let suggestedPrice: number;
@@ -271,7 +268,7 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
     const sound = selectedComponents.find(c => c.type === 'sound') || { name: 'PC Speaker' };
     const accessories = selectedComponents.filter(c => ['storage', 'display'].includes(c.type));
 
-    const complexity = Math.max(20, averagePerformance);
+    const complexity = draftComplexity(selectedComponents);
     
     // Create components snapshot
     const newComponentsSnapshot: ComponentsSnapshot = {
@@ -304,9 +301,9 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
         accessories: accessories.map(a => a.name),
         case: selectedCase,
         price: sellingPrice,
-        performance: averagePerformance,
+        performance: averagePerf,
         complexity,
-        developmentCost: totalCost,
+        developmentCost,
         developmentTime: GameMechanics.calculateDevelopmentTime(complexity)
       };
       
@@ -315,45 +312,16 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
       return;
     }
 
-    const developmentTime = GameMechanics.calculateDevelopmentTime(complexity);
-
-    // Create new model (first revision)
     const newModel: ComputerModel = {
-      id: `model-${Date.now()}`,
-      name: modelName,
-      displayName: modelName,
-      baseName: modelName,
-      revision: 1,
-      revisedAtQuarter: currentQuarter,
-      revisedAtYear: currentYear,
-      componentsSnapshot: newComponentsSnapshot,
-      cpu: cpu?.name || 'Unknown',
-      gpu: gpu?.name,
-      ram: memory?.name || 'Unknown',
-      sound: sound?.name,
-      accessories: accessories.map(a => a.name),
-      case: selectedCase,
-      status: 'development',
-      price: sellingPrice,
-      performance: averagePerformance,
-      developmentCost: totalCost,
-      developmentTime,
-      developmentProgress: 0,
-      complexity,
-      unitsSold: 0,
-      releaseQuarter: currentQuarter,
-      releaseYear: currentYear,
-      hasMouseSupport: accessories.some(a => a.name.toLowerCase().includes('mouse')),
-      hasNetworkSupport: accessories.some(a => a.name.toLowerCase().includes('network')),
-      createdAt: new Date(),
-      updatedAt: new Date()
+      ...buildModel({
+        name: modelName, price: sellingPrice, components: selectedComponents, case: selectedCase,
+        year: currentYear, quarter: currentQuarter,
+      }),
+      id: modelId,
     };
-    
-    console.log(`✅ ASSERTION: New model "${newModel.displayName}" created as Revision 1`);
 
     // Zeige Testbericht vor dem finalen Abschluss
     setCurrentStep('testreport');
-    setDevelopedModel(newModel);
     setDevelopedModel(newModel);
   };
 
@@ -384,7 +352,7 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
                           
   const canProceedToName = canProceedToCase && selectedCase;
   const canProceedToPricing = canProceedToName && modelName.trim();
-  const canFinish = canProceedToPricing && sellingPrice > 0;
+  const canFinish = canProceedToPricing && sellingPrice > 0 && developmentCost <= cash;
 
   const getComponentIcon = (type: HardwareComponent['type']) => {
     switch (type) {
@@ -449,7 +417,9 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
               minPrice={minPrice}
               maxPrice={maxPrice}
               totalCost={totalCost}
-              performance={averagePerformance}
+              performance={averagePerf}
+              developmentCost={developmentCost}
+              cash={cash}
               eraScore={eraRelativeScore}
               currentYear={currentYear}
               canFinish={canFinish}

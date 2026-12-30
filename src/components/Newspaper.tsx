@@ -130,19 +130,6 @@ export const Newspaper = ({
                 <p className="mb-4 first-letter:text-4xl first-letter:font-bold first-letter:float-left first-letter:mr-1 first-letter:mt-1">
                   {mainNews[0].content.startsWith('news:') ? t(mainNews[0].content) : mainNews[0].content}
                 </p>
-                {mainNews[0].impact && (
-                  <div className="border-2 border-black p-3 bg-gray-100 break-inside-avoid mb-4">
-                    <h4 className="font-bold text-xs mb-2">{t('marketImpact.title')}:</h4>
-                    <div className="text-xs">
-                      {mainNews[0].impact.marketGrowth && (
-                        <div>• {t('marketImpact.growth')}: +{(mainNews[0].impact.marketGrowth * 100).toFixed(0)}%</div>
-                      )}
-                      {mainNews[0].impact.priceChange && (
-                        <div>• {t('marketImpact.pricePressure')}: {(mainNews[0].impact.priceChange * 100).toFixed(0)}%</div>
-                      )}
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
           )}
@@ -226,13 +213,6 @@ export const Newspaper = ({
                   <p className="text-sm leading-relaxed text-justify">
                     {event.content.startsWith('news:') ? t(event.content) : event.content}
                   </p>
-                  {event.impact && (
-                    <div className="mt-3 text-xs border-t border-gray-300 pt-2">
-                      <span className="font-semibold">{t('techSection.impact')}: </span>
-                      {event.impact.marketGrowth && `+${(event.impact.marketGrowth * 100).toFixed(0)}% ${t('techSection.growth')}`}
-                      {event.impact.priceChange && ` ${(event.impact.priceChange * 100).toFixed(0)}% ${t('techSection.pricePressure')}`}
-                    </div>
-                  )}
                 </div>
               ))}
             </div>

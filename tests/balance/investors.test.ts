@@ -83,7 +83,7 @@ describe("Hauptversammlung", () => {
   });
 
   it("erreichte Ziele drücken niemanden unter den Mindestanteil, verfehlte nie über 75 %", () => {
-    expect(stakeOf(annualMeeting(at({ vcRounds: [holder({ stake_pct: 5.2, goal: goal(1) })] })).vcRounds![0])).toBe(ACTIVE_STAKE);
+    expect(stakeOf(annualMeeting(at({ vcRounds: [holder({ stake_pct: ACTIVE_STAKE + 0.2, goal: goal(1) })] })).vcRounds![0])).toBe(ACTIVE_STAKE);
     const rounds = ["charles", "veronica"].map((investor, i) => holder({ id: investor, investor, stake_pct: 37, goal: goal(1e9, i ? "share" : "profit") }));
     expect(equityGivenAway(annualMeeting(at({ vcRounds: rounds })).vcRounds)).toBeLessThanOrEqual(75);
   });

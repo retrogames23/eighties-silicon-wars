@@ -75,7 +75,7 @@ export const RIVALS: RivalCharacter[] = [
   {
     // Marktführer im Büro: groß, teuer, bewegt sich in kleinen Schritten.
     id: "ibm", name: "IBM", segment: "business", series: "PC",
-    partBudget: 200, partBudgetPerYear: 140, ambition: [1, 1.3], markup: 2.1, withDisplay: true,
+    partBudget: 200, partBudgetPerYear: 140, ambition: [1, 1.3, 1.7], markup: 2.1, withDisplay: true,
     cadenceOffset: 3, cadence: 1, hungerForShare: 0, boldestCut: 0.08, copies: false, riskAppetite: 0.4,
     adShare: 0.06, adMinimum: 350_000, overhead: 600_000, startCash: 40_000_000, reputation: 85, awareness: 0.92,
   },
@@ -89,7 +89,7 @@ export const RIVALS: RivalCharacter[] = [
   {
     // Konservativ: selten neue Geräte, solide Bilanz.
     id: "bluechip", name: "BlueChip Industries", segment: "business", series: "BC",
-    partBudget: 130, partBudgetPerYear: 90, ambition: [0.8, 1], markup: 2.0, withDisplay: true,
+    partBudget: 130, partBudgetPerYear: 90, ambition: [0.8, 1, 1.4], markup: 2.0, withDisplay: true,
     cadenceOffset: 1, cadence: 1.5, hungerForShare: 0, boldestCut: 0.05, copies: false, riskAppetite: 0.25,
     adShare: 0.04, adMinimum: 80_000, overhead: 200_000, startCash: 8_000_000, reputation: 65, awareness: 0.4,
   },
@@ -220,7 +220,7 @@ export function seedRivals(profile: DifficultyProfile, year = 1983, quarter = 1)
       id: c.id, name: c.name, segment: c.segment,
       marketShare: 0, reputation: c.reputation,
       awareness: Math.min(0.95, c.awareness + 0.03 * (year - 1983)),
-      cash: Math.round(c.startCash * profile.aiAggression * growth),
+      cash: Math.round(c.startCash * profile.rivalCapital * growth),
       marketingBudget: Math.round(c.adMinimum * inflationAt(year) * growth),
       developmentBudget: 0,
       overheadFactor: 1,

@@ -27,11 +27,11 @@ describe("LateGame rules", () => {
     expect(upcomingThreats(1983, 3, true, []).some(t => t.id === "macintosh")).toBe(true);
     expect(upcomingThreats(1983, 3, 0, [])).toHaveLength(0);
   });
-  it("chip factory unlocks 1987 and cuts component costs by 8% when done", () => {
+  it("chip factory unlocks 1987 and cuts component costs as announced when done", () => {
     const fab = MEGA_PROJECTS.find(p => p.id === "fab")!;
     expect(canStartProject(fab, 1986, 1e8, 10, {}, 0).reason).toBe("year");
     expect(canStartProject(fab, 1987, 1e8, 10, {}, 0).ok).toBe(true);
     const r = advanceMegaProjects({ fab: { status: "done", quartersDone: 4 } }, 0);
-    expect(r.effects.bomMultiplier).toBeCloseTo(0.92);
+    expect(r.effects.bomMultiplier).toBeCloseTo(1 - fab.parts);
   });
 });

@@ -30,10 +30,10 @@ export interface MegaProjectDef {
 }
 
 export const MEGA_PROJECTS: MegaProjectDef[] = [
-  { id: "distribution", cost: 4_000_000, costShare: 0.17, buildQuarters: 2, minYear: 1985, minResearchStaff: 0, pull: 0.065, parts: 0, licence: 0, oldUpkeep: 100_000 },
-  { id: "os", cost: 5_000_000, costShare: 0.16, buildQuarters: 4, minYear: 1986, minResearchStaff: 3, pull: 0.04, parts: 0, licence: 0.01, oldUpkeep: 150_000 },
-  { id: "fab", cost: 8_000_000, costShare: 0.25, buildQuarters: 4, minYear: 1987, minResearchStaff: 2, pull: 0, parts: 0.08, licence: 0, oldUpkeep: 400_000 },
-  { id: "risc", cost: 12_000_000, costShare: 0.28, buildQuarters: 6, minYear: 1988, minResearchStaff: 4, pull: 0.12, parts: 0, licence: 0, oldUpkeep: 250_000 },
+  { id: "distribution", cost: 4_000_000, costShare: 0.13, buildQuarters: 2, minYear: 1985, minResearchStaff: 0, pull: 0.05, parts: 0, licence: 0, oldUpkeep: 100_000 },
+  { id: "os", cost: 5_000_000, costShare: 0.12, buildQuarters: 4, minYear: 1986, minResearchStaff: 3, pull: 0.03, parts: 0, licence: 0.0075, oldUpkeep: 150_000 },
+  { id: "fab", cost: 8_000_000, costShare: 0.19, buildQuarters: 4, minYear: 1987, minResearchStaff: 2, pull: 0, parts: 0.06, licence: 0, oldUpkeep: 400_000 },
+  { id: "risc", cost: 12_000_000, costShare: 0.21, buildQuarters: 6, minYear: 1988, minResearchStaff: 4, pull: 0.09, parts: 0, licence: 0, oldUpkeep: 250_000 },
 ];
 export const projectDef = (id: MegaProjectId) => MEGA_PROJECTS.find(p => p.id === id)!;
 

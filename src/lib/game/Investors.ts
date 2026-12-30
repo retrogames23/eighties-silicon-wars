@@ -48,7 +48,7 @@ export const MAX_TOTAL_STAKE = 75;
 /** Verhandlungsspielraum im Gespräch. */
 export const NEGOTIATION = { min: 0.9, max: 1.1 };
 /** Aussichten einer Firma mit mittlerem Ruf zu Beginn ($); sie schwinden bis zum Spielende. */
-export const PROSPECTS = 3_000_000;
+export const PROSPECTS = 2_500_000;
 /** Unter diesem Vertrauen steigt niemand Neues ein. */
 export const MIN_TRUST = 30;
 /** So stark ändert ein Jahresziel den Anteil des Investors. */

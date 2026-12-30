@@ -241,7 +241,7 @@ export class EconomyModel {
     // Segment-spezifische Gewichtungen (Summe = 1.0)
     const weights: Record<string, Record<string, number>> = {
       gamer:       { cpu: 0.20, gpu: 0.35, ram: 0.15, sound: 0.20, storage: 0.10 },
-      business:    { cpu: 0.30, gpu: 0.05, ram: 0.30, sound: 0.05, storage: 0.15, display: 0.15 },
+      business:    { cpu: 0.30, gpu: 0.05, ram: 0.31, sound: 0.05, storage: 0.15, display: 0.14 },
       workstation: { cpu: 0.35, gpu: 0.10, ram: 0.30, sound: 0.05, storage: 0.20 },
     };
     const w = weights[segment] || weights.business;

@@ -62,6 +62,8 @@ export interface DifficultyProfile {
   rivalPlanning: "careful" | "thorough";
   /** Stärke der Rivalen: Budget für Bauteile und Preisnachlass (1 = neutral). */
   aiAggression: number;
+  /** Startkapital der Rivalen (1 = wie in CompetitorAI). */
+  rivalCapital: number;
   /** Faktor für Stärke von Welt-Krisen (Rezession, RAM-Knappheit, …). */
   crisisMagnitudeMultiplier: number;
   /** Fester Krisenkalender — Single Source für Live-Spiel UND Headless-Tests. */
@@ -126,6 +128,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     aiReleaseCadenceQuarters: 6,
     rivalPlanning: "careful",
     aiAggression: 1.0,
+    rivalCapital: 1,
     crisisMagnitudeMultiplier: 1.0,
     crisisCalendar: CRISES_EASY,
   },
@@ -144,6 +147,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     aiReleaseCadenceQuarters: 5,
     rivalPlanning: "careful",
     aiAggression: 1.0,
+    rivalCapital: 1.4,
     crisisMagnitudeMultiplier: 1.4,
     crisisCalendar: CRISES_NORMAL,
   },
@@ -164,6 +168,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     aiReleaseCadenceQuarters: 4,
     rivalPlanning: "thorough",
     aiAggression: 1.2,
+    rivalCapital: 1.75,
     crisisMagnitudeMultiplier: 1.8,
     crisisCalendar: CRISES_HARD,
   },

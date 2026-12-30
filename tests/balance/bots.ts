@@ -10,7 +10,7 @@ import { buildModel, draftSpec, draftUnitCost, priceGuide, withPrice } from "@/l
 import { EconomyModel } from "@/components/EconomyModel";
 import { capacityOf, lineCost, linePayback, lineUnits, orderLine, withBooking } from "@/lib/game/Capacity";
 import { averageIndex, canSign, contractAdvice, contractLimit, partsMarket, recommendContract } from "@/lib/game/Supply";
-import { buyBack, buybackCost, invest, type InvestorId } from "@/lib/game/Investors";
+import { buyBack, buybackCost, invest, openInvestors, type InvestorId } from "@/lib/game/Investors";
 import { ACTIVE_STAKE, shareholders, stakeOf } from "@/lib/game/Shareholders";
 import {
   bestProject, canStartProject, levelOf, MAX_LEVEL, MEGA_PROJECTS, playerProjectFirm, projectDef, startProject, type MegaProjectId,
@@ -258,6 +258,12 @@ const produceTimes = (factor: number) => async (g: Game): Promise<void> => {
   Object.assign(g, withBooking(g, factor > 1 ? Infinity : capacity.recommended * factor));
 };
 
+/** Verkauft Anteile, wenn das Geld für die nächste Fertigung fehlt: je Quartal ein Investor. */
+function sellSharesInNeed(g: Game): void {
+  const [investor] = openInvestors(g.vcRounds);
+  if (investor && g.models.length > 1 && g.company.cash < (g.revenueHistory?.at(-1) ?? 0) / 2 + 100_000) Object.assign(g, invest(g, investor, 20));
+}
+
 /** Nimmt jeden Kredit, den die Bank gibt, und steckt alles in Fertigung, Verträge und Werbung. */
 function spendCredit(g: Game): void {
   const offer = calculateLoanOffer(g.company.reputation, g.year, g.revenueHistory ?? [], LoanService.outstandingDebt(g.loans));
@@ -313,24 +319,31 @@ export const DEGENERATE_BOTS: Bot[] = [
 export const TECH_LEADER: Bot = { name: "Technikführer: beste Teile, jährlich neu", play: firm(TOP) };
 
 
+/** Firmen bezahlen Rechenleistung, Speicher und einen guten Monitor. */
+export const OFFICE: Bot = {
+  name: "Büro: beste Teile mit Monitor, jährlich neu",
+  play: firm({ ...TOP, parts: (g, cap) => [...allround(g, cap), best(g, "display", cap)] }),
+};
+
 /** Der Technikführer mit anderer Familienplanung. */
 export const withFamilies = (family: keyof typeof FAMILY_CHOICES): Bot => ({ name: `Technikführer (${family})`, play: firm({ ...TOP, family }) });
 
 /**
- * Der Technikführer mit einem Investor: Er verkauft anfangs 10 %, und sobald die Kasse es
- * leicht trägt, kauft er alles zurück, was über den Mindestanteil für dessen Beitrag hinausgeht.
+ * Eine Firma mit Investoren: Sie verkauft zu Beginn je Quartal einem 10 %, und sobald die Kasse
+ * es leicht trägt, kauft sie alles zurück, was über den Mindestanteil für dessen Beitrag hinausgeht.
  */
-export const withInvestor = (investor: InvestorId): Bot => ({
-  name: `Technikführer (${investor})`,
+export const withInvestors = (bot: Bot, investors: InvestorId[]): Bot => ({
+  name: `${bot.name} (${investors.join(", ")})`,
   play: (g, turn) => {
-    if (turn === 0) Object.assign(g, invest(g, investor, 10));
+    if (investors[turn]) Object.assign(g, invest(g, investors[turn], 10));
     for (const r of shareholders(g.vcRounds)) {
       const points = stakeOf(r) - ACTIVE_STAKE;
       if (points > 0 && buybackCost(g, r, points) * 1.5 < g.company.cash) Object.assign(g, buyBack(g, r.id, points));
     }
-    return TECH_LEADER.play(g, turn);
+    return bot.play(g, turn);
   },
 });
+export const withInvestor = (investor: InvestorId): Bot => withInvestors(TECH_LEADER, [investor]);
 
 /** Folgt der Schätzung für Großprojekte (`share`: höchster Anteil der Kasse), oder baut mit "all", was die Kasse irgend hergibt. */
 export const withProjects = (bot: Bot, share: number | "all"): Bot => ({
@@ -353,6 +366,6 @@ export const SENSIBLE_BOTS: Bot[] = [
   { name: "Massenmarkt: Spielgeräte zum kleinen Preis, jährlich neu", play: firm({ cap: () => 0, every: 4, parts: bestFor(["gamer"]), price: r => Math.max(r.breakEven * 1.1, r.recommended * 0.85) }) },
   { name: "Mittelklasse: solide Teile, jährlich neu", play: firm(MID_RANGE) },
   TECH_LEADER,
-  { name: "Nische: Bürogeräte, jährlich neu", play: firm({ cap: () => 0, every: 4, parts: bestFor(["business", "workstation"]) }) },
-  { name: "Gemächlich: alle zwei Jahre ein Gerät", play: firm({ cap: rising(120, 25), every: 8 }) },
+  OFFICE,
+  { name: "Gemächlich: alle zwei Jahre ein Gerät", play: firm({ cap: rising(120, 25), every: 8, finally: sellSharesInNeed }) },
 ];

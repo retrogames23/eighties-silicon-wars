@@ -16,7 +16,7 @@ export const stakeOf = (r: VcRound): number => Number(r.stake_pct ?? r.offered_e
 export const trustOf = (r: VcRound): number => r.trust ?? START_TRUST;
 
 /** Ab diesem Anteil bringt sich ein Investor ein; erreichte Ziele drücken ihn nie darunter. */
-export const ACTIVE_STAKE = 5;
+export const ACTIVE_STAKE = 7;
 
 /** Was die Investoren außer Geld mitbringen. */
 export interface InvestorHelp {
@@ -28,7 +28,7 @@ export interface InvestorHelp {
   admin: number;
 }
 export const HELP: Record<InvestorId, Partial<InvestorHelp>> = {
-  charles: { admin: 0.86 }, veronica: { pull: 1.08 }, hiroshi: { parts: 0.94 },
+  charles: { admin: 0.86 }, veronica: { pull: 1.06 }, hiroshi: { parts: 0.94 },
 };
 const ORDER: InvestorId[] = ["charles", "veronica", "hiroshi"];
 

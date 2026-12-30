@@ -97,7 +97,7 @@ describe("Regeln der Kapazität", () => {
 
 describe("Kapazität in der echten Runde", () => {
   it("zu wenig Plätze begrenzen die Produktion; mehr Reservierung hilft erst im nächsten Quartal", async () => {
-    const g = await after(6);
+    const g = await after(7);
     const tight = { ...g, capacity: newCapacity(), capacityPlan: undefined };
     const a = await turn(tight), b = await turn(withBooking(tight, 2000));
     expect(a.quarterResults.production.limitedBy).toBe("capacity");

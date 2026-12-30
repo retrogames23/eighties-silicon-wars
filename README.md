@@ -13,6 +13,7 @@ You play the founder and CEO of a young computer manufacturer. Each quarter you:
 - **Sell into the market** — products are scored by a deterministic economy model against current era expectations and competitor pressure, then converted into unit sales and revenue.
 - **React to the world** — quarterly news, paradigm shifts (8-bit → 16-bit → GUI → multimedia), hardware-component availability, and AI competitor moves.
 - **Finance growth** — take annuity bank loans or pitch to LLM-driven venture capitalists.
+- **Become the most valuable company** — at the end of 1992 the highest company value wins: cash minus debt plus five times last year's profit, times the share you still own (`src/lib/game/CompanyValue.ts`). Prices can be changed every quarter.
 - **Get advice** — an in-game advisor flags low utilization, missing roles, budget waste, and when the competition is pulling away.
 
 The goal: stay solvent, grow market share, and survive long enough to become an industry icon.

@@ -388,7 +388,8 @@
       "out_of_money": "The till is empty and no bank will lend any more."
     },
     "units": "{{units}} sold",
-    "portrait": "About {{firm}} — {{character}}."
+    "portrait": "About {{firm}} — {{character}}.",
+    "value": "Value"
   },
   "employees": {
     "title": "Staff",
@@ -493,5 +494,24 @@
     "off": "Turn music off",
     "next": "Next track",
     "previous": "Previous track"
+  },
+  "value": {
+    "title": "Company value",
+    "goal": "At the end of 1992 the most valuable company wins.",
+    "cash": "Cash",
+    "debt": "Debt",
+    "profit": "{{multiple}} × profit of the last four quarters ({{profit}})",
+    "ownShare": "Your share of the company",
+    "total": "Company value",
+    "rank": "Rank {{rank}} of {{of}}",
+    "withRank": "{{value}} (rank {{rank}})",
+    "bankrupt": "bankrupt"
+  },
+  "price": {
+    "label": "Selling price ($)",
+    "apply": "Apply",
+    "recommended": "Recommended {{price}}",
+    "hint": "Current cost per sale {{cost}}. The price applies from this quarter; the recommendation ignores competitors.",
+    "belowCost": "Below cost: you lose {{loss}} on every unit sold."
   }
 }

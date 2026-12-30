@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CompanyValueCard } from "@/components/CompanyValueCard";
 import { CompanyAccount } from "@/components/CompanyAccount";
 import { DevelopmentTab } from "@/components/DevelopmentTab";
 import { MarketTab } from "@/components/MarketTab";
@@ -73,6 +74,7 @@ interface GameState {
   loans: Loan[];
   vcRounds: VcRound[];
   revenueHistory?: number[];
+  profitHistory?: number[];
   seedSalt?: string;
 }
 
@@ -82,6 +84,7 @@ interface GameDashboardProps {
   onBudgetChange: (newBudget: Budget) => void;
   onDevelopNewModel: () => void;
   onDiscontinueModel?: (modelId: string) => void;
+  onPriceChange: (modelId: string, price: number) => void;
   onOpenSaveManager?: () => void;
   onStaffChange: (staff: StaffMember[]) => void;
   onLoanTaken: (loan: Loan) => void;
@@ -101,6 +104,7 @@ export const GameDashboard = ({
   onBudgetChange,
   onDevelopNewModel,
   onDiscontinueModel,
+  onPriceChange,
   onOpenSaveManager,
   onStaffChange,
   onLoanTaken,
@@ -329,6 +333,7 @@ export const GameDashboard = ({
             </div>
 
             <TabsContent value="account" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>
+              <CompanyValueCard gameState={gameState} competitors={gameState.competitors} />
               <CompanyAccount gameState={gameState} />
             </TabsContent>
 
@@ -337,6 +342,9 @@ export const GameDashboard = ({
                 models={gameState.models} 
                 onDevelopNewModel={onDevelopNewModel}
                 onDiscontinueModel={onDiscontinueModel}
+                onPriceChange={onPriceChange}
+                year={gameState.year}
+                quarter={gameState.quarter}
               />
             </TabsContent>
 

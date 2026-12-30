@@ -9,6 +9,7 @@ import { Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Competitor } from '@/lib/game/GameMechanics';
 import type { RivalMoveKind } from '@/lib/game/RivalTurn';
+import { rivalValue } from '@/lib/game/CompanyValue';
 import { describeMove } from '@/lib/game/RivalNews';
 
 const MOVE_TONE: Record<RivalMoveKind, string> = {
@@ -53,6 +54,9 @@ export const RivalsPanel = ({ rivals }: { rivals: Competitor[] }) => {
                 <div className="text-right text-xs whitespace-nowrap">
                   <div>{t('ui:competitors.market')}: <span className="font-mono">{f.marketShare.toFixed(1)}%</span></div>
                   <div>{t('ui:competitors.reputation')}: <span className="font-mono">{Math.round(f.reputation)}</span></div>
+                  {f.cash !== undefined && (
+                    <div>{t('ui:competitors.value')}: <span className="font-mono text-neon-cyan">{millions(rivalValue(f))}</span></div>
+                  )}
                   {f.cash !== undefined && (
                     <div>{t('ui:competitors.cash')}: <span className={`font-mono ${f.cash < 0 ? 'text-red-400' : ''}`}>{millions(f.cash)}</span></div>
                   )}

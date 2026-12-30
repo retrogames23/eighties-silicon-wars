@@ -18,9 +18,9 @@
     "rank": "Platz",
     "marketShare": "Marktanteil",
     "result": {
-      "win": "🏆 Gewonnen! Mit {{share}} % Marktanteil im letzten Geschäftsjahr bist du Marktführer der Heimcomputer-Ära.",
-      "podium": "🥈 Starke Leistung! Platz {{rank}} im letzten Geschäftsjahr.",
-      "other": "📊 Platz {{rank}} im letzten Geschäftsjahr. Die Heimcomputer-Ära ist vorbei, aber du hast Erfahrungen gesammelt.",
+      "win": "🏆 Gewonnen! Mit einem Firmenwert von {{value}} führst du das wertvollste Unternehmen der Heimcomputer-Ära.",
+      "podium": "🥈 Starke Leistung! Platz {{rank}} mit einem Firmenwert von {{value}}.",
+      "other": "📊 Platz {{rank}} mit einem Firmenwert von {{value}}. Die Heimcomputer-Ära ist vorbei, aber du hast Erfahrungen gesammelt.",
       "bankrupt": "💸 Bankrott im Quartal {{quarter}}/{{year}}. Das Konto liegt unter der Grenze von {{limit}}."
     },
     "performance": {

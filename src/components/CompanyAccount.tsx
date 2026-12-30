@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { DollarSign, TrendingUp, TrendingDown, Calculator, Landmark, PieChart } from "lucide-react";
 import { formatCurrency } from "@/lib/formatters";
+import { equityGivenAway } from '@/lib/game/CompanyValue';
 import { LoanService } from '@/services/LoanService';
 import type { Loan, VcRound } from '@/types/financing';
 import { useTranslation } from 'react-i18next';
@@ -39,9 +40,7 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
   // Engine-Werte sind die Source of Truth (siehe GameMechanics.processQuarter)
   const totalIncome = Math.max(0, Math.round(gameState.company.monthlyIncome ?? 0));
   const outstandingDebt = LoanService.outstandingDebt(gameState.loans);
-  const equityGivenAway = (gameState.vcRounds ?? [])
-    .filter(r => r.status === 'accepted')
-    .reduce((sum, r) => sum + Number(r.offered_equity_pct), 0);
+  const equityGiven = equityGivenAway(gameState.vcRounds);
   const totalExpenses = Math.max(0, Math.round(gameState.company.monthlyExpenses ?? 0));
   const monthlyProfit = totalIncome - totalExpenses;
 
@@ -168,11 +167,11 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
             <div>
               <p className="text-sm text-muted-foreground">Equity-frei</p>
               <p className="text-xl font-bold text-neon-magenta neon-text font-mono">
-                {(100 - equityGivenAway).toFixed(1)}%
+                {(100 - equityGiven).toFixed(1)}%
               </p>
-              {equityGivenAway > 0 && (
+              {equityGiven > 0 && (
                 <p className="text-[10px] text-muted-foreground">
-                  −{equityGivenAway.toFixed(1)}% an VCs
+                  −{equityGiven.toFixed(1)}% an VCs
                 </p>
               )}
             </div>

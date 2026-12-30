@@ -55,6 +55,8 @@ export interface GameState extends PlaythroughData {
   /** Verkäufe je Rivale, ältestes Quartal zuerst. */
   rivalUnitHistory?: RivalUnitHistory;
   lastSupportCoverage?: number;
+  /** Gewinne der letzten vier Quartale nach Entwicklungskosten und Zinsen (für den Firmenwert). */
+  profitHistory?: number[];
 }
 
 export function createNewGame(

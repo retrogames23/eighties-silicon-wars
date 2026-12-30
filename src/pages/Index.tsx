@@ -25,6 +25,9 @@ import type { Budget } from "@/lib/game/BudgetRules";
 import { importLegacyPlaythrough } from "@/services/LegacyAccountImport";
 import { HardwareManager } from "@/utils/HardwareManager";
 import { LivingWorldService, type AiWorldEvent } from "@/services/LivingWorldService";
+import { withPrice } from "@/lib/game/ModelFactory";
+import { playerValue, valueRanking } from "@/lib/game/CompanyValue";
+import { PLAYER_ID } from "@/lib/game/Market";
 import { RivalPressService } from "@/services/RivalPressService";
 import i18n from "@/lib/i18n";
 import { StaffService } from "@/services/StaffService";
@@ -338,11 +341,9 @@ const Index = () => {
     }
     {
       // Nur melden, wenn die Führung gerade verloren ging — nicht jedes Quartal erneut.
-      const best = (list: typeof result.updatedCompetitors) => [...list].sort((a, b) => b.marketShare - a.marketShare)[0];
-      const before = best(gameState.competitors ?? []);
-      const top = best(result.updatedCompetitors);
-      if (before && top && gameState.company.marketShare >= before.marketShare
-        && result.updatedGameState.company.marketShare < top.marketShare && gameState.company.marketShare > 0) {
+      const before = valueRanking(gameState, gameState.competitors ?? [])[0];
+      const top = valueRanking(result.updatedGameState, result.updatedCompetitors)[0];
+      if (before.id === PLAYER_ID && top.id !== PLAYER_ID) {
         toast({
           title: advisorIsEn ? `📈 ${top.name} is pulling ahead` : `📈 ${top.name} zieht vorbei`,
           description: advisorIsEn
@@ -491,6 +492,10 @@ const Index = () => {
       megaProjects: { ...(prev.megaProjects ?? {}), [id]: { status: 'building' as const, quartersDone: 0 } },
     }));
     toast({ title: tt('lategame:started', { name: tt(`lategame:projects.${id}.name`) }) });
+  };
+
+  const handlePriceChange = (modelId: string, price: number) => {
+    setGameState(prev => ({ ...prev, models: withPrice(prev.models, modelId, price) }));
   };
 
   const handleDiscontinueModel = (modelId: string) => {
@@ -652,6 +657,7 @@ const Index = () => {
           onBudgetChange={handleBudgetChange}
           onDevelopNewModel={handleDevelopNewModel}
           onDiscontinueModel={handleDiscontinueModel}
+          onPriceChange={handlePriceChange}
           onOpenSaveManager={handleOpenSaveManager}
           onStaffChange={(staff) => setGameState(prev => ({
             ...prev, staff, company: { ...prev.company, employees: staff.length },
@@ -762,6 +768,8 @@ const Index = () => {
           reputation={annualMeeting.reputation}
           marketShare={annualMeeting.marketShare}
           modelsReleased={annualMeeting.modelsReleased}
+          companyValue={playerValue(gameState).total}
+          valueRank={valueRanking(gameState, gameState.competitors).findIndex(r => r.id === PLAYER_ID) + 1}
           competitors={gameState.competitors}
         />
       )}

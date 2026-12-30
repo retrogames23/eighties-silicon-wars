@@ -3,6 +3,7 @@
 
 import { GameMechanics } from "@/lib/game/GameMechanics";
 import { newId } from "@/lib/game/Playthrough";
+import { recommendPrice } from "@/lib/game/Market";
 import { EconomyModel } from "@/components/EconomyModel";
 import type { HardwareComponent } from "@/utils/HardwareManager";
 import type { ComputerModel, ComponentsSnapshot } from "@/types/ComputerModel";
@@ -83,4 +84,21 @@ export function buildModel(draft: ModelDraft): ComputerModel {
     createdAt: new Date(),
     updatedAt: new Date(),
   };
+}
+
+/** Kosten je Verkauf in diesem Quartal und empfohlener Preis (ohne Konkurrenz). */
+export function priceGuide(model: ComputerModel, year: number, quarter: number): { cost: number; recommended: number } {
+  const cost = EconomyModel.costPerSale(EconomyModel.calculateBOMCostsWithDecay(model, year, quarter), year);
+  return { cost, recommended: recommendPrice(model, cost, year, quarter) };
+}
+
+/** Eingegebener Preis in ganzen Dollar, null bei unbrauchbarer Eingabe. */
+export function parsePrice(text: string): number | null {
+  const price = Math.round(Number(text));
+  return text.trim() !== "" && Number.isFinite(price) && price >= 1 ? price : null;
+}
+
+/** Neuer Verkaufspreis; gilt ab dem laufenden Quartal. Eingestellte Geräte bleiben, wie sie sind. */
+export function withPrice(models: ComputerModel[], id: string, price: number): ComputerModel[] {
+  return models.map(m => m.id === id && m.status !== "discontinued" ? { ...m, price } : m);
 }

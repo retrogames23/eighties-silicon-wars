@@ -16,6 +16,7 @@ import {
   averagePartPerformance, characterOf, designRival, inflationAt, MAX_RIVAL_MODELS, MODEL_LIFETIME_Q,
   partsOnSale, releaseCadence, rivalMaterial, toDevice, type RivalCharacter, type RivalDesign,
 } from "@/lib/game/CompetitorAI";
+import { addProfit } from "@/lib/game/CompanyValue";
 import { activePriceWars, computeScaleCosts, PRICE_WAR_CUT, type PriceWar } from "@/lib/game/LateGame";
 import {
   MARKET_SEGMENTS, nextAwareness, previewSales, type MarketFirm, type MarketResult, type MarketSegment,
@@ -109,7 +110,9 @@ export function runRivalTurn(input: RivalTurnInput): Competitor[] {
   const survivors = new Set(settled.filter(r => r.status !== "bankrupt").map(r => r.id));
   const firms = input.firms.filter(f => f.id === "player" || survivors.has(f.id));
   // Alle entscheiden gleichzeitig: Keine Firma kennt die Pläne der anderen.
-  return settled.map(r => survivors.has(r.id) ? decide(r, { ...input, firms }) : r);
+  return settled
+    .map(r => survivors.has(r.id) ? decide(r, { ...input, firms }) : r)
+    .map(r => r.status === "bankrupt" ? r : { ...r, profitHistory: addProfit(r.profitHistory, r.books!.profit) });
 }
 
 // ---------------------------------------------------------------------------

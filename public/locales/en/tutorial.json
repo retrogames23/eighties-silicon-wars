@@ -4,8 +4,8 @@
   "goals": {
     "title": "🎯 Game Goals",
     "marketLeader": {
-      "title": "Become Market Leader",
-      "description": "Take the largest market share by units sold in the final business year (1992)",
+      "title": "Become the most valuable company",
+      "description": "At the end of 1992 the most valuable company wins: cash minus debt plus five times last year's profit, times your own share. So loans and equity you sold count too.",
       "badge": "Main Goal"
     },
     "wealthy": {

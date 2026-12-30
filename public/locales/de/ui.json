@@ -388,7 +388,8 @@
       "out_of_money": "Die Kasse ist leer, und keine Bank leiht mehr Geld."
     },
     "units": "{{units}} verkauft",
-    "portrait": "Kurzporträt {{firm}} — {{character}}."
+    "portrait": "Kurzporträt {{firm}} — {{character}}.",
+    "value": "Firmenwert"
   },
   "employees": {
     "title": "Personal",
@@ -493,5 +494,24 @@
     "off": "Musik ausschalten",
     "next": "Nächster Titel",
     "previous": "Vorheriger Titel"
+  },
+  "value": {
+    "title": "Firmenwert",
+    "goal": "Ende 1992 gewinnt die Firma mit dem höchsten Wert.",
+    "cash": "Kasse",
+    "debt": "Schulden",
+    "profit": "{{multiple}} × Gewinn der letzten vier Quartale ({{profit}})",
+    "ownShare": "Dein Anteil an der Firma",
+    "total": "Firmenwert",
+    "rank": "Platz {{rank}} von {{of}}",
+    "withRank": "{{value}} (Platz {{rank}})",
+    "bankrupt": "pleite"
+  },
+  "price": {
+    "label": "Verkaufspreis ($)",
+    "apply": "Übernehmen",
+    "recommended": "Empfehlung {{price}}",
+    "hint": "Kosten je Verkauf zurzeit {{cost}}. Der Preis gilt ab diesem Quartal; die Empfehlung kennt die Konkurrenz nicht.",
+    "belowCost": "Unter Kosten: Du verlierst {{loss}} an jedem verkauften Gerät."
   }
 }

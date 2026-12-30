@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Trophy, Star, DollarSign, Cpu, TrendingUp } from "lucide-react";
 import { GameEndCondition } from "@/lib/game";
+import { valueRanking } from "@/lib/game/CompanyValue";
+import { PLAYER_ID } from "@/lib/game/Market";
 import { useTranslation } from "react-i18next";
 import { formatters } from "@/lib/i18n";
 
@@ -14,11 +16,15 @@ interface GameEndProps {
 }
 
 export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }: GameEndProps) => {
-  const { t } = useTranslation(['game', 'common']);
-  const formatCurrency = (amount: number) => formatters.currency(amount);
+  const { t } = useTranslation(['game', 'common', 'ui']);
+  const formatCurrency = (amount: number) => formatters.currency(Math.round(amount)).replace(/[.,]00(?=\D*$)/, '');
   
   const playerRank = gameEndCondition.finalResults?.playerRank || 0;
   const finalMarketShare = gameEndCondition.finalResults?.finalMarketShare || 0;
+  const companyValue = gameEndCondition.finalResults?.companyValue ?? 0;
+  // Nach einer Pleite gibt es keine Wertung; die Tabelle zeigt dann den letzten Stand.
+  const ranking = gameEndCondition.finalResults?.ranking.length
+    ? gameEndCondition.finalResults.ranking : valueRanking(gameState, competitors);
   const totalRevenue = gameEndCondition.finalResults?.totalRevenue || gameState.totalRevenue || 0;
   const customChipsCount = gameEndCondition.finalResults?.customChipsCount || 0;
   
@@ -26,7 +32,7 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
   const resultText = gameEndCondition.outcome
     ? t(`game:end.result.${gameEndCondition.outcome}`, {
         rank: playerRank,
-        share: finalMarketShare.toFixed(1),
+        value: formatCurrency(companyValue),
         quarter: bankruptcy?.quarter,
         year: bankruptcy?.year,
         limit: formatCurrency(bankruptcy?.limit ?? 0),
@@ -73,6 +79,9 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
                 <div className="flex justify-center items-center gap-4 flex-wrap">
                   <Badge variant="secondary" className="text-lg px-4 py-2">
                     {t('game:end.rank')} {playerRank}
+                  </Badge>
+                  <Badge variant="outline" className="text-lg px-4 py-2">
+                    {t('ui:value.title')}: {formatCurrency(companyValue)}
                   </Badge>
                   <Badge variant="outline" className="text-lg px-4 py-2">
                     {finalMarketShare.toFixed(1)}% {t('game:end.marketShare')}
@@ -142,32 +151,25 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {/* Spieler einordnen */}
-                  {[...competitors, { 
-                    name: gameState.company.name, 
-                    marketShare: finalMarketShare,
-                    isPlayer: true 
-                  }]
-                    .sort((a, b) => b.marketShare - a.marketShare)
-                    .map((company, index) => (
+                  {ranking.map((company, index) => (
                       <div 
-                        key={company.name} 
+                        key={company.id} 
                         className={`flex justify-between items-center p-2 rounded ${
-                          company.isPlayer ? 'bg-neon-green/10 border border-neon-green/30' : ''
+                          company.id === PLAYER_ID ? 'bg-neon-green/10 border border-neon-green/30' : ''
                         }`}
                       >
                         <div className="flex items-center gap-2">
                           <span className="text-lg">{getRankIcon(index + 1)}</span>
-                          <span className={`font-semibold ${company.isPlayer ? 'text-neon-green' : 'text-foreground'}`}>
+                          <span className={`font-semibold ${company.id === PLAYER_ID ? 'text-neon-green' : 'text-foreground'}`}>
                             {company.name}
                           </span>
                         </div>
-                        <span className="font-mono">
-                          {company.marketShare.toFixed(1)}%
+                        <span className="font-mono text-right">
+                          {company.bankrupt ? t('ui:value.bankrupt') : formatCurrency(company.value)}
+                          <span className="block text-xs text-muted-foreground">{company.marketShare.toFixed(1)}% {t('game:end.marketShare')}</span>
                         </span>
                       </div>
-                    ))
-                  }
+                  ))}
                 </div>
               </CardContent>
             </Card>

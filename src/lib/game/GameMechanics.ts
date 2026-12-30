@@ -1,8 +1,11 @@
 // Game mechanics and AI competition logic
+import type { ComputerModel } from '@/types/ComputerModel';
 import { getNewsForQuarter } from '@/data/NewsEvents';
 import { HardwareManager } from '@/utils/HardwareManager';
 import { ModelStatusGuard } from '@/services/ModelStatusGuard';
 import { quarterSeed, quarterRng } from '@/lib/game/rng';
+import { addProfit, playerValue, valueRanking, type RankedCompany } from '@/lib/game/CompanyValue';
+import { PLAYER_ID } from '@/lib/game/Market';
 import type { RivalBooks, RivalMove } from '@/lib/game/RivalTurn';
 import type { MarketShares, RivalUnitHistory } from '@/lib/game/MarketShare';
 import { StaffService } from '@/services/StaffService';
@@ -36,6 +39,8 @@ export interface Competitor {
   status?: 'active' | 'bankrupt';
   /** Abrechnung des letzten Quartals. */
   books?: RivalBooks;
+  /** Gewinne der letzten vier Quartale (für den Firmenwert). */
+  profitHistory?: number[];
   /** Entscheidungen fürs laufende Quartal, mit Grund. */
   moves?: RivalMove[];
   /** Verlustquartale in Folge. */
@@ -93,6 +98,9 @@ export interface GameEndCondition {
   bankruptcy?: { quarter: number; year: number; limit: number };
   finalResults?: {
     playerRank: number;
+    /** Firmenwert des Spielers und Rangliste danach. */
+    companyValue: number;
+    ranking: RankedCompany[];
     finalMarketShare: number;
     totalRevenue: number;
     customChipsCount: number;
@@ -466,11 +474,12 @@ export class GameMechanics {
           player: company.marketShare ?? 0,
           rivals: Object.fromEntries((gameState.competitors ?? []).map((c: Competitor) => [c.id, c.marketShare])),
         };
+      const finalCompetitors = withShares(rivalsOf(gameState.competitors, diff, FINAL_YEAR, FINAL_QUARTER), shares);
       return {
         updatedGameState: gameState,
         quarterResults: null,
-        updatedCompetitors: withShares(gameState.competitors ?? [], shares),
-        gameEndCondition: this.calculateFinalResults(gameState, shares),
+        updatedCompetitors: finalCompetitors,
+        gameEndCondition: this.calculateFinalResults(gameState, shares, finalCompetitors),
         newsEvents: [],
         marketData: {}
       };
@@ -738,6 +747,14 @@ export class GameMechanics {
     let outstandingDebt = LoanService.outstandingDebt(loans);
     const netCashFlow = cashAfterOps - company.cash;
 
+    // Gewinn für den Firmenwert, gerechnet wie bei den Rivalen: Neue Geräte wurden
+    // schon beim Entwurf bezahlt, Zinsen stecken in den Raten — beides mindert ihn.
+    const developmentSpent = (models as ComputerModel[])
+      .filter(m => m.revisedAtYear === gameState.year && m.revisedAtQuarter === gameState.quarter)
+      .reduce((s, m) => s + (m.developmentCost ?? 0), 0);
+    const loanInterest = loanCashOut - (LoanService.outstandingDebt(gameState.loans) - outstandingDebt);
+    const profitHistory = addProfit(gameState.profitHistory, totalProfit - developmentSpent - loanInterest);
+
     // 8. Marktanteil und Reputation Updates (inkl. Kredit-Default-Schaden).
     const stateWithSales = { ...gameState, models: modelsAfterSales };
     const shares = quarterShares(unitHistory, rivalUnitHistory);
@@ -846,6 +863,7 @@ export class GameMechanics {
       emergencyLoanUsed: gameState.emergencyLoanUsed || emergencyLoanGranted,
       unitHistory,
       rivalUnitHistory,
+      profitHistory,
       lastSupportCoverage: scale.supportCoverage,
       megaProjects: megaRun.next,
       priceWars,
@@ -909,6 +927,8 @@ export class GameMechanics {
       bankruptcy: { quarter: gameState.quarter, year: gameState.year, limit: diff.bankruptcyCashThreshold },
       finalResults: {
         playerRank: 99,
+        companyValue: playerValue(updatedGameState).total,
+        ranking: [],
         finalMarketShare: newMarketShare,
         totalRevenue: (gameState.totalRevenue || 0) + totalRevenue,
         customChipsCount: updatedGameState.customChips.length,
@@ -922,7 +942,8 @@ export class GameMechanics {
       : null;
     const timeEnd = finalShares
       ? this.calculateFinalResults(
-          { ...updatedGameState, totalRevenue: (gameState.totalRevenue || 0) + totalRevenue }, finalShares)
+          { ...updatedGameState, totalRevenue: (gameState.totalRevenue || 0) + totalRevenue }, finalShares,
+          withShares(nextCompetitors, finalShares))
       : undefined;
 
     return {
@@ -938,10 +959,11 @@ export class GameMechanics {
     };
   }
 
-  /** Schlusswertung: Rang nach Marktanteil im letzten Geschäftsjahr. */
-  static calculateFinalResults(gameState: any, shares: MarketShares): GameEndCondition {
+  /** Schlusswertung: Rang nach Firmenwert. Der Marktanteil wird nur angezeigt. */
+  static calculateFinalResults(gameState: any, shares: MarketShares, competitors: Competitor[]): GameEndCondition {
     const playerMarketShare = shares.player;
-    const playerRank = Object.values(shares.rivals).filter(r => r > playerMarketShare).length + 1;
+    const ranking = valueRanking({ ...gameState, company: { ...gameState.company, marketShare: playerMarketShare } }, competitors);
+    const playerRank = ranking.findIndex(r => r.id === PLAYER_ID) + 1;
     
     const outcome = playerRank === 1 ? 'win' : playerRank <= 3 ? 'podium' : 'other';
 
@@ -950,6 +972,8 @@ export class GameMechanics {
       outcome,
       finalResults: {
         playerRank,
+        companyValue: playerValue(gameState).total,
+        ranking,
         finalMarketShare: playerMarketShare,
         totalRevenue: gameState.totalRevenue || 0,
         customChipsCount: gameState.customChips?.length || 0

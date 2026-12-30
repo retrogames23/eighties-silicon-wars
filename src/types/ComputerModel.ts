@@ -53,6 +53,8 @@ export interface ComputerModel {
   lifetimeRevenue?: number;
   lifetimeProfit?: number;
   lastQuarterUnitsSold?: number;
+  /** Preis, zu dem das Gerät zuletzt verkauft wurde. */
+  lastQuarterPrice?: number;
   lastQuarterRevenue?: number;
   lastQuarterProfit?: number;
   releaseQuarter: number;

@@ -1,0 +1,349 @@
+// ============================================================================
+// RivalTurn — Abrechnung und Entscheidungen der Rivalen am Quartalsende.
+//
+//   1. Abrechnen: Umsatz − Herstellung − Werbung − laufende Kosten = neue Kasse
+//   2. Pleite? Dann verschwindet die Firma vom Markt.
+//   3. Entscheiden nach Charakter: neues Gerät, Preis, Werbung, Sparen
+//
+// Die Firmen sehen nur, was am Markt sichtbar war, und handeln fürs nächste
+// Quartal — der Spieler kann also darauf antworten. Kein Zufall, kein LLM:
+// gleicher Spielstand, gleiche Entscheidung. Jede Entscheidung nennt ihren Grund.
+// ============================================================================
+
+import type { Competitor, CompetitorModel } from "@/lib/game/GameMechanics";
+import { quarterIndex, type DifficultyProfile } from "@/lib/game/Difficulty";
+import {
+  averagePartPerformance, characterOf, designRival, inflationAt, MAX_RIVAL_MODELS, MODEL_LIFETIME_Q,
+  partsOnSale, releaseCadence, rivalMaterial, toDevice, type RivalCharacter, type RivalDesign,
+} from "@/lib/game/CompetitorAI";
+import { addProfit } from "@/lib/game/CompanyValue";
+import { activePriceWars, computeScaleCosts, PRICE_WAR_CUT, type PriceWar } from "@/lib/game/LateGame";
+import {
+  MARKET_SEGMENTS, nextAwareness, previewSales, type MarketFirm, type MarketResult, type MarketSegment,
+} from "@/lib/game/Market";
+import { draftDevelopmentCost } from "@/lib/game/ModelFactory";
+import { EconomyModel } from "@/components/EconomyModel";
+
+export type RivalMoveKind = "price_cut" | "price_hike" | "new_model" | "marketing_push" | "layoffs" | "bankrupt";
+export type RivalMoveReason =
+  | "lost_customers" | "better_profit" | "more_demand" | "old_lineup" | "new_technology" | "copied"
+  | "unknown_brand" | "losses" | "out_of_money";
+
+export interface RivalMove {
+  kind: RivalMoveKind;
+  reason: RivalMoveReason;
+  /** Betroffenes Gerät, alter und neuer Preis. */
+  model?: string;
+  from?: number;
+  to?: number;
+  /** Firma, an die Kunden gingen oder deren Gerät nachgebaut wurde (ID, "player" = Spieler). */
+  other?: string;
+  year: number;
+  quarter: number;
+}
+
+export interface RivalBooks {
+  units: number;
+  revenue: number;
+  production: number;
+  marketing: number;
+  overhead: number;
+  development: number;
+  profit: number;
+}
+
+/** Werbe-Budget, das bei jedem Rivalen halb so stark wirkt wie höchstens möglich (1983er $). */
+const RIVAL_AD_HALF_EFFECT = 250_000;
+/** So viele Verlustquartale nacheinander lösen Sparmaßnahmen aus. */
+const LOSSES_BEFORE_LAYOFFS = 3;
+/** Ab so vielen Quartalen laufender Kosten in der Kasse gilt eine Firma als reich. */
+const RICH_QUARTERS = 60;
+/** Kredit, den eine Firma höchstens bekommt: Vielfaches ihrer laufenden Kosten. */
+const CREDIT_LINE_QUARTERS = 3;
+
+export interface RivalTurnInput {
+  rivals: Competitor[];
+  /** Alle Firmen, wie sie in diesem Quartal am Markt standen (Spieler zuerst). */
+  firms: MarketFirm[];
+  market: MarketResult;
+  profile: DifficultyProfile;
+  year: number;
+  quarter: number;
+  bomMultiplier: number;
+  priceWars: PriceWar[];
+  priceWarDampen: number;
+  /** Verkäufe je Firma, neuestes Quartal zuletzt (für die Garantiekosten). */
+  unitHistory: Record<string, number[]>;
+}
+
+const nextQuarter = (year: number, quarter: number) =>
+  quarter === 4 ? { year: year + 1, quarter: 1 } : { year, quarter: quarter + 1 };
+
+const segmentUnitsOf = (market: MarketResult, id: string): Record<MarketSegment, number> => {
+  const out = { gamer: 0, business: 0, workstation: 0 };
+  for (const d of Object.values(market.units[id] ?? {})) for (const s of MARKET_SEGMENTS) out[s] += d[s];
+  return out;
+};
+
+const total = (u: Record<MarketSegment, number>) => u.gamer + u.business + u.workstation;
+
+/** Bekanntheit nach der Werbung dieses Quartals — dieselbe Regel wie beim Spieler. */
+export function rivalsAfterAds(rivals: Competitor[], buyers: number, unitHistory: Record<string, number[]>, year: number): Competitor[] {
+  return rivals.map(r => r.status === "bankrupt" ? r : {
+    ...r,
+    awareness: nextAwareness({
+      points: (r.awareness ?? 0) * 100,
+      marketing: r.marketingBudget,
+      halfEffectBudget: RIVAL_AD_HALF_EFFECT * inflationAt(year),
+      buyersShare: (unitHistory[r.id]?.at(-1) ?? 0) / buyers,
+    }) / 100,
+  });
+}
+
+/** Schließt das Quartal für alle Rivalen ab und trifft ihre Entscheidungen fürs nächste. */
+export function runRivalTurn(input: RivalTurnInput): Competitor[] {
+  const settled = input.rivals.map(r => r.status === "bankrupt" ? { ...r, moves: [] } : settle(r, input));
+  const survivors = new Set(settled.filter(r => r.status !== "bankrupt").map(r => r.id));
+  const firms = input.firms.filter(f => f.id === "player" || survivors.has(f.id));
+  // Alle entscheiden gleichzeitig: Keine Firma kennt die Pläne der anderen.
+  return settled
+    .map(r => survivors.has(r.id) ? decide(r, { ...input, firms }) : r)
+    .map(r => r.status === "bankrupt" ? r : { ...r, profitHistory: addProfit(r.profitHistory, r.books!.profit) });
+}
+
+// ---------------------------------------------------------------------------
+// Abrechnung
+// ---------------------------------------------------------------------------
+
+export const overheadOf = (c: RivalCharacter, r: Competitor, year: number, revenue: number) =>
+  (c.overhead * inflationAt(year) + revenue * EconomyModel.ADMIN_SHARE) * (r.overheadFactor ?? 1);
+
+function settle(r: Competitor, input: RivalTurnInput): Competitor {
+  const { year, quarter, market, bomMultiplier } = input;
+  const c = characterOf(r.id)!;
+  let revenue = 0, production = 0;
+  const models = r.models.map(m => {
+    const sold = market.units[r.id]?.[m.name];
+    const unitsSold = sold ? total(sold) : 0;
+    revenue += unitsSold * m.price;
+    production += unitsSold * EconomyModel.costPerSale(rivalMaterial(m.spec!, year, quarter, bomMultiplier), year);
+    return { ...m, unitsSold };
+  });
+  const units = models.reduce((s, m) => s + m.unitsSold, 0);
+  const base = overheadOf(c, r, year, revenue);
+  const scale = computeScaleCosts({
+    year, unitHistory: input.unitHistory[r.id] ?? [units], supportBudget: base * 0.15,
+    employees: 1, activeModels: models.length, periodCostBase: base,
+  });
+  const interest = Math.max(0, -(r.cash ?? 0)) * 0.05;
+  const overhead = base + scale.warrantyCost + scale.bureaucracyCost + scale.portfolioComplexityCost + interest;
+  const profit = revenue - production - r.marketingBudget - overhead;
+  const cash = Math.round((r.cash ?? 0) + profit);
+  const books: RivalBooks = {
+    units, revenue: Math.round(revenue), production: Math.round(production), marketing: r.marketingBudget,
+    overhead: Math.round(overhead), development: 0, profit: Math.round(profit),
+  };
+  const next = {
+    ...r, models, cash, books,
+    lossQuarters: profit < 0 ? (r.lossQuarters ?? 0) + 1 : 0,
+    moves: [] as RivalMove[],
+  };
+  if (cash < -CREDIT_LINE_QUARTERS * c.overhead * inflationAt(year)) {
+    return {
+      ...next, status: "bankrupt", models: [], marketingBudget: 0, marketShare: 0,
+      moves: [{ kind: "bankrupt", reason: "out_of_money", year, quarter }],
+    };
+  }
+  return next;
+}
+
+// ---------------------------------------------------------------------------
+// Entscheidungen
+// ---------------------------------------------------------------------------
+
+/** Wem die Firma in ihrer Hauptzielgruppe Kunden überlassen musste. */
+function lostCustomers(r: Competitor, input: RivalTurnInput): { lost: boolean; to?: string } {
+  const seg = r.segment!;
+  const shareNow = (id: string) => segmentUnitsOf(input.market, id)[seg] / Math.max(1, input.market.buyers[seg]);
+  const before = r.segmentShares;
+  if (!before || before[r.id] === undefined) return { lost: false };
+  if (shareNow(r.id) >= before[r.id] * 0.9) return { lost: false };
+  const gains = input.firms.filter(f => f.id !== r.id)
+    .map(f => ({ id: f.id, gain: shareNow(f.id) - (before[f.id] ?? 0) }))
+    .sort((a, b) => b.gain - a.gain);
+  return { lost: true, to: gains[0]?.gain > 0 ? gains[0].id : undefined };
+}
+
+/** Welche Entwürfe und Preise (Vielfache des üblichen) eine Firma vergleicht. */
+const PLANNING: Record<DifficultyProfile["rivalPlanning"], {
+  ambition: (c: RivalCharacter) => number[]; displays: (c: RivalCharacter) => boolean[]; prices: number[];
+}> = {
+  simple: { ambition: c => c.ambition, displays: c => [c.withDisplay], prices: [1] },
+  careful: { ambition: c => c.ambition, displays: c => [c.withDisplay], prices: [0.85, 1, 1.25] },
+  thorough: {
+    ambition: c => [...new Set([...c.ambition, 0.7, 1.8])], displays: c => c.withDisplay ? [true, false] : [false],
+    prices: [0.85, 1, 1.2, 1.45, 1.75],
+  },
+};
+
+function decide(r: Competitor, input: RivalTurnInput): Competitor {
+  const { profile, year, quarter } = input;
+  const plan = PLANNING[profile.rivalPlanning];
+  const c = characterOf(r.id)!;
+  const at = nextQuarter(year, quarter);
+  const now = quarterIndex(year, quarter);
+  const infl = inflationAt(at.year);
+  const moves: RivalMove[] = [];
+  const say = (m: Omit<RivalMove, "year" | "quarter">) => moves.push({ ...m, year, quarter });
+  const loss = lostCustomers(r, input);
+  const cost = (spec: CompetitorModel["spec"]) =>
+    EconomyModel.costPerSale(rivalMaterial(spec!, at.year, at.quarter, input.bomMultiplier), at.year);
+
+  /** Preis, ab dem ein Verkauf auch Vertrieb und Verwaltung deckt. */
+  const breakEven = (spec: CompetitorModel["spec"]) => cost(spec) / (1 - EconomyModel.ADMIN_SHARE);
+
+  const sales = previewSales({ ...at, firms: input.firms }, r.id);
+  /** Was die Firma mit diesem Angebot verdienen würde, wenn alle anderen stillhalten. */
+  const outlook = (models: CompetitorModel[]): number => {
+    const units = sales(models.map(m => ({ id: m.name, device: toDevice(m) })));
+    return models.reduce((s, m) => s + units[m.name] * (m.listPrice! * (1 - EconomyModel.ADMIN_SHARE + c.hungerForShare) - cost(m.spec)), 0);
+  };
+
+  let cash = r.cash!;
+  let generation = r.generation ?? 1000;
+  let books = r.books!;
+  let overheadFactor = r.overheadFactor ?? 1;
+  let reputation = r.reputation;
+
+  // Ladenhüter und Überalterte aus dem Programm, aber nie das letzte Gerät.
+  let models: CompetitorModel[] = r.models
+    .map(m => ({ ...m, price: m.listPrice ?? m.price, listPrice: m.listPrice ?? m.price }))
+    .filter((m, i) => i === 0 || (now - quarterIndex(m.releaseYear, m.releaseQuarter) < MODEL_LIFETIME_Q
+      && m.unitsSold >= books.units * 0.03));
+
+  // --- Neues Gerät ---------------------------------------------------------
+  const newest = models[0];
+  const age = now + 1 - quarterIndex(newest.releaseYear, newest.releaseQuarter);
+  // Volle Kassen beschleunigen die Entwicklung (außer auf der leichten Stufe).
+  const rich = profile.rivalsFightBack && cash > c.overhead * infl * RICH_QUARTERS;
+  const cadence = Math.max(2, Math.round(releaseCadence(c, profile) * (rich ? 0.7 : 1)));
+  const freshCpu = partsOnSale(at.year, at.quarter).some(p => p.type === "cpu"
+    && !partsOnSale(year, quarter).some(q => q.name === p.name));
+  const early = profile.rivalsFightBack && age >= Math.ceil(cadence * 0.6) && (loss.lost || freshCpu);
+  if (age >= cadence || early) {
+    const designs: (RivalDesign & { other?: string })[] =
+      plan.ambition(c).flatMap(a => plan.displays(c).map(d => designRival(c, profile, at.year, at.quarter, a, d)));
+    if (c.copies) {
+      const copy = bestSellerToCopy(r, input, at);
+      if (copy) designs.push(copy);
+    }
+    const options = designs
+      .filter(d => draftDevelopmentCost(d.components, at.year) <= cash * c.riskAppetite)
+      .flatMap(d => plan.prices.map(p => {
+        const price = Math.round(rivalMaterial(d.spec, at.year, at.quarter) * c.markup * p);
+        const model: CompetitorModel = {
+          name: `${c.series} ${generation + 100}`, price, listPrice: price,
+          performance: averagePartPerformance(d.components),
+          releaseYear: at.year, releaseQuarter: at.quarter, unitsSold: 0, spec: d.spec,
+        };
+        return { d, model, value: outlook([model, ...models].slice(0, MAX_RIVAL_MODELS)) };
+      }))
+      .filter(o => o.model.price > breakEven(o.model.spec))
+      .sort((a, b) => b.value - a.value);
+    if (options.length > 0) {
+      const { d, model } = options[0];
+      const development = draftDevelopmentCost(d.components, at.year);
+      cash -= development;
+      books = { ...books, development, profit: books.profit - development };
+      generation += 100;
+      models = [model, ...models].slice(0, MAX_RIVAL_MODELS);
+      reputation += 1;
+      say({
+        kind: "new_model", model: model.name, to: model.price,
+        ...(d.other ? { reason: "copied" as const, other: d.other }
+          : loss.lost ? { reason: "lost_customers" as const, other: loss.to }
+          : freshCpu ? { reason: "new_technology" as const } : { reason: "old_lineup" as const }),
+      });
+    }
+  }
+
+  // --- Preise --------------------------------------------------------------
+  const atWar = activePriceWars(input.priceWars, at.year, at.quarter).some(w => w.firmId === r.id);
+  const isNew = moves.some(m => m.kind === "new_model");
+  const reviewDue = (now + c.cadenceOffset) % profile.rivalReactionQuarters === 0;
+  if (!isNew && !atWar && reviewDue) {
+    const top = models[0];
+    const cuts = profile.rivalsFightBack ? [c.boldestCut, c.boldestCut / 2] : [0.04];
+    const floor = breakEven(top.spec) * 1.02;
+    const best = [0, ...cuts.map(x => -x), 0.05]
+      .map(change => ({ change, price: Math.max(Math.round(top.listPrice! * (1 + change)), Math.ceil(floor)) }))
+      .map(o => ({ ...o, value: outlook([{ ...top, price: o.price, listPrice: o.price }, ...models.slice(1)]) }))
+      .reduce((a, b) => (b.value > a.value * (a.change === 0 ? 1.01 : 1) ? b : a));
+    if (best.price !== top.listPrice) {
+      const cut = best.price < top.listPrice!;
+      say({
+        kind: cut ? "price_cut" : "price_hike", model: top.name, from: top.listPrice, to: best.price,
+        ...(cut ? (loss.lost ? { reason: "lost_customers" as const, other: loss.to } : { reason: "better_profit" as const })
+          : { reason: "more_demand" as const }),
+      });
+      models = [{ ...top, price: best.price, listPrice: best.price }, ...models.slice(1)];
+    }
+  }
+  // Ältere Geräte werden still billiger, aber nie unter Kosten verkauft.
+  models = models.map((m, i) => {
+    if (i === 0) return m;
+    const price = Math.round(Math.max(breakEven(m.spec) * 1.02, m.listPrice! * 0.95));
+    return { ...m, price, listPrice: price };
+  });
+
+  // --- Sparen --------------------------------------------------------------
+  const runningCosts = c.overhead * infl;
+  if ((r.lossQuarters ?? 0) > 0 && r.lossQuarters! % LOSSES_BEFORE_LAYOFFS === 0 && overheadFactor > 0.5) {
+    overheadFactor = Math.max(0.5, overheadFactor - 0.2);
+    reputation -= 3;
+    say({ kind: "layoffs", reason: "losses" });
+  } else if ((r.lossQuarters ?? 0) === 0 && overheadFactor < 1) {
+    overheadFactor = Math.min(1, overheadFactor + 0.05);
+  }
+
+  // --- Werbung -------------------------------------------------------------
+  let marketing = Math.max(c.adMinimum * infl, books.revenue * c.adShare);
+  const unknown = (r.awareness ?? 0) < 0.5 && cash > runningCosts * 8;
+  if (unknown) marketing *= 1.5;
+  marketing = cash < runningCosts * 2 ? c.adMinimum * infl * 0.3 : Math.min(marketing, cash * 0.15);
+  if (unknown && marketing > r.marketingBudget * 1.3) say({ kind: "marketing_push", reason: "unknown_brand" });
+
+  // --- Preiskrieg: der Marktführer verkauft vorübergehend unter Liste ------
+  if (atWar) {
+    const factor = 1 - PRICE_WAR_CUT * input.priceWarDampen;
+    models = models.map(m => ({ ...m, price: Math.round(m.listPrice! * factor) }));
+  }
+
+  const pull = characterOf(r.id)!.reputation - reputation;
+  return {
+    ...r, models, cash, books, generation, overheadFactor, moves,
+    reputation: Math.max(0, Math.min(100, reputation + pull * 0.1)),
+    marketingBudget: Math.round(marketing),
+    segmentShares: Object.fromEntries(input.firms.map(f =>
+      [f.id, segmentUnitsOf(input.market, f.id)[r.segment!] / Math.max(1, input.market.buyers[r.segment!])])),
+  };
+}
+
+/** Meistverkauftes fremdes Gerät in der Hauptzielgruppe, sofern es alle Teile frei zu kaufen gibt. */
+function bestSellerToCopy(
+  r: Competitor, input: RivalTurnInput, at: { year: number; quarter: number },
+): (RivalDesign & { other: string }) | null {
+  const best = input.firms.filter(f => f.id !== r.id)
+    .flatMap(f => f.devices.map(d => ({ firm: f.id, device: d.device, units: input.market.units[f.id]?.[d.id]?.[r.segment!] ?? 0 })))
+    .sort((a, b) => b.units - a.units)[0];
+  if (!best || best.units === 0) return null;
+  const { cpu, gpu, ram, sound, accessories = [] } = best.device;
+  const names = [cpu, gpu, ram, sound, ...accessories].filter((n): n is string => !!n);
+  const onSale = partsOnSale(at.year, at.quarter);
+  const components = names.map(n => onSale.find(p => p.name === n));
+  if (components.some(p => !p)) return null;
+  return {
+    spec: { cpu, gpu, ram, sound, accessories: [...accessories] },
+    components: components as RivalDesign["components"], other: best.firm,
+  };
+}

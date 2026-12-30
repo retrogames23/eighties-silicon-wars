@@ -3,6 +3,8 @@
 
 import { GameMechanics } from "@/lib/game/GameMechanics";
 import { newId } from "@/lib/game/Playthrough";
+import { recommendPrice } from "@/lib/game/Market";
+import { EconomyModel } from "@/components/EconomyModel";
 import type { HardwareComponent } from "@/utils/HardwareManager";
 import type { ComputerModel, ComponentsSnapshot } from "@/types/ComputerModel";
 
@@ -30,19 +32,26 @@ export function draftDevelopmentCost(components: HardwareComponent[], year: numb
   return GameMechanics.calculateDevelopmentCost(draftComplexity(components), year);
 }
 
-/** Materialkosten je Gerät zum heutigen Listenpreis. */
-export function draftUnitCost(components: HardwareComponent[], casePrice: number): number {
-  return components.reduce((sum, c) => sum + c.cost, 0) + casePrice;
+/** Bauteil-Namen einer Auswahl, wie Markt und Kostenrechnung sie lesen. */
+export function draftSpec(components: HardwareComponent[]) {
+  const part = (type: HardwareComponent["type"]) => components.find(c => c.type === type)?.name;
+  return {
+    cpu: part("cpu") ?? "Unknown",
+    gpu: part("gpu"),
+    ram: part("memory") ?? "Unknown",
+    sound: part("sound") ?? "PC Speaker",
+    accessories: components.filter(c => c.type === "storage" || c.type === "display").map(c => c.name),
+  };
+}
+
+/** Materialkosten je Gerät in diesem Quartal — dieselbe Rechnung wie beim Verkauf. */
+export function draftUnitCost(components: HardwareComponent[], casePrice: number, year: number, quarter: number): number {
+  return EconomyModel.calculateBOMCostsWithDecay({ ...draftSpec(components), case: { price: casePrice } }, year, quarter);
 }
 
 export function buildModel(draft: ModelDraft): ComputerModel {
   const { components, year, quarter } = draft;
-  const part = (type: HardwareComponent["type"]) => components.find(c => c.type === type)?.name;
-  const accessories = components.filter(c => c.type === "storage" || c.type === "display").map(c => c.name);
-  const cpu = part("cpu") ?? "Unknown";
-  const gpu = part("gpu");
-  const ram = part("memory") ?? "Unknown";
-  const sound = part("sound") ?? "PC Speaker";
+  const { cpu, gpu, ram, sound, accessories } = draftSpec(components);
   const complexity = draftComplexity(components);
   const componentsSnapshot: ComponentsSnapshot = {
     cpu, gpu: gpu ?? "Unknown", memory: ram, sound, accessories, case: draft.case.name,
@@ -75,4 +84,24 @@ export function buildModel(draft: ModelDraft): ComputerModel {
     createdAt: new Date(),
     updatedAt: new Date(),
   };
+}
+
+/** Kostendeckender Preis in diesem Quartal und empfohlener Preis (ohne Konkurrenz). */
+export function priceGuide(model: ComputerModel, year: number, quarter: number): { breakEven: number; recommended: number } {
+  const unitCost = EconomyModel.calculateBOMCostsWithDecay(model, year, quarter);
+  return {
+    breakEven: EconomyModel.breakEvenPrice(unitCost, year),
+    recommended: recommendPrice(model, EconomyModel.costPerSale(unitCost, year), year, quarter),
+  };
+}
+
+/** Eingegebener Preis in ganzen Dollar, null bei unbrauchbarer Eingabe. */
+export function parsePrice(text: string): number | null {
+  const price = Math.round(Number(text));
+  return text.trim() !== "" && Number.isFinite(price) && price >= 1 ? price : null;
+}
+
+/** Neuer Verkaufspreis; gilt ab dem laufenden Quartal. Eingestellte Geräte bleiben, wie sie sind. */
+export function withPrice(models: ComputerModel[], id: string, price: number): ComputerModel[] {
+  return models.map(m => m.id === id && m.status !== "discontinued" ? { ...m, price } : m);
 }

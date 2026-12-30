@@ -317,11 +317,11 @@
         "cost": "Build cost",
         "developmentCost": "Development (one-off)",
         "tooExpensive": "Development costs more than you have in the bank.",
-        "salesCost": "incl. production and shipping: {{cost}} per unit",
+        "salesCost": "covers costs from {{cost}} per unit (incl. production, shipping, sales and administration)",
         "price": "Price",
         "margin": "Margin {{pct}}%",
         "recommended": "Recommended: {{price}}",
-        "audience": "Audience match",
+        "audience": "Would buy (no competition)",
         "gamer": "Gamer",
         "business": "Business"
       },
@@ -339,26 +339,57 @@
     }
   },
   "competitors": {
-    "title": "Live Competitors",
+    "title": "Competitors",
     "market": "Share",
     "reputation": "Rep",
-    "actions": {
-      "price_cut": "Price Cut",
-      "price_hike": "Price Hike",
-      "new_model_announce": "New Model",
-      "marketing_push": "Marketing Push",
-      "layoffs": "Layoffs",
-      "partnership": "Partnership",
-      "quiet_quarter": "Quiet Quarter"
-    },
-    "productsTitle": "Rival products",
     "segments": {
       "gamer": "Target: Gamers",
       "business": "Target: Business",
       "workstation": "Target: Workstation"
     },
     "performance": "Perf",
-    "noProducts": "No current models on the market"
+    "cash": "Cash",
+    "profit": "Profit",
+    "gone": "No longer on the market.",
+    "characters": {
+      "apple": "Premium maker: holds prices, bets on technology",
+      "commodore": "Mass producer: defends volume with price",
+      "ibm": "Office market leader: big, expensive, deliberate",
+      "atari": "Home computers with a bit more technology",
+      "bluechip": "Conservative: rarely launches, solid balance sheet",
+      "garage": "Risk-taking startup: lots of technology, few reserves",
+      "crimson": "Price breaker: copies hits and undercuts them"
+    },
+    "moves": {
+      "price_cut": "{{model}} now {{to}}, down from {{from}}",
+      "price_hike": "{{model}} gets pricier: {{to}}, up from {{from}}",
+      "new_model": "Now on sale: {{model}} for {{to}}",
+      "marketing_push": "Big advertising campaign",
+      "layoffs": "Layoffs",
+      "bankrupt": "Filed for bankruptcy"
+    },
+    "reasons": {
+      "lost_customers": {
+        "player": "Customers switched to you.",
+        "rival": "Customers switched to {{other}}.",
+        "unknown": "Its target group is buying less from this company."
+      },
+      "copied": {
+        "player": "The machine is a copy of your bestseller.",
+        "rival": "The machine is a copy of a {{other}} bestseller.",
+        "unknown": "The machine is a copy of a bestseller."
+      },
+      "better_profit": "The lower price is meant to bring in more profit.",
+      "more_demand": "Demand supports a higher price.",
+      "old_lineup": "The old lineup had grown dated.",
+      "new_technology": "New processors are available.",
+      "unknown_brand": "Too few buyers know the brand.",
+      "losses": "Several loss-making quarters in a row.",
+      "out_of_money": "The till is empty and no bank will lend any more."
+    },
+    "units": "{{units}} sold",
+    "portrait": "About {{firm}} — {{character}}.",
+    "value": "Value"
   },
   "employees": {
     "title": "Staff",
@@ -463,5 +494,25 @@
     "off": "Turn music off",
     "next": "Next track",
     "previous": "Previous track"
+  },
+  "value": {
+    "title": "Company value",
+    "goal": "At the end of 1992 the most valuable company wins.",
+    "cash": "Cash",
+    "debt": "Debt",
+    "profit": "{{multiple}} × profit of the last four quarters ({{profit}})",
+    "ownShare": "Your share of the company",
+    "total": "Company value",
+    "rank": "Rank {{rank}} of {{of}}",
+    "withRank": "{{value}} (rank {{rank}})",
+    "bankrupt": "bankrupt"
+  },
+  "price": {
+    "label": "Selling price ($)",
+    "apply": "Apply",
+    "recommended": "Recommended {{price}}",
+    "hint": "Currently covers all costs from {{breakEven}}, including sales and administration. The price applies from this quarter; the recommendation ignores competitors.",
+    "belowCost": "Below cost: you lose {{loss}} on every unit sold.",
+    "bigHike": "More than 10% above last quarter's price: customers resent this, costing about {{points}} reputation points."
   }
 }

@@ -1,9 +1,15 @@
 // Game mechanics and AI competition logic
+import type { ComputerModel } from '@/types/ComputerModel';
 import { getNewsForQuarter } from '@/data/NewsEvents';
 import { HardwareManager } from '@/utils/HardwareManager';
 import { ModelStatusGuard } from '@/services/ModelStatusGuard';
 import { quarterSeed, quarterRng } from '@/lib/game/rng';
-import type { MarketShares } from '@/lib/game/MarketShare';
+import { addProfit, playerValue, valueRanking, type RankedCompany } from '@/lib/game/CompanyValue';
+import { PLAYER_ID, type MarketInput } from '@/lib/game/Market';
+import { snapshotOf } from '@/lib/game/SalesAnalysis';
+import { reportMarket, type MarketReport } from '@/lib/game/MarketReport';
+import type { RivalBooks, RivalMove } from '@/lib/game/RivalTurn';
+import type { MarketShares, RivalUnitHistory } from '@/lib/game/MarketShare';
 import { StaffService } from '@/services/StaffService';
 import { LoanService } from '@/services/LoanService';
 import { activeWorldEvents as eventsInEffect } from '@/lib/game/Playthrough';
@@ -26,6 +32,27 @@ export interface Competitor {
   models: CompetitorModel[];
   marketingBudget: number;
   developmentBudget: number;
+  /** Hauptzielgruppe (nur Anzeige — verkauft wird an alle). */
+  segment?: 'gamer' | 'business' | 'workstation';
+  /** Bekanntheit 0..1. */
+  awareness?: number;
+  /** Ab hier: fehlt in Spielständen von vor der eigenen Kasse (siehe rivalsOf). */
+  cash?: number;
+  status?: 'active' | 'bankrupt';
+  /** Abrechnung des letzten Quartals. */
+  books?: RivalBooks;
+  /** Gewinne der letzten vier Quartale (für den Firmenwert). */
+  profitHistory?: number[];
+  /** Entscheidungen fürs laufende Quartal, mit Grund. */
+  moves?: RivalMove[];
+  /** Verlustquartale in Folge. */
+  lossQuarters?: number;
+  /** Laufende Kosten nach Sparmaßnahmen (1 = normal). */
+  overheadFactor?: number;
+  /** Modellnummer des neuesten Geräts. */
+  generation?: number;
+  /** Anteile aller Firmen in der Hauptzielgruppe im letzten Quartal (0..1). */
+  segmentShares?: Record<string, number>;
 }
 
 export interface CompetitorModel {
@@ -35,6 +62,10 @@ export interface CompetitorModel {
   unitsSold: number;
   releaseQuarter: number;
   releaseYear: number;
+  /** Preis ohne Preiskrieg-Nachlass. */
+  listPrice?: number;
+  /** Verbaute Teile. Ältere Spielstände haben sie noch nicht. */
+  spec?: { cpu: string; gpu?: string; ram: string; sound?: string; accessories: string[] };
 }
 
 export interface MarketEvent {
@@ -69,6 +100,9 @@ export interface GameEndCondition {
   bankruptcy?: { quarter: number; year: number; limit: number };
   finalResults?: {
     playerRank: number;
+    /** Firmenwert des Spielers und Rangliste danach. */
+    companyValue: number;
+    ranking: RankedCompany[];
     finalMarketShare: number;
     totalRevenue: number;
     customChipsCount: number;
@@ -80,7 +114,7 @@ export interface QuarterTurnResult {
   updatedCompetitors: Competitor[];
   quarterResults: any;
   newsEvents: any[];
-  marketData: any;
+  marketData: MarketReport | null;
   newCustomChip?: CustomChip;
   gameEndCondition?: GameEndCondition;
 }
@@ -149,82 +183,6 @@ export const HARDWARE_TIMELINE = {
   }
 };
 
-export const INITIAL_COMPETITORS: Competitor[] = [
-  {
-    id: 'apple',
-    name: 'Apple Computer',
-    marketShare: 25,
-    reputation: 80,
-    marketingBudget: 500000,
-    developmentBudget: 800000,
-    models: [
-      {
-        name: 'Apple IIe',
-        price: 1395,
-        performance: 65,
-        unitsSold: 15000,
-        releaseQuarter: 1,
-        releaseYear: 1983
-      }
-    ]
-  },
-  {
-    id: 'commodore',
-    name: 'Commodore',
-    marketShare: 30,
-    reputation: 75,
-    marketingBudget: 400000,
-    developmentBudget: 600000,
-    models: [
-      {
-        name: 'Commodore 64',
-        price: 595,
-        performance: 55,
-        unitsSold: 25000,
-        releaseQuarter: 4,
-        releaseYear: 1982
-      }
-    ]
-  },
-  {
-    id: 'ibm',
-    name: 'IBM',
-    marketShare: 20,
-    reputation: 90,
-    marketingBudget: 800000,
-    developmentBudget: 1200000,
-    models: [
-      {
-        name: 'IBM PC XT',
-        price: 4995,
-        performance: 85,
-        unitsSold: 8000,
-        releaseQuarter: 1,
-        releaseYear: 1983
-      }
-    ]
-  },
-  {
-    id: 'atari',
-    name: 'Atari',
-    marketShare: 15,
-    reputation: 60,
-    marketingBudget: 300000,
-    developmentBudget: 400000,
-    models: [
-      {
-        name: 'Atari 800XL',
-        price: 899,
-        performance: 50,
-        unitsSold: 12000,
-        releaseQuarter: 2,
-        releaseYear: 1983
-      }
-    ]
-  }
-];
-
-// Market events that can occur with enhanced dynamics
 export const MARKET_EVENTS: MarketEvent[] = [
   {
     id: 'crash_1983',
@@ -320,6 +278,12 @@ export const MARKET_EVENTS: MarketEvent[] = [
   }
 ];
 
+/** Werbe-Budget, das halb so stark wirkt wie höchstens möglich (1983er $). */
+const AD_HALF_EFFECT = 90_000;
+
+/** Ruf, auf den sich eine Firma einpendelt, die einfach ordentlich Geräte verkauft. */
+const EVERYDAY_REPUTATION = 70;
+
 export class GameMechanics {
   static calculateModelComplexity(model: any): number {
     // Basis-Komplexität abhängig von Komponenten
@@ -399,9 +363,10 @@ export class GameMechanics {
     if (sameTypeCount >= 3) return null; // Max 3 pro Typ
     
     // Custom Chips sind deutlich besser im Preis/Leistungsverhältnis
+    const maturity = Math.min(1, totalResearchSpent / 1_000_000);
     const marketEquivalent = this.getBestMarketHardware(chipType, year);
-    const customPerformance = Math.round(marketEquivalent.performance * (1.2 + (totalResearchSpent / 1000000) * 0.3)); // 20-50% bessere Performance
-    const customCost = Math.round(marketEquivalent.cost * (0.7 - (totalResearchSpent / 1000000) * 0.1)); // 30-40% günstiger
+    const customPerformance = Math.round(marketEquivalent.performance * (1.1 + maturity * 0.15)); // 10–25 % mehr Leistung
+    const customCost = Math.round(marketEquivalent.cost * (0.85 - maturity * 0.1)); // 15–25 % günstiger
     
     const customChip: CustomChip = {
       id: `custom-${chipType}-${year}-${quarter}`,
@@ -494,32 +459,41 @@ export class GameMechanics {
   /**
    * Berechnet ein Quartal. Rein aus dem übergebenen Spielstand: keine
    * Datenbank, kein Netz, kein Math.random — gleicher Stand, gleiches Ergebnis.
+   * Mit `forecast` gilt ein vorgegebener Zufall (siehe Forecast.ts).
    */
-  static async processQuarterTurn(gameState: any, competitorsInput: Competitor[]): Promise<QuarterTurnResult> {
+  static async processQuarterTurn(
+    gameState: any, _competitors?: Competitor[], forecast?: { luck: (firmId: string) => number },
+  ): Promise<QuarterTurnResult> {
     const { budget, models, company } = gameState;
     
     // Difficulty-Profil aus dem GameState lesen (Legacy-Saves → "easy").
-    const { getDifficultyFromGameState, getActiveCrises, aiPressureAt } = await import('@/lib/game/Difficulty');
-    const { getCompetitorsAt } = await import('@/lib/game/CompetitorAI');
+    const { getDifficultyFromGameState, getActiveCrises } = await import('@/lib/game/Difficulty');
+    const { rivalsOf, toMarketFirms } = await import('@/lib/game/CompetitorAI');
+    const { rivalsAfterAds, runRivalTurn } = await import('@/lib/game/RivalTurn');
     const { quarterShares, trailingShares, withShares } = await import('@/lib/game/MarketShare');
     const diff = getDifficultyFromGameState(gameState);
 
-    // Konkurrenz ist kein eingefrorenes Array mehr: Das Feld wird deterministisch
-    // aus (Jahr, Quartal, Difficulty) erzeugt — inkl. neuer Produktgenerationen.
-    const competitors: Competitor[] = getCompetitorsAt(diff, gameState.year, gameState.quarter);
-    void competitorsInput;
-
+    // Verkäufe der letzten Quartale, Spieler und Rivalen (für Marktanteile).
+    const prevUnitHistory: number[] = gameState.unitHistory ?? [];
+    const prevRivalHistory: RivalUnitHistory = gameState.rivalUnitHistory ?? {};
 
     // 1. Spielstand von nach dem Spielende: nichts mehr zu rechnen.
     if (gameState.year > FINAL_YEAR) {
-      const shares = trailingShares(gameState.unitHistory ?? [], diff, FINAL_YEAR, FINAL_QUARTER);
+      // Ältere Spielstände haben keine Verkäufe der Rivalen, aber die Anteile.
+      const shares = Object.keys(prevRivalHistory).length > 0
+        ? trailingShares(prevUnitHistory, prevRivalHistory)
+        : {
+          player: company.marketShare ?? 0,
+          rivals: Object.fromEntries((gameState.competitors ?? []).map((c: Competitor) => [c.id, c.marketShare])),
+        };
+      const finalCompetitors = withShares(rivalsOf(gameState.competitors, diff, FINAL_YEAR, FINAL_QUARTER), shares);
       return {
         updatedGameState: gameState,
         quarterResults: null,
-        updatedCompetitors: withShares(competitors, shares),
-        gameEndCondition: this.calculateFinalResults(gameState, shares),
+        updatedCompetitors: finalCompetitors,
+        gameEndCondition: this.calculateFinalResults(gameState, shares, finalCompetitors),
         newsEvents: [],
-        marketData: {}
+        marketData: null
       };
     }
 
@@ -605,29 +579,7 @@ export class GameMechanics {
     bomMultiplier *= crisisState.bomMultiplier;
     const activeCrisisKeys = crisisState.active.map(c => c.key);
 
-    // 5c. KI-Konkurrenz-Druck pro Segment: Basisdruck aus dem Difficulty-Profil
-    //     (rampt über die Partie hoch) plus Aktionen der lebenden Personas.
-    const baselinePressure = aiPressureAt(diff, gameState.year);
-    const aiCompetitorPressure: Partial<Record<'gamer' | 'business' | 'workstation', number>> = {
-      ...baselinePressure,
-    };
-    for (const seg of ['gamer', 'business', 'workstation'] as const) {
-      let pressure = 0;
-      for (const c of gameState.aiCompetitors ?? []) {
-        const shareWeight = Math.min(0.4, (c.market_share || 0) / 100);
-        const targetsMe = c.last_action?.target_segment === seg ? 1.0 : 0.35;
-        const intensity = Math.min(3, c.last_action?.intensity ?? 1) / 3;
-        pressure += shareWeight * targetsMe * (0.5 + 0.5 * intensity);
-      }
-      // Personas wirken nur noch halb so stark — echte Konkurrenzprodukte
-      // tragen jetzt den Hauptteil des Wettbewerbsdrucks.
-      aiCompetitorPressure[seg] = Math.min(
-        diff.aiPressureCeiling,
-        (baselinePressure[seg] ?? 0) + pressure * 0.5,
-      );
-    }
-
-    // 5c-2. Late-Game: Großprojekte, Disruptionen, Preiskriege (deterministisch).
+    // 5c. Großprojekte und Preiskriege.
     const LateGame = await import('@/lib/game/LateGame');
     const prevPriceWars: import('@/lib/game/LateGame').PriceWar[] = gameState.priceWars ?? [];
     const megaRun = LateGame.advanceMegaProjects(
@@ -636,24 +588,10 @@ export class GameMechanics {
     );
     const megaFx = megaRun.effects;
     bomMultiplier *= megaFx.bomMultiplier;
-    demandMultiplier *= megaFx.demandMultiplier;
-    const threats = LateGame.computeMarketThreats(
-      gameState.year, gameState.quarter, diff.aiPressureCeiling > 0 ? diff.aiAggression : 0, prevPriceWars, megaFx.priceWarDampen,
-    );
-    for (const seg of ['gamer', 'business', 'workstation'] as const) {
-      aiCompetitorPressure[seg] = Math.min(0.75,
-        ((aiCompetitorPressure[seg] ?? 0) + threats.pressure[seg]) * megaFx.pressureMultiplier);
-    }
-
-
 
     // 5d. Deterministischer Quartals-Seed (Anti-Save-Scumming) inkl. Spiel-Salt.
     const rngSeed = quarterSeed(null, gameState.year, gameState.quarter, gameState.seedSalt);
 
-
-    // Brand-Awareness aus Vorquartal (Persistent), 0 falls erstes Quartal.
-    const prevBrandAwareness: number = company.brandAwareness ?? 0;
-    let newBrandAwareness = prevBrandAwareness;
 
     // Segment-Reputation: Marken werden pro Zielgruppe wahrgenommen. Wer sich
     // konsequent auf ein Segment fokussiert, baut dort Bindung auf.
@@ -666,109 +604,82 @@ export class GameMechanics {
     const segmentUnits: Record<string, number> = { gamer: 0, business: 0, workstation: 0 };
 
 
-    try {
-      const { EconomyModel } = await import('@/components/EconomyModel');
-      const relevantModels = ModelStatusGuard.getMarketRelevantModels(modelsWithObsolescence);
-      const activeModelCount = relevantModels.length;
+    // 5e. Ein gemeinsamer Markt: Käufer wählen zwischen allen Geräten und dem Nichtkauf.
+    const Market = await import('@/lib/game/Market');
+    const { EconomyModel } = await import('@/components/EconomyModel');
+    const relevantModels = ModelStatusGuard.getMarketRelevantModels(modelsWithObsolescence);
 
-      // 5b. Portfolio-Appeal je Segment vorab berechnen → Anteile (Kannibalisierung).
-      const segments = ['gamer', 'business', 'workstation'] as const;
-      const segmentAppeal: Record<string, { model: any; appeal: number }[]> = {
-        gamer: [], business: [], workstation: [],
-      };
-      for (const m of relevantModels) {
-        // Ein veraltetes Gerät, das kaum noch jemand kauft, darf dem Nachfolger
-        // auch kaum Käufer wegnehmen (früher zählte es mit voller Stärke).
-        const freshness = EconomyModel.calculateObsolescenceFactor(
-          m.releaseYear, m.releaseQuarter, gameState.year, gameState.quarter,
-        ) * EconomyModel.calculateGenerationFactor(m, gameState.year, gameState.quarter);
-        for (const seg of segments) {
-          const appeal = EconomyModel.calculateSegmentAppeal(m, seg, gameState.year, gameState.quarter);
-          const maxPrice = EconomyModel.getSegmentMaxPrice(seg, gameState.year, gameState.quarter);
-          const elasticity = EconomyModel.calculatePriceElasticity(m.price, maxPrice, seg);
-          segmentAppeal[seg].push({ model: m, appeal: appeal * elasticity * freshness });
-        }
-      }
-      const segmentTotals: Record<string, number> = {};
-      for (const seg of segments) {
-        segmentTotals[seg] = segmentAppeal[seg].reduce((s, x) => s + x.appeal, 0);
-      }
+    // Werbung wirkt noch im selben Quartal auf die Bekanntheit.
+    const buyersNow = SEGMENTS.reduce((s, seg) => s + Market.baseBuyers(seg, gameState.year, gameState.quarter), 0);
+    const newBrandAwareness = Market.nextAwareness({
+      points: company.brandAwareness ?? 0,
+      marketing: effectiveBudget.marketing,
+      halfEffectBudget: AD_HALF_EFFECT * EconomyModel.getInflationFactor(gameState.year),
+      buyersShare: (prevUnitHistory.at(-1) ?? 0) / buyersNow,
+    });
 
-      for (const model of relevantModels) {
-        const segmentShareOverride: Partial<Record<typeof segments[number], number>> = {};
-        for (const seg of segments) {
-          const total = segmentTotals[seg];
-          if (total > 0) {
-            const own = segmentAppeal[seg].find(x => x.model === model)?.appeal ?? 0;
-            segmentShareOverride[seg] = own / total;
-          } else {
-            segmentShareOverride[seg] = 0;
-          }
-        }
+    const competitors: Competitor[] = rivalsAfterAds(
+      rivalsOf(gameState.competitors, diff, gameState.year, gameState.quarter),
+      buyersNow, prevRivalHistory, gameState.year,
+    );
+    const firms = [
+      {
+        id: Market.PLAYER_ID,
+        awareness: Market.awarenessToReach(newBrandAwareness),
+        reputation: prevSegmentReputation as Record<typeof SEGMENTS[number], number>,
+        pull: megaFx.pullMultiplier,
+        devices: relevantModels.map(m => ({ id: m.id, device: m })),
+      },
+      ...toMarketFirms(competitors, diff, gameState.year, gameState.quarter),
+    ];
 
-        const salesResult = EconomyModel.simulateModelSales(
-          model,
-          effectiveBudget.marketing,
-          company.reputation,
-          competitors,
-          gameState.year,
-          gameState.quarter,
-          1000000,
-          {
-            bomMultiplier, demandMultiplier, segmentDemandMultiplier, segmentShareOverride,
-            rngSeed, aiCompetitorPressure,
-            brandAwareness: prevBrandAwareness,
-            activeModelCount,
-            marketingSaturationPoint: diff.marketingSaturationPoint,
-            segmentReputation: prevSegmentReputation as any,
-          }
-        );
+    const marketInput: MarketInput = {
+      year: gameState.year,
+      quarter: gameState.quarter,
+      seed: rngSeed,
+      demand: Object.fromEntries(SEGMENTS.map(seg =>
+        [seg, demandMultiplier * (segmentDemandMultiplier[seg] ?? 1)])) as Record<typeof SEGMENTS[number], number>,
+      firms,
+      luck: forecast?.luck,
+    };
+    const market = Market.resolveMarket(marketInput);
 
-        totalRevenue += salesResult.revenue;
-        totalGrossProfit += salesResult.profitBreakdown.netProfit;
-        totalProductCosts += Math.max(0, salesResult.revenue - salesResult.profitBreakdown.netProfit);
-        totalUnitsSold += salesResult.unitsSold;
-        for (const seg of SEGMENTS) {
-          segmentUnits[seg] += salesResult.segmentBreakdown?.[seg]?.units ?? 0;
-        }
+    for (const model of relevantModels) {
+      const segmentSales = market.units[Market.PLAYER_ID][model.id];
+      const unitsSold = SEGMENTS.reduce((s, seg) => s + segmentSales[seg], 0);
+      const unitCost = EconomyModel.calculateBOMCostsWithDecay(model, gameState.year, gameState.quarter, bomMultiplier);
+      const breakdown = EconomyModel.calculateProfitBreakdown(
+        model, unitsSold, unitCost, effectiveBudget.marketing, gameState.year,
+      );
 
-        salesByModelId.set(model.id, {
-          unitsSold: salesResult.unitsSold,
-          revenue: salesResult.revenue,
-          profit: salesResult.profitBreakdown.netProfit,
-        });
+      totalRevenue += breakdown.revenue;
+      totalGrossProfit += breakdown.netProfit;
+      totalProductCosts += Math.max(0, breakdown.revenue - breakdown.netProfit);
+      totalUnitsSold += unitsSold;
+      for (const seg of SEGMENTS) segmentUnits[seg] += segmentSales[seg];
 
-        modelResults.push({
-          modelId: model.id,
-          modelName: model.name,
-          unitsSold: salesResult.unitsSold,
-          revenue: salesResult.revenue,
-          price: model.price,
-          profit: salesResult.profitBreakdown.netProfit,
-          profitBreakdown: salesResult.profitBreakdown,
-          demandFactors: salesResult.demandFactors,
-        });
-      }
-
-      // Brand-Awareness-Update: Marketing baut auf, Inaktivität zerfällt.
-      // Aufbau: bis +8 pro Quartal bei hohem Budget, Decay −5 ohne Marketing.
-      const infl = Math.pow(1.03, Math.max(0, gameState.year - 1983));
-      const buildup = Math.min(8, (effectiveBudget.marketing / (200000 * infl)) * 4);
-      const decay = effectiveBudget.marketing < 50000 * infl ? 5 : 0;
-      newBrandAwareness = Math.max(0, Math.min(100, prevBrandAwareness + buildup - decay));
-    } catch (error) {
-      console.warn('⚠️ EconomyModel not available, fallback sales = 0 (modelle müssen korrekt definiert sein)', error);
-      // Kein RNG-basierter Fallback mehr — verhindert Phantom-Umsatz.
-      for (const model of ModelStatusGuard.getMarketRelevantModels(modelsWithObsolescence)) {
-        modelResults.push({
-          modelName: model.name,
-          unitsSold: 0,
-          revenue: 0,
-          price: model.price,
-          profit: 0,
-        });
-      }
+      const sales = { unitsSold, revenue: breakdown.revenue, profit: breakdown.netProfit };
+      salesByModelId.set(model.id, sales);
+      modelResults.push({
+        modelId: model.id,
+        modelName: model.name,
+        ...sales,
+        price: model.price,
+        profitBreakdown: breakdown,
+        segmentUnits: segmentSales,
+      });
     }
+
+    // Verkäufe der Rivalen aus demselben Markt.
+    const soldBy = (firmId: string, deviceId: string) =>
+      SEGMENTS.reduce((s, seg) => s + (market.units[firmId]?.[deviceId]?.[seg] ?? 0), 0);
+    const competitorsAfterSales = competitors.map(c => ({
+      ...c, models: c.models.map(m => ({ ...m, unitsSold: soldBy(c.id, m.name) })),
+    }));
+    const rivalUnitHistory: RivalUnitHistory = Object.fromEntries(competitorsAfterSales.map(c => [
+      c.id,
+      [...(prevRivalHistory[c.id] ?? []), c.models.reduce((s, m) => s + m.unitsSold, 0)].slice(-LateGame.WARRANTY_QUARTERS),
+    ]));
 
     const modelsAfterSales = modelsWithObsolescence.map(model => {
       const sales = salesByModelId.get(model.id);
@@ -780,6 +691,7 @@ export class GameMechanics {
         lifetimeRevenue: (model.lifetimeRevenue || 0) + sales.revenue,
         lifetimeProfit: (model.lifetimeProfit || 0) + sales.profit,
         lastQuarterUnitsSold: sales.unitsSold,
+        lastQuarterPrice: model.price,
         lastQuarterRevenue: sales.revenue,
         lastQuarterProfit: sales.profit,
       };
@@ -795,27 +707,20 @@ export class GameMechanics {
     // Ohne Team zieht nur die Gründerin bzw. der Gründer ein Gehalt.
     const founderSalaryPerQuarter = 6000;
     const employeeCount = Math.max(1, staff.headcount);
-    let salaries = staff.headcount > 0 ? staff.totalSalary : Math.round(founderSalaryPerQuarter * inflation);
+    const salaries = staff.headcount > 0 ? staff.totalSalary : Math.round(founderSalaryPerQuarter * inflation);
     // Portfolio-Wartungskosten: $3k/Quartal je aktivem Modell (Support, Lager).
     const activeModelsCount = ModelStatusGuard.getMarketRelevantModels(modelsWithObsolescence).length;
-    const rawPortfolioMaintenance = Math.round(activeModelsCount * 3000 * inflation);
+    const portfolioMaintenance = Math.round(activeModelsCount * 3000 * inflation);
     // Mindest-Overhead: gesenkt, damit kleine Teams überleben.
-    const rawFixedOverhead = Math.round((10000 + employeeCount * 1000) * inflation);
-    // Schwierigkeits-Multiplikator auf alle Fixkosten (Gehälter, Portfolio, Overhead).
-    // easy 1.00 / normal 1.10 / hard 1.25.
-    const fcm = diff.fixedCostMultiplier;
-    salaries = Math.round(salaries * fcm);
-    const portfolioMaintenance = Math.round(rawPortfolioMaintenance * fcm);
-    const fixedOverhead = Math.round(rawFixedOverhead * fcm);
+    const fixedOverhead = Math.round((10000 + employeeCount * 1000) * inflation);
 
     // Skalierungskosten (Garantie, Bürokratie, Portfolio-Komplexität).
-    const unitHistory: number[] = [...(gameState.unitHistory ?? []), totalUnitsSold].slice(-LateGame.WARRANTY_QUARTERS);
+    const unitHistory: number[] = [...prevUnitHistory, totalUnitsSold].slice(-LateGame.WARRANTY_QUARTERS);
     const scale = LateGame.computeScaleCosts({
       year: gameState.year,
       unitHistory,
       supportBudget: effectiveBudget.support,
       employees: employeeCount,
-      quarterRevenue: totalRevenue,
       activeModels: activeModelsCount,
       periodCostBase: salaries + fixedOverhead + portfolioMaintenance,
     });
@@ -829,8 +734,9 @@ export class GameMechanics {
       salaries,
       portfolioMaintenance,
       fixedOverhead,
-      warranty: Math.round(scale.warrantyCost * fcm),
-      bureaucracy: Math.round(scale.bureaucracyCost * fcm),
+      warranty: Math.round(scale.warrantyCost),
+      // Vertrieb und Verwaltung: derselbe Anteil am Umsatz wie bei den Rivalen.
+      bureaucracy: Math.round(scale.bureaucracyCost + totalRevenue * EconomyModel.ADMIN_SHARE),
       portfolioComplexity: scale.portfolioComplexityCost,
       megaProjects: megaFx.buildCost + megaFx.upkeep,
       overdraftInterest: Math.round(Math.max(0, -company.cash) * OVERDRAFT_RATE_PER_QUARTER),
@@ -850,27 +756,43 @@ export class GameMechanics {
     let outstandingDebt = LoanService.outstandingDebt(loans);
     const netCashFlow = cashAfterOps - company.cash;
 
+    // Gewinn für den Firmenwert, gerechnet wie bei den Rivalen: Neue Geräte wurden
+    // schon beim Entwurf bezahlt, Zinsen stecken in den Raten — beides mindert ihn.
+    const developmentSpent = (models as ComputerModel[])
+      .filter(m => m.revisedAtYear === gameState.year && m.revisedAtQuarter === gameState.quarter)
+      .reduce((s, m) => s + (m.developmentCost ?? 0), 0);
+    const loanInterest = loanCashOut - (LoanService.outstandingDebt(gameState.loans) - outstandingDebt);
+    const profitHistory = addProfit(gameState.profitHistory, totalProfit - developmentSpent - loanInterest);
+
     // 8. Marktanteil und Reputation Updates (inkl. Kredit-Default-Schaden).
     const stateWithSales = { ...gameState, models: modelsAfterSales };
-    const shares = quarterShares(totalUnitsSold, competitors);
+    const shares = quarterShares(unitHistory, rivalUnitHistory);
     const newMarketShare = shares.player;
     const marketShareChange = newMarketShare - (company.marketShare || 0);
     // Der Ruf folgt dem Anteil der letzten vier Quartale: Ein Einzelquartal
     // schwankt schon durch Saison und Produktstarts der Rivalen zu stark.
-    const [prevYear, prevQuarter] = gameState.quarter === 1 ? [gameState.year - 1, 4] : [gameState.year, gameState.quarter - 1];
-    const yearShareChange = trailingShares(unitHistory, diff, gameState.year, gameState.quarter).player
-      - trailingShares(gameState.unitHistory ?? [], diff, prevYear, prevQuarter).player;
+    // Spielstände von vor dem gemeinsamen Markt haben keinen Vergleichswert.
+    const comparable = prevUnitHistory.length === 0 || competitors.every(c => prevRivalHistory[c.id]);
+    const yearShareChange = !comparable ? 0 : trailingShares(unitHistory, rivalUnitHistory).player
+      - trailingShares(prevUnitHistory, prevRivalHistory).player;
 
     // Anti-Exploit: Per-Quartal-Cap auf Reputations-Änderung (kein Snowball aus Mega-Quartal).
     const { clampReputationDelta } = await import('@/lib/game/AntiExploit');
-    // Schwierigkeit verstärkt Reputations-Verluste, nicht aber -Gewinne.
-    const baseRepDelta = (modelResults.length > 0 ? 2 : -1) + yearShareChange + loanRun.reputationDelta + scale.reputationDelta;
+    const baseRepDelta = (modelResults.length > 0 ? 2 * (EVERYDAY_REPUTATION - company.reputation) / (EVERYDAY_REPUTATION - 50) : -1) + yearShareChange + loanRun.reputationDelta + scale.reputationDelta
+      - Math.max(0, ...relevantModels.map(m => Market.priceHikeAnger(m.lastQuarterPrice, m.price)));
+    // Preiskriege führt der stärkste Rivale der Zielgruppe — solange er sie sich leisten kann.
+    const segmentLeaders = Object.fromEntries(SEGMENTS.map(seg => {
+      const units = (c: Competitor) => Object.values(market.units[c.id] ?? {}).reduce((s, u) => s + u[seg], 0);
+      const leader = competitors.filter(c => c.status !== 'bankrupt' && (c.cash ?? 0) > 1_000_000 && units(c) > 0)
+        .sort((a, b) => units(b) - units(a))[0];
+      return [seg, leader?.id];
+    }));
     const newPriceWar = LateGame.maybeStartPriceWar(
-      gameState.year, gameState.quarter, diff.aiPressureCeiling > 0 ? diff.aiAggression : 0, newMarketShare,
+      gameState.year, gameState.quarter, diff.rivalsFightBack, newMarketShare,
       segmentUnits as Record<'gamer' | 'business' | 'workstation', number>, prevPriceWars,
+      segmentLeaders,
     );
-    const rawRepDelta = baseRepDelta < 0 ? baseRepDelta * diff.reputationLossMultiplier : baseRepDelta;
-    const cappedRepDelta = clampReputationDelta(rawRepDelta);
+    const cappedRepDelta = clampReputationDelta(baseRepDelta);
     const newReputation = Math.min(100, Math.max(0, company.reputation + cappedRepDelta));
     const reputationChange = newReputation - company.reputation;
 
@@ -926,6 +848,18 @@ export class GameMechanics {
     }
 
 
+    // 8c. Rivalen rechnen ab und entscheiden fürs nächste Quartal.
+    const priceWars = [...prevPriceWars, ...(newPriceWar ? [newPriceWar] : [])].slice(-6);
+    const nextCompetitors = runRivalTurn({
+      rivals: competitors, firms, market, profile: diff, year: gameState.year, quarter: gameState.quarter,
+      bomMultiplier: bomMultiplier / megaFx.bomMultiplier, priceWars, priceWarDampen: megaFx.priceWarDampen,
+      unitHistory: rivalUnitHistory,
+    });
+
+    // 8d. Nachvollziehbarkeit: Marktbericht und Markt dieses Quartals (Auswertung: SalesAnalysis.ts).
+    const marketReport = reportMarket(marketInput, market, { ...company, id: PLAYER_ID }, competitors, relevantModels, gameState.marketReports);
+    const marketSnapshot = snapshotOf(marketInput);
+
     // 9. Aktualisierter Spielzustand
     const updatedGameState = {
       ...gameState,
@@ -940,9 +874,14 @@ export class GameMechanics {
       // Notkredit-Marker: einmal pro Partie. Persistiert auch über Save-Loads.
       emergencyLoanUsed: gameState.emergencyLoanUsed || emergencyLoanGranted,
       unitHistory,
+      rivalUnitHistory,
+      profitHistory,
+      marketReports: [...(gameState.marketReports ?? []), marketReport].slice(-4),
+      marketSnapshot,
       lastSupportCoverage: scale.supportCoverage,
       megaProjects: megaRun.next,
-      priceWars: [...prevPriceWars, ...(newPriceWar ? [newPriceWar] : [])].slice(-6),
+      priceWars,
+      competitors: nextCompetitors,
       company: {
         ...company,
         employees: staff.headcount,
@@ -959,6 +898,7 @@ export class GameMechanics {
         quarterlyRevenue: totalRevenue,
         lastQuarterExpenses: { ...quarterlyExpenses, loanPayments: loanCashOut },
         lastQuarterNetCashFlow: netCashFlow,
+        lastQuarterLicenseIncome: megaFx.licenseIncome,
       },
     };
 
@@ -970,16 +910,29 @@ export class GameMechanics {
       modelResults,
       profitMargin: totalRevenue > 0 ? (totalProfit / totalRevenue) * 100 : 0,
       expenses: { ...quarterlyExpenses, loanPayments: loanCashOut },
+      licenseIncome: megaFx.licenseIncome,
       netCashFlow,
+      cashBefore: company.cash,
+      developmentSpent,
+      /** Vorquartal zum Vergleich; fehlt im ersten Quartal. */
+      previous: company.lastQuarterExpenses && {
+        revenue: company.quarterlyRevenue ?? 0,
+        licenseIncome: company.lastQuarterLicenseIncome ?? 0,
+        expenses: company.lastQuarterExpenses,
+        netCashFlow: company.lastQuarterNetCashFlow ?? 0,
+      },
       marketShare: newMarketShare,
       marketShareChange,
       reputation: newReputation,
       reputationChange,
       marketEventMultipliers: { bomMultiplier, demandMultiplier, segmentDemandMultiplier },
       activeCrises: activeCrisisKeys,
+      crisisEffect: { demand: crisisState.demandMultiplier - 1, parts: crisisState.bomMultiplier - 1 },
       activeWorldEvents,
       effectiveBudget,
       segmentReputation: newSegmentReputation,
+      brandAwareness: newBrandAwareness,
+      market: { buyers: market.buyers, undecided: market.undecided },
 
       loanInfo: { paid: loanCashOut, defaults: loanRun.defaults, called: loanRun.cancellations, outstandingDebt },
       emergencyLoanGranted,
@@ -987,8 +940,8 @@ export class GameMechanics {
       lateGame: {
         scale,
         licenseIncome: megaFx.licenseIncome,
-        activeDisruptions: threats.activeDisruptions,
-        activePriceWars: threats.activePriceWars,
+        activeDisruptions: diff.rivalsFightBack ? LateGame.activeDisruptions(gameState.year, gameState.quarter) : [],
+        activePriceWars: LateGame.activePriceWars(prevPriceWars, gameState.year, gameState.quarter),
         newPriceWar,
       },
     };
@@ -1000,6 +953,8 @@ export class GameMechanics {
       bankruptcy: { quarter: gameState.quarter, year: gameState.year, limit: diff.bankruptcyCashThreshold },
       finalResults: {
         playerRank: 99,
+        companyValue: playerValue(updatedGameState).total,
+        ranking: [],
         finalMarketShare: newMarketShare,
         totalRevenue: (gameState.totalRevenue || 0) + totalRevenue,
         customChipsCount: updatedGameState.customChips.length,
@@ -1009,88 +964,32 @@ export class GameMechanics {
     // Das letzte Quartal wird gespielt und zählt — erst danach endet die Partie.
     const isFinalQuarter = gameState.year === FINAL_YEAR && gameState.quarter >= FINAL_QUARTER;
     const finalShares = isFinalQuarter
-      ? trailingShares(unitHistory, diff, gameState.year, gameState.quarter)
+      ? trailingShares(unitHistory, rivalUnitHistory)
       : null;
     const timeEnd = finalShares
       ? this.calculateFinalResults(
-          { ...updatedGameState, totalRevenue: (gameState.totalRevenue || 0) + totalRevenue }, finalShares)
+          { ...updatedGameState, totalRevenue: (gameState.totalRevenue || 0) + totalRevenue }, finalShares,
+          withShares(nextCompetitors, finalShares))
       : undefined;
 
     return {
       updatedGameState,
       quarterResults,
-      // Nächstes Quartal: Roster deterministisch neu erzeugen (neue Releases,
-      // auslaufende Modelle, verschobene Marktanteile).
       // Anteile zeigen das zuletzt abgeschlossene Quartal (am Ende: das Schlussjahr).
-      updatedCompetitors: withShares(getCompetitorsAt(
-        diff,
-        gameState.quarter === 4 ? gameState.year + 1 : gameState.year,
-        gameState.quarter === 4 ? 1 : gameState.quarter + 1,
-      ), finalShares ?? shares),
+      updatedCompetitors: withShares(nextCompetitors, finalShares ?? shares),
 
       newCustomChip,
       newsEvents,
-      marketData: this.generateMarketData(stateWithSales, competitors, modelResults),
+      marketData: marketReport,
       gameEndCondition: bankruptcyEnd ?? timeEnd,
     };
   }
 
-  /**
-   * KI-Konkurrenten skalieren mit der Zeit: Preise (Inflation) und Performance
-   * (Tech-Fortschritt) wachsen mit dem Jahr. Verhindert, dass alte Modelle
-   * 1990 noch zu 1983-Preisen den Markt dominieren.
-   */
-  static updateCompetitorsForYear(competitors: Competitor[], year: number): Competitor[] {
-    const yearsSince = Math.max(0, year - 1983);
-    const inflation = Math.pow(1.03, yearsSince);
-    const techGrowth = 1 + yearsSince * 0.05;
-    return competitors.map(c => ({
-      ...c,
-      models: c.models.map(m => {
-        const ageQuarters = (year - m.releaseYear) * 4;
-        // Modelle älter als 8 Quartale veralten und werden günstiger / verkaufen weniger.
-        const obsolescence = Math.max(0.4, 1 - ageQuarters * 0.04);
-        return {
-          ...m,
-          price: Math.round(m.price * inflation * obsolescence),
-          performance: Math.min(100, Math.round(m.performance * Math.min(1.4, techGrowth))),
-        };
-      }),
-    }));
-  }
-
-  // Legacy fallback-Funktion für Kompatibilität
-  static calculateModelSales(
-    model: any,
-    marketingBudget: number,
-    playerReputation: number,
-    totalMarketSize: number,
-    currentQuarter: number,
-    currentYear: number,
-    competitorModels: CompetitorModel[]
-  ) {
-    console.log(`⚠️ [GameMechanics] Using legacy sales calculation. Consider migrating to EconomyModel.`);
-    
-    // Vereinfachte Berechnung für Kompatibilität
-    const baseUnits = Math.floor(Math.random() * 800 + 200);
-    const revenue = baseUnits * model.price;
-    
-    return {
-      unitsSold: baseUnits,
-      revenue,
-      additionalRevenue: revenue * 0.1,
-      segmentBreakdown: {
-        gamer: baseUnits * 0.6,
-        business: baseUnits * 0.3,
-        workstation: baseUnits * 0.1
-      }
-    };
-  }
-
-  /** Schlusswertung: Rang nach Marktanteil im letzten Geschäftsjahr. */
-  static calculateFinalResults(gameState: any, shares: MarketShares): GameEndCondition {
+  /** Schlusswertung: Rang nach Firmenwert. Der Marktanteil wird nur angezeigt. */
+  static calculateFinalResults(gameState: any, shares: MarketShares, competitors: Competitor[]): GameEndCondition {
     const playerMarketShare = shares.player;
-    const playerRank = Object.values(shares.rivals).filter(r => r > playerMarketShare).length + 1;
+    const ranking = valueRanking({ ...gameState, company: { ...gameState.company, marketShare: playerMarketShare } }, competitors);
+    const playerRank = ranking.findIndex(r => r.id === PLAYER_ID) + 1;
     
     const outcome = playerRank === 1 ? 'win' : playerRank <= 3 ? 'podium' : 'other';
 
@@ -1099,6 +998,8 @@ export class GameMechanics {
       outcome,
       finalResults: {
         playerRank,
+        companyValue: playerValue(gameState).total,
+        ranking,
         finalMarketShare: playerMarketShare,
         totalRevenue: gameState.totalRevenue || 0,
         customChipsCount: gameState.customChips?.length || 0
@@ -1123,54 +1024,8 @@ export class GameMechanics {
     currentQuarter: number
   ): { factor: number; quarters: number } {
     const quartersSinceRelease = (currentYear - releaseYear) * 4 + (currentQuarter - releaseQuarter);
-    const factor = Math.max(0.2, 1.0 - (quartersSinceRelease * 0.15));
+    const factor = Math.pow(0.9, Math.max(0, quartersSinceRelease));
     return { factor, quarters: quartersSinceRelease };
-  }
-
-  static generateMarketData(gameState: any, competitors: Competitor[], modelResults: any[]): any {
-    // Calculate total market size growth
-    const baseMarketSize = 5000000; // $5M base market
-    const yearGrowth = (gameState.year - 1983) * 0.3; // 30% growth per year
-    const totalMarketSize = Math.floor(baseMarketSize * (1 + yearGrowth));
-    const marketGrowth = yearGrowth > 0 ? 0.3 : 0.15; // Growth rate
-    
-    // Top computers in the market (player + competitors)
-    const topComputers: any[] = [];
-    
-    // Add player models
-    modelResults.forEach(result => {
-      if (result.unitsSold > 0) {
-        topComputers.push({
-          name: result.modelName,
-          company: gameState.company.name,
-          unitsSold: result.unitsSold,
-          marketShare: (result.unitsSold / 100000) * 100 // Rough market share calc
-        });
-      }
-    });
-    
-    // Add competitor models (simulated)
-    competitors.forEach(comp => {
-      comp.models.forEach(model => {
-        if (model.unitsSold > 0) {
-          topComputers.push({
-            name: model.name,
-            company: comp.name,
-            unitsSold: model.unitsSold,
-            marketShare: (model.unitsSold / 100000) * 100
-          });
-        }
-      });
-    });
-    
-    // Sort by units sold and take top 5
-    topComputers.sort((a, b) => b.unitsSold - a.unitsSold);
-    
-    return {
-      totalMarketSize,
-      marketGrowth,
-      topComputers: topComputers.slice(0, 5)
-    };
   }
 
   // Legacy compatibility function

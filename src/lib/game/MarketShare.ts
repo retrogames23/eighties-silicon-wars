@@ -8,8 +8,6 @@
 // ============================================================================
 
 import type { Competitor } from "@/lib/game/GameMechanics";
-import type { DifficultyProfile } from "@/lib/game/Difficulty";
-import { getCompetitorsAt } from "@/lib/game/CompetitorAI";
 
 /** Die Schlusswertung umfasst das letzte Geschäftsjahr, nicht ein Einzelquartal. */
 export const FINAL_RANKING_QUARTERS = 4;
@@ -21,10 +19,6 @@ export interface MarketShares {
   rivals: Record<string, number>;
 }
 
-function unitsByRival(competitors: Competitor[]): Record<string, number> {
-  return Object.fromEntries(competitors.map(c => [c.id, c.models.reduce((s, m) => s + m.unitsSold, 0)]));
-}
-
 function toShares(playerUnits: number, rivalUnits: Record<string, number>): MarketShares {
   const total = playerUnits + Object.values(rivalUnits).reduce((s, u) => s + u, 0);
   const pct = (u: number) => (total > 0 ? (u / total) * 100 : 0);
@@ -34,26 +28,30 @@ function toShares(playerUnits: number, rivalUnits: Record<string, number>): Mark
   };
 }
 
-/** Anteile eines Quartals. */
-export function quarterShares(playerUnits: number, competitors: Competitor[]): MarketShares {
-  return toShares(playerUnits, unitsByRival(competitors));
+/** Verkäufe je Rivale, ältestes Quartal zuerst. */
+export type RivalUnitHistory = Record<string, number[]>;
+
+const sumLast = (units: number[], n: number) => units.slice(-n).reduce((s, u) => s + u, 0);
+
+/**
+ * Anteile über die letzten Quartale. Ältere Spielstände kennen die Verkäufe der
+ * Rivalen noch nicht — verglichen wird dann nur, was für alle vorliegt.
+ */
+export function trailingShares(
+  unitHistory: number[], rivalHistory: RivalUnitHistory, quarters: number = FINAL_RANKING_QUARTERS,
+): MarketShares {
+  const rivals = Object.values(rivalHistory);
+  const known = rivals.length === 0 ? 0 : Math.min(quarters, unitHistory.length, ...rivals.map(u => u.length));
+  if (known === 0) return toShares(0, {});
+  return toShares(
+    sumLast(unitHistory, known),
+    Object.fromEntries(Object.entries(rivalHistory).map(([id, u]) => [id, sumLast(u, known)])),
+  );
 }
 
-/** Anteile über die letzten Quartale bis einschließlich (year, quarter). */
-export function trailingShares(
-  unitHistory: number[], profile: DifficultyProfile, year: number, quarter: number,
-  quarters: number = FINAL_RANKING_QUARTERS,
-): MarketShares {
-  const playerUnits = unitHistory.slice(-quarters).reduce((s, u) => s + u, 0);
-  const rivalUnits: Record<string, number> = {};
-  for (let back = 0; back < quarters; back++) {
-    const idx = year * 4 + (quarter - 1) - back;
-    if (idx < 1983 * 4) break;
-    const units = unitsByRival(getCompetitorsAt(profile, Math.floor(idx / 4), (idx % 4) + 1));
-    for (const [id, u] of Object.entries(units)) rivalUnits[id] = (rivalUnits[id] ?? 0) + u;
-  }
-  return toShares(playerUnits, rivalUnits);
-}
+/** Anteile des letzten Quartals. */
+export const quarterShares = (unitHistory: number[], rivalHistory: RivalUnitHistory): MarketShares =>
+  trailingShares(unitHistory, rivalHistory, 1);
 
 /** Trägt berechnete Anteile in die Rivalenliste ein. */
 export function withShares(competitors: Competitor[], shares: MarketShares): Competitor[] {

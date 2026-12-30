@@ -2,11 +2,14 @@ import { useState, useCallback, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ForecastCard } from "@/components/ForecastCard";
+import type { MarketReport } from "@/lib/game/MarketReport";
+import type { SalesAnalysis } from "@/lib/game/SalesAnalysis";
+import { CompanyValueCard } from "@/components/CompanyValueCard";
 import { CompanyAccount } from "@/components/CompanyAccount";
 import { DevelopmentTab } from "@/components/DevelopmentTab";
 import { MarketTab } from "@/components/MarketTab";
-import { AiCompetitorsPanel } from "@/components/AiCompetitorsPanel";
-import type { AiCompetitor } from "@/services/CompetitorsService";
+import { RivalsPanel } from "@/components/RivalsPanel";
 import { CompanyManagement } from "@/components/CompanyManagement";
 import EmployeesPanel from "@/components/EmployeesPanel";
 import { HeadquartersTab } from "@/components/HeadquartersTab";
@@ -35,7 +38,7 @@ import {
   Loader2
 } from "lucide-react";
 
-import { type Competitor, type MarketEvent } from "@/lib/game";
+import { type Competitor } from "@/lib/game";
 
 import type { ComputerModel } from '@/types/ComputerModel';
 import type { Loan, VcRound } from '@/types/financing';
@@ -64,8 +67,8 @@ interface GameState {
   models: ComputerModel[];
   budget: Budget;
   competitors: Competitor[];
-  marketEvents: MarketEvent[];
-  totalMarketSize: number;
+  marketReports?: MarketReport[];
+  salesAnalysis?: SalesAnalysis;
   /** Schwierigkeitsgrad (siehe Difficulty.ts). Legacy-Saves → "easy". */
   difficulty?: import("@/lib/game/Difficulty").DifficultyId;
   megaProjects?: MegaProjects;
@@ -74,6 +77,7 @@ interface GameState {
   loans: Loan[];
   vcRounds: VcRound[];
   revenueHistory?: number[];
+  profitHistory?: number[];
   seedSalt?: string;
 }
 
@@ -83,12 +87,12 @@ interface GameDashboardProps {
   onBudgetChange: (newBudget: Budget) => void;
   onDevelopNewModel: () => void;
   onDiscontinueModel?: (modelId: string) => void;
+  onPriceChange: (modelId: string, price: number) => void;
   onOpenSaveManager?: () => void;
   onStaffChange: (staff: StaffMember[]) => void;
   onLoanTaken: (loan: Loan) => void;
   onVcRoundChange: (round: VcRound) => void;
   user?: any;
-  aiCompetitors?: AiCompetitor[];
   /** Laufende Quartalsverarbeitung → Button zeigt Ladezustand. */
   isProcessingTurn?: boolean;
   /** Von außen angeforderter Tab (z.B. aus der Berater-Checkliste). */
@@ -103,12 +107,12 @@ export const GameDashboard = ({
   onBudgetChange,
   onDevelopNewModel,
   onDiscontinueModel,
+  onPriceChange,
   onOpenSaveManager,
   onStaffChange,
   onLoanTaken,
   onVcRoundChange,
   user,
-  aiCompetitors = [],
   isProcessingTurn = false,
   focusTab = null,
   researchStaff = 0,
@@ -331,7 +335,10 @@ export const GameDashboard = ({
               </TabsList>
             </div>
 
+            <ForecastCard gameState={gameState} />
+
             <TabsContent value="account" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>
+              <CompanyValueCard gameState={gameState} competitors={gameState.competitors} />
               <CompanyAccount gameState={gameState} />
             </TabsContent>
 
@@ -340,6 +347,9 @@ export const GameDashboard = ({
                 models={gameState.models} 
                 onDevelopNewModel={onDevelopNewModel}
                 onDiscontinueModel={onDiscontinueModel}
+                onPriceChange={onPriceChange}
+                year={gameState.year}
+                quarter={gameState.quarter}
               />
             </TabsContent>
 
@@ -348,15 +358,10 @@ export const GameDashboard = ({
                 year={gameState.year}
                 quarter={gameState.quarter}
                 priceWars={gameState.priceWars ?? []}
-                aiAggression={(() => { const d = getDifficultyFromGameState(gameState); return d.aiPressureCeiling > 0 ? d.aiAggression : 0; })()}
+                rivalsFightBack={getDifficultyFromGameState(gameState).rivalsFightBack}
               />
-              <AiCompetitorsPanel competitors={aiCompetitors} year={gameState.year} quarter={gameState.quarter} difficulty={gameState.difficulty} />
-              <MarketTab 
-                competitors={gameState.competitors}
-                marketEvents={gameState.marketEvents}
-                totalMarketSize={gameState.totalMarketSize}
-                playerMarketShare={gameState.company.marketShare}
-              />
+              <RivalsPanel rivals={gameState.competitors} />
+              <MarketTab reports={gameState.marketReports ?? []} analysis={gameState.salesAnalysis} />
             </TabsContent>
 
             <TabsContent value="management" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>
@@ -395,7 +400,7 @@ export const GameDashboard = ({
                 researchStaff={researchStaff}
                 projects={gameState.megaProjects ?? {}}
                 priceWars={gameState.priceWars ?? []}
-                aiAggression={0}
+                rivalsFightBack={getDifficultyFromGameState(gameState).rivalsFightBack}
                 onStart={(id) => onStartMegaProject?.(id)}
               />
               <HeadquartersTab 

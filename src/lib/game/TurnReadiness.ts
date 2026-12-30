@@ -5,6 +5,7 @@
 // (erste 4 Quartale) blockieren fundamentale Lücken den Rundenwechsel,
 // danach sind es nur noch Warnungen.
 
+import { characterOf } from "@/lib/game/CompetitorAI";
 import type { Budget, BudgetArea } from "@/lib/game/BudgetRules";
 import { AREA_TO_ROLE } from "@/lib/game/BudgetRules";
 import type { StaffRole } from "@/services/StaffService";
@@ -121,7 +122,9 @@ export function evaluateTurnReadiness(input: TurnReadinessInput): TurnReadinessR
     if (th.kind === "disruption") {
       push(`threat.${th.id}`, "warning", "market", { quarters: th.quartersAhead });
     } else {
-      push(`threat.priceWar.${th.firmId ?? th.id}`, "warning", "market", { quarters: th.quartersAhead, segment: th.segment });
+      push(`threat.priceWar.${th.segment}`, "warning", "market", {
+        quarters: th.quartersAhead, firm: characterOf(th.firmId ?? th.id)?.name ?? th.id,
+      });
     }
   }
   if (input.supportCoverage !== undefined && input.supportCoverage < 0.6) {

@@ -9,7 +9,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
-import type { AiCompetitor } from '@/services/CompetitorsService';
+import { useTranslation } from 'react-i18next';
+import { rivalValue } from '@/lib/game/CompanyValue';
+import type { Competitor } from '@/lib/game/GameMechanics';
 
 interface AnnualMeetingProps {
   isOpen: boolean;
@@ -20,7 +22,9 @@ interface AnnualMeetingProps {
   reputation: number;
   marketShare: number;
   modelsReleased: number;
-  competitors: AiCompetitor[];
+  companyValue: number;
+  valueRank: number;
+  competitors: Competitor[];
 }
 
 function formatCurrency(n: number) {
@@ -67,12 +71,15 @@ export const AnnualMeeting = ({
   reputation,
   marketShare,
   modelsReleased,
+  companyValue,
+  valueRank,
   competitors,
 }: AnnualMeetingProps) => {
+  const { t } = useTranslation('ui');
   const v = verdict(reputation, marketShare, yearRevenue);
   const Icon = v.icon;
 
-  const topCompetitor = [...competitors].sort((a, b) => b.market_share - a.market_share)[0];
+  const topCompetitor = [...competitors].sort((a, b) => rivalValue(b) - rivalValue(a))[0];
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -89,6 +96,8 @@ export const AnnualMeeting = ({
               <div className="grid grid-cols-2 gap-2">
                 <div className="text-muted-foreground">Jahresumsatz</div>
                 <div className="text-right font-mono">{formatCurrency(yearRevenue)}</div>
+                <div className="text-muted-foreground">{t('value.title')}</div>
+                <div className="text-right font-mono">{t('value.withRank', { value: formatCurrency(companyValue), rank: valueRank })}</div>
                 <div className="text-muted-foreground">Liquide Mittel</div>
                 <div className="text-right font-mono">{formatCurrency(cash)}</div>
                 <div className="text-muted-foreground">Reputation</div>
@@ -109,7 +118,7 @@ export const AnnualMeeting = ({
                 </div>
                 <div className="font-semibold">{topCompetitor.name}</div>
                 <div className="text-xs text-muted-foreground">
-                  Marktanteil {topCompetitor.market_share.toFixed(1)} % · Ruf{' '}
+                  {t('value.title')} {formatCurrency(rivalValue(topCompetitor))} · Marktanteil {topCompetitor.marketShare.toFixed(1)} % · Ruf{' '}
                   {Math.round(topCompetitor.reputation)}
                 </div>
               </CardContent>

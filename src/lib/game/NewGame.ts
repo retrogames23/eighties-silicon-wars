@@ -1,14 +1,16 @@
 // Der eine Startzustand einer neuen Partie (Neues Spiel UND Neustart).
 
-import type { Competitor, CustomChip, MarketEvent } from "@/lib/game/GameMechanics";
+import type { Competitor, CustomChip } from "@/lib/game/GameMechanics";
 import type { ComputerModel } from "@/types/ComputerModel";
 import type { Budget } from "@/lib/game/BudgetRules";
 import type { MegaProjects, PriceWar } from "@/lib/game/LateGame";
 import { generateSeedSalt, type LoadGuardState } from "@/lib/game/AntiExploit";
 import { DEFAULT_DIFFICULTY, DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
-import { getCompetitorsAt } from "@/lib/game/CompetitorAI";
+import { seedRivals } from "@/lib/game/CompetitorAI";
+import type { RivalUnitHistory } from "@/lib/game/MarketShare";
+import type { MarketReport } from "@/lib/game/MarketReport";
+import type { MarketSnapshot, SalesAnalysis } from "@/lib/game/SalesAnalysis";
 import { emptyPlaythrough, type PlaythroughData } from "@/lib/game/Playthrough";
-import { CompetitorsService } from "@/services/CompetitorsService";
 
 export interface GameState extends PlaythroughData {
   company: {
@@ -34,8 +36,6 @@ export interface GameState extends PlaythroughData {
   models: ComputerModel[];
   budget: Budget;
   competitors: Competitor[];
-  marketEvents: MarketEvent[];
-  totalMarketSize: number;
   customChips: CustomChip[];
   totalRevenue: number;
   /** Umsätze der letzten vier Quartale (neuestes zuletzt) — Grundlage der Kreditprüfung. */
@@ -52,7 +52,16 @@ export interface GameState extends PlaythroughData {
   megaProjects?: MegaProjects;
   priceWars?: PriceWar[];
   unitHistory?: number[];
+  /** Verkäufe je Rivale, ältestes Quartal zuerst. */
+  rivalUnitHistory?: RivalUnitHistory;
   lastSupportCoverage?: number;
+  /** Gewinne der letzten vier Quartale nach Entwicklungskosten und Zinsen (für den Firmenwert). */
+  profitHistory?: number[];
+  /** Marktberichte der letzten vier Quartale, neuester zuletzt. */
+  marketReports?: MarketReport[];
+  /** Markt des letzten Quartals und warum sich die Verkäufe geändert haben. */
+  marketSnapshot?: MarketSnapshot;
+  salesAnalysis?: SalesAnalysis;
 }
 
 export function createNewGame(
@@ -61,7 +70,6 @@ export function createNewGame(
   const profile = DIFFICULTY_PROFILES[difficulty] ?? DIFFICULTY_PROFILES[DEFAULT_DIFFICULTY];
   return {
     ...emptyPlaythrough(),
-    aiCompetitors: CompetitorsService.seed(),
     company: {
       ...company,
       cash: profile.startingCash,
@@ -76,9 +84,7 @@ export function createNewGame(
     year: 1983,
     models: [],
     budget: { marketing: 0, development: 0, research: 0, support: 0 },
-    competitors: getCompetitorsAt(profile, 1983, 1),
-    marketEvents: [],
-    totalMarketSize: 1000000,
+    competitors: seedRivals(profile),
     customChips: [],
     totalRevenue: 0,
     revenueHistory: [],

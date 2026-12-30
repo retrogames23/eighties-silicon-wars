@@ -1,56 +1,45 @@
 // Competitor Turn Edge Function
-// For each AI competitor persona, picks ONE action from a closed list per quarter.
-// LLM only chooses category + tone; numeric effects live in client deterministic logic.
+// Erzählt die Entscheidungen der Rivalen als Zeitungsmeldungen nach.
+// Entschieden hat vorher das Spiel nach festen Regeln (src/lib/game/RivalTurn.ts);
+// die Antwort enthält nur Text und ändert keine Zahl.
 
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 const OPENROUTER_API_KEY = Deno.env.get("OPENROUTER_API_KEY")!;
 
-const SYSTEM_PROMPT = `You are simulating AI-driven competitor companies in a computer-industry tycoon game (1975-2010).
-For each given competitor persona you MUST pick exactly ONE action from a closed list and write a short German trade-press headline + 1-2 sentence body explaining the move in-character.
-You DO NOT pick numbers. You only pick the action_kind, an intensity 1-3, the target segment, and the press copy.
-Stay historically plausible for the given year. Never invent products that did not yet exist.`;
+const SYSTEM_PROMPT = `You write short trade-press items for a computer-industry tycoon game set in the 1980s and early 1990s.
+For each given company decision write exactly ONE item: a headline (max 100 characters) and a body of 1-2 sentences.
+The decision, its reason and all prices are FACTS that already happened. Retell them faithfully and in character.
+Never add numbers, products, partnerships or decisions that are not given. "You" in a reason means the company run by the player; call it "a newcomer" in the article.`;
 
-const ACTIONS = [
-  "price_cut",
-  "price_hike",
-  "new_model_announce",
-  "marketing_push",
-  "layoffs",
-  "partnership",
-  "quiet_quarter",
-] as const;
-
-const SEGMENTS = ["home", "business", "workstation", "gaming", "education", "all"] as const;
+const MAX_MOVES = 8;
 
 const RESPONSE_SCHEMA = {
-  name: "competitor_actions",
+  name: "competitor_stories",
   strict: true,
   schema: {
     type: "object",
     additionalProperties: false,
     properties: {
-      actions: {
+      stories: {
         type: "array",
         items: {
           type: "object",
           additionalProperties: false,
           properties: {
-            persona_key: { type: "string" },
-            action_kind: { type: "string", enum: ACTIONS as unknown as string[] },
-            intensity: { type: "integer", minimum: 1, maximum: 3 },
-            target_segment: { type: "string", enum: SEGMENTS as unknown as string[] },
-            headline: { type: "string", minLength: 8, maxLength: 120 },
-            body: { type: "string", minLength: 30, maxLength: 320 },
-            rationale: { type: "string", minLength: 10, maxLength: 200 },
+            firm: { type: "string" },
+            headline: { type: "string" },
+            body: { type: "string" },
           },
-          required: ["persona_key", "action_kind", "intensity", "target_segment", "headline", "body", "rationale"],
+          required: ["firm", "headline", "body"],
         },
       },
     },
-    required: ["actions"],
+    required: ["stories"],
   },
 } as const;
+
+const text = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").slice(0, max);
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -74,25 +63,17 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json();
-    const year = Number(body?.year);
-    const quarter = Number(body?.quarter);
-    const competitors = Array.isArray(body?.competitors) ? body.competitors : [];
-    const playerSnapshot = body?.playerSnapshot ?? {};
-
-    if (!Number.isFinite(year) || !Number.isFinite(quarter) || competitors.length === 0) {
-      return new Response(JSON.stringify({ error: "year, quarter and competitors[] required" }), {
+    const moves: Record<string, unknown>[] = Array.isArray(body?.moves) ? body.moves.slice(0, MAX_MOVES) : [];
+    if (moves.length === 0) {
+      return new Response(JSON.stringify({ error: "moves[] required" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     const userPrompt = [
-      `Quartal: Q${quarter} ${year}.`,
-      `Spieler-Snapshot (öffentlich sichtbar): ${JSON.stringify(playerSnapshot)}`,
-      `Konkurrenten:`,
-      ...competitors.map((c: any) =>
-        `- ${c.persona_key} | ${c.name} | Archetyp: ${c.archetype} | Marktanteil: ${c.market_share}% | Ruf: ${c.reputation} | Beziehung zum Spieler: ${c.relationship_score} | Letzte Aktion: ${c.last_action?.action_kind ?? "—"}`
-      ),
-      `Wähle pro Konkurrent genau eine Aktion, passend zu Archetyp und Marktlage. Reagiere auf den Spieler. Vermeide identische Aktionen zweier Konkurrenten.`,
+      `Language of the articles: ${String(body?.language ?? "de").startsWith("en") ? "English" : "German"}.`,
+      ...moves.map(m =>
+        `- firm: ${text(m.firm, 20)} | name: ${text(m.name, 40)} | character: ${text(m.character, 120)} | Q${Number(m.quarter)} ${Number(m.year)} | decision: ${text(m.fact, 160)} | reason: ${text(m.reason, 160)}`),
     ].join("\n");
 
     const aiRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -127,7 +108,7 @@ Deno.serve(async (req) => {
 
     const data = await aiRes.json();
     const content: string = data?.choices?.[0]?.message?.content ?? "";
-    let parsed: { actions: unknown[] };
+    let parsed: { stories: unknown[] };
     try {
       parsed = JSON.parse(content);
     } catch (err) {

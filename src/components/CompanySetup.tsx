@@ -146,10 +146,8 @@ export const CompanySetup = ({ onSetupComplete }: CompanySetupProps) => {
                       <ul className="text-xs space-y-1 font-mono text-muted-foreground">
                         <li>{t('company:difficulty.startingCash')}: ${profile.startingCash.toLocaleString('en-US')}</li>
                         <li>
-                          {t('company:difficulty.aiPressure')}:{' '}
-                          {profile.aiPressureCeiling === 0
-                            ? t('company:difficulty.aiPressureNone')
-                            : `${Math.round(profile.aiPressureCeiling * 100)}%`}
+                          {t('company:difficulty.rivals.label')}:{' '}
+                          {t(`company:difficulty.rivals.${id}`)}
                         </li>
                         <li>
                           {t('company:difficulty.bankruptcy')}:{' '}

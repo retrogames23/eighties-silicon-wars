@@ -28,7 +28,7 @@
     },
     "risc": {
       "name": "Eigene RISC-Prozessorarchitektur",
-      "effect": "+15 % Nachfrage, −25 % Konkurrenzdruck"
+      "effect": "Deine Rechner sind für Käufer 35 % attraktiver"
     }
   },
   "threats": {

@@ -13,6 +13,8 @@ You play the founder and CEO of a young computer manufacturer. Each quarter you:
 - **Sell into the market** — products are scored by a deterministic economy model against current era expectations and competitor pressure, then converted into unit sales and revenue.
 - **React to the world** — quarterly news, paradigm shifts (8-bit → 16-bit → GUI → multimedia), hardware-component availability, and AI competitor moves.
 - **Finance growth** — take annuity bank loans or pitch to LLM-driven venture capitalists.
+- **Become the most valuable company** — at the end of 1992 the highest company value wins: cash minus debt plus five times last year's profit, times the share you still own (`src/lib/game/CompanyValue.ts`). Prices can be changed every quarter.
+- **See why** — a forecast with a range before every round, and afterwards an exact breakdown of what changed your sales and which rivals your customers went to.
 - **Get advice** — an in-game advisor flags low utilization, missing roles, budget waste, and when the competition is pulling away.
 
 The goal: stay solvent, grow market share, and survive long enough to become an industry icon.
@@ -32,7 +34,7 @@ The goal: stay solvent, grow market share, and survive long enough to become an 
 ## Key Systems
 
 ### Economy & Sales
-A single source of truth in `EconomyModel` scores each active product per quarter against era expectations, competitor average, and market events. Sales use a seeded RNG (`rngSeed`) — no `Math.random` in the sales pipeline — so results are reproducible and testable via the headless sim in `scripts/sim/headlessEconomySim.ts`.
+All firms sell in one shared market (`src/lib/game/Market.ts`): in each segment, buyers choose between every device they know and buying nothing, based on technology, price, brand and age. Sales use a seeded RNG (`rngSeed`) — no `Math.random` in the sales pipeline — so results are reproducible; automatic players run the real quarter calculation via `bun scripts/sim/playBots.ts`.
 
 ### Budgets & Staff
 Effective budget throughput scales with the total skill points per role (`BudgetRules.ts`). Spending in an area with no staff is gated; spending above team capacity is capped. The advisor surfaces concrete hire recommendations (e.g. "+1 Engineer unlocks ~€120k effective R&D").
@@ -42,7 +44,7 @@ Effective budget throughput scales with the total skill points per role (`Budget
 - **VC pitches:** LLM-driven character interactions with offer terms (equity, valuation, conditions).
 
 ### AI Competitors
-Seeded per user. A `competitor-turn` edge function advances rival companies each quarter — they ship new models, adjust pricing, and apply market-share pressure.
+Seven rival companies live in the save game with their own cash, products, brand awareness and character (`src/lib/game/CompetitorAI.ts`). Every quarter they settle their books and decide on prices, new models, advertising and layoffs by fixed rules — or go bankrupt (`src/lib/game/RivalTurn.ts`). The `competitor-turn` edge function only retells those decisions as newspaper items; without it the game prints fixed texts.
 
 ### Internationalization
 - Two locales: `de` (fallback) and `en`, organized by namespace under `public/locales/`.
@@ -60,7 +62,7 @@ src/
 │   ├── game/          Core mechanics: BudgetRules, GameMechanics, ParadigmEvents, rng
 │   ├── i18n.ts        i18next configuration
 │   └── formatters.ts  Shared utilities
-├── services/          StaffService, CompetitorsService, LoanService, MarketEventsService, …
+├── services/          StaffService, RivalPressService, LoanService, MarketEventsService, …
 ├── hooks/             useGameState, useAudioManager, useMobileNavigation, …
 ├── contexts/          LanguageContext
 ├── integrations/      Auto-generated Supabase client and types
@@ -68,7 +70,7 @@ src/
 
 supabase/functions/    Edge functions (advisor-chat, vc-pitch, competitor-turn, …)
 public/locales/        i18n resources (de, en, glossaries)
-scripts/               i18n tooling, baselines, headless economy sim
+scripts/               i18n tooling, baselines, automatic players
 docs/                  i18n reports, style guide, commit summaries
 ```
 

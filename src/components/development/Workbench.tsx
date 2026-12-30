@@ -30,11 +30,13 @@ interface WorkbenchProps {
   minPrice: number;
   maxPrice: number;
   totalCost: number;
+  unitCost: number;
   developmentCost: number;
   cash: number;
   performance: number;
   eraScore: number;
   currentYear: number;
+  currentQuarter: number;
   canFinish: boolean;
   onFinish: () => void;
 }
@@ -173,6 +175,7 @@ export const Workbench = (props: WorkbenchProps) => {
             performance={props.performance}
             eraScore={props.eraScore}
             totalCost={props.totalCost}
+            unitCost={props.unitCost}
             developmentCost={props.developmentCost}
             cash={props.cash}
             sellingPrice={props.sellingPrice}
@@ -180,6 +183,7 @@ export const Workbench = (props: WorkbenchProps) => {
             minPrice={props.minPrice}
             maxPrice={props.maxPrice}
             currentYear={props.currentYear}
+            currentQuarter={props.currentQuarter}
             delta={delta}
           />
         </CardContent>

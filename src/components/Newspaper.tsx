@@ -12,6 +12,7 @@ import {
   Calendar,
   DollarSign
 } from "lucide-react";
+import type { MarketReport } from "@/lib/game/MarketReport";
 import { NewsEvent } from "@/data/NewsEvents";
 import { useTranslation } from "react-i18next";
 import { formatters } from "@/lib/i18n";
@@ -22,16 +23,7 @@ interface NewspaperProps {
   quarter: number;
   year: number;
   newsEvents: NewsEvent[];
-  marketData: {
-    totalMarketSize: number;
-    marketGrowth: number;
-    topComputers: Array<{
-      name: string;
-      company: string;
-      unitsSold: number;
-      marketShare: number;
-    }>;
-  } | null;
+  marketData: MarketReport | null;
 }
 
 const getCategoryIcon = (category: string) => {
@@ -126,7 +118,7 @@ export const Newspaper = ({
                   {t('byline')} • {t('title')}
                 </div>
               </div>
-              <div className="columns-2 gap-6 text-justify text-sm leading-relaxed">
+              <div className={`text-sm leading-relaxed ${mainNews[0].content.length > 250 ? 'columns-2 gap-6 text-justify' : ''}`}>
                 <p className="mb-4 first-letter:text-4xl first-letter:font-bold first-letter:float-left first-letter:mr-1 first-letter:mt-1">
                   {mainNews[0].content.startsWith('news:') ? t(mainNews[0].content) : mainNews[0].content}
                 </p>
@@ -145,20 +137,20 @@ export const Newspaper = ({
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between border-b border-gray-300 pb-1">
                     <span className="font-semibold">{t('marketOverview.totalMarket')}:</span>
-                    <span className="font-mono">{formatCurrency(marketData.totalMarketSize)}</span>
+                    <span className="font-mono">{formatCurrency(marketData.value)}</span>
                   </div>
                   <div className="flex justify-between border-b border-gray-300 pb-1">
                     <span className="font-semibold">{t('marketOverview.growth')}:</span>
-                    <span className={`font-mono ${marketData.marketGrowth > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      {marketData.marketGrowth > 0 ? '+' : ''}{(marketData.marketGrowth * 100).toFixed(1)}%
+                    <span className={`font-mono ${(marketData.growth ?? 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                      {marketData.growth === null ? '–' : `${marketData.growth > 0 ? '+' : ''}${(marketData.growth * 100).toFixed(1)}%`}
                     </span>
                   </div>
                   <div className="mt-3">
                     <h4 className="font-semibold text-xs mb-2">{t('marketOverview.topComputers')}:</h4>
-                    {marketData.topComputers.slice(0, 3).map((computer, index) => (
+                    {marketData.top.slice(0, 3).map((computer, index) => (
                       <div key={index} className="flex justify-between text-xs py-1 border-b border-gray-200">
                         <span>{index + 1}. {computer.name}</span>
-                        <span className="font-mono">{formatUnits(computer.unitsSold)}</span>
+                        <span className="font-mono">{formatUnits(computer.units)}</span>
                       </div>
                     ))}
                   </div>

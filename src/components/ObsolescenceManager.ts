@@ -1,3 +1,5 @@
+import { EconomyModel } from '@/components/EconomyModel';
+
 // Obsoleszenz-Manager für Hardware-Alterung über Zeit
 export class ObsolescenceManager {
   
@@ -12,8 +14,7 @@ export class ObsolescenceManager {
   ): { factor: number; quarters: number } {
     const quartersSinceRelease = (currentYear - releaseYear) * 4 + (currentQuarter - releaseQuarter);
     
-    // -15% Appeal pro Quartal, mindestens 20% der ursprünglichen Attraktivität
-    const factor = Math.max(0.2, 1.0 - (quartersSinceRelease * 0.15));
+    const factor = EconomyModel.calculateObsolescenceFactor(releaseYear, releaseQuarter, currentYear, currentQuarter);
     
     return { factor, quarters: quartersSinceRelease };
   }

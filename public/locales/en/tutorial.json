@@ -4,8 +4,8 @@
   "goals": {
     "title": "🎯 Game Goals",
     "marketLeader": {
-      "title": "Become Market Leader",
-      "description": "Take the largest market share by units sold in the final business year (1992)",
+      "title": "Become the most valuable company",
+      "description": "At the end of 1992 the most valuable company wins: cash minus debt plus five times last year's profit, times your own share. So loans and equity you sold count too.",
       "badge": "Main Goal"
     },
     "wealthy": {
@@ -88,7 +88,7 @@
     "title": "💰 Budget Management",
     "marketing": {
       "title": "Marketing",
-      "description": "Brings more sales and brand awareness, but with diminishing returns: four times the budget at most doubles the effect."
+      "description": "Makes your brand known. Only people who know you buy from you. Every extra dollar does less, and without advertising you are slowly forgotten."
     },
     "development": {
       "title": "Development",
@@ -129,11 +129,14 @@
   },
   "competitors": {
     "title": "🏆 Your Competition",
-    "intro": "Four rivals compete for the same market. They launch new machines at a fixed pace. On Normal and Hard they start a price war once your market share reaches 35%.",
+    "intro": "Seven rivals with their own cash compete for the same buyers. Every buyer compares the technology, price, brand and age of all machines — or buys nothing. A better rival machine therefore costs you customers, and vice versa. Every quarter they settle their books and decide on prices, advertising and new machines — the Market tab shows what they do and why. Those who run out of money go bankrupt. On Normal and Hard the strongest rival of a target group starts a price war once your market share reaches 35%.",
     "apple": { "name": "Apple", "focus": "Premium, Business" },
     "commodore": { "name": "Commodore", "focus": "Mass market, Gamer" },
     "ibm": { "name": "IBM", "focus": "Expensive, Professional" },
-    "atari": { "name": "Atari", "focus": "Cheap, Gaming" }
+    "atari": { "name": "Atari", "focus": "Cheap, Gaming" },
+    "bluechip": { "name": "BlueChip", "focus": "Office, cautious" },
+    "garage": { "name": "Pixel Garage", "focus": "Gamer, risky" },
+    "crimson": { "name": "Crimson", "focus": "Office, price breaker" }
   },
   "startButton": "Let's go! 🚀"
 }

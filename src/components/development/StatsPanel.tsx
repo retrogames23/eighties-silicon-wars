@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ArrowUp, ArrowDown } from 'lucide-react';
 import type { HardwareComponent } from '@/utils/HardwareManager';
+import { soloInterest } from '@/lib/game/Market';
 import { EconomyModel } from '@/components/EconomyModel';
 import { slotColor, type SlotType, type WorkbenchCase } from './partTokens';
 
@@ -10,6 +11,8 @@ interface StatsPanelProps {
   performance: number;
   eraScore: number;
   totalCost: number;
+  /** Materialkosten beim Verkauf in diesem Quartal. */
+  unitCost: number;
   /** Einmalige Entwicklungskosten, fällig beim Start. */
   developmentCost: number;
   cash: number;
@@ -18,6 +21,7 @@ interface StatsPanelProps {
   minPrice: number;
   maxPrice: number;
   currentYear: number;
+  currentQuarter: number;
   delta?: { performance: number; cost: number } | null;
 }
 
@@ -44,8 +48,8 @@ const Ring = ({ value, label }: { value: number; label: string }) => {
 };
 
 export const StatsPanel = ({
-  selected, selectedCase, performance, eraScore, totalCost, developmentCost, cash, sellingPrice,
-  suggestedPrice, minPrice, maxPrice, currentYear, delta,
+  selected, selectedCase, performance, eraScore, totalCost, unitCost, developmentCost, cash, sellingPrice,
+  suggestedPrice, minPrice, maxPrice, currentYear, currentQuarter, delta,
 }: StatsPanelProps) => {
   const { t } = useTranslation(['ui']);
 
@@ -56,26 +60,26 @@ export const StatsPanel = ({
     ...(selectedCase ? [{ slot: 'case' as SlotType, cost: selectedCase.price, name: selectedCase.name }] : []),
   ];
 
-  // Was ein verkauftes Gerät wirklich kostet: Teile, Fertigung und Versand.
-  const salesCost = Math.round(totalCost * 1.08 + 50 * EconomyModel.getInflationFactor(currentYear));
+  // Preis, der alles deckt, was ein Verkauf kostet: Teile, Fertigung, Versand, Vertrieb und Verwaltung.
+  const salesCost = Math.round(EconomyModel.breakEvenPrice(unitCost, currentYear));
   const margin = totalCost > 0 ? Math.round(((sellingPrice - salesCost) / salesCost) * 100) : 0;
   const priceRatio = maxPrice > minPrice
     ? Math.min(1, Math.max(0, (sellingPrice - minPrice) / (maxPrice - minPrice)))
     : 0;
 
-  // Dieselben Regeln wie im Verkauf: Technik-Anspruch der Käufer × Preisbereitschaft.
+  // Dieselben Regeln wie im Verkauf: Anteil der Käufer, die das Gerät nehmen würden,
+  // wenn sie es kennen und nichts anderes zur Wahl steht.
   const draft = {
-    cpu: selected.cpu?.name,
+    cpu: selected.cpu?.name ?? '',
     gpu: selected.gpu?.name,
-    ram: selected.memory?.name,
+    ram: selected.memory?.name ?? '',
     sound: selected.sound?.name,
-    accessories: [selected.storage?.name, selected.display?.name].filter(Boolean),
+    accessories: [selected.storage?.name, selected.display?.name].filter((n): n is string => !!n),
+    price: sellingPrice, releaseYear: currentYear, releaseQuarter: currentQuarter,
   };
   const fit = (segment: 'gamer' | 'business') =>
     totalCost > 0 && sellingPrice > 0
-      ? Math.round(
-          EconomyModel.calculateSegmentAppeal(draft, segment, currentYear) *
-          EconomyModel.calculatePriceElasticity(sellingPrice, EconomyModel.getSegmentMaxPrice(segment, currentYear), segment))
+      ? Math.round(100 * soloInterest(draft, segment, currentYear, currentQuarter))
       : 0;
   const gamerFit = fit('gamer');
   const businessFit = fit('business');

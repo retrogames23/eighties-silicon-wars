@@ -40,8 +40,6 @@ interface GameState {
   models: ComputerModel[];
   budget: Budget;
   competitors: any[];
-  marketEvents: any[];
-  totalMarketSize: number;
   customChips: any[];
   totalRevenue: number;
 }

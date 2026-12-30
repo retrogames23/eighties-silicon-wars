@@ -1,7 +1,7 @@
 // ============================================================================
 // Playthrough — alles, was zu EINER Partie gehört und nicht zum Benutzerkonto.
 //
-// Team, Kredite, VC-Runden, Personas, Welt-Events und Presse liegen im
+// Team, Kredite, VC-Runden, Welt-Events und Presse liegen im
 // Spielstand selbst. Ein neues Spiel beginnt damit wirklich leer, und ein
 // geladener Spielstand bringt genau sein damaliges Team und seine damaligen
 // Schulden mit. (Früher: Tabellen je Benutzer, von allen Partien geteilt.)
@@ -9,7 +9,6 @@
 
 import type { StaffMember } from "@/services/StaffService";
 import type { Loan, VcRound } from "@/types/financing";
-import type { AiCompetitor } from "@/services/CompetitorsService";
 import type { AiWorldEvent } from "@/services/LivingWorldService";
 
 export interface PressArticle {
@@ -26,14 +25,13 @@ export interface PlaythroughData {
   staff: StaffMember[];
   loans: Loan[];
   vcRounds: VcRound[];
-  aiCompetitors: AiCompetitor[];
   worldEvents: AiWorldEvent[];
   pressArticles: PressArticle[];
 }
 
 /** Frischer Partie-Zustand ohne Altlasten. */
 export function emptyPlaythrough(): PlaythroughData {
-  return { staff: [], loans: [], vcRounds: [], aiCompetitors: [], worldEvents: [], pressArticles: [] };
+  return { staff: [], loans: [], vcRounds: [], worldEvents: [], pressArticles: [] };
 }
 
 /** Spielstände von vor der Umstellung kennen diese Felder noch nicht. */

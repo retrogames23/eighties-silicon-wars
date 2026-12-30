@@ -365,6 +365,7 @@
       "price_cut": "{{model}} jetzt {{to}} statt {{from}}",
       "price_hike": "{{model}} wird teurer: {{to}} statt {{from}}",
       "new_model": "Neu im Handel: {{model}} für {{to}}",
+      "clearance_sale": "Abverkauf: {{model}} für {{to}} statt {{from}}",
       "marketing_push": "Große Werbekampagne",
       "layoffs": "Stellenabbau",
       "bankrupt": "Insolvenz angemeldet"
@@ -384,11 +385,14 @@
       "more_demand": "Die Nachfrage trägt einen höheren Preis.",
       "old_lineup": "Die alte Produktreihe war in die Jahre gekommen.",
       "new_technology": "Neue Prozessoren sind erhältlich.",
+      "full_stock": "Das Lager ist zu voll.",
       "unknown_brand": "Zu wenige Käufer kennen die Marke.",
       "losses": "Mehrere Verlustquartale in Folge.",
       "out_of_money": "Die Kasse ist leer, und keine Bank leiht mehr Geld."
     },
     "units": "{{units}} verkauft",
+    "stock": "{{units}} im Lager",
+    "soldOut": "ausverkauft",
     "portrait": "Kurzporträt {{firm}} — {{character}}.",
     "value": "Firmenwert"
   },

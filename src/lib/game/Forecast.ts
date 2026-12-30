@@ -1,8 +1,8 @@
 // ============================================================================
 // Forecast — was im nächsten Quartal herauskommt, wenn man jetzt weiterklickt.
 //
-// Kein eigenes Modell: Die Prognose spielt das echte Quartal durch, einmal mit
-// dem ungünstigsten Zufall, einmal mit mittlerem und einmal mit dem günstigsten.
+// Kein eigenes Modell: Die Prognose spielt das echte Quartal durch, mit mittlerem
+// Zufall sowie mit dem ungünstigsten und dem günstigsten.
 // Alles andere (Rivalen, Konjunktur, Kosten) steht zu Beginn des Quartals fest.
 // Der tatsächliche Zufall des Quartals wird dabei nicht verraten.
 // ============================================================================
@@ -48,12 +48,16 @@ export interface Forecast {
 export async function forecastQuarter(gameState: any): Promise<Forecast | null> {
   const run = async (own: number, others: number) =>
     (await GameMechanics.processQuarterTurn(gameState, undefined, { luck: id => id === PLAYER_ID ? own : others })).quarterResults;
-  const runs = [await run(1 - LUCK_RANGE, 1 + LUCK_RANGE), await run(1, 1), await run(1 + LUCK_RANGE, 1 - LUCK_RANGE)];
-  if (!runs[1]) return null;
+  const expected = await run(1, 1);
+  if (!expected) return null;
+  // Rivalen mit viel Glück sind früher ausverkauft, und das hilft uns. Deshalb gehört
+  // zu eigenem Pech und Glück mehr als ein Fall auf ihrer Seite.
+  const [bad, good] = [1 - LUCK_RANGE, 1 + LUCK_RANGE];
+  const runs = [expected, await run(bad, good), await run(bad, 1), await run(bad, bad), await run(good, bad), await run(good, good)];
 
   const range = (value: (r: any) => number): Range => {
     const values = runs.map(value);
-    return { low: Math.min(...values), expected: values[1], high: Math.max(...values) };
+    return { low: Math.min(...values), expected: values[0], high: Math.max(...values) };
   };
   const failed = runs.filter(r => r.bankruptcy || r.emergencyLoanGranted).length;
   return {
@@ -62,14 +66,14 @@ export async function forecastQuarter(gameState: any): Promise<Forecast | null> 
     revenue: range(r => r.totalRevenue),
     cashFlow: range(r => r.netCashFlow),
     cash: range(r => gameState.company.cash + r.netCashFlow),
-    models: runs[1].modelResults.map((m: any, i: number) => ({
+    models: expected.modelResults.map((m: any, i: number) => ({
       id: m.modelId, name: m.modelName, units: range(r => r.modelResults[i].unitsSold),
       stock: m.stockBefore, recommended: m.recommended, wanted: m.wanted, produced: m.produced, cost: m.productionCost,
       left: range(r => r.modelResults[i].stock), missed: range(r => r.modelResults[i].missed),
     })),
-    production: runs[1].production,
-    crises: runs[1].activeCrises,
-    crisisEffect: runs[1].crisisEffect,
+    production: expected.production,
+    crises: expected.activeCrises,
+    crisisEffect: expected.crisisEffect,
     failure: failed === 0 ? "none" : failed === runs.length ? "certain" : "possible",
   };
 }

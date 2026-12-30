@@ -34,7 +34,7 @@ export function describeMove(move: RivalMove, t: TFunction, language: string): M
   };
 }
 
-const NEWSWORTHY: RivalMoveKind[] = ["bankrupt", "new_model", "layoffs", "price_cut", "marketing_push", "price_hike"];
+const NEWSWORTHY: RivalMoveKind[] = ["bankrupt", "new_model", "layoffs", "clearance_sale", "price_cut", "marketing_push", "price_hike"];
 
 export interface NewsItem {
   firm: Competitor;

@@ -270,9 +270,11 @@ export function resolveMarket(input: MarketInput): MarketResult {
   return { units, buyers, undecided };
 }
 
-/** Derselbe Markt, in dem niemand ausverkauft sein kann: was die Käufer haben wollten. */
-export const withoutStockLimits = <T extends { firms: MarketFirm[] }>(input: T): T =>
-  ({ ...input, firms: input.firms.map(f => ({ ...f, devices: f.devices.map(({ id, device }) => ({ id, device })) })) });
+/** Derselbe Markt, in dem niemand (oder nur die genannte Firma nicht) ausverkauft sein kann: was die Käufer haben wollten. */
+export const withoutStockLimits = <T extends { firms: MarketFirm[] }>(input: T, firmId?: string): T => ({
+  ...input,
+  firms: input.firms.map(f => firmId && f.id !== firmId ? f : { ...f, devices: f.devices.map(({ id, device }) => ({ id, device })) }),
+});
 
 export interface CustomerFlow {
   buyers: number;
@@ -304,7 +306,8 @@ export function customerFlow(input: MarketInput, firmId: string, segment: Market
   });
   const others: Record<string, number> = {};
   offers.forEach((o, i) => { if (i !== own) others[o.firm.id] = Math.round(sold[i]); });
-  const mine = own >= 0 ? Math.floor(sold[own]) : 0;
+  // Dieselbe Zahl wie in der Abrechnung, dort sind die letzten Geräte verteilt.
+  const mine = Object.values(resolveMarket(input).units[firmId]).reduce((s, d) => s + d[segment], 0);
   const unaware = Math.round(buyers * (1 - reach));
   return {
     buyers, unaware, own: mine, others,
@@ -314,17 +317,17 @@ export function customerFlow(input: MarketInput, firmId: string, segment: Market
 
 /**
  * Was eine Firma mit anderen Geräten verkaufen würde, wenn alle übrigen
- * stillhalten: dieselbe Rechnung wie resolveMarket ohne Zufall und bei normaler
- * Konjunktur, aber viele Varianten nacheinander schnell. Ergebnis je Gerät.
+ * stillhalten: dieselbe Rechnung wie resolveMarket ohne Zufall und Ausverkauf (ohne
+ * `demand` bei normaler Konjunktur), aber viele Varianten nacheinander schnell. Ergebnis je Gerät.
  */
 export function previewSales(
-  { year, quarter, firms }: Pick<MarketInput, "year" | "quarter" | "firms">, firmId: string,
+  { year, quarter, firms, demand }: Pick<MarketInput, "year" | "quarter" | "firms"> & Partial<Pick<MarketInput, "demand">>, firmId: string,
 ): (devices: MarketFirm["devices"]) => Record<string, number> {
   const own = firms.find(f => f.id === firmId)!;
   const others = firms.filter(f => f.id !== firmId && f.devices.length > 0);
   const reach = others.map(reachOf);
   const segments = MARKET_SEGMENTS.map(segment => {
-    const buyers = Math.round(baseBuyers(segment, year, quarter));
+    const buyers = Math.round(baseBuyers(segment, year, quarter) * (demand?.[segment] ?? 1));
     if (buyers === 0) return null;
     const utility = others.map(f => f.devices.map(d => utilities(d.device, segment, f.reputation[segment], year, quarter)));
     return {

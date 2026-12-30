@@ -78,7 +78,7 @@ export const playerValue = (g: PlayerState): CompanyValue => companyValue({
 
 /** Schulden eines Rivalen sind sein Kontominus; pleite heißt wertlos. */
 export const rivalValue = (c: Competitor): number =>
-  c.status === "bankrupt" ? 0 : companyValue({ cash: c.cash ?? 0, profitHistory: c.profitHistory }).total;
+  c.status === "bankrupt" ? 0 : companyValue({ cash: c.cash ?? 0, stock: clearanceValue(c.models), profitHistory: c.profitHistory }).total;
 
 /** Alle acht Firmen, die wertvollste zuerst; Pleitefirmen am Ende. */
 export function valueRanking(g: PlayerState, competitors: Competitor[]): RankedCompany[] {

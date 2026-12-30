@@ -14,7 +14,7 @@ export const STORAGE_RATE = 0.1;
 /** Was ein Restpostenhändler vom Lagerwert zahlt. */
 export const CLEARANCE_RATE = 0.5;
 
-type Stocked = Pick<ComputerModel, "stock" | "stockCost">;
+type Stocked = { stock?: number; stockCost?: number };
 
 export const stockOf = (m: Stocked): number => m.stock ?? 0;
 

@@ -141,6 +141,7 @@
       "projects": "Mega projects",
       "luck": "Luck",
       "rival": "{{firm}}",
+      "rivalsSoldOut": "Rivals were sold out",
       "soldOut": "Sold-out devices"
     },
     "crisisOver": "{{name}} is over",
@@ -160,6 +161,8 @@
       "trusted": "better reputation"
     },
     "noEdge": "not better in a direct comparison",
+    "rivalsSoldOutMore": "More buyers came to you from sold-out rivals than last quarter: {{firms}}.",
+    "rivalsSoldOutLess": "Fewer buyers came to you from sold-out rivals than last quarter.",
     "soldOutLess": "Fewer buyers left empty-handed than last quarter.",
     "soldOutMore": "More buyers left empty-handed than last quarter.",
     "stockUp": "Your stock value rose by {{amount}} to {{value}}. For the company value this counts as profit.",

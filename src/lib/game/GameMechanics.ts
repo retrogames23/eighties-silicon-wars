@@ -66,6 +66,14 @@ export interface CompetitorModel {
   listPrice?: number;
   /** Verbaute Teile. Ältere Spielstände haben sie noch nicht. */
   spec?: { cpu: string; gpu?: string; ram: string; sound?: string; accessories: string[] };
+  /** Lager, Lagerwert je Gerät und bestellte Menge fürs laufende Quartal (siehe Production.ts). */
+  stock?: number;
+  stockCost?: number;
+  productionPlan?: number;
+  /** In diesem Quartal gebaut; nur während der Abrechnung gesetzt. */
+  produced?: number;
+  /** War im letzten Quartal vor dessen Ende ausverkauft. */
+  soldOut?: boolean;
 }
 
 export interface MarketEvent {
@@ -469,7 +477,7 @@ export class GameMechanics {
     // Difficulty-Profil aus dem GameState lesen (Legacy-Saves → "easy").
     const { getDifficultyFromGameState, getActiveCrises } = await import('@/lib/game/Difficulty');
     const { rivalsOf, toMarketFirms } = await import('@/lib/game/CompetitorAI');
-    const { rivalsAfterAds, runRivalTurn } = await import('@/lib/game/RivalTurn');
+    const { rivalsAfterAds, rivalsAfterProduction, runRivalTurn } = await import('@/lib/game/RivalTurn');
     const { quarterShares, trailingShares, withShares } = await import('@/lib/game/MarketShare');
     const diff = getDifficultyFromGameState(gameState);
 
@@ -617,27 +625,24 @@ export class GameMechanics {
       buyersShare: (prevUnitHistory.at(-1) ?? 0) / buyersNow,
     });
 
-    const competitors: Competitor[] = rivalsAfterAds(
+    const advertised: Competitor[] = rivalsAfterAds(
       rivalsOf(gameState.competitors, diff, gameState.year, gameState.quarter),
       buyersNow, prevRivalHistory, gameState.year,
     );
-    const demandedFirms = [
-      {
-        id: Market.PLAYER_ID,
-        awareness: Market.awarenessToReach(newBrandAwareness),
-        reputation: prevSegmentReputation as Record<typeof SEGMENTS[number], number>,
-        pull: megaFx.pullMultiplier,
-        devices: relevantModels.map(m => ({ id: m.id, device: m })),
-      },
-      ...toMarketFirms(competitors, diff, gameState.year, gameState.quarter),
-    ];
-    const demandInput: MarketInput = {
+    const playerFirm = {
+      id: Market.PLAYER_ID,
+      awareness: Market.awarenessToReach(newBrandAwareness),
+      reputation: prevSegmentReputation as Record<typeof SEGMENTS[number], number>,
+      pull: megaFx.pullMultiplier,
+      devices: relevantModels.map(m => ({ id: m.id, device: m })),
+    };
+    const wantedInput: MarketInput = {
       year: gameState.year,
       quarter: gameState.quarter,
       seed: rngSeed,
       demand: Object.fromEntries(SEGMENTS.map(seg =>
         [seg, demandMultiplier * (segmentDemandMultiplier[seg] ?? 1)])) as Record<typeof SEGMENTS[number], number>,
-      firms: demandedFirms,
+      firms: [playerFirm, ...toMarketFirms(advertised, diff, gameState.year, gameState.quarter)],
       luck: forecast?.luck,
     };
     const ownUnits = (result: import('@/lib/game/Market').MarketResult, id: string) =>
@@ -646,6 +651,14 @@ export class GameMechanics {
     // 5f. Produktion: bestellt und bezahlt, bevor sich zeigt, wie viele kaufen.
     //     Die Empfehlung rechnet mit mittlerem Zufall und verrät den echten nicht.
     const Production = await import('@/lib/game/Production');
+    // Rivalen haben ihre Mengen schon im Vorquartal festgelegt und zahlen wie der Spieler vorab.
+    const rivalBom = bomMultiplier / megaFx.bomMultiplier;
+    const competitors = rivalsAfterProduction(
+      advertised, Market.resolveMarket({ ...wantedInput, luck: () => 1 }), gameState.year, gameState.quarter, rivalBom,
+    );
+    const demandInput: MarketInput = {
+      ...wantedInput, firms: [playerFirm, ...toMarketFirms(competitors, diff, gameState.year, gameState.quarter)],
+    };
     const expected = Market.resolveMarket({ ...demandInput, luck: () => 1 });
     const orders = relevantModels.map(m => {
       const recommended = Production.recommendQuantity(ownUnits(expected, m.id), Production.stockOf(m));
@@ -656,7 +669,7 @@ export class GameMechanics {
     });
     const production = Production.affordableProduction(orders, company.cash);
 
-    const firms = demandedFirms.map(f => f.id !== Market.PLAYER_ID ? f : {
+    const firms = demandInput.firms.map(f => f.id !== Market.PLAYER_ID ? f : {
       ...f, devices: relevantModels.map(m => ({ id: m.id, device: m, stock: Production.stockOf(m) + production.get(m.id)! })),
     });
     const marketInput: MarketInput = { ...demandInput, firms };
@@ -899,7 +912,7 @@ export class GameMechanics {
     const priceWars = [...prevPriceWars, ...(newPriceWar ? [newPriceWar] : [])].slice(-6);
     const nextCompetitors = runRivalTurn({
       rivals: competitors, firms, market, profile: diff, year: gameState.year, quarter: gameState.quarter,
-      bomMultiplier: bomMultiplier / megaFx.bomMultiplier, priceWars, priceWarDampen: megaFx.priceWarDampen,
+      bomMultiplier: rivalBom, demand: marketInput.demand, priceWars, priceWarDampen: megaFx.priceWarDampen,
       unitHistory: rivalUnitHistory,
     });
 

@@ -23,6 +23,8 @@ export const SalesAnalysisCard = ({ analysis }: { analysis: SalesAnalysis }) => 
       return (moves[c.rival!] ?? []).map(m => describeMove(m, t, i18n.language).what).join(" · ") || t("analysis.rivalQuiet");
     }
     if (c.cause === "soldOut") return t(c.units > 0 ? "analysis.soldOutLess" : "analysis.soldOutMore");
+    if (c.cause === "rivalsSoldOut") return c.units < 0 ? t("analysis.rivalsSoldOutLess")
+      : t("analysis.rivalsSoldOutMore", { firms: (analysis.soldOutRivals ?? []).map(firmName).join(", ") });
     if (c.cause !== "economy") return "";
     return [
       ...crises.map(k => t(`crises.${k}`)),

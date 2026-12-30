@@ -177,7 +177,7 @@ describe("In der echten Runde", () => {
     expect(cause.units).toBeLessThan(-100);
     expect(a.changes!.reduce((s, c) => s + c.units, 0)).toBe(a.after - a.before);
     const s = r.updatedGameState.marketSnapshot;
-    expect(explainSales(withoutStockLimits(s), s)).toEqual([{ cause: "soldOut", units: a.after - r.quarterResults.modelResults[0].missed - a.after }]);
+    expect(explainSales(withoutStockLimits(s, PLAYER_ID), s)).toEqual([{ cause: "soldOut", units: a.after - r.quarterResults.modelResults[0].missed - a.after }]);
     expect(Object.values(a.segments).reduce((n, x) => n + x.missed, 0)).toBe(r.quarterResults.modelResults[0].missed);
   });
 });

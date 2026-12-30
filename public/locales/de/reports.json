@@ -141,6 +141,7 @@
       "projects": "Großprojekte",
       "luck": "Zufall",
       "rival": "{{firm}}",
+      "rivalsSoldOut": "Rivalen waren ausverkauft",
       "soldOut": "Ausverkaufte Geräte"
     },
     "crisisOver": "{{name}} ist vorbei",
@@ -160,6 +161,8 @@
       "trusted": "besserer Ruf"
     },
     "noEdge": "im direkten Vergleich nicht besser",
+    "rivalsSoldOutMore": "Von ausverkauften Rivalen kamen mehr Käufer zu dir als im Vorquartal: {{firms}}.",
+    "rivalsSoldOutLess": "Von ausverkauften Rivalen kamen weniger Käufer zu dir als im Vorquartal.",
     "soldOutLess": "Es gingen weniger K\u00e4ufer leer aus als im Vorquartal.",
     "soldOutMore": "Es gingen mehr K\u00e4ufer leer aus als im Vorquartal.",
     "stockUp": "Dein Lagerwert stieg um {{amount}} auf {{value}}. Das zählt für den Firmenwert zum Gewinn.",

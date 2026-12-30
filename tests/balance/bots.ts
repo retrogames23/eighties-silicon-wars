@@ -8,8 +8,8 @@ import { baseBuyers, PRICE_HIKE_TOLERANCE, soloInterest, type MarketSegment } fr
 import { buildModel, draftSpec, draftUnitCost, priceGuide, withPrice } from "@/lib/game/ModelFactory";
 import { EconomyModel } from "@/components/EconomyModel";
 import { capacityOf, lineCost, linePayback, lineUnits, orderLine, withBooking } from "@/lib/game/Capacity";
-import { averageIndex, canSign, contractAdvice, partsMarket, recommendContract } from "@/lib/game/Supply";
-import { discontinue } from "@/lib/game/Production";
+import { averageIndex, canSign, contractAdvice, contractLimit, partsMarket, recommendContract } from "@/lib/game/Supply";
+import { discontinue, withProduction } from "@/lib/game/Production";
 import { recommendBudget, type Budget } from "@/lib/game/BudgetRules";
 import { LoanService } from "@/services/LoanService";
 import { calculateLoanOffer } from "@/types/financing";
@@ -20,7 +20,7 @@ export type Game = any;
 export interface Bot {
   name: string;
   /** Entscheidungen vor der Runde; darf `g` verändern. */
-  play: (g: Game, turn: number) => void;
+  play: (g: Game, turn: number) => void | Promise<void>;
 }
 
 const CASE = { id: "bot", name: "Bot Case", type: "gamer" as const, quality: 60, design: 60, price: 60 };
@@ -129,7 +129,7 @@ export async function playGame(bot: Bot, difficulty: DifficultyId, seedSalt?: st
   let lowestFirstYearCash = minCash;
   const quarters: any[] = [];
   for (let turn = 0; turn < 60; turn++) {
-    bot.play(g, turn);
+    await bot.play(g, turn);
     const r = await GameMechanics.processQuarterTurn(g, []);
     quarters.push({ year: g.year, quarter: g.quarter, ...r.quarterResults });
     g = {
@@ -181,6 +181,8 @@ interface Plan {
   price?: (guide: { breakEven: number; recommended: number }, turn: number) => number;
   /** Erhöht Preise auch sprunghaft. */
   jumps?: boolean;
+  /** Letztes Wort nach allen anderen Entscheidungen. */
+  finally?: (g: Game) => void | Promise<void>;
 }
 
 const allround = (g: Game, cap: number) =>
@@ -205,7 +207,7 @@ const bestFor = (segments: MarketSegment[]) => (g: Game): (HardwareComponent | u
 };
 
 /** Führt eine Firma nach Plan: Team, regelmäßig neue Geräte, empfohlene Budgets. */
-const firm = ({ cap, every, parts = allround, price = r => r.recommended, jumps }: Plan): Bot["play"] => (g, turn) => {
+const firm = ({ cap, every, parts = allround, price = r => r.recommended, jumps, finally: last }: Plan): Bot["play"] => (g, turn) => {
   // Das Team wächst erst, wenn die Kasse es trägt.
   staffUp(g, ALL, g.company.cash > 1_000_000 ? 2 : 1);
   // Reicht das Geld nicht, wird im nächsten Quartal wieder gefragt.
@@ -221,13 +223,37 @@ const firm = ({ cap, every, parts = allround, price = r => r.recommended, jumps 
   // Kommt nächstes Quartal ein neues Gerät, sind heute mehr Plätze zu reservieren.
   if (age === every - 1) bookForLaunch(g);
   g.budget = recommended(g);
+  return last?.(g);
 };
 
 const rising = (start: number, perYear: number) => (g: Game) => start + (g.year - 1983) * perYear;
 /** Mittelklasse muss technisch mitwachsen: Wer sein Teilebudget kaum erhöht, fällt zurück. */
 const MID_RANGE: Plan = { cap: rising(150, 60), every: 4 };
 
+/** Baut die teuersten Geräte. */
+const TOP: Plan = { cap: () => Infinity, every: 4 };
+
 const starter = (g: Game) => [best(g, "cpu"), best(g, "gpu"), best(g, "memory"), best(g, "sound"), best(g, "storage")];
+
+/** Bestellt und reserviert dieses Vielfache des erwarteten Absatzes, ohne aufs Lager zu schauen; wer zu viel baut, reserviert auch alle Plätze. */
+const produceTimes = (factor: number) => async (g: Game): Promise<void> => {
+  const { modelResults, capacity } = (await GameMechanics.processQuarterTurn(g)).quarterResults;
+  for (const r of modelResults) g.models = withProduction(g.models, r.modelId, Math.round((r.recommended + r.stockBefore) * factor));
+  Object.assign(g, withBooking(g, factor > 1 ? Infinity : capacity.recommended * factor));
+};
+
+/** Nimmt jeden Kredit, den die Bank gibt, und steckt alles in Fertigung, Verträge und Werbung. */
+function spendCredit(g: Game): void {
+  const offer = calculateLoanOffer(g.company.reputation, g.year, g.revenueHistory ?? [], LoanService.outstandingDebt(g.loans));
+  if (offer.eligible) {
+    g.loans = [...g.loans, LoanService.create({ principal: offer.maxPrincipal, annualRate: offer.annualRate, quartersTotal: 12, year: g.year, quarter: g.quarter })];
+    g.company = { ...g.company, cash: g.company.cash + offer.maxPrincipal };
+  }
+  if (capacityOf(g).building.length === 0) Object.assign(g, orderLine(g));
+  Object.assign(g, withBooking(g, Infinity));
+  if (canSign(g.supply) && (g.unitHistory ?? []).some((u: number) => u > 0)) g.supplyPlan = contractLimit(g.unitHistory);
+  g.budget = { ...g.budget, marketing: g.budget.marketing * 2, research: g.budget.research * 2 };
+}
 
 /** Strategien, die NICHT gewinnen dürfen. */
 export const DEGENERATE_BOTS: Bot[] = [
@@ -252,6 +278,10 @@ export const DEGENERATE_BOTS: Bot[] = [
     name: "Preis springt jedes Quartal hin und her",
     play: firm({ ...MID_RANGE, jumps: true, price: (r, turn) => turn % 2 ? r.recommended * 1.6 : Math.max(r.breakEven * 1.02, r.recommended * 0.6) }),
   },
+  // Dieselbe Firma wie der stärkste vernünftige Plan, nur mit schlechtem Betrieb.
+  { name: "Baut immer viel zu viel", play: firm({ ...TOP, finally: produceTimes(2) }) },
+  { name: "Baut immer zu wenig", play: firm({ ...TOP, finally: produceTimes(0.5) }) },
+  { name: "Alles auf Kredit", play: firm({ ...TOP, finally: spendCredit }) },
   { name: "Preisdrücker: immer knapp über den Kosten", play: firm({ ...MID_RANGE, price: r => r.breakEven * 1.03 }) },
   {
     name: "Jedes Quartal dasselbe Gerät neu",
@@ -264,14 +294,13 @@ export const DEGENERATE_BOTS: Bot[] = [
   },
 ];
 
-/** Baut die teuersten Geräte. */
-export const TECH_LEADER: Bot = { name: "Technikführer: beste Teile, jährlich neu", play: firm({ cap: () => Infinity, every: 4 }) };
+export const TECH_LEADER: Bot = { name: "Technikführer: beste Teile, jährlich neu", play: firm(TOP) };
 
 /** Vernünftige, unterschiedliche Strategien. */
 export const SENSIBLE_BOTS: Bot[] = [
   { name: "Massenmarkt: Spielgeräte zum kleinen Preis, jährlich neu", play: firm({ cap: () => 0, every: 4, parts: bestFor(["gamer"]), price: r => Math.max(r.breakEven * 1.1, r.recommended * 0.85) }) },
   { name: "Mittelklasse: solide Teile, jährlich neu", play: firm(MID_RANGE) },
   TECH_LEADER,
-  { name: "Nische: Bürogeräte, jährlich neu", play: firm({ cap: () => 0, every: 4, parts: bestFor(["business", "workstation"]), price: r => r.recommended * 1.15 }) },
+  { name: "Nische: Bürogeräte, jährlich neu", play: firm({ cap: () => 0, every: 4, parts: bestFor(["business", "workstation"]) }) },
   { name: "Gemächlich: alle zwei Jahre ein Gerät", play: firm({ cap: rising(120, 25), every: 8 }) },
 ];

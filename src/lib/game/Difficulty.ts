@@ -56,11 +56,10 @@ export interface DifficultyProfile {
   /** Takt, in dem jede Konkurrenzfirma ein neues Modell veröffentlicht (Quartale). */
   aiReleaseCadenceQuarters: number;
   /**
-   * Wie gründlich Rivalen ein neues Gerät planen: "simple" nimmt den üblichen
-   * Entwurf zum üblichen Preis, "careful" vergleicht einige Varianten,
-   * "thorough" auch andere Ausstattungen und viele Preise.
+   * Wie gründlich Rivalen ein neues Gerät planen: "careful" vergleicht einige
+   * Varianten, "thorough" auch andere Ausstattungen und viele Preise.
    */
-  rivalPlanning: "simple" | "careful" | "thorough";
+  rivalPlanning: "careful" | "thorough";
   /** Stärke der Rivalen: Budget für Bauteile und Preisnachlass (1 = neutral). */
   aiAggression: number;
   /** Faktor für Stärke von Welt-Krisen (Rezession, RAM-Knappheit, …). */
@@ -124,9 +123,9 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     bankruptcyNetWorthThreshold: -3_500_000,
     rivalReactionQuarters: 3,
     rivalsFightBack: false,
-    aiReleaseCadenceQuarters: 8,
-    rivalPlanning: "simple",
-    aiAggression: 0.75,
+    aiReleaseCadenceQuarters: 6,
+    rivalPlanning: "careful",
+    aiAggression: 1.0,
     crisisMagnitudeMultiplier: 1.0,
     crisisCalendar: CRISES_EASY,
   },

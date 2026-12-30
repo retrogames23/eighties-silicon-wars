@@ -263,7 +263,6 @@ function lostCustomers(r: Competitor, input: RivalTurnInput): { lost: boolean; t
 const PLANNING: Record<DifficultyProfile["rivalPlanning"], {
   ambition: (c: RivalCharacter) => number[]; displays: (c: RivalCharacter) => boolean[]; prices: number[];
 }> = {
-  simple: { ambition: c => c.ambition, displays: c => [c.withDisplay], prices: [1] },
   careful: { ambition: c => c.ambition, displays: c => [c.withDisplay], prices: [0.85, 1, 1.25] },
   thorough: {
     ambition: c => [...new Set([...c.ambition, 0.7, 1.8])], displays: c => c.withDisplay ? [true, false] : [false],
@@ -283,11 +282,10 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
   const loss = lostCustomers(r, input);
 
   // --- Bauteile: Liefervertrag, wenn er günstig ist oder ein Engpass droht ---
-  // Auf der leichten Stufe kaufen Rivalen immer zum Tagespreis.
   const recentUnits = input.unitHistory[r.id] ?? [];
   const contractUnits = recommendContract(recentUnits, input.parts);
   const advice = contractAdvice(input.parts);
-  const signs = profile.rivalPlanning !== "simple" && canSign(r.supply) && advice !== null && contractUnits > 0;
+  const signs = canSign(r.supply) && advice !== null && contractUnits > 0;
   if (signs) say({ kind: "supply_deal", reason: advice });
   const supply = advanceContract(r.supply, !signs ? null : {
     units: contractUnits, index: offerIndex(input.parts),

@@ -16,7 +16,7 @@
     "startingCash": "Startkapital",
     "rivals": {
       "label": "Konkurrenz",
-      "easy": "schwach, plant einfach, wehrt sich nicht",
+      "easy": "solide, führt keine Preiskriege",
       "normal": "stark, führt Preiskriege",
       "hard": "sehr stark, plant gründlich, reagiert jedes Quartal"
     },
@@ -25,7 +25,7 @@
     "bankruptcyOver": "Game Over",
     "easy": {
       "label": "Leicht",
-      "tagline": "Entspannt aufbauen, jeder Fehler ist verzeihbar."
+      "tagline": "Viel Startkapital, milde Krisen und Rivalen ohne Preiskriege. Gut zum Lernen."
     },
     "normal": {
       "label": "Normal",

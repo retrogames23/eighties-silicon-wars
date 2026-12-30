@@ -156,7 +156,7 @@ describe("In der echten Runde", () => {
     expect(before.supply.recommended).toBeGreaterThan(0);
   });
 
-  it("Rivalen schließen Verträge nach denselben Regeln und nennen den Grund; auf Leicht nie", async () => {
+  it("Rivalen schließen Verträge nach denselben Regeln und nennen den Grund", async () => {
     for (const level of ["normal", "easy"] as const) {
       const reasons = new Set<string>();
       let held = 0;
@@ -167,12 +167,9 @@ describe("In der echten Runde", () => {
         }
         SENSIBLE_BOTS[1].play(g, t);
       } }, level, "vertrag");
-      if (level === "easy") expect(held).toBe(0);
-      else {
-        expect(held).toBeGreaterThan(10);
-        expect(reasons.has("shortage_ahead")).toBe(true);
-        expect([...reasons].every(r => r === "shortage_ahead" || r === "cheap_parts")).toBe(true);
-      }
+      expect(held).toBeGreaterThan(10);
+      expect(reasons.has("shortage_ahead")).toBe(true);
+      expect([...reasons].every(r => r === "shortage_ahead" || r === "cheap_parts")).toBe(true);
     }
   });
 });

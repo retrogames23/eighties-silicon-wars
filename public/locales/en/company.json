@@ -16,7 +16,7 @@
     "startingCash": "Starting cash",
     "rivals": {
       "label": "Competition",
-      "easy": "weak, plans simply, does not fight back",
+      "easy": "solid, starts no price wars",
       "normal": "strong, starts price wars",
       "hard": "very strong, plans thoroughly, reacts every quarter"
     },
@@ -25,7 +25,7 @@
     "bankruptcyOver": "Game Over",
     "easy": {
       "label": "Easy",
-      "tagline": "Relaxed build-up, every mistake is forgivable."
+      "tagline": "Plenty of starting capital, mild crises and rivals without price wars. Good for learning."
     },
     "normal": {
       "label": "Normal",

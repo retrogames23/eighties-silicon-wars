@@ -10,7 +10,6 @@ import { GameDashboard } from "@/components/GameDashboard";
 import { ComputerDevelopment } from "@/components/ComputerDevelopment";
 import { QuarterResults } from "@/components/QuarterResults";
 import { GameEnd } from "@/components/GameEnd";
-import { MusicToggle } from "@/components/MusicToggle";
 import { HardwareAnnouncement } from "@/components/HardwareAnnouncement";
 import { Newspaper } from "@/components/Newspaper";
 import { AdvisorChat } from "@/components/AdvisorChat";
@@ -701,7 +700,6 @@ const Index = () => {
 
   return (
     <>
-      <MusicToggle />
       {renderCurrentScreen()}
       {/* Während der Berechnung nichts verändern lassen — es ginge beim Übernehmen verloren. */}
       {isProcessingTurn && <div className="fixed inset-0 z-[60] cursor-wait" aria-hidden="true" />}

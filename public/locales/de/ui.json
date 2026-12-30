@@ -509,8 +509,8 @@
     "defaultName": "Spielstand {{slot}}"
   },
   "music": {
-    "on": "Musik einschalten",
-    "off": "Musik ausschalten",
+    "on": "Musik und Töne einschalten",
+    "off": "Musik und Töne ausschalten",
     "next": "Nächster Titel",
     "previous": "Vorheriger Titel"
   },

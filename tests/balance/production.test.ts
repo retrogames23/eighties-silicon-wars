@@ -171,7 +171,8 @@ describe("In der echten Runde", () => {
     expect(f.models[0].produced).toBe(q.modelResults[0].produced);
     expect(f.models[0].left.high).toBeGreaterThan(0);
     expect(f.models[0].missed.high).toBeGreaterThan(0);
-    const other = (await GameMechanics.processQuarterTurn({ ...g, seedSalt: "anderer Zufall" })).quarterResults;
+    const other = (await GameMechanics.processQuarterTurn(g, undefined, { luck: () => 0.9 })).quarterResults;
+    expect(other.totalUnitsSold).not.toBe(q.totalUnitsSold);
     expect(other.modelResults[0].recommended).toBe(q.modelResults[0].recommended);
   });
 

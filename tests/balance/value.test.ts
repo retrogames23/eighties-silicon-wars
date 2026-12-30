@@ -119,7 +119,8 @@ describe("Preise", () => {
   it("ein Verkauf zum kostendeckenden Preis bringt genau nichts ein", async () => {
     const g = await selling();
     const m = g.models[0];
-    const { breakEven } = priceGuide(m, g.year, g.quarter);
+    const { costFactor } = (await turn(g)).quarterResults.supply;
+    const { breakEven } = priceGuide(m, g.year, g.quarter, costFactor);
     const { quarterResults: q } = await turn({ ...g, models: withPrice(g.models, m.id, breakEven) });
     expect(q.totalUnitsSold).toBeGreaterThan(0);
     // Herstellung nur der verkauften Geräte; der Rest liegt noch im Lager.

@@ -5,6 +5,7 @@ import { GameMechanics, type Competitor } from "@/lib/game";
 import { EconomyModel } from "@/components/EconomyModel";
 import { rivalMaterial, seedRivals } from "@/lib/game/CompetitorAI";
 import { newCapacity } from "@/lib/game/Capacity";
+import { partsMarket } from "@/lib/game/Supply";
 import { rivalValue } from "@/lib/game/CompanyValue";
 import { DIFFICULTY_PROFILES } from "@/lib/game/Difficulty";
 import { customerFlow, MARKET_SEGMENTS, PLAYER_ID, resolveMarket, type MarketFirm } from "@/lib/game/Market";
@@ -24,7 +25,7 @@ const rival = (r: Any, id: string) => r.updatedCompetitors.find((c: Competitor) 
 const ordering = (id: string, plan: number, slots = plan * 3) => (f: Competitor): Competitor =>
   f.id === id ? { ...f, capacity: newCapacity(slots), models: f.models.map(m => ({ ...m, productionPlan: plan })) } : f;
 const unitCost = (m: Competitor["models"][number]) =>
-  EconomyModel.productionCost(rivalMaterial(m.spec!, at.year, at.quarter));
+  EconomyModel.productionCost(rivalMaterial(m.spec!, at.year, at.quarter)) * partsMarket(DIFFICULTY_PROFILES.normal, at.year, at.quarter, game(f => f).seedSalt).index;
 
 describe("Rivalen mit Lager", () => {
   it("bezahlen alles Gebaute, nicht nur das Verkaufte; der Rest liegt im Lager", async () => {

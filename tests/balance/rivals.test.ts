@@ -90,7 +90,8 @@ describe("Rivalen", () => {
   });
 
   it("verlieren sie Kunden an den Spieler, reagieren sie und benennen ihn", async () => {
-    const { seen } = await watch("hard", SENSIBLE_BOTS[1]);
+    // Der Massenmarkt greift sie mit kleinen Preisen an.
+    const { seen } = await watch("hard", SENSIBLE_BOTS[0]);
     const answers = seen.flatMap(s => s.flatMap(f => f.moves ?? [])).filter(m => m.reason === "lost_customers" && m.other === "player");
     expect(answers.length).toBeGreaterThan(0);
   });

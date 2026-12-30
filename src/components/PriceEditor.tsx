@@ -13,15 +13,17 @@ interface Props {
   model: ComputerModel;
   year: number;
   quarter: number;
+  /** Heutiger Teilepreis gegenüber Liste. */
+  costFactor?: number;
   onChange: (price: number) => void;
 }
 
-export const PriceEditor = ({ model, year, quarter, onChange }: Props) => {
+export const PriceEditor = ({ model, year, quarter, costFactor, onChange }: Props) => {
   const { t, i18n } = useTranslation("ui");
   const [draft, setDraft] = useState(String(model.price));
   useEffect(() => setDraft(String(model.price)), [model.price]);
 
-  const { breakEven, recommended } = priceGuide(model, year, quarter);
+  const { breakEven, recommended } = priceGuide(model, year, quarter, costFactor);
   const price = parsePrice(draft);
   const anger = price === null ? 0 : Math.round(priceHikeAnger(model.lastQuarterPrice, price));
   const money = (n: number) => `$${Math.round(n).toLocaleString(i18n.language)}`;

@@ -8,6 +8,7 @@ import { baseBuyers, PRICE_HIKE_TOLERANCE, soloInterest, type MarketSegment } fr
 import { buildModel, draftSpec, draftUnitCost, priceGuide, withPrice } from "@/lib/game/ModelFactory";
 import { EconomyModel } from "@/components/EconomyModel";
 import { capacityOf, lineCost, linePayback, lineUnits, orderLine, withBooking } from "@/lib/game/Capacity";
+import { averageIndex, canSign, contractAdvice, partsMarket, recommendContract } from "@/lib/game/Supply";
 import { discontinue } from "@/lib/game/Production";
 import { recommendBudget, type Budget } from "@/lib/game/BudgetRules";
 import { LoanService } from "@/services/LoanService";
@@ -149,11 +150,21 @@ export async function playGame(bot: Bot, difficulty: DifficultyId, seedSalt?: st
 const ALL: StaffRole[] = ["engineer", "marketer", "support", "researcher"];
 const best = (g: Game, t: HardwareComponent["type"], max?: number) => available(g, t, max)[0];
 
+/** Teilepreis dieses Quartals, wie ihn die Preisempfehlung im Spiel berücksichtigt. */
+const partsIndex = (g: Game) => averageIndex(g.supply, partsOf(g).index, (g.unitHistory ?? []).at(-1) ?? 0);
+const partsOf = (g: Game) => partsMarket(DIFFICULTY_PROFILES[g.difficulty as DifficultyId], g.year, g.quarter, g.seedSalt);
+
+/** Schließt einen Liefervertrag, wenn das Spiel dazu rät. */
+export function signSupply(g: Game): void {
+  const units = recommendContract(g.unitHistory ?? [], partsOf(g));
+  if (canSign(g.supply) && contractAdvice(partsOf(g)) && units > 0) g.supplyPlan = units;
+}
+
 /** Setzt den Preis aller Geräte jedes Quartal neu. */
 const reprice = (g: Game, price: (guide: { breakEven: number; recommended: number }) => number, jumps = false): void => {
   for (const m of g.models) {
     if (m.status === "discontinued") continue;
-    const wanted = price(priceGuide(m, g.year, g.quarter));
+    const wanted = price(priceGuide(m, g.year, g.quarter, partsIndex(g)));
     // Sprünge nach oben kosten Ruf; nur der sprunghafte Spieler nimmt das in Kauf.
     const highest = jumps || !m.lastQuarterPrice ? Infinity : m.lastQuarterPrice * (1 + PRICE_HIKE_TOLERANCE);
     g.models = withPrice(g.models, m.id, Math.max(1, Math.floor(Math.min(wanted, highest))));
@@ -206,13 +217,15 @@ const firm = ({ cap, every, parts = allround, price = r => r.recommended, jumps 
   reprice(g, guide => price(guide, turn), jumps);
   borrowForProduction(g);
   buildLines(g);
+  signSupply(g);
   // Kommt nächstes Quartal ein neues Gerät, sind heute mehr Plätze zu reservieren.
   if (age === every - 1) bookForLaunch(g);
   g.budget = recommended(g);
 };
 
 const rising = (start: number, perYear: number) => (g: Game) => start + (g.year - 1983) * perYear;
-const MID_RANGE: Plan = { cap: rising(150, 30), every: 4 };
+/** Mittelklasse muss technisch mitwachsen: Wer sein Teilebudget kaum erhöht, fällt zurück. */
+const MID_RANGE: Plan = { cap: rising(150, 60), every: 4 };
 
 const starter = (g: Game) => [best(g, "cpu"), best(g, "gpu"), best(g, "memory"), best(g, "sound"), best(g, "storage")];
 

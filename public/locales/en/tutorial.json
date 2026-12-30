@@ -41,6 +41,10 @@
       "title": "Expand manufacturing",
       "description": "The contractor only has as many slots as you reserve a quarter ahead. Reserve more before a new machine or the Christmas season arrives. At large volumes, your own assembly pays off."
     },
+    "supply": {
+      "title": "Secure your parts",
+      "description": "The daily price of parts changes. The forecast warns one quarter before a shortage. A supply contract then secures price and quantity for a year. Do not agree on more than you need in your weakest quarter."
+    },
     "step4": {
       "title": "Secure financing",
       "description": "Running low on cash? Take a bank loan or pitch a VC for growth capital."

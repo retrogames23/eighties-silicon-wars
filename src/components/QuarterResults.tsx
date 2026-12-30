@@ -35,6 +35,7 @@ interface QuarterResultsProps {
       storage?: number;
       capacity?: number;
       creditInterest?: number;
+      partsShortfall?: number;
       marketing: number;
       development: number;
       research: number;
@@ -90,6 +91,7 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
     { key: 'storage', amount: results?.expenses?.storage ?? 0 },
     { key: 'capacity', amount: results?.expenses?.capacity ?? 0 },
     { key: 'creditInterest', amount: results?.expenses?.creditInterest ?? 0 },
+    { key: 'partsShortfall', amount: results?.expenses?.partsShortfall ?? 0 },
     { key: 'marketing', amount: results?.expenses?.marketing ?? 0 },
     { key: 'development', amount: results?.expenses?.development ?? 0 },
     { key: 'research', amount: results?.expenses?.research ?? 0 },

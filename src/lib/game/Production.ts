@@ -2,7 +2,7 @@
 // Production — wie viele Geräte gebaut werden und was mit dem Rest passiert.
 //
 // Hergestellt und bezahlt wird VOR dem Verkauf, höchstens so viel, wie Kasse,
-// Betriebskredit und Kapazität (Capacity.ts) zu Beginn des Quartals hergeben. Verkauft wird aus Lager und neuer Produktion.
+// Betriebskredit, Kapazität (Capacity.ts) und Bauteile (Supply.ts) zu Beginn des Quartals hergeben. Verkauft wird aus Lager und neuer Produktion.
 // Was übrig bleibt, kostet Lagermiete und verliert an Wert, wenn Bauteile
 // billiger werden. Reine Funktionen.
 // ============================================================================
@@ -33,7 +33,7 @@ export interface ProductionOrder {
   id: string;
   /** Gewünschte Stückzahl. */
   wanted: number;
-  /** Bauteilkosten je Gerät. */
+  /** Bauteilkosten je Gerät zum Listenpreis. */
   material: number;
 }
 
@@ -42,33 +42,48 @@ export interface ProductionPlan {
   /** Anteil, den der Auftragsfertiger baut (0..1); er nimmt CONTRACT_SURCHARGE. */
   contractShare: number;
   /** Woran es liegt, wenn nicht alles Bestellte gebaut wird. */
-  limitedBy: "cash" | "capacity" | null;
+  limitedBy: "cash" | "capacity" | "parts" | null;
+  /** Durchschnittlicher Preisindex der Bauteile (siehe Supply.ts). */
+  partsIndex: number;
 }
 
 /** Herstellungskosten je Gerät bei diesem Anteil des Auftragsfertigers. */
 export const unitCostAt = (material: number, contractShare: number): number => material * (1 + CONTRACT_SURCHARGE * contractShare);
 
 /**
- * Was gebaut wird. Reichen Geld oder Plätze nicht, wird jede Bestellung im
+ * Was gebaut wird. Reichen Geld, Plätze oder Teile nicht, wird jede Bestellung im
  * gleichen Verhältnis gekürzt. Eigene Linien (`lineUnits`) sind zuerst ausgelastet.
  */
-export function planProduction(orders: ProductionOrder[], budget: number, capacity: { units: number; lineUnits: number }): ProductionPlan {
+export function planProduction(
+  orders: ProductionOrder[], budget: number, capacity: { units: number; lineUnits: number },
+  parts: { units: number; indexAt: (units: number) => number } = { units: Infinity, indexAt: () => 1 },
+): ProductionPlan {
   const wanted = orders.reduce((s, o) => s + o.wanted, 0);
-  const material = orders.reduce((s, o) => s + o.wanted * o.material, 0);
+  const contractShareOf = (built: number) => built > 0 ? Math.max(0, 1 - capacity.lineUnits / built) : capacity.lineUnits > 0 ? 0 : 1;
+  const build = (share: number) => {
+    const units = new Map(orders.map(o => [o.id, Math.floor(o.wanted * share + 1e-9)]));
+    const built = [...units.values()].reduce((s, n) => s + n, 0);
+    const contractShare = contractShareOf(built), partsIndex = parts.indexAt(built);
+    const cost = orders.reduce((s, o) => s + units.get(o.id)! * unitCostAt(o.material * partsIndex, contractShare), 0);
+    return { units, contractShare, partsIndex, cost };
+  };
+  const limit = Math.min(capacity.units, parts.units);
+  const most = wanted > 0 ? Math.min(1, limit / wanted) : 1;
+  let plan = build(most);
   const money = Math.max(0, budget);
-  const ownShare = wanted > 0 ? Math.min(1, capacity.lineUnits / wanted) : 1;
-  // Bis `ownShare` ohne Aufschlag, darüber mit.
-  const own = material * ownShare;
-  const cashShare = material <= 0 ? 1
-    : money < own ? money / material
-    : Math.min(1, ownShare + (money - own) / (material * (1 + CONTRACT_SURCHARGE)));
-  const slotShare = wanted > 0 ? Math.min(1, capacity.units / wanted) : 1;
-  const share = Math.min(cashShare, slotShare);
-  const units = new Map(orders.map(o => [o.id, Math.floor(o.wanted * share + 1e-9)]));
-  const built = [...units.values()].reduce((s, n) => s + n, 0);
+  const short = plan.cost > money + 1e-6;
+  if (short) {
+    // Aufschlag und Vertragspreis hängen an der Stückzahl: das größte bezahlbare Maß suchen.
+    let low = 0, high = most;
+    plan = build(0);
+    for (let i = 0; i < 40; i++) {
+      const middle = (low + high) / 2, tried = build(middle);
+      if (tried.cost <= money + 1e-6) { low = middle; plan = tried; } else high = middle;
+    }
+  }
   return {
-    units, contractShare: built > 0 ? Math.max(0, 1 - capacity.lineUnits / built) : capacity.lineUnits > 0 ? 0 : 1,
-    limitedBy: share >= 1 ? null : cashShare < slotShare ? "cash" : "capacity",
+    units: plan.units, contractShare: plan.contractShare, partsIndex: plan.partsIndex,
+    limitedBy: short ? "cash" : most >= 1 ? null : parts.units < capacity.units ? "parts" : "capacity",
   };
 }
 

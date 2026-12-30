@@ -119,7 +119,7 @@ describe("Kapazität in der echten Runde", () => {
     const g = await after(8);
     const f = (await forecastQuarter(g))!;
     const r = await turn({ ...g, capacityPlan: undefined });
-    const other = await turn({ ...g, capacityPlan: undefined, seedSalt: "anderer Zufall" });
+    const other = await GameMechanics.processQuarterTurn({ ...g, capacityPlan: undefined }, undefined, { luck: () => 0.9 }) as Any;
     expect(other.quarterResults.capacity.recommended).toBe(r.quarterResults.capacity.recommended);
     expect(f.capacity.recommended).toBe(r.quarterResults.capacity.recommended);
     expect(r.updatedGameState.capacity.contract).toBe(f.capacity.recommended);

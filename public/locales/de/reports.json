@@ -33,6 +33,7 @@
       "portfolioComplexity": "Modellvielfalt",
       "megaProjects": "Großprojekte",
       "capacity": "Fertigungsplätze und Montage",
+      "partsShortfall": "Nicht gebrauchte Vertragsteile",
       "creditInterest": "Zinsen Betriebskredit",
       "storage": "Lagerkosten"
     },
@@ -120,8 +121,11 @@
     "parts": "Bauteilkosten {{value}}",
     "noDevice": "In diesem Quartal ist kein Gerät im Verkauf.",
     "production": "Produktion vorab: {{cost}}.",
+    "supply": "Lieferanten teilen zu",
+    "shortageAhead": "Engpass angekündigt: Bauteile kosten nächstes Quartal etwa {{rise}} % mehr und werden knapp. Ein Liefervertrag unter „Entwicklung“ schützt.",
     "limitedBy": {
       "cash": "Dein Geld reicht nicht für die geplante Produktion. Näheres unter „Entwicklung“.",
+      "parts": "Im Engpass gibt es nicht genug Teile für die geplante Produktion. Näheres unter „Entwicklung“.",
       "capacity": "Die Fertigung hat zu wenig Plätze für die geplante Produktion. Näheres unter „Entwicklung“."
     }
   },

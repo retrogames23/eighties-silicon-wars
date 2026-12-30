@@ -41,6 +41,10 @@
       "title": "Fertigung ausbauen",
       "description": "Der Auftragsfertiger hat nur so viele Plätze, wie du ein Quartal vorher reservierst. Reserviere mehr, bevor ein neues Gerät oder das Weihnachtsgeschäft kommt. Ab großen Stückzahlen lohnt sich eine eigene Montage."
     },
+    "supply": {
+      "title": "Bauteile sichern",
+      "description": "Der Tagespreis der Teile schwankt. Vor einem Engpass warnt die Prognose ein Quartal vorher. Ein Liefervertrag sichert dann Preis und Menge für ein Jahr. Vereinbare nicht mehr, als du auch im schwächsten Quartal brauchst."
+    },
     "step4": {
       "title": "Finanzierung sichern",
       "description": "Reicht das Geld nicht? Nimm einen Bankkredit auf oder pitche bei einem VC für Wachstumskapital."

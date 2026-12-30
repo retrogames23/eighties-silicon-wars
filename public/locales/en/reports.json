@@ -33,6 +33,7 @@
       "portfolioComplexity": "Model Variety",
       "megaProjects": "Major Projects",
       "capacity": "Manufacturing slots and assembly",
+      "partsShortfall": "Unused contract parts",
       "creditInterest": "Operating credit interest",
       "storage": "Storage"
     },
@@ -120,8 +121,11 @@
     "parts": "part costs {{value}}",
     "noDevice": "No device is on sale this quarter.",
     "production": "Production paid up front: {{cost}}.",
+    "supply": "suppliers are rationing",
+    "shortageAhead": "Shortage announced: parts will cost about {{rise}}% more next quarter and run short. A supply contract under “Development” protects you.",
     "limitedBy": {
       "cash": "Your money does not cover the planned production. See “Development” for details.",
+      "parts": "In the shortage there are not enough parts for the planned production. See “Development” for details.",
       "capacity": "Manufacturing has too few slots for the planned production. See “Development” for details."
     }
   },

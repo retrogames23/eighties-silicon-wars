@@ -21,6 +21,7 @@ const crisisText = (f: Forecast, t: (key: string, options?: Record<string, unkno
   const effects = [
     Math.round(f.crisisEffect.demand * 100) !== 0 && t("forecast.demand", { value: percent(f.crisisEffect.demand) }),
     Math.round(f.crisisEffect.parts * 100) !== 0 && t("forecast.parts", { value: percent(f.crisisEffect.parts) }),
+    Math.round(f.crisisEffect.supply * 100) !== 0 && t("forecast.supply"),
   ].filter(Boolean).join(", ");
   return t("forecast.crisis", { names: `${f.crises.map(c => t(`crises.${c}`)).join(", ")} (${effects})` });
 };
@@ -57,6 +58,9 @@ export const ForecastCard = ({ forecast }: { forecast: Forecast | null }) => {
       )}
       {forecast.production.cost > 0 && <p className="text-muted-foreground">{t("forecast.production", { cost: money(Math.round(forecast.production.cost)) })}</p>}
       {forecast.crises.length > 0 && <p className="text-yellow-300">{crisisText(forecast, t)}</p>}
+      {forecast.supply.market.warning !== null && (
+        <p className="text-yellow-300">{t("forecast.shortageAhead", { rise: Math.round((forecast.supply.market.warning - 1) * 100) })}</p>
+      )}
       {forecast.models.length === 0 ? <p className="text-muted-foreground">{t("forecast.noDevice")}</p> : (
         <details>
           <summary className="cursor-pointer text-muted-foreground">{t("forecast.models")}</summary>

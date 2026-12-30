@@ -8,6 +8,7 @@
 // ============================================================================
 
 import type { Capacity, capacityCosts } from "@/lib/game/Capacity";
+import type { ContractAdvice, PartsMarket, SupplyContract } from "@/lib/game/Supply";
 import { GameMechanics } from "@/lib/game/GameMechanics";
 import { LUCK_RANGE, PLAYER_ID } from "@/lib/game/Market";
 
@@ -37,7 +38,7 @@ export interface Forecast {
   }[];
   /** Kosten der Produktion zu Beginn, was sie begrenzt und was der Betriebskredit beisteuert. */
   production: {
-    cost: number; limitedBy: "cash" | "capacity" | null;
+    cost: number; limitedBy: "cash" | "capacity" | "parts" | null;
     credit: { limit: number; rate: number; drawn: number; interest: number };
   };
   /** Kapazität in diesem Quartal; Reservierung, Empfehlung und Obergrenze fürs nächste. */
@@ -48,10 +49,23 @@ export interface Forecast {
     /** Quartale, bis sich eine weitere eigene Linie bezahlt macht; null: nie. */
     payback: number | null;
   };
+  /** Teilemarkt, laufender Vertrag und das Angebot fürs nächste Jahr. */
+  supply: {
+    market: PartsMarket; contract: SupplyContract | null; shortfall: number;
+    /** Preisindex dieser Produktion; `costFactor` mit eigener Chipfabrik. */
+    index: number; costFactor: number;
+    /** Für so viele Geräte gibt es Teile. */
+    available: number;
+    offer: number; advice: ContractAdvice | null; canSign: boolean;
+    /** Teile je Gerät zum Listenpreis. */
+    material: number;
+    /** Vertragsmenge, die nächstes Quartal beginnt. */
+    signed: number | null; recommended: number; limit: number;
+  };
   /** Laufende Krisen (Schlüssel aus dem Krisenkalender). */
   crises: string[];
-  /** Deren Wirkung auf Nachfrage und Bauteilkosten (−0,15 = 15 % weniger). */
-  crisisEffect: { demand: number; parts: number };
+  /** Deren Wirkung auf Nachfrage, Bauteilpreise und Zuteilung (−0,15 = 15 % weniger). */
+  crisisEffect: { demand: number; parts: number; supply: number };
   /** Pleite (oder Notkredit): sicher, möglich oder ausgeschlossen. */
   failure: "none" | "possible" | "certain";
 }
@@ -85,6 +99,7 @@ export async function forecastQuarter(gameState: any): Promise<Forecast | null> 
     })),
     production: expected.production,
     capacity: expected.capacity,
+    supply: expected.supply,
     crises: expected.activeCrises,
     crisisEffect: expected.crisisEffect,
     failure: failed === 0 ? "none" : failed === runs.length ? "certain" : "possible",

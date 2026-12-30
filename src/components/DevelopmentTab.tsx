@@ -8,6 +8,7 @@ import { ModelStatusGuard } from '@/services/ModelStatusGuard';
 import { PriceEditor } from '@/components/PriceEditor';
 import { CapacityPanel } from '@/components/CapacityPanel';
 import type { GameState } from '@/lib/game/NewGame';
+import { SupplyPanel } from '@/components/SupplyPanel';
 import { ProductionEditor } from '@/components/ProductionEditor';
 import type { Forecast } from '@/lib/game/Forecast';
 import { useTranslation } from 'react-i18next';
@@ -128,6 +129,7 @@ export const DevelopmentTab = ({ gameState, onOperations, models, onDevelopNewMo
       </Card>
 
       {forecast && models.length > 0 && <CapacityPanel gameState={gameState} plan={forecast.capacity} onChange={onOperations} />}
+      {forecast && models.length > 0 && <SupplyPanel plan={forecast.supply} onChange={onOperations} />}
 
       {/* Modell-Liste */}
       <div className="space-y-4">
@@ -182,7 +184,7 @@ export const DevelopmentTab = ({ gameState, onOperations, models, onDevelopNewMo
                   </div>
 
                   {model.status !== 'discontinued' && (
-                    <PriceEditor model={model} year={year} quarter={quarter} onChange={price => onPriceChange(model.id, price)} />
+                    <PriceEditor model={model} year={year} quarter={quarter} costFactor={forecast?.supply.costFactor} onChange={price => onPriceChange(model.id, price)} />
                   )}
                   {(() => {
                     const plan = forecast?.models.find(m => m.id === model.id);

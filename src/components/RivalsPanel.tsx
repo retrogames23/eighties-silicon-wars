@@ -18,6 +18,7 @@ const MOVE_TONE: Record<RivalMoveKind, string> = {
   new_model: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
   clearance_sale: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30',
   new_line: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
+  supply_deal: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
   marketing_push: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
   layoffs: 'bg-red-500/15 text-red-400 border-red-500/30',
   bankrupt: 'bg-red-500/15 text-red-400 border-red-500/30',

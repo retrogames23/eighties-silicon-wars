@@ -1,5 +1,6 @@
 // Game mechanics and AI competition logic
 import type { Capacity } from '@/lib/game/Capacity';
+import type { SupplyContract } from '@/lib/game/Supply';
 import type { ComputerModel } from '@/types/ComputerModel';
 import { getNewsForQuarter } from '@/data/NewsEvents';
 import { HardwareManager } from '@/utils/HardwareManager';
@@ -47,6 +48,8 @@ export interface Competitor {
   /** Kapazität im laufenden Quartal und Reservierung fürs nächste (siehe Capacity.ts). */
   capacity?: Capacity;
   capacityPlan?: number;
+  /** Laufender Liefervertrag (siehe Supply.ts). */
+  supply?: SupplyContract;
   /** Gewinne der letzten vier Quartale (für den Firmenwert). */
   profitHistory?: number[];
   /** Entscheidungen fürs laufende Quartal, mit Grund. */
@@ -581,7 +584,6 @@ export class GameMechanics {
     const activeWorldEvents = eventsInEffect(gameState.worldEvents);
     const { worldEventsToSimEffects } = await import('@/lib/game/WorldDirector');
     const worldFx = worldEventsToSimEffects(activeWorldEvents);
-    let bomMultiplier = worldFx.bomMultiplier;
     let demandMultiplier = 1;
     const segmentDemandMultiplier: Partial<Record<'gamer' | 'business' | 'workstation', number>> = worldFx.segmentDemandMultiplier;
 
@@ -589,7 +591,9 @@ export class GameMechanics {
     //       Headless-Balance-Runner). Wirkt zusätzlich zu LLM-/DB-Events.
     const crisisState = getActiveCrises(diff, gameState.year, gameState.quarter);
     demandMultiplier *= crisisState.demandMultiplier;
-    bomMultiplier *= crisisState.bomMultiplier;
+    // Teilemarkt: ein Tagespreis für alle Firmen.
+    const Supply = await import('@/lib/game/Supply');
+    const parts = Supply.partsMarket(diff, gameState.year, gameState.quarter, gameState.seedSalt, worldFx.bomMultiplier);
     const activeCrisisKeys = crisisState.active.map(c => c.key);
 
     // 5c. Großprojekte und Preiskriege.
@@ -600,7 +604,7 @@ export class GameMechanics {
       ModelStatusGuard.getMarketRelevantModels(modelsWithObsolescence).length,
     );
     const megaFx = megaRun.effects;
-    bomMultiplier *= megaFx.bomMultiplier;
+    const bomMultiplier = parts.index * megaFx.bomMultiplier;
 
     // 5d. Deterministischer Quartals-Seed (Anti-Save-Scumming) inkl. Spiel-Salt.
     const rngSeed = quarterSeed(null, gameState.year, gameState.quarter, gameState.seedSalt);
@@ -658,9 +662,9 @@ export class GameMechanics {
     //     Die Empfehlung rechnet mit mittlerem Zufall und verrät den echten nicht.
     const Production = await import('@/lib/game/Production');
     // Rivalen haben ihre Mengen schon im Vorquartal festgelegt und zahlen wie der Spieler vorab.
-    const rivalBom = bomMultiplier / megaFx.bomMultiplier;
     const competitors = rivalsAfterProduction(
-      advertised, Market.resolveMarket({ ...wantedInput, luck: () => 1 }), gameState.year, gameState.quarter, rivalBom,
+      advertised, Market.resolveMarket({ ...wantedInput, luck: () => 1 }), gameState.year, gameState.quarter,
+      parts, prevRivalHistory,
     );
     const demandInput: MarketInput = {
       ...wantedInput, firms: [playerFirm, ...toMarketFirms(competitors, diff, gameState.year, gameState.quarter)],
@@ -670,7 +674,7 @@ export class GameMechanics {
       const recommended = Production.recommendQuantity(ownUnits(expected, m.id), Production.stockOf(m));
       return {
         id: m.id, recommended, wanted: m.productionPlan ?? recommended,
-        material: EconomyModel.calculateBOMCostsWithDecay(m, gameState.year, gameState.quarter, bomMultiplier),
+        material: EconomyModel.calculateBOMCostsWithDecay(m, gameState.year, gameState.quarter, megaFx.bomMultiplier),
       };
     });
     const CapacityRules = await import('@/lib/game/Capacity');
@@ -686,8 +690,13 @@ export class GameMechanics {
     const production = Production.planProduction(
       orders, company.cash + (gameState.operatingCredit ? creditTerms.limit : 0),
       { units: CapacityRules.capacityUnits(capacity), lineUnits: CapacityRules.lineUnits(capacity) },
+      {
+        units: Supply.partsAvailable(gameState.supply, parts, prevUnitHistory),
+        indexAt: units => Supply.averageIndex(gameState.supply, parts.index, units),
+      },
     );
-    const unitCost = (material: number) => Production.unitCostAt(material, production.contractShare);
+    const surcharge = Production.unitCostAt(1, production.contractShare);
+    const unitCost = (material: number) => material * production.partsIndex * surcharge;
 
     const firms = demandInput.firms.map(f => f.id !== Market.PLAYER_ID ? f : {
       ...f, devices: relevantModels.map(m => ({ id: m.id, device: m, stock: Production.stockOf(m) + production.units.get(m.id)! })),
@@ -708,8 +717,8 @@ export class GameMechanics {
         stock: Production.stockOf(model), stockCost: model.stockCost ?? 0, produced, cost, sold: unitsSold,
       });
       const breakdown = EconomyModel.calculateProfitBreakdown(
-        model, unitsSold, settled.averageCost / unitCost(1), effectiveBudget.marketing, gameState.year,
-        unitCost(1) - 1,
+        model, unitsSold, settled.averageCost / surcharge, effectiveBudget.marketing, gameState.year,
+        surcharge - 1,
       );
 
       totalRevenue += breakdown.revenue;
@@ -759,6 +768,15 @@ export class GameMechanics {
       company.cash + (gameState.operatingCredit ? creditTerms.limit : 0) + expectedRevenue, nextMaterial));
     const booking = gameState.capacityPlan === undefined ? recommendedBooking : CapacityRules.clampBooking(capacity, gameState.capacityPlan);
     const ordered = orders.reduce((s, o) => s + o.wanted, 0);
+    const built = [...production.units.values()].reduce((s, n) => s + n, 0);
+    const listMaterial = ordered > 0 ? orders.reduce((s, o) => s + o.wanted * o.material, 0) / ordered : 0;
+
+    // 5h. Liefervertrag: Mindestabnahme abrechnen; ein neuer Vertrag beginnt nächstes Quartal.
+    const shortfall = Supply.shortfallCost(gameState.supply, built);
+    const supplyOffer = Supply.offerIndex(parts);
+    const signed = gameState.supplyPlan !== undefined && listMaterial > 0 && Supply.canSign(gameState.supply)
+      ? { units: Supply.clampContract(gameState.supplyPlan, prevUnitHistory), index: supplyOffer, material: Math.round(listMaterial) }
+      : null;
 
     // Verkäufe der Rivalen aus demselben Markt.
     const soldBy = (firmId: string, deviceId: string) =>
@@ -836,6 +854,7 @@ export class GameMechanics {
       megaProjects: megaFx.buildCost + megaFx.upkeep,
       capacity: capacityCost.total,
       creditInterest: creditUse.interest,
+      partsShortfall: shortfall,
       overdraftInterest: Math.round(Math.max(0, -company.cash) * OVERDRAFT_RATE_PER_QUARTER),
     };
     const totalPeriodExpenses = Object.values(quarterlyExpenses).reduce((sum, exp) => sum + exp, 0) - quarterlyExpenses.productCosts - megaFx.licenseIncome;
@@ -958,7 +977,7 @@ export class GameMechanics {
     const priceWars = [...prevPriceWars, ...(newPriceWar ? [newPriceWar] : [])].slice(-6);
     const nextCompetitors = runRivalTurn({
       rivals: competitors, firms, market, profile: diff, year: gameState.year, quarter: gameState.quarter,
-      bomMultiplier: rivalBom, demand: marketInput.demand, priceWars, priceWarDampen: megaFx.priceWarDampen,
+      parts, demand: marketInput.demand, priceWars, priceWarDampen: megaFx.priceWarDampen,
       unitHistory: rivalUnitHistory,
     });
 
@@ -986,6 +1005,8 @@ export class GameMechanics {
       clearanceIncome: 0,
       capacity: CapacityRules.advanceCapacity(capacity, booking),
       capacityPlan: undefined,
+      supply: Supply.advanceContract(gameState.supply, signed),
+      supplyPlan: undefined,
       marketReports: [...(gameState.marketReports ?? []), marketReport].slice(-4),
       marketSnapshot,
       lastSupportCoverage: scale.supportCoverage,
@@ -1032,12 +1053,21 @@ export class GameMechanics {
       },
       capacity: {
         now: capacity, units: CapacityRules.capacityUnits(capacity), ordered,
-        used: [...production.units.values()].reduce((s, n) => s + n, 0), cost: capacityCost,
+        used: built, cost: capacityCost,
         /** Fürs nächste Quartal. */
         booking, recommended: recommendedBooking, limit: CapacityRules.bookingLimit(capacity),
         payback: CapacityRules.linePayback(
-          capacity, unitHistory, ordered > 0 ? orders.reduce((s, o) => s + o.wanted * o.material, 0) / ordered : 0, gameState.year,
+          capacity, unitHistory, listMaterial * production.partsIndex, gameState.year,
         ),
+      },
+      supply: {
+        market: parts, contract: gameState.supply ?? null, shortfall,
+        /** Preisindex dieser Produktion samt eigener Chipfabrik (für Kosten und Preisempfehlung). */
+        index: production.partsIndex, costFactor: production.partsIndex * megaFx.bomMultiplier,
+        available: Supply.partsAvailable(gameState.supply, parts, prevUnitHistory),
+        offer: supplyOffer, advice: Supply.contractAdvice(parts), canSign: listMaterial > 0 && Supply.canSign(gameState.supply),
+        material: Math.round(listMaterial), signed: signed?.units ?? null,
+        recommended: Supply.recommendContract(prevUnitHistory, parts), limit: Supply.contractLimit(prevUnitHistory),
       },
       /** Vorquartal zum Vergleich; fehlt im ersten Quartal. */
       previous: company.lastQuarterExpenses && {
@@ -1052,7 +1082,7 @@ export class GameMechanics {
       reputationChange,
       marketEventMultipliers: { bomMultiplier, demandMultiplier, segmentDemandMultiplier },
       activeCrises: activeCrisisKeys,
-      crisisEffect: { demand: crisisState.demandMultiplier - 1, parts: crisisState.bomMultiplier - 1 },
+      crisisEffect: { demand: crisisState.demandMultiplier - 1, parts: crisisState.bomMultiplier - 1, supply: crisisState.supplyShare - 1 },
       activeWorldEvents,
       effectiveBudget,
       segmentReputation: newSegmentReputation,

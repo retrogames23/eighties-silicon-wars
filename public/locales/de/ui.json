@@ -118,6 +118,7 @@
       "portfolioComplexity": "Modellvielfalt",
       "megaProjects": "Großprojekte",
       "capacity": "Fertigungsplätze und Montage",
+      "partsShortfall": "Nicht gebrauchte Vertragsteile",
       "creditInterest": "Zinsen Betriebskredit",
       "storage": "Lagerkosten"
     },
@@ -369,6 +370,7 @@
       "new_model": "Neu im Handel: {{model}} für {{to}}",
       "clearance_sale": "Abverkauf: {{model}} für {{to}} statt {{from}}",
       "new_line": "Neue eigene Montagelinie",
+      "supply_deal": "Liefervertrag geschlossen",
       "marketing_push": "Große Werbekampagne",
       "layoffs": "Stellenabbau",
       "bankrupt": "Insolvenz angemeldet"
@@ -390,6 +392,8 @@
       "new_technology": "Neue Prozessoren sind erhältlich.",
       "full_stock": "Das Lager ist zu voll.",
       "cheaper_units": "Eigene Fertigung macht die Geräte billiger.",
+      "shortage_ahead": "Ein Engpass bei Bauteilen steht bevor.",
+      "cheap_parts": "Der Festpreis ist gerade günstig.",
       "unknown_brand": "Zu wenige Käufer kennen die Marke.",
       "losses": "Mehrere Verlustquartale in Folge.",
       "out_of_money": "Die Kasse ist leer, und keine Bank leiht mehr Geld."
@@ -551,6 +555,35 @@
     "cancel": "Auftrag zurücknehmen",
     "close": "Linie ohne Erlös schließen"
   },
+  "supply": {
+    "title": "Bauteile",
+    "intro": "Teile kaufst du zum Tagespreis, der jedes Quartal schwankt, oder zum Festpreis mit einem Liefervertrag.",
+    "list": "genau Listenpreis",
+    "versusList": "{{value}} gegenüber Liste",
+    "spot": "Tagespreis in diesem Quartal: {{value}}",
+    "warning": "Die Lieferanten kündigen einen Engpass an: Nächstes Quartal steigt der Tagespreis um etwa {{rise}} %, und ohne Vertrag gibt es nicht genug Teile.",
+    "shortage": "Engpass: Du bekommst nur Teile für {{units}} Geräte.",
+    "running": "Liefervertrag: {{units}} Geräte je Quartal, Preis: {{value}}.",
+    "left_one": "Er endet mit diesem Quartal.",
+    "left_other": "Er läuft noch {{count}} Quartale.",
+    "none": "Kein Liefervertrag.",
+    "shortfall": "Du baust weniger als vereinbart und zahlst {{cost}} für nicht gebrauchte Teile.",
+    "offer": "Angebot fürs nächste Jahr: {{value}}",
+    "offerInfo": "Der Vertrag beginnt nächstes Quartal und gilt {{quarters}} Quartale. Preis und Menge sind garantiert, auch im Engpass. Teile, die du nicht brauchst, bezahlst du zu {{rate}} %.",
+    "advice": {
+      "shortage_ahead": "Lohnt sich voraussichtlich: Ein Engpass steht bevor.",
+      "cheap_parts": "Günstig: Der Festpreis liegt höchstens beim Listenpreis.",
+      "none": "Kein Engpass in Sicht. Auf Dauer ist der Tagespreis im Schnitt etwas billiger."
+    },
+    "units": "Geräte je Quartal",
+    "sign": "Vertrag schließen",
+    "withdraw": "Zurücknehmen",
+    "range": "Möglich sind {{min}} bis {{max}}.",
+    "risk": "Baust du gar nichts, kostet das {{cost}} je Quartal.",
+    "signed": "Vereinbart: {{units}} Geräte je Quartal ab dem nächsten Quartal.",
+    "bound": "Einen neuen Vertrag kannst du im letzten Quartal des laufenden schließen.",
+    "noDevice": "Einen Vertrag kannst du schließen, sobald ein Gerät verkauft wird."
+  },
   "production": {
     "label": "Produktion (Stück)",
     "apply": "Übernehmen",
@@ -560,6 +593,7 @@
     "manual": "Deine Menge gilt nur für dieses Quartal.",
     "limitedBy": {
       "cash": "Dein Geld reicht nur für {{units}} Geräte. Der Betriebskredit unter „Finanzierung“ streckt mehr vor.",
+      "parts": "Es gibt nur Teile für {{units}} Geräte. Ein Liefervertrag unter „Bauteile“ sichert dir ab dem nächsten Quartal mehr.",
       "capacity": "Die Plätze reichen nur für {{units}} Geräte. Reserviere unter „Fertigung“ mehr fürs nächste Quartal."
     },
     "missed": "Ausverkauft: {{units}} Käufer könnten leer ausgehen.",

@@ -173,8 +173,8 @@ export function designRival(
 }
 
 /** Materialkosten eines Rivalengeräts — dieselbe Rechnung wie beim Spieler. */
-export const rivalMaterial = (spec: RivalSpec, year: number, quarter: number, bomMultiplier = 1): number =>
-  EconomyModel.calculateBOMCostsWithDecay({ ...spec, case: { price: RIVAL_CASE_COST } }, year, quarter, bomMultiplier);
+export const rivalMaterial = (spec: RivalSpec, year: number, quarter: number): number =>
+  EconomyModel.calculateBOMCostsWithDecay({ ...spec, case: { price: RIVAL_CASE_COST } }, year, quarter);
 
 export const averagePartPerformance = (components: HardwareComponent[]): number =>
   Math.round(components.reduce((s, p) => s + p.performance, 0) / Math.max(1, components.length));

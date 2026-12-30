@@ -10,6 +10,12 @@
 // Balance-Kriterien werden geprüft und der Prozess exitet mit Code 1, wenn
 // eine Strategie dominiert oder chancenlos ist. CI-tauglich.
 //
+// ACHTUNG: Nachbau der Runde, keine Messlatte mehr. Die Gates unten wurden auf
+// den früheren garantierten Mindestabsatz kalibriert und schlagen seit dessen
+// Entfernung an (Strategien mit zwei Geräten in zehn Jahren gehen pleite).
+// Maßgeblich ist die echte Runde: tests/balance/strategies.test.ts und
+// scripts/sim/playBots.ts.
+//
 // Run: bun run scripts/sim/runBalanceMatrix.ts
 // ============================================================================
 

@@ -509,8 +509,8 @@
     "defaultName": "Save {{slot}}"
   },
   "music": {
-    "on": "Turn music on",
-    "off": "Turn music off",
+    "on": "Turn music and sounds on",
+    "off": "Turn music and sounds off",
     "next": "Next track",
     "previous": "Previous track"
   },

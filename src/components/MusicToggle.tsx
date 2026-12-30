@@ -1,84 +1,46 @@
+import { useEffect, useSyncExternalStore } from 'react';
 import { Volume2, VolumeX, SkipBack, SkipForward, Music2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { useAudioManager } from '@/hooks/useAudioManager';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { PLAYLIST, getMusicState, initMusic, skipTrack, subscribeMusic, toggleMusic } from '@/lib/musicPlayer';
 
+/** Steht einmal in App.tsx und liegt über Fenstern und Dialogen, damit er immer erreichbar ist. */
 export const MusicToggle = () => {
   const { t } = useTranslation('ui');
-  const {
-    isEnabled,
-    toggleMusic,
-    nextTrack,
-    prevTrack,
-    currentTrackTitle,
-    trackIndex,
-    trackCount,
-  } = useAudioManager();
+  const { playing, trackIndex } = useSyncExternalStore(subscribeMusic, getMusicState);
+  useEffect(initMusic, []);
+
+  const { title } = PLAYLIST[trackIndex];
+  const label = playing ? t('music.off') : t('music.on');
+  const skip = (step: number, name: string, Icon: typeof SkipBack) => (
+    <Button variant="ghost" size="icon" onClick={() => skipTrack(step)} title={name} aria-label={name}
+      className="h-8 w-8 rounded-full">
+      <Icon className="h-4 w-4" />
+    </Button>
+  );
 
   return (
-    <div className="fixed bottom-24 left-4 z-50 md:bottom-4">
-      <div className="flex items-center gap-1 bg-card/90 backdrop-blur-sm border rounded-full pl-1 pr-1 py-1 shadow-md">
-        {/* Mini title — only when playing */}
-        {isEnabled && (
-          <div className="hidden sm:flex items-center gap-1.5 px-2 max-w-[180px] overflow-hidden">
-            <Music2 className="h-3.5 w-3.5 text-primary shrink-0 animate-pulse" />
-            <span
-              className="text-xs font-medium truncate text-foreground"
-              title={currentTrackTitle}
-            >
-              {currentTrackTitle}
-            </span>
-            <span className="text-[10px] text-muted-foreground shrink-0">
-              {trackIndex + 1}/{trackCount}
-            </span>
-          </div>
-        )}
-
-        {isEnabled && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={prevTrack}
-            className="h-8 w-8 rounded-full"
-            title={t('music.previous', { defaultValue: 'Previous track' })}
-            aria-label={t('music.previous', { defaultValue: 'Previous track' })}
-          >
-            <SkipBack className="h-4 w-4" />
-          </Button>
-        )}
-
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={toggleMusic}
-          className="h-9 w-9 rounded-full"
-          title={
-            isEnabled
-              ? t('music.off', { defaultValue: 'Turn music off' })
-              : t('music.on', { defaultValue: 'Turn music on' })
-          }
-          aria-label={
-            isEnabled
-              ? t('music.off', { defaultValue: 'Turn music off' })
-              : t('music.on', { defaultValue: 'Turn music on' })
-          }
-        >
-          {isEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
-        </Button>
-
-        {isEnabled && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={nextTrack}
-            className="h-8 w-8 rounded-full"
-            title={t('music.next', { defaultValue: 'Next track' })}
-            aria-label={t('music.next', { defaultValue: 'Next track' })}
-          >
-            <SkipForward className="h-4 w-4" />
-          </Button>
-        )}
-      </div>
+    <div
+      data-music-toggle
+      className="pointer-events-auto fixed bottom-24 left-4 z-[70] flex items-center gap-1 rounded-full border bg-card/90 p-1 shadow-md backdrop-blur-sm md:bottom-4"
+      // Ein offener Dialog soll sich durch den Musikknopf nicht schließen.
+      onPointerDown={e => e.stopPropagation()}
+      onMouseDown={e => e.preventDefault()}
+    >
+      {/* Zuerst der Schalter: Er bleibt so beim Ein- und Ausschalten an derselben Stelle. */}
+      <Button variant="ghost" size="icon" onClick={toggleMusic} title={label} aria-label={label} aria-pressed={playing}
+        className="h-10 w-10 rounded-full">
+        {playing ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+      </Button>
+      {playing && skip(-1, t('music.previous'), SkipBack)}
+      {playing && skip(1, t('music.next'), SkipForward)}
+      {playing && (
+        <div className="hidden max-w-[180px] items-center gap-1.5 overflow-hidden px-2 sm:flex">
+          <Music2 className="h-3.5 w-3.5 shrink-0 animate-pulse text-primary" />
+          <span className="truncate text-xs font-medium text-foreground" title={title}>{title}</span>
+          <span className="shrink-0 text-[10px] text-muted-foreground">{trackIndex + 1}/{PLAYLIST.length}</span>
+        </div>
+      )}
     </div>
   );
 };

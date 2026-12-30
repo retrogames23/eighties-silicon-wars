@@ -51,7 +51,7 @@
     },
     "step4": {
       "title": "Finanzierung sichern",
-      "description": "Reicht das Geld nicht? Nimm einen Bankkredit auf oder pitche bei einem VC für Wachstumskapital."
+      "description": "Reicht das Geld nicht? Nimm einen Bankkredit auf oder verkaufe Anteile an einen Investor. Jeder bringt etwas mit, setzt dir aber jedes Jahr ein Ziel. Anteile kannst du später zurückkaufen."
     },
     "step5": {
       "title": "Quartale abschließen",
@@ -136,7 +136,7 @@
     "options": {
       "bootstrap": "Bootstrap — wachse aus eigenen Einnahmen. Maximale Kontrolle, langsames Tempo.",
       "loan": "Bankkredit — feste Rate pro Quartal. Verpasste Raten kosten Strafzins und Ruf; nach drei in Folge zieht die Bank die ganze Restschuld sofort ein.",
-      "vc": "Venture Capital — pitche bei einem VC. Großer Geldzufluss gegen Anteile an deinem Unternehmen."
+      "vc": "Investoren: Geld und Hilfe gegen Anteile an deiner Firma und ein Ziel pro Jahr."
     }
   },
   "warning": {

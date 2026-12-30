@@ -10,7 +10,8 @@
   "locked": {
     "year": "Ab {{year}} verfügbar",
     "staff": "Benötigt {{n}} Forscher:innen",
-    "cash": "Nicht genug Geld für die erste Rate"
+    "cash": "Nicht genug Geld für die erste Rate",
+    "investors": "Deine Investoren lehnen ab"
   },
   "started": "Projekt gestartet: {{name}}",
   "projects": {

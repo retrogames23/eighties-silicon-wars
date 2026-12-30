@@ -201,8 +201,8 @@ Founder Q&A:
 ${qnaJson}
 
 Decide:
-1. "accepted": only true if answers are concrete, consistent with the snapshot, and reasonable for 1980s home-computer market. Higher round numbers should require stronger answers (VCs get more skeptical).
-2. "negotiated_valuation_multiplier": 0.4 (lowball) … 1.3 (above-asking). Anchor 1.0 = founder's proposal accepted. Penalize hand-waving, reward specifics.
+1. "accepted": true if answers are concrete, consistent with the snapshot, and reasonable for 1980s home-computer market. False means you only offer the lowest price.
+2. "negotiated_valuation_multiplier": 0.9 (weak answers) … 1.1 (convincing). The valuation is calculated from the books; anchor 1.0 = pay exactly that. Penalize hand-waving, reward specifics.
 3. "feedback": 2-3 sentences in English, in character (Charles Whitfield III).
 4. "weaknesses": up to 3 short bullet phrases naming specific weak points.
 
@@ -219,8 +219,8 @@ Gründer-Q&A:
 ${qnaJson}
 
 Entscheide:
-1. "accepted": nur true, wenn Antworten konkret, konsistent mit Snapshot und realistisch für 80er-Heimcomputer-Markt sind. Höhere Runden-Nummer = strengere Bewertung.
-2. "negotiated_valuation_multiplier": 0.4 (Lowball) … 1.3 (über Wunsch). 1.0 = Gründer-Bewertung akzeptiert. Schwätzen bestrafen, Konkretes belohnen.
+1. "accepted": true, wenn Antworten konkret, konsistent mit Snapshot und realistisch für 80er-Heimcomputer-Markt sind. False heißt: Du bietest nur den niedrigsten Preis.
+2. "negotiated_valuation_multiplier": 0.9 (schwache Antworten) … 1.1 (überzeugend). Die Bewertung ist aus den Büchern berechnet; 1.0 = genau dieser Preis. Schwätzen bestrafen, Konkretes belohnen.
 3. "feedback": 2–3 Sätze auf Deutsch, in der Rolle (Charles Whitfield III).
 4. "weaknesses": bis zu 3 kurze Stichpunkte mit konkreten Schwächen.
 
@@ -228,7 +228,7 @@ Antworte nur mit JSON.`);
 
     const result = await callGateway(apiKey, system, userPrompt, EVAL_SCHEMA);
     // Multiplier hart clampen
-    const mult = Math.max(0.4, Math.min(1.3, Number(result.negotiated_valuation_multiplier) || 1.0));
+    const mult = Math.max(0.9, Math.min(1.1, Number(result.negotiated_valuation_multiplier) || 1.0));
     result.negotiated_valuation_multiplier = mult;
     return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

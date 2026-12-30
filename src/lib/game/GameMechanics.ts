@@ -1,4 +1,5 @@
 // Game mechanics and AI competition logic
+import { investorHelp } from '@/lib/game/Shareholders';
 import { advanceOwners, familyOf, loyaltyOf, type Owners } from "@/lib/game/Family";
 import type { Capacity } from '@/lib/game/Capacity';
 import type { SupplyContract } from '@/lib/game/Supply';
@@ -609,7 +610,13 @@ export class GameMechanics {
       gameState.megaProjects ?? {}, gameState.year,
       ModelStatusGuard.getMarketRelevantModels(modelsWithObsolescence).length,
     );
-    const megaFx = megaRun.effects;
+    // Was Investoren mitbringen, wirkt auf dieselben Größen wie die Großprojekte.
+    const help = investorHelp(gameState.vcRounds);
+    const megaFx = {
+      ...megaRun.effects,
+      pullMultiplier: megaRun.effects.pullMultiplier * help.pull,
+      bomMultiplier: megaRun.effects.bomMultiplier * help.parts,
+    };
     const bomMultiplier = parts.index * megaFx.bomMultiplier;
 
     // 5d. Deterministischer Quartals-Seed (Anti-Save-Scumming) inkl. Spiel-Salt.
@@ -856,7 +863,7 @@ export class GameMechanics {
       fixedOverhead,
       warranty: Math.round(scale.warrantyCost),
       // Vertrieb und Verwaltung: derselbe Anteil am Umsatz wie bei den Rivalen.
-      bureaucracy: Math.round(scale.bureaucracyCost + totalRevenue * EconomyModel.ADMIN_SHARE),
+      bureaucracy: Math.round(scale.bureaucracyCost + totalRevenue * EconomyModel.ADMIN_SHARE * help.admin),
       portfolioComplexity: scale.portfolioComplexityCost,
       megaProjects: megaFx.buildCost + megaFx.upkeep,
       capacity: capacityCost.total,
@@ -1041,6 +1048,15 @@ export class GameMechanics {
       },
     };
 
+    // 10. Hauptversammlung: Jahresziele der Investoren abrechnen und neue setzen.
+    let meeting: import('@/lib/game/Investors').GoalResult[] = [];
+    if (gameState.quarter === 4) {
+      const { annualMeeting } = await import('@/lib/game/Investors');
+      const held = annualMeeting(updatedGameState);
+      updatedGameState.vcRounds = held.vcRounds;
+      meeting = held.results;
+    }
+
     const quarterResults = {
       totalRevenue,
       totalProfit,
@@ -1098,6 +1114,7 @@ export class GameMechanics {
       market: { buyers: market.buyers, undecided: market.undecided },
 
       loanInfo: { paid: loanCashOut, defaults: loanRun.defaults, called: loanRun.cancellations, outstandingDebt },
+      investorGoals: meeting,
       emergencyLoanGranted,
       bankruptcy: triggeredBankruptcy,
       lateGame: {

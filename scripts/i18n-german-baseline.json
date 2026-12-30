@@ -1,13 +1,4 @@
 {
-  "src/components/AnnualMeeting.tsx": [
-    "headline: 'Aktionärinnen zufrieden',",
-    "headline: 'Aktionärinnen unzufrieden',",
-    "body: 'Margarete Vogel runzelt die Stirn: „Das nächste Jahr braucht klare Ergebnisse, sonst gibt es Konsequenzen.\"',",
-    "headline: 'Aktionärinnen abwartend',",
-    "body: 'Margarete Vogel nickt knapp: „Solide. Aber wir hätten mehr erwartet.\"',",
-    "Stärkster Konkurrent",
-    "Neues Geschäftsjahr beginnen"
-  ],
   "src/components/EnhancedTestReportGenerator.ts": [
     "['Workstation-Markt existiert noch nicht in den frühen 80er Jahren'];",
     "comments.push(\"Exzellente Grafikleistung setzt neue Maßstäbe für Gaming-Computer\");",

@@ -10,7 +10,8 @@
   "locked": {
     "year": "Available from {{year}}",
     "staff": "Requires {{n}} researchers",
-    "cash": "Not enough cash for the first instalment"
+    "cash": "Not enough cash for the first instalment",
+    "investors": "Your investors refuse"
   },
   "started": "Project started: {{name}}",
   "projects": {

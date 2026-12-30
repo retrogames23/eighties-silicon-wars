@@ -19,6 +19,8 @@ interface Props {
   projects: MegaProjects;
   priceWars: PriceWar[];
   rivalsFightBack: boolean;
+  /** Zustimmung der Investoren, falls sie die Mehrheit haben. */
+  approved: boolean;
   onStart: (id: MegaProjectId) => void;
 }
 
@@ -42,7 +44,7 @@ export function MarketThreatsCard({ year, quarter, priceWars, rivalsFightBack }:
   );
 }
 
-export function MegaProjectsPanel({ year, cash, researchStaff, projects, onStart }: Props) {
+export function MegaProjectsPanel({ year, cash, researchStaff, projects, approved, onStart }: Props) {
   const { t } = useTranslation("lategame");
   const money = (n: number) => formatters.currency(n);
   return (
@@ -54,7 +56,7 @@ export function MegaProjectsPanel({ year, cash, researchStaff, projects, onStart
       <CardContent className="grid gap-3 sm:grid-cols-2">
         {MEGA_PROJECTS.map(def => {
           const st = projects[def.id];
-          const check = canStartProject(def, year, cash, researchStaff, projects);
+          const check = canStartProject(def, year, cash, researchStaff, projects, approved);
           return (
             <div key={def.id} className="border rounded-md p-3 space-y-2 bg-muted/20 min-w-0">
               <div className="font-semibold text-sm">{t(`projects.${def.id}.name`)}</div>
@@ -74,6 +76,7 @@ export function MegaProjectsPanel({ year, cash, researchStaff, projects, onStart
                   {check.ok ? t("start")
                     : check.reason === "year" ? t("locked.year", { year: def.minYear })
                     : check.reason === "staff" ? t("locked.staff", { n: def.minResearchStaff })
+                    : check.reason === "investors" ? t("locked.investors")
                     : t("locked.cash")}
                 </Button>
               )}

@@ -12,6 +12,7 @@
 import type { Competitor } from "@/lib/game/GameMechanics";
 import { PLAYER_ID } from "@/lib/game/Market";
 import { clearanceValue } from "@/lib/game/Production";
+import { equityGivenAway } from "@/lib/game/Shareholders";
 import type { VcRound } from "@/types/financing";
 import { LoanService } from "@/services/LoanService";
 
@@ -55,10 +56,6 @@ export function companyValue(input: { cash: number; debt?: number; stock?: numbe
     total: Math.round(whole > 0 ? whole * ownShare : whole),
   };
 }
-
-/** An Investoren abgegebene Anteile in Prozent. */
-export const equityGivenAway = (rounds: VcRound[] | undefined): number =>
-  (rounds ?? []).filter(r => r.status === "accepted").reduce((s, r) => s + Number(r.offered_equity_pct), 0);
 
 interface PlayerState {
   company: { name: string; cash: number; marketShare?: number };

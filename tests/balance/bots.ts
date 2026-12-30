@@ -10,6 +10,8 @@ import { buildModel, draftSpec, draftUnitCost, priceGuide, withPrice } from "@/l
 import { EconomyModel } from "@/components/EconomyModel";
 import { capacityOf, lineCost, linePayback, lineUnits, orderLine, withBooking } from "@/lib/game/Capacity";
 import { averageIndex, canSign, contractAdvice, contractLimit, partsMarket, recommendContract } from "@/lib/game/Supply";
+import { buyBack, buybackCost, invest, type InvestorId } from "@/lib/game/Investors";
+import { ACTIVE_STAKE, shareholders, stakeOf } from "@/lib/game/Shareholders";
 import { discontinue, withProduction } from "@/lib/game/Production";
 import { recommendBudget, type Budget } from "@/lib/game/BudgetRules";
 import { LoanService } from "@/services/LoanService";
@@ -310,6 +312,22 @@ export const TECH_LEADER: Bot = { name: "Technikführer: beste Teile, jährlich 
 
 /** Der Technikführer mit anderer Familienplanung. */
 export const withFamilies = (family: keyof typeof FAMILY_CHOICES): Bot => ({ name: `Technikführer (${family})`, play: firm({ ...TOP, family }) });
+
+/**
+ * Der Technikführer mit einem Investor: Er verkauft anfangs 10 %, und sobald die Kasse es
+ * leicht trägt, kauft er alles zurück, was über den Mindestanteil für dessen Beitrag hinausgeht.
+ */
+export const withInvestor = (investor: InvestorId): Bot => ({
+  name: `Technikführer (${investor})`,
+  play: (g, turn) => {
+    if (turn === 0) Object.assign(g, invest(g, investor, 10));
+    for (const r of shareholders(g.vcRounds)) {
+      const points = stakeOf(r) - ACTIVE_STAKE;
+      if (points > 0 && buybackCost(g, r, points) * 1.5 < g.company.cash) Object.assign(g, buyBack(g, r.id, points));
+    }
+    return TECH_LEADER.play(g, turn);
+  },
+});
 
 /** Vernünftige, unterschiedliche Strategien. */
 export const SENSIBLE_BOTS: Bot[] = [

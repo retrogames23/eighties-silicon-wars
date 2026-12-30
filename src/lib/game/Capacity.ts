@@ -9,6 +9,8 @@
 // Dieselben Regeln für den Spieler und alle Rivalen. Reine Funktionen.
 // ============================================================================
 
+import { investorsApprove } from "@/lib/game/Shareholders";
+import type { VcRound } from "@/types/financing";
 import { EconomyModel } from "@/components/EconomyModel";
 
 /** Kleinserie: So viele Plätze hat jede Firma ohne Reservierungsgebühr. */
@@ -102,6 +104,7 @@ export interface CapacityState {
   year: number;
   company: { cash: number };
   capacity?: Capacity;
+  vcRounds?: VcRound[];
   /** Reservierung fürs nächste Quartal; ohne Angabe gilt die Empfehlung. */
   capacityPlan?: number;
   unitHistory?: number[];
@@ -114,7 +117,7 @@ export const capacityOf = (g: Pick<CapacityState, "capacity" | "unitHistory">): 
 export const withBooking = <T extends CapacityState>(g: T, slots: number | null): T =>
   ({ ...g, capacityPlan: slots === null ? undefined : clampBooking(capacityOf(g), slots) });
 
-export const canOrderLine = (g: CapacityState): boolean => g.company.cash >= lineCost(g.year);
+export const canOrderLine = (g: CapacityState): boolean => g.company.cash >= lineCost(g.year) && investorsApprove(g.vcRounds);
 
 export function orderLine<T extends CapacityState>(g: T): T {
   if (!canOrderLine(g)) return g;

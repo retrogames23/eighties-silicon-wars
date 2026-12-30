@@ -51,7 +51,7 @@
     },
     "step4": {
       "title": "Secure financing",
-      "description": "Running low on cash? Take a bank loan or pitch a VC for growth capital."
+      "description": "Running low on cash? Take a bank loan or sell shares to an investor. Each contributes something but sets you a goal every year. You can buy shares back later."
     },
     "step5": {
       "title": "Close quarters",
@@ -136,7 +136,7 @@
     "options": {
       "bootstrap": "Bootstrap — grow from your own revenue. Full control, slow pace.",
       "loan": "Bank loan — fixed payment per quarter. Missed payments cost penalty interest and reputation; after three in a row the bank collects the entire remaining debt at once.",
-      "vc": "Venture capital — pitch a VC. Big cash injection in exchange for equity."
+      "vc": "Investors: money and help in exchange for shares in your company and a goal every year."
     }
   },
   "warning": {

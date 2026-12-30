@@ -510,6 +510,25 @@
     "next": "Nächster Titel",
     "previous": "Vorheriger Titel"
   },
+  "meeting": {
+    "title": "Hauptversammlung {{year}}",
+    "revenue": "Jahresumsatz",
+    "profit": "Jahresgewinn",
+    "share": "Marktanteil im Jahr",
+    "cash": "Kasse",
+    "models": "Neue Geräte",
+    "rival": "Stärkster Rivale: {{name}}",
+    "met": "{{name}}: Ziel erreicht",
+    "missed": "{{name}}: Ziel verfehlt",
+    "compared": "{{goal}}: {{actual}}, verlangt waren {{target}}.",
+    "stake": "Anteil {{before}} → {{after}}.",
+    "stakeSame": "Der Anteil bleibt bei {{pct}}.",
+    "trust": "Vertrauen jetzt {{trust}} von 100.",
+    "newGoals": "Ziele für {{year}}",
+    "alone": "Die Firma gehört dir allein. Niemand redet dir hinein, und niemand hilft dir.",
+    "aloneFirst": "Die Firma gehört dir allein, und keine ist mehr wert.",
+    "close": "Neues Geschäftsjahr beginnen"
+  },
   "value": {
     "title": "Firmenwert",
     "goal": "Ende 1992 gewinnt die Firma mit dem höchsten Wert.",
@@ -553,6 +572,7 @@
     "buildingItem": "fertig in {{quarters}} Q",
     "build": "Linie bauen ({{cost}})",
     "tooExpensive": "Zu wenig Geld ({{cost}})",
+    "refused": "Investoren lehnen ab",
     "cancel": "Auftrag zurücknehmen",
     "close": "Linie ohne Erlös schließen"
   },

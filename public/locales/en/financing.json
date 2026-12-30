@@ -1,12 +1,12 @@
 {
   "stats": {
     "outstandingDebt": "Outstanding debt",
-    "equityGiven": "Equity given away",
-    "founderRemaining": "Remaining (founder)"
+    "equityGiven": "Investors' shares",
+    "founderRemaining": "Your share"
   },
   "tabs": {
     "loan": "Bank loan",
-    "vc": "VC pitch"
+    "vc": "Investors"
   },
   "operating": {
     "title": "Operating credit",
@@ -48,48 +48,85 @@
     }
   },
   "vc": {
-    "title": "VC pitch ({{done}}/3 held)",
-    "todayPitch": "Today you are pitching to",
-    "maxRoundsReached": "Maximum of 3 VC rounds reached.",
-    "notEnoughEquity": "Not enough equity available (max. 75 % given away in total).",
-    "setup": {
-      "offeredEquity": "Offered equity stake: {{pct}} %",
-      "valuation": "Proposed valuation (post-money, $)",
-      "expectedCash": "Expected cash on acceptance: ~${{amount}}",
-      "useOfFunds": "Use of funds",
-      "useOfFundsPlaceholder": "e.g. R&D for the 32-bit line, build out sales in Europe, ...",
-      "start": "Start pitch (VC asks 3 questions)"
+    "title": "New investor",
+    "unnamed": "Unnamed",
+    "intro": "The game calculates what your company is worth. Meeting an annual goal shrinks the investor's stake by {{change}}%, missing it grows the stake by {{change}}%. From {{min}}% upwards they contribute to the company.",
+    "choose": "Who do you want to talk to?",
+    "wants": "Cares about: {{goal}}",
+    "share": "Stake you are selling: {{pct}}%",
+    "price": {
+      "value": "Company value",
+      "prospects": "Prospects until 1992",
+      "trust": "Trust of current investors",
+      "talk": "Result of the talk",
+      "cash": "Offer for {{pct}}%"
+    },
+    "firstGoal": "First goal ({{year}}): {{goal}}.",
+    "majorityWarning": "This gives investors the majority. New assembly lines and major projects will then need their trust.",
+    "accept": "Accept {{amount}} for {{pct}}%",
+    "decline": "Decline",
+    "quote": "“{{text}}”",
+    "talk": {
+      "title": "Or negotiate first: a talk with three questions changes the price by at most {{range}}%. What do you need the money for?",
+      "placeholder": "For example: an office device with a hard disk and more sales staff.",
+      "start": "Start talk"
     },
     "questions": {
-      "hint": "Answer all 3 questions as concretely as possible. Vague pitch = lower valuation.",
+      "hint": "Answer all three questions in concrete terms. Good answers add up to {{range}}%, weak ones cost up to {{range}}%.",
       "question": "Question {{n}}: {{text}}",
-      "answerPlaceholder": "Your answer...",
-      "submit": "Submit answers",
-      "tooShortTitle": "Answers too short",
-      "tooShortDesc": "At least 10 characters per question."
-    },
-    "evaluating": "VC is thinking...",
-    "result": {
-      "invested": "Invested: ${{amount}}",
-      "rejected": "Investment rejected",
-      "multiplier": "Valuation multiplier: {{mult}}×",
-      "weaknesses": "Concerns:",
-      "close": "Close"
+      "answerPlaceholder": "Your answer",
+      "submit": "Submit answers"
     },
     "toast": {
-      "unreachableTitle": "VC unreachable",
-      "investedTitle": "VC invested!",
-      "investedDesc": "+${{amount}} for {{pct}} % equity",
-      "rejectedTitle": "Rejected",
-      "evalFailedTitle": "Evaluation failed"
+      "unreachableTitle": "Talk not possible",
+      "evalFailedTitle": "The answers could not be assessed",
+      "withoutTalk": "You can also accept the calculated offer without a talk.",
+      "investedTitle": "Investor on board",
+      "investedDesc": "{{amount}} for {{pct}}% of the company"
     },
-    "history": {
-      "title": "VC history",
-      "round": "Round {{n}} · Q{{quarter}}/{{year}}",
-      "terms": "{{pct}}% @ ${{valuation}}",
-      "accepted": "+${{amount}}",
-      "rejected": "Rejected",
-      "running": "Running"
+    "block": {
+      "nobodyLeft": "All three investors are already on board.",
+      "talkedAlready": "You already negotiated this quarter. You can continue next quarter.",
+      "noTrust": "Your investors trust you too little, so nobody new will join.",
+      "tooMuch": "You cannot sell more than 75% of the company.",
+      "worthless": "Debts exceed the company's value and prospects. Nobody invests like this."
     }
+  },
+  "investors": {
+    "title": "Your investors",
+    "intro": "Each investor owns part of the company and sets you a goal every year. Goals are settled at the annual meeting after the fourth quarter.",
+    "stake": "owns {{pct}}%",
+    "inactive": "No longer contributes: the stake is below {{min}}%.",
+    "trust": "Trust",
+    "goal": "Goal for {{year}}: {{goal}}.",
+    "goalLater": "The next goal ({{goal}}) is set at the annual meeting.",
+    "soFar": "So far: {{actual}}.",
+    "past": "Past goals:",
+    "kind": {
+      "profit": "annual profit",
+      "share": "market share",
+      "technology": "technology"
+    },
+    "goals": {
+      "profit": "at least {{target}} annual profit",
+      "share": "at least {{target}} market share over the whole year",
+      "technology": "a device with performance {{target}} or more on sale at the end of the year"
+    },
+    "value": {
+      "profit": "${{n}}",
+      "share": "{{n}}%",
+      "technology": "{{n}}"
+    },
+    "help": {
+      "charles": "Contributes: sales and administration cost {{pct}}% less.",
+      "veronica": "Contributes: retail contacts make your devices {{pct}}% more attractive.",
+      "hiroshi": "Contributes: chip makers in Japan supply parts {{pct}}% cheaper."
+    },
+    "buyback": "Buy back shares: {{points}}% of the company for ${{cost}} ({{premium}}% premium)",
+    "buy": "Buy back",
+    "tooExpensive": "Not enough money",
+    "losesHelp": "Below {{min}}% this investor stops contributing.",
+    "minorityApproved": "Investors hold the majority. At the moment they trust you and approve large expenses.",
+    "minorityRefused": "Investors hold the majority and refuse new assembly lines and major projects. Meet annual goals or buy back shares."
   }
 }

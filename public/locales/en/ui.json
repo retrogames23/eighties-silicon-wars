@@ -510,6 +510,25 @@
     "next": "Next track",
     "previous": "Previous track"
   },
+  "meeting": {
+    "title": "Annual meeting {{year}}",
+    "revenue": "Annual revenue",
+    "profit": "Annual profit",
+    "share": "Market share over the year",
+    "cash": "Cash",
+    "models": "New devices",
+    "rival": "Strongest rival: {{name}}",
+    "met": "{{name}}: goal met",
+    "missed": "{{name}}: goal missed",
+    "compared": "{{goal}}: {{actual}}, required was {{target}}.",
+    "stake": "Stake {{before}} → {{after}}.",
+    "stakeSame": "The stake stays at {{pct}}.",
+    "trust": "Trust is now {{trust}} of 100.",
+    "newGoals": "Goals for {{year}}",
+    "alone": "The company is all yours. Nobody interferes, and nobody helps.",
+    "aloneFirst": "The company is all yours, and none is worth more.",
+    "close": "Start new financial year"
+  },
   "value": {
     "title": "Company value",
     "goal": "At the end of 1992 the most valuable company wins.",
@@ -553,6 +572,7 @@
     "buildingItem": "ready in {{quarters}} Q",
     "build": "Build a line ({{cost}})",
     "tooExpensive": "Not enough money ({{cost}})",
+    "refused": "Investors refuse",
     "cancel": "Cancel order",
     "close": "Close a line without proceeds"
   },

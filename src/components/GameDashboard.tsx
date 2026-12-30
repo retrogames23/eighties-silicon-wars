@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ForecastCard } from "@/components/ForecastCard";
 import { useForecast } from "@/hooks/useForecast";
+import { investorsApprove } from "@/lib/game/Shareholders";
 import type { MarketReport } from "@/lib/game/MarketReport";
 import type { SalesAnalysis } from "@/lib/game/SalesAnalysis";
 import { CompanyValueCard } from "@/components/CompanyValueCard";
+import { InvestorsCard } from "@/components/InvestorsCard";
 import { CompanyAccount } from "@/components/CompanyAccount";
 import { DevelopmentTab } from "@/components/DevelopmentTab";
 import { MarketTab } from "@/components/MarketTab";
@@ -98,7 +100,6 @@ interface GameDashboardProps {
   onOpenSaveManager?: () => void;
   onStaffChange: (staff: StaffMember[]) => void;
   onLoanTaken: (loan: Loan) => void;
-  onVcRoundChange: (round: VcRound) => void;
   user?: any;
   /** Laufende Quartalsverarbeitung → Button zeigt Ladezustand. */
   isProcessingTurn?: boolean;
@@ -121,7 +122,6 @@ export const GameDashboard = ({
   onOpenSaveManager,
   onStaffChange,
   onLoanTaken,
-  onVcRoundChange,
   user,
   isProcessingTurn = false,
   focusTab = null,
@@ -350,6 +350,7 @@ export const GameDashboard = ({
 
             <TabsContent value="account" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>
               <CompanyValueCard gameState={gameState} competitors={gameState.competitors} />
+              <InvestorsCard gameState={gameState as unknown as Playthrough} />
               <CompanyAccount gameState={gameState} />
             </TabsContent>
 
@@ -409,9 +410,9 @@ export const GameDashboard = ({
                 />
               )}
               <FinancingPanel
-                gameState={gameState}
+                gameState={gameState as unknown as Playthrough}
                 onLoanTaken={onLoanTaken}
-                onVcRoundChange={onVcRoundChange}
+                onChange={onOperations}
               />
             </TabsContent>
 
@@ -422,6 +423,7 @@ export const GameDashboard = ({
                 cash={gameState.company.cash}
                 researchStaff={researchStaff}
                 projects={gameState.megaProjects ?? {}}
+                approved={investorsApprove(gameState.vcRounds)}
                 priceWars={gameState.priceWars ?? []}
                 rivalsFightBack={getDifficultyFromGameState(gameState).rivalsFightBack}
                 onStart={(id) => onStartMegaProject?.(id)}

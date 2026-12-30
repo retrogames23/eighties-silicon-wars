@@ -208,12 +208,13 @@ export interface MegaEffects {
 }
 
 export function canStartProject(
-  def: MegaProjectDef, year: number, cash: number, researchStaff: number, projects: MegaProjects,
-): { ok: boolean; reason?: "year" | "cash" | "staff" | "active" } {
+  def: MegaProjectDef, year: number, cash: number, researchStaff: number, projects: MegaProjects, approved = true,
+): { ok: boolean; reason?: "year" | "cash" | "staff" | "active" | "investors" } {
   if (projects[def.id]) return { ok: false, reason: "active" };
   if (year < def.minYear) return { ok: false, reason: "year" };
   if (researchStaff < def.minResearchStaff) return { ok: false, reason: "staff" };
   if (cash < def.cost / def.buildQuarters + 250_000) return { ok: false, reason: "cash" };
+  if (!approved) return { ok: false, reason: "investors" };
   return { ok: true };
 }
 

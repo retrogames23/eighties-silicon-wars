@@ -140,7 +140,7 @@ function BankLoanCard({
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <div className="grid grid-cols-2 gap-3">
-            <div>{t('loan.rateLabel', { reputation })}</div>
+            <div>{t('loan.rateLabel', { reputation: Math.round(reputation) })}</div>
             <div className="font-semibold">{t('loan.ratePa', { rate: (offer.annualRate * 100).toFixed(1) })}</div>
             <div>{t('loan.avgQuarterlyRevenue')}</div>
             <div className="font-semibold">${offer.avgQuarterlyRevenue.toLocaleString()}</div>

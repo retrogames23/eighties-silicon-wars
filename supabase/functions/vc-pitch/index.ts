@@ -1,6 +1,6 @@
 // VC-Pitch Edge Function — zwei Phasen:
 //   action=questions  → LLM erzeugt 3 kritische Nachfragen zum Pitch
-//   action=evaluate   → LLM bewertet Antworten, gibt accepted + Multiplikator
+//   action=evaluate   → LLM gibt je Antwort 0–2 Punkte; der Preis folgt daraus fest
 //
 // LLM-Aufrufe gehen über das Lovable AI Gateway. Strukturierte Outputs via
 // response_format: json_schema, damit der Client zuverlässig parsen kann.
@@ -93,13 +93,25 @@ const QUESTIONS_SCHEMA = {
 const EVAL_SCHEMA = {
   type: 'object',
   properties: {
-    accepted: { type: 'boolean' },
-    negotiated_valuation_multiplier: { type: 'number' },
+    points: { type: 'array', items: { type: 'integer', enum: [0, 1, 2] }, minItems: 3, maxItems: 3 },
     feedback: { type: 'string' },
     weaknesses: { type: 'array', items: { type: 'string' } },
   },
-  required: ['accepted', 'negotiated_valuation_multiplier', 'feedback', 'weaknesses'],
+  required: ['points', 'feedback', 'weaknesses'],
   additionalProperties: false,
+};
+
+// Der Spieler kennt nur, was das Spiel zeigt. Fragen nach anderem wären nicht zu beantworten.
+const FAIR = {
+  en: `The founder plays a game set in the 1980s and only knows: cash, debt, devices with price and processor, sales, revenue, profit, market share, staff, advertising, rivals (IBM, Apple, Commodore, Atari). All amounts are US dollars. Use plain 1980s business language. Never use modern terms such as customer acquisition cost, CAC, LTV, unit economics, burn rate or runway, and never demand figures that are not in the snapshot. A young company without sales is normal; do not hold it against the founder.`,
+  de: `Der Gründer spielt ein Spiel in den 1980ern und kennt nur: Kasse, Schulden, Geräte mit Preis und Prozessor, Verkäufe, Umsatz, Gewinn, Marktanteil, Personal, Werbung und Rivalen (IBM, Apple, Commodore, Atari). Alle Beträge sind US-Dollar. Sprich einfaches Geschäftsdeutsch der 1980er. Benutze nie moderne Begriffe wie Customer Acquisition Cost, CAC, LTV, Unit Economics, Burn Rate oder Runway und verlange keine Zahlen, die nicht im Firmen-Snapshot stehen. Eine junge Firma ohne Verkäufe ist normal und kein Vorwurf.`,
+};
+
+// Drei Antworten mit je 0–2 Punkten: 0 Punkte = 0,9, 3 = 1,0, 6 = 1,1.
+const multiplierOf = (points: unknown): number => {
+  const list = Array.isArray(points) ? points : [];
+  const sum = [0, 1, 2].reduce((n, i) => n + Math.max(0, Math.min(2, Math.round(Number(list[i] ?? 1)) || 0)), 0);
+  return Math.round((0.9 + sum / 30) * 1000) / 1000;
 };
 
 Deno.serve(async (req) => {
@@ -153,17 +165,17 @@ Deno.serve(async (req) => {
       });
     }
 
-    const system = vcPersona(lang, body.setup?.vcPersona) + (lang === 'en'
-      ? `\n\nReturn ONLY valid JSON matching the provided schema. Do not include prose outside the JSON.`
-      : `\n\nGib NUR gültiges JSON nach Schema zurück. Keine Prosa außerhalb des JSON.`);
+    const system = vcPersona(lang, body.setup?.vcPersona) + `\n\n${FAIR[lang]}` + (lang === 'en'
+      ? `\n\nWrite every text in English. Return ONLY valid JSON matching the provided schema. Do not include prose outside the JSON.`
+      : `\n\nSchreibe alle Texte auf Deutsch. Gib NUR gültiges JSON nach Schema zurück. Keine Prosa außerhalb des JSON.`);
 
     const companyJson = JSON.stringify(body.company, null, 2);
     const setupJson = JSON.stringify(body.setup, null, 2);
 
     if (body.action === 'questions') {
       const userPrompt = (lang === 'en'
-        ? `Pitch round #${body.roundNumber} (max 3 rounds total).\n\nCompany snapshot:\n${companyJson}\n\nFounder pitch terms:\n${setupJson}\n\nGenerate exactly 3 critical questions a skeptical VC would ask. Each must reference a specific number, model, or claim — no generic questions. Keep each under 200 chars.`
-        : `Pitch-Runde Nr. ${body.roundNumber} (max. 3 insgesamt).\n\nFirmen-Snapshot:\n${companyJson}\n\nGründer-Pitch-Konditionen:\n${setupJson}\n\nGeneriere exakt 3 kritische Fragen eines skeptischen VC. Jede muss sich auf eine konkrete Zahl, ein Modell oder eine Aussage beziehen — keine Allgemeinplätze. Maximal 200 Zeichen pro Frage.`);
+        ? `Pitch round #${body.roundNumber} (max 3 rounds total).\n\nCompany snapshot:\n${companyJson}\n\nFounder pitch terms:\n${setupJson}\n\nGenerate exactly 3 critical questions in English that fit your character: one about the use of the money, one about the device against a rival, one about the plan for the next quarters. Each refers to a number, device or claim from above and can be answered in two sentences without calculating. Keep each under 200 chars.`
+        : `Pitch-Runde Nr. ${body.roundNumber} (max. 3 insgesamt).\n\nFirmen-Snapshot:\n${companyJson}\n\nGründer-Pitch-Konditionen:\n${setupJson}\n\nStelle exakt 3 kritische Fragen auf Deutsch, passend zu deiner Rolle: eine zur Verwendung des Geldes, eine zum Gerät gegenüber einem Rivalen, eine zum Plan für die nächsten Quartale. Jede bezieht sich auf eine Zahl, ein Gerät oder eine Aussage von oben und lässt sich in zwei Sätzen ohne Rechnen beantworten. Maximal 200 Zeichen pro Frage.`);
 
       const result = await callGateway(apiKey, system, userPrompt, QUESTIONS_SCHEMA);
       return new Response(JSON.stringify(result), {
@@ -201,10 +213,9 @@ Founder Q&A:
 ${qnaJson}
 
 Decide:
-1. "accepted": true if answers are concrete, consistent with the snapshot, and reasonable for 1980s home-computer market. False means you only offer the lowest price.
-2. "negotiated_valuation_multiplier": 0.9 (weak answers) … 1.1 (convincing). The valuation is calculated from the books; anchor 1.0 = pay exactly that. Penalize hand-waving, reward specifics.
-3. "feedback": 2-3 sentences in English, in character (Charles Whitfield III).
-4. "weaknesses": up to 3 short bullet phrases naming specific weak points.
+1. "points": one value per answer, in order. 0 = evasive, empty or contradicts the snapshot. 1 = addresses the question plausibly but stays general. 2 = addresses the question with a concrete number, reason or step that fits the snapshot. Judge only the answer to its question, not the size of the company. Be fair: 2 is reachable, not perfection.
+2. "feedback": 2-3 sentences in English, in your character. They must fit the points: praise what earned 2, name what cost points.
+3. "weaknesses": up to 3 short phrases for answers below 2 points, otherwise empty.
 
 Return JSON only.`
       : `Bewerte die Gründer-Antworten. Pitch-Runde Nr. ${body.roundNumber}.
@@ -219,18 +230,17 @@ Gründer-Q&A:
 ${qnaJson}
 
 Entscheide:
-1. "accepted": true, wenn Antworten konkret, konsistent mit Snapshot und realistisch für 80er-Heimcomputer-Markt sind. False heißt: Du bietest nur den niedrigsten Preis.
-2. "negotiated_valuation_multiplier": 0.9 (schwache Antworten) … 1.1 (überzeugend). Die Bewertung ist aus den Büchern berechnet; 1.0 = genau dieser Preis. Schwätzen bestrafen, Konkretes belohnen.
-3. "feedback": 2–3 Sätze auf Deutsch, in der Rolle (Charles Whitfield III).
-4. "weaknesses": bis zu 3 kurze Stichpunkte mit konkreten Schwächen.
+1. "points": ein Wert je Antwort, in der Reihenfolge. 0 = ausweichend, leer oder im Widerspruch zum Snapshot. 1 = geht plausibel auf die Frage ein, bleibt aber allgemein. 2 = beantwortet die Frage mit einer konkreten Zahl, Begründung oder Maßnahme, die zum Snapshot passt. Bewerte nur die Antwort auf ihre Frage, nicht die Größe der Firma. Sei fair: 2 ist erreichbar und verlangt keine Perfektion.
+2. "feedback": 2–3 Sätze auf Deutsch, in deiner Rolle. Sie müssen zu den Punkten passen: Lobe, was 2 Punkte brachte, und nenne, was Punkte kostete.
+3. "weaknesses": bis zu 3 kurze Stichpunkte zu Antworten unter 2 Punkten, sonst leer.
 
 Antworte nur mit JSON.`);
 
     const result = await callGateway(apiKey, system, userPrompt, EVAL_SCHEMA);
-    // Multiplier hart clampen
-    const mult = Math.max(0.9, Math.min(1.1, Number(result.negotiated_valuation_multiplier) || 1.0));
-    result.negotiated_valuation_multiplier = mult;
-    return new Response(JSON.stringify(result), {
+    const { points, ...texts } = result;
+    const mult = multiplierOf(points);
+    const evaluation = { ...texts, accepted: mult > 0.9, negotiated_valuation_multiplier: mult };
+    return new Response(JSON.stringify(evaluation), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (e) {

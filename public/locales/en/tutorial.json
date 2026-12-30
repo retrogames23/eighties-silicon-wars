@@ -45,13 +45,21 @@
       "title": "Secure your parts",
       "description": "The daily price of parts changes. The forecast warns one quarter before a shortage. A supply contract then secures price and quantity for a year. Do not agree on more than you need in your weakest quarter."
     },
+    "family": {
+      "title": "Look after product families",
+      "description": "A successor is cheaper to develop, and people who own your devices are more likely to buy it. After some years the old technology holds you back more than loyal customers help. That is the time to start afresh."
+    },
+    "projects": {
+      "title": "Weigh up major projects",
+      "description": "From 1985 you can build a dealer network, and later an operating system, a chip factory and your own processors. The estimate at headquarters shows whether that still pays off by 1992. Keep enough money for production and new devices."
+    },
     "step4": {
       "title": "Secure financing",
-      "description": "Running low on cash? Take a bank loan or pitch a VC for growth capital."
+      "description": "Running low on cash? Take a bank loan or sell shares to an investor. Each contributes something but sets you a goal every year. You can buy shares back later."
     },
     "step5": {
       "title": "Close quarters",
-      "description": "Watch sales, market share and competitor moves — then adjust your strategy."
+      "description": "Watch sales, market share and competitor moves — then adjust your strategy. After each year, the report tells you what made the difference and names the next goal."
     }
   },
   "hardware": {
@@ -132,7 +140,7 @@
     "options": {
       "bootstrap": "Bootstrap — grow from your own revenue. Full control, slow pace.",
       "loan": "Bank loan — fixed payment per quarter. Missed payments cost penalty interest and reputation; after three in a row the bank collects the entire remaining debt at once.",
-      "vc": "Venture capital — pitch a VC. Big cash injection in exchange for equity."
+      "vc": "Investors: money and help in exchange for shares in your company and a goal every year."
     }
   },
   "warning": {

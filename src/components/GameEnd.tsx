@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Trophy, Star, DollarSign, Cpu, TrendingUp } from "lucide-react";
 import { GameEndCondition } from "@/lib/game";
+import { GameReview } from "@/components/GameReview";
 import { valueRanking } from "@/lib/game/CompanyValue";
 import { PLAYER_ID } from "@/lib/game/Market";
 import { useTranslation } from "react-i18next";
@@ -174,6 +175,8 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
               </CardContent>
             </Card>
           </div>
+
+          <GameReview gameState={gameState} won={playerRank === 1} />
 
           {/* Custom Chips Showcase */}
           {customChipsCount > 0 && (

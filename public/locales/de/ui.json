@@ -370,6 +370,7 @@
       "new_model": "Neu im Handel: {{model}} für {{to}}",
       "clearance_sale": "Abverkauf: {{model}} für {{to}} statt {{from}}",
       "new_line": "Neue eigene Montagelinie",
+      "new_project": "Großprojekt begonnen: {{project}}",
       "supply_deal": "Liefervertrag geschlossen",
       "marketing_push": "Große Werbekampagne",
       "layoffs": "Stellenabbau",
@@ -389,9 +390,11 @@
       "better_profit": "Der niedrigere Preis soll mehr Gewinn bringen.",
       "more_demand": "Die Nachfrage trägt einen höheren Preis.",
       "old_lineup": "Die alte Produktreihe war in die Jahre gekommen.",
+      "fresh_start": "Die alte Produktfamilie bremste, deshalb beginnt die Firma eine neue.",
       "new_technology": "Neue Prozessoren sind erhältlich.",
       "full_stock": "Das Lager ist zu voll.",
       "cheaper_units": "Eigene Fertigung macht die Geräte billiger.",
+      "long_term": "Die Investition soll sich bis 1992 auszahlen.",
       "shortage_ahead": "Ein Engpass bei Bauteilen steht bevor.",
       "cheap_parts": "Der Festpreis ist gerade günstig.",
       "unknown_brand": "Zu wenige Käufer kennen die Marke.",
@@ -402,6 +405,8 @@
     "stock": "{{units}} im Lager",
     "soldOut": "ausverkauft",
     "lines": "Eigene Montagelinien: {{lines}}",
+    "project": "{{name}}: Stufe {{level}}",
+    "projectBuilding": "{{name}}: Stufe {{level}} im Bau",
     "portrait": "Kurzporträt {{firm}} — {{character}}.",
     "value": "Firmenwert"
   },
@@ -509,6 +514,24 @@
     "next": "Nächster Titel",
     "previous": "Vorheriger Titel"
   },
+  "meeting": {
+    "title": "Hauptversammlung {{year}}",
+    "revenue": "Jahresumsatz",
+    "profit": "Jahresgewinn",
+    "share": "Marktanteil im Jahr",
+    "cash": "Kasse",
+    "rival": "Stärkster Rivale: {{name}}",
+    "met": "{{name}}: Ziel erreicht",
+    "missed": "{{name}}: Ziel verfehlt",
+    "compared": "{{goal}}: {{actual}}, verlangt waren {{target}}.",
+    "stake": "Anteil {{before}} → {{after}}.",
+    "stakeSame": "Der Anteil bleibt bei {{pct}}.",
+    "trust": "Vertrauen jetzt {{trust}} von 100.",
+    "newGoals": "Ziele für {{year}}",
+    "alone": "Die Firma gehört dir allein. Niemand redet dir hinein, und niemand hilft dir.",
+    "aloneFirst": "Die Firma gehört dir allein, und keine ist mehr wert.",
+    "close": "Neues Geschäftsjahr beginnen"
+  },
   "value": {
     "title": "Firmenwert",
     "goal": "Ende 1992 gewinnt die Firma mit dem höchsten Wert.",
@@ -552,8 +575,31 @@
     "buildingItem": "fertig in {{quarters}} Q",
     "build": "Linie bauen ({{cost}})",
     "tooExpensive": "Zu wenig Geld ({{cost}})",
+    "refused": "Investoren lehnen ab",
     "cancel": "Auftrag zurücknehmen",
     "close": "Linie ohne Erlös schließen"
+  },
+  "family": {
+    "title": "Produktfamilien",
+    "intro": "Geräte einer Familie passen zueinander. Wer schon eines besitzt, kauft eher wieder dieselbe Familie. Je älter das erste Gerät ist, desto mehr bremst es seine Nachfolger.",
+    "empty": "Noch keine Familie. Dein erstes Gerät gründet eine.",
+    "generation": "Generation {{number}}",
+    "latest": "Neuestes Gerät: {{name}}",
+    "owners": "{{units}} Geräte in Benutzung. {{share}} % der Käufer in diesen Zielgruppen besitzen schon eines.",
+    "effect": "Ein Nachfolger zieht Käufer so viel stärker an als ein Neuanfang: Stammkunden {{loyalty}}, Altlasten {{drag}}, zusammen {{total}}.",
+    "develop": "Nachfolger entwickeln",
+    "advice": {
+      "continue": "Empfehlung: diese Familie fortsetzen.",
+      "stop": "Empfehlung: neu anfangen. Die Altlasten wiegen schwerer als die Stammkunden."
+    },
+    "picker": {
+      "title": "Zu welcher Familie gehört das Gerät?",
+      "fresh": "Neue Familie",
+      "freshInfo": "Ohne Altlasten, aber auch ohne Stammkunden. Volle Entwicklungskosten.",
+      "successor": "Nachfolger in der Familie „{{name}}“",
+      "successorInfo": "Entwicklung {{saving}} % billiger. Stammkunden {{loyalty}}, Altlasten {{drag}}, zusammen {{total}}.",
+      "recommended": "Empfohlen"
+    }
   },
   "supply": {
     "title": "Bauteile",

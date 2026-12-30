@@ -2,6 +2,7 @@
 // die automatischen Spieler der Balance-Tests.
 
 import { GameMechanics } from "@/lib/game/GameMechanics";
+import { joinFamily, SUCCESSOR_COST } from "@/lib/game/Family";
 import { newId } from "@/lib/game/Playthrough";
 import { recommendPrice } from "@/lib/game/Market";
 import { EconomyModel } from "@/components/EconomyModel";
@@ -15,6 +16,8 @@ export interface ModelDraft {
   case: NonNullable<ComputerModel["case"]>;
   year: number;
   quarter: number;
+  /** Familie, die fortgesetzt wird, und die bisherigen Geräte der Firma. */
+  successor?: { family: string; models: ComputerModel[] };
 }
 
 /** Durchschnittsleistung der gewählten Teile (0, wenn nichts gewählt ist). */
@@ -27,9 +30,10 @@ export function draftComplexity(components: HardwareComponent[]): number {
   return Math.max(20, averagePerformance(components));
 }
 
-/** Einmalige Entwicklungskosten der aktuellen Auswahl. */
-export function draftDevelopmentCost(components: HardwareComponent[], year: number): number {
-  return GameMechanics.calculateDevelopmentCost(draftComplexity(components), year);
+/** Einmalige Entwicklungskosten der aktuellen Auswahl; ein Nachfolger übernimmt vieles vom Vorgänger. */
+export function draftDevelopmentCost(components: HardwareComponent[], year: number, successor = false): number {
+  const cost = GameMechanics.calculateDevelopmentCost(draftComplexity(components), year);
+  return successor ? Math.round(cost * SUCCESSOR_COST / 1000) * 1000 : cost;
 }
 
 /** Bauteil-Namen einer Auswahl, wie Markt und Kostenrechnung sie lesen. */
@@ -53,6 +57,7 @@ export function buildModel(draft: ModelDraft): ComputerModel {
   const { components, year, quarter } = draft;
   const { cpu, gpu, ram, sound, accessories } = draftSpec(components);
   const complexity = draftComplexity(components);
+  const family = draft.successor ? joinFamily(draft.successor.models, draft.successor.family) : null;
   const componentsSnapshot: ComponentsSnapshot = {
     cpu, gpu: gpu ?? "Unknown", memory: ram, sound, accessories, case: draft.case.name,
   };
@@ -63,6 +68,7 @@ export function buildModel(draft: ModelDraft): ComputerModel {
     displayName: draft.name,
     baseName: draft.name,
     revision: 1,
+    ...family,
     revisedAtQuarter: quarter,
     revisedAtYear: year,
     componentsSnapshot,
@@ -71,7 +77,7 @@ export function buildModel(draft: ModelDraft): ComputerModel {
     status: "development",
     price: draft.price,
     performance: averagePerformance(components),
-    developmentCost: draftDevelopmentCost(components, year),
+    developmentCost: draftDevelopmentCost(components, year, family !== null),
     developmentTime: GameMechanics.calculateDevelopmentTime(complexity),
     developmentProgress: 0,
     complexity,

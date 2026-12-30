@@ -1,11 +1,10 @@
-// VC-Pitch Service: Kommunikation mit der Edge Function. Die Runden selbst
-// liegen im Spielstand (siehe Playthrough.ts) — drei Runden je PARTIE.
+// VC-Pitch Service: Gespräch mit der Edge Function. Bewertung, Preis und Annahme
+// entscheidet das Spiel (Investors.ts); die KI verschiebt nur den Preis ein wenig.
 
 import { supabase } from '@/integrations/supabase/client';
 import type { VcRound } from '@/types/financing';
 import { newId } from '@/lib/game/Playthrough';
-
-export const MAX_VC_ROUNDS = 3;
+import { negotiated, type InvestorId } from '@/lib/game/Investors';
 
 export interface PitchSetup {
   offeredEquityPct: number;
@@ -48,12 +47,10 @@ async function invoke<T>(action: 'questions' | 'evaluate', payload: object): Pro
 export const VcPitchService = {
   /** Holt die Fragen des Investors und liefert die neu eröffnete Runde. */
   async startRound(params: {
-    existing: VcRound[]; setup: PitchSetup; company: CompanySnapshot;
+    investor: InvestorId; roundNumber: number; setup: PitchSetup; company: CompanySnapshot;
     language: 'de' | 'en';
   }): Promise<{ round: VcRound; questions: string[] }> {
-    const roundNumber = params.existing.length + 1;
-    if (roundNumber > MAX_VC_ROUNDS) throw new Error('Maximal 3 VC-Runden erlaubt');
-
+    const { roundNumber } = params;
     const { questions } = await invoke<{ questions: string[] }>('questions', {
       setup: params.setup,
       company: params.company,
@@ -67,6 +64,7 @@ export const VcPitchService = {
       round: {
         id: newId('vc'),
         round_number: roundNumber,
+        investor: params.investor,
         offered_equity_pct: params.setup.offeredEquityPct,
         proposed_valuation: params.setup.proposedValuation,
         use_of_funds: params.setup.useOfFunds,
@@ -98,19 +96,13 @@ export const VcPitchService = {
       language: params.language,
     });
 
-    const cashReceived = evaluation.accepted
-      ? Math.round(params.setup.proposedValuation * evaluation.negotiated_valuation_multiplier * (params.setup.offeredEquityPct / 100))
-      : 0;
-
+    // Angenommen ist damit noch nichts: Das Angebot liegt jetzt auf dem Tisch.
     return {
       evaluation,
       round: {
         ...params.round,
-        accepted: evaluation.accepted,
-        negotiated_valuation_multiplier: evaluation.negotiated_valuation_multiplier,
-        cash_received: cashReceived,
+        negotiated_valuation_multiplier: negotiated(evaluation),
         feedback: evaluation.feedback,
-        status: evaluation.accepted ? 'accepted' : 'rejected',
         updated_at: new Date().toISOString(),
       },
     };

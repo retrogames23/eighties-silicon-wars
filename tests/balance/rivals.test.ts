@@ -43,7 +43,7 @@ describe("Rivalen", () => {
         const before = seen[i - 1].find(x => x.id === f.id)!;
         if (before.status === "bankrupt") continue;
         const b = f.books!;
-        expect(Math.abs(b.profit - (b.revenue + b.clearance + b.stockChange - b.production - b.storage - b.capacity - b.marketing - b.overhead - b.development))).toBeLessThanOrEqual(4);
+        expect(Math.abs(b.profit - (b.revenue + b.clearance + b.stockChange - b.production - b.storage - b.capacity - b.marketing - b.overhead - (b.projects ?? 0) - b.development))).toBeLessThanOrEqual(4);
         expect(Math.abs(f.cash! - before.cash! - b.profit + b.stockChange)).toBeLessThanOrEqual(4);
         expect(b.stockChange).toBe(stockValue(f.models) - stockValue(before.models));
         expect(b.marketing).toBe(before.marketingBudget);
@@ -90,11 +90,14 @@ describe("Rivalen", () => {
   });
 
   it("verlieren sie Kunden an den Spieler, reagieren sie und benennen ihn", async () => {
-    // Der Massenmarkt greift sie mit kleinen Preisen an.
-    const { seen } = await watch("hard", SENSIBLE_BOTS[0]);
-    const answers = seen.flatMap(s => s.flatMap(f => f.moves ?? [])).filter(m => m.reason === "lost_customers" && m.other === "player");
-    expect(answers.length).toBeGreaterThan(0);
-  });
+    // Der Massenmarkt greift sie mit kleinen Preisen an; nicht jede Partie bringt denselben Streit.
+    let answers = 0;
+    for (const seed of ["beobachtet", "s1", "s2", "s3"]) {
+      const { seen } = await watch("hard", SENSIBLE_BOTS[0], seed);
+      answers += seen.flatMap(s => s.flatMap(f => f.moves ?? [])).filter(m => m.reason === "lost_customers" && m.other === "player").length;
+    }
+    expect(answers).toBeGreaterThan(3);
+  }, 20_000);
 
   it("entscheiden anders, wenn der Spieler anders spielt", async () => {
     const plan = (r: { seen: Competitor[][] }) => r.seen.map(s => s.map(f => f.models.map(m => [m.name, m.price])));

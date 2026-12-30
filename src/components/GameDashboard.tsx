@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ForecastCard } from "@/components/ForecastCard";
 import { useForecast } from "@/hooks/useForecast";
+import { investorsApprove } from "@/lib/game/Shareholders";
 import type { MarketReport } from "@/lib/game/MarketReport";
 import type { SalesAnalysis } from "@/lib/game/SalesAnalysis";
 import { CompanyValueCard } from "@/components/CompanyValueCard";
+import { InvestorsCard } from "@/components/InvestorsCard";
 import { CompanyAccount } from "@/components/CompanyAccount";
 import { DevelopmentTab } from "@/components/DevelopmentTab";
 import { MarketTab } from "@/components/MarketTab";
@@ -17,8 +19,11 @@ import { CompanyManagement } from "@/components/CompanyManagement";
 import EmployeesPanel from "@/components/EmployeesPanel";
 import { HeadquartersTab } from "@/components/HeadquartersTab";
 import { FinancingPanel } from "@/components/FinancingPanel";
+import { YearArchiveCard } from "@/components/YearArchiveCard";
+import type { Chronicle } from "@/lib/game/Chronicle";
 import { MegaProjectsPanel, MarketThreatsCard } from "@/components/MegaProjectsPanel";
-import type { MegaProjectId, MegaProjects, PriceWar } from "@/lib/game/LateGame";
+import type { PriceWar } from "@/lib/game/LateGame";
+import { playerProjectFirm, type MegaProjectId, type MegaProjects } from "@/lib/game/Projects";
 import { getDifficultyFromGameState } from "@/lib/game/Difficulty";
 import { GameTutorial } from "@/components/GameTutorial";
 import { UserProfile } from "@/components/UserProfile";
@@ -75,6 +80,7 @@ interface GameState {
   /** Schwierigkeitsgrad (siehe Difficulty.ts). Legacy-Saves → "easy". */
   difficulty?: import("@/lib/game/Difficulty").DifficultyId;
   megaProjects?: MegaProjects;
+  chronicle?: Chronicle;
   priceWars?: PriceWar[];
   staff: StaffMember[];
   loans: Loan[];
@@ -89,7 +95,7 @@ interface GameDashboardProps {
   gameState: GameState;
   onNextTurn: () => void;
   onBudgetChange: (newBudget: Budget) => void;
-  onDevelopNewModel: () => void;
+  onDevelopNewModel: (family?: string) => void;
   onDiscontinueModel?: (modelId: string) => void;
   onPriceChange: (modelId: string, price: number) => void;
   onProductionChange: (modelId: string, quantity: number | null) => void;
@@ -98,7 +104,6 @@ interface GameDashboardProps {
   onOpenSaveManager?: () => void;
   onStaffChange: (staff: StaffMember[]) => void;
   onLoanTaken: (loan: Loan) => void;
-  onVcRoundChange: (round: VcRound) => void;
   user?: any;
   /** Laufende Quartalsverarbeitung → Button zeigt Ladezustand. */
   isProcessingTurn?: boolean;
@@ -106,6 +111,7 @@ interface GameDashboardProps {
   focusTab?: string | null;
   researchStaff?: number;
   onStartMegaProject?: (id: MegaProjectId) => void;
+  onCancelMegaProject?: (id: MegaProjectId) => void;
 }
 
 export const GameDashboard = ({ 
@@ -121,12 +127,12 @@ export const GameDashboard = ({
   onOpenSaveManager,
   onStaffChange,
   onLoanTaken,
-  onVcRoundChange,
   user,
   isProcessingTurn = false,
   focusTab = null,
   researchStaff = 0,
   onStartMegaProject,
+  onCancelMegaProject,
 }: GameDashboardProps) => {
   const { t } = useTranslation(['ui', 'common', 'company']);
   const forecast = useForecast(gameState);
@@ -350,6 +356,7 @@ export const GameDashboard = ({
 
             <TabsContent value="account" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>
               <CompanyValueCard gameState={gameState} competitors={gameState.competitors} />
+              <InvestorsCard gameState={gameState as unknown as Playthrough} />
               <CompanyAccount gameState={gameState} />
             </TabsContent>
 
@@ -409,9 +416,9 @@ export const GameDashboard = ({
                 />
               )}
               <FinancingPanel
-                gameState={gameState}
+                gameState={gameState as unknown as Playthrough}
                 onLoanTaken={onLoanTaken}
-                onVcRoundChange={onVcRoundChange}
+                onChange={onOperations}
               />
             </TabsContent>
 
@@ -422,10 +429,12 @@ export const GameDashboard = ({
                 cash={gameState.company.cash}
                 researchStaff={researchStaff}
                 projects={gameState.megaProjects ?? {}}
-                priceWars={gameState.priceWars ?? []}
-                rivalsFightBack={getDifficultyFromGameState(gameState).rivalsFightBack}
+                approved={investorsApprove(gameState.vcRounds)}
+                firm={playerProjectFirm(gameState)}
                 onStart={(id) => onStartMegaProject?.(id)}
+                onCancel={(id) => onCancelMegaProject?.(id)}
               />
+              <YearArchiveCard chronicle={gameState.chronicle} />
               <HeadquartersTab 
                 cash={gameState.company.cash}
                 employees={gameState.company.employees}

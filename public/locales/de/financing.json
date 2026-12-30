@@ -1,12 +1,12 @@
 {
   "stats": {
     "outstandingDebt": "Offene Schulden",
-    "equityGiven": "Equity vergeben",
-    "founderRemaining": "Verbleibend (Gründer)"
+    "equityGiven": "Anteile der Investoren",
+    "founderRemaining": "Dein Anteil"
   },
   "tabs": {
     "loan": "Bankkredit",
-    "vc": "VC-Pitch"
+    "vc": "Investoren"
   },
   "operating": {
     "title": "Betriebskredit",
@@ -48,48 +48,85 @@
     }
   },
   "vc": {
-    "title": "VC-Pitch ({{done}}/3 abgehalten)",
-    "todayPitch": "Heute pitchst du an",
-    "maxRoundsReached": "Maximum 3 VC-Runden erreicht.",
-    "notEnoughEquity": "Zu wenig Equity verfügbar (max. 75 % insgesamt vergeben).",
-    "setup": {
-      "offeredEquity": "Angebotener Equity-Anteil: {{pct}} %",
-      "valuation": "Vorgeschlagene Bewertung (Post-Money, $)",
-      "expectedCash": "Erwarteter Cash bei Akzeptanz: ~${{amount}}",
-      "useOfFunds": "Verwendung der Mittel",
-      "useOfFundsPlaceholder": "z.B. R&D für 32-Bit-Linie, Aufbau Vertrieb in Europa, ...",
-      "start": "Pitch starten (VC stellt 3 Fragen)"
+    "title": "Neuer Investor",
+    "unnamed": "Ohne Namen",
+    "intro": "Das Spiel berechnet, was deine Firma wert ist. Ein erreichtes Jahresziel verkleinert den Anteil des Investors um {{change}} %, ein verfehltes vergrößert ihn um {{change}} %. Ab {{min}} % bringt er oder sie sich in die Firma ein.",
+    "choose": "Mit wem willst du sprechen?",
+    "wants": "Achtet auf: {{goal}}",
+    "share": "Anteil, den du verkaufst: {{pct}} %",
+    "price": {
+      "value": "Firmenwert",
+      "prospects": "Aussichten bis 1992",
+      "trust": "Vertrauen bisheriger Investoren",
+      "talk": "Ergebnis des Gesprächs",
+      "cash": "Angebot für {{pct}} %"
+    },
+    "firstGoal": "Erstes Ziel ({{year}}): {{goal}}.",
+    "majorityWarning": "Damit halten Investoren die Mehrheit. Neue Montagelinien und Großprojekte brauchen dann ihr Vertrauen.",
+    "accept": "{{amount}} für {{pct}} % annehmen",
+    "decline": "Ablehnen",
+    "quote": "„{{text}}“",
+    "talk": {
+      "title": "Oder erst verhandeln: Ein Gespräch mit drei Fragen ändert den Preis um höchstens {{range}} %. Wofür brauchst du das Geld?",
+      "placeholder": "Zum Beispiel: ein Bürogerät mit Festplatte und mehr Vertrieb.",
+      "start": "Gespräch beginnen"
     },
     "questions": {
-      "hint": "Beantworte alle 3 Fragen so konkret wie möglich. Vager Pitch = niedrigere Bewertung.",
+      "hint": "Beantworte alle drei Fragen konkret. Gute Antworten bringen bis zu {{range}} % mehr, schwache kosten bis zu {{range}} %.",
       "question": "Frage {{n}}: {{text}}",
-      "answerPlaceholder": "Deine Antwort...",
-      "submit": "Antworten einreichen",
-      "tooShortTitle": "Antworten zu kurz",
-      "tooShortDesc": "Mindestens 10 Zeichen je Frage."
-    },
-    "evaluating": "VC denkt nach...",
-    "result": {
-      "invested": "Investiert: ${{amount}}",
-      "rejected": "Investment abgelehnt",
-      "multiplier": "Bewertungs-Multiplikator: {{mult}}×",
-      "weaknesses": "Kritikpunkte:",
-      "close": "Schließen"
+      "answerPlaceholder": "Deine Antwort",
+      "submit": "Antworten abgeben"
     },
     "toast": {
-      "unreachableTitle": "VC nicht erreichbar",
-      "investedTitle": "VC investiert!",
-      "investedDesc": "+${{amount}} für {{pct}} % Equity",
-      "rejectedTitle": "Abgelehnt",
-      "evalFailedTitle": "Bewertung fehlgeschlagen"
+      "unreachableTitle": "Gespräch nicht möglich",
+      "evalFailedTitle": "Die Antworten konnten nicht bewertet werden",
+      "withoutTalk": "Du kannst das berechnete Angebot auch ohne Gespräch annehmen.",
+      "investedTitle": "Investor an Bord",
+      "investedDesc": "{{amount}} für {{pct}} % der Firma"
     },
-    "history": {
-      "title": "VC-Historie",
-      "round": "Runde {{n}} · Q{{quarter}}/{{year}}",
-      "terms": "{{pct}}% @ ${{valuation}}",
-      "accepted": "+${{amount}}",
-      "rejected": "Abgelehnt",
-      "running": "Läuft"
+    "block": {
+      "nobodyLeft": "Alle drei Investoren sind schon eingestiegen.",
+      "talkedAlready": "In diesem Quartal hast du schon verhandelt. Nächstes Quartal geht es weiter.",
+      "noTrust": "Deine Investoren vertrauen dir zu wenig. So steigt niemand Neues ein.",
+      "tooMuch": "Mehr als 75 % der Firma kannst du nicht verkaufen.",
+      "worthless": "Die Schulden übersteigen Wert und Aussichten der Firma. So investiert niemand."
     }
+  },
+  "investors": {
+    "title": "Deine Investoren",
+    "intro": "Jeder Investor hält einen Teil der Firma und setzt dir jedes Jahr ein Ziel. Abgerechnet wird auf der Hauptversammlung nach dem vierten Quartal.",
+    "stake": "hält {{pct}} %",
+    "inactive": "Bringt sich nicht mehr ein: Er oder sie hält weniger als {{min}} %.",
+    "trust": "Vertrauen",
+    "goal": "Ziel {{year}}: {{goal}}.",
+    "goalLater": "Das nächste Ziel ({{goal}}) kommt auf der Hauptversammlung.",
+    "soFar": "Bisher: {{actual}}.",
+    "past": "Bisherige Ziele:",
+    "kind": {
+      "profit": "Jahresgewinn",
+      "share": "Marktanteil",
+      "technology": "Technik"
+    },
+    "goals": {
+      "profit": "mindestens {{target}} Jahresgewinn",
+      "share": "mindestens {{target}} Marktanteil im ganzen Jahr",
+      "technology": "am Jahresende ein Gerät mit Leistung {{target}} oder mehr im Verkauf"
+    },
+    "value": {
+      "profit": "${{n}}",
+      "share": "{{n}} %",
+      "technology": "{{n}}"
+    },
+    "help": {
+      "charles": "Beitrag: Vertrieb und Verwaltung kosten {{pct}} % weniger.",
+      "veronica": "Beitrag: Handelskontakte machen deine Geräte {{pct}} % zugkräftiger.",
+      "hiroshi": "Beitrag: Chiphersteller in Japan liefern Teile {{pct}} % billiger."
+    },
+    "buyback": "Anteile zurückkaufen: {{points}} % der Firma für ${{cost}} (Aufschlag {{premium}} %)",
+    "buy": "Zurückkaufen",
+    "tooExpensive": "Zu wenig Geld",
+    "losesHelp": "Unter {{min}} % endet der Beitrag dieses Investors.",
+    "minorityApproved": "Investoren halten die Mehrheit. Zurzeit vertrauen sie dir und stimmen großen Ausgaben zu.",
+    "minorityRefused": "Investoren halten die Mehrheit und verweigern neue Montagelinien und Großprojekte. Erreiche Jahresziele oder kaufe Anteile zurück."
   }
 }

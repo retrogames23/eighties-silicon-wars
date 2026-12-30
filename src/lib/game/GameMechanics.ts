@@ -1,4 +1,7 @@
 // Game mechanics and AI competition logic
+import { investorHelp } from '@/lib/game/Shareholders';
+import { advanceMegaProjects, projectFirm, type MegaProjects } from '@/lib/game/Projects';
+import { advanceOwners, familyOf, loyaltyOf, type Owners } from "@/lib/game/Family";
 import type { Capacity } from '@/lib/game/Capacity';
 import type { SupplyContract } from '@/lib/game/Supply';
 import type { ComputerModel } from '@/types/ComputerModel';
@@ -58,6 +61,10 @@ export interface Competitor {
   lossQuarters?: number;
   /** Laufende Kosten nach Sparmaßnahmen (1 = normal). */
   overheadFactor?: number;
+  /** Benutzte Geräte je Produktfamilie. */
+  owners?: Owners;
+  /** Großprojekte (siehe Projects.ts). */
+  projects?: MegaProjects;
   /** Modellnummer des neuesten Geräts. */
   generation?: number;
   /** Anteile aller Firmen in der Hauptzielgruppe im letzten Quartal (0..1). */
@@ -75,6 +82,9 @@ export interface CompetitorModel {
   listPrice?: number;
   /** Verbaute Teile. Ältere Spielstände haben sie noch nicht. */
   spec?: { cpu: string; gpu?: string; ram: string; sound?: string; accessories: string[] };
+  /** Produktfamilie (siehe Family.ts); ohne Angabe eine eigene. */
+  family?: string;
+  familySince?: number;
   /** Lager, Lagerwert je Gerät und bestellte Menge fürs laufende Quartal (siehe Production.ts). */
   stock?: number;
   stockCost?: number;
@@ -599,11 +609,16 @@ export class GameMechanics {
     // 5c. Großprojekte und Preiskriege.
     const LateGame = await import('@/lib/game/LateGame');
     const prevPriceWars: import('@/lib/game/LateGame').PriceWar[] = gameState.priceWars ?? [];
-    const megaRun = LateGame.advanceMegaProjects(
-      gameState.megaProjects ?? {}, gameState.year,
-      ModelStatusGuard.getMarketRelevantModels(modelsWithObsolescence).length,
+    const megaRun = advanceMegaProjects(
+      gameState.megaProjects ?? {}, projectFirm(gameState.revenueHistory, 0).yearRevenue,
     );
-    const megaFx = megaRun.effects;
+    // Was Investoren mitbringen, wirkt auf dieselben Größen wie die Großprojekte.
+    const help = investorHelp(gameState.vcRounds);
+    const megaFx = {
+      ...megaRun.effects,
+      pullMultiplier: megaRun.effects.pullMultiplier * help.pull,
+      bomMultiplier: megaRun.effects.bomMultiplier * help.parts,
+    };
     const bomMultiplier = parts.index * megaFx.bomMultiplier;
 
     // 5d. Deterministischer Quartals-Seed (Anti-Save-Scumming) inkl. Spiel-Salt.
@@ -644,6 +659,7 @@ export class GameMechanics {
       awareness: Market.awarenessToReach(newBrandAwareness),
       reputation: prevSegmentReputation as Record<typeof SEGMENTS[number], number>,
       pull: megaFx.pullMultiplier,
+      loyalty: loyaltyOf(gameState.owners, Market.usualBuyers(gameState.year, gameState.quarter)),
       devices: relevantModels.map(m => ({ id: m.id, device: m })),
     };
     const wantedInput: MarketInput = {
@@ -849,7 +865,7 @@ export class GameMechanics {
       fixedOverhead,
       warranty: Math.round(scale.warrantyCost),
       // Vertrieb und Verwaltung: derselbe Anteil am Umsatz wie bei den Rivalen.
-      bureaucracy: Math.round(scale.bureaucracyCost + totalRevenue * EconomyModel.ADMIN_SHARE),
+      bureaucracy: Math.round(scale.bureaucracyCost + totalRevenue * EconomyModel.ADMIN_SHARE * help.admin),
       portfolioComplexity: scale.portfolioComplexityCost,
       megaProjects: megaFx.buildCost + megaFx.upkeep,
       capacity: capacityCost.total,
@@ -1000,6 +1016,7 @@ export class GameMechanics {
       emergencyLoanUsed: gameState.emergencyLoanUsed || emergencyLoanGranted,
       unitHistory,
       rivalUnitHistory,
+      owners: advanceOwners(gameState.owners, relevantModels.map(m => ({ family: familyOf(m), units: market.units[Market.PLAYER_ID][m.id] }))),
       profitHistory,
       stockBookValue,
       clearanceIncome: 0,
@@ -1028,10 +1045,20 @@ export class GameMechanics {
         quarterlyProfit: totalProfit,
         quarterlyRevenue: totalRevenue,
         lastQuarterExpenses: { ...quarterlyExpenses, loanPayments: loanCashOut },
+        lastQuarterCostOfSales: Math.round(quarterlyExpenses.productCosts - stockChange),
         lastQuarterNetCashFlow: netCashFlow,
         lastQuarterLicenseIncome: megaFx.licenseIncome,
       },
     };
+
+    // 10. Hauptversammlung: Jahresziele der Investoren abrechnen und neue setzen.
+    let meeting: import('@/lib/game/Investors').GoalResult[] = [];
+    if (gameState.quarter === 4) {
+      const { annualMeeting } = await import('@/lib/game/Investors');
+      const held = annualMeeting(updatedGameState);
+      updatedGameState.vcRounds = held.vcRounds;
+      meeting = held.results;
+    }
 
     const quarterResults = {
       totalRevenue,
@@ -1089,7 +1116,8 @@ export class GameMechanics {
       brandAwareness: newBrandAwareness,
       market: { buyers: market.buyers, undecided: market.undecided },
 
-      loanInfo: { paid: loanCashOut, defaults: loanRun.defaults, called: loanRun.cancellations, outstandingDebt },
+      loanInfo: { paid: loanCashOut, interest: loanInterest, defaults: loanRun.defaults, called: loanRun.cancellations, outstandingDebt },
+      investorGoals: meeting,
       emergencyLoanGranted,
       bankruptcy: triggeredBankruptcy,
       lateGame: {

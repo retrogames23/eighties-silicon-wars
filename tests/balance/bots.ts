@@ -4,11 +4,17 @@
 import { GameMechanics, type GameEndCondition } from "@/lib/game";
 import { DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
 import { emptyPlaythrough } from "@/lib/game/Playthrough";
-import { baseBuyers, PRICE_HIKE_TOLERANCE, soloInterest, type MarketSegment } from "@/lib/game/Market";
+import { adviseFamily, familyOf, familyOutlook } from "@/lib/game/Family";
+import { baseBuyers, PRICE_HIKE_TOLERANCE, soloInterest, usualBuyers, type MarketSegment } from "@/lib/game/Market";
 import { buildModel, draftSpec, draftUnitCost, priceGuide, withPrice } from "@/lib/game/ModelFactory";
 import { EconomyModel } from "@/components/EconomyModel";
 import { capacityOf, lineCost, linePayback, lineUnits, orderLine, withBooking } from "@/lib/game/Capacity";
 import { averageIndex, canSign, contractAdvice, contractLimit, partsMarket, recommendContract } from "@/lib/game/Supply";
+import { buyBack, buybackCost, invest, openInvestors, type InvestorId } from "@/lib/game/Investors";
+import { ACTIVE_STAKE, shareholders, stakeOf } from "@/lib/game/Shareholders";
+import {
+  bestProject, canStartProject, levelOf, MAX_LEVEL, MEGA_PROJECTS, playerProjectFirm, projectDef, startProject, type MegaProjectId,
+} from "@/lib/game/Projects";
 import { discontinue, withProduction } from "@/lib/game/Production";
 import { recommendBudget, type Budget } from "@/lib/game/BudgetRules";
 import { LoanService } from "@/services/LoanService";
@@ -42,11 +48,12 @@ export function available(g: Game, type: HardwareComponent["type"], maxCost = In
 }
 
 /** Startet eine Entwicklung wie die Werkbank — nur, wenn das Geld reicht. */
-export function design(g: Game, parts: (HardwareComponent | undefined)[], price: number | ((unitCost: number) => number)): boolean {
+export function design(g: Game, parts: (HardwareComponent | undefined)[], price: number | ((unitCost: number) => number), family: string | null = null): boolean {
   const components = parts.filter((p): p is HardwareComponent => !!p);
   const unitCost = draftUnitCost(components, CASE.price, g.year, g.quarter);
   const model = buildModel({
     name: `Bot ${g.models.length + 1}`, components, case: CASE, year: g.year, quarter: g.quarter,
+    ...(family && { successor: { family, models: g.models } }),
     price: typeof price === "function" ? Math.round(price(unitCost)) : price,
   });
   if (model.developmentCost > g.company.cash) return false;
@@ -54,6 +61,13 @@ export function design(g: Game, parts: (HardwareComponent | undefined)[], price:
   g.company = { ...g.company, cash: g.company.cash - model.developmentCost };
   return true;
 }
+
+/** Welche Familie ein neues Gerät fortsetzt: nach dem Rat des Spiels, immer dieselbe oder jedes Mal ein Neuanfang. */
+export const FAMILY_CHOICES = {
+  advice: (g: Game) => adviseFamily(familyOutlook(g.models, g.owners, usualBuyers(g.year, g.quarter), g.year, g.quarter)),
+  same: (g: Game) => g.models.length > 0 ? familyOf(g.models[0]) : null,
+  fresh: () => null,
+} satisfies Record<string, (g: Game) => string | null>;
 
 /** Stellt die besten Bewerber dieser Rollen ein, bis `perRole` erreicht ist. */
 export function staffUp(g: Game, roles: StaffRole[], perRole = 1): void {
@@ -181,6 +195,8 @@ interface Plan {
   price?: (guide: { breakEven: number; recommended: number }, turn: number) => number;
   /** Erhöht Preise auch sprunghaft. */
   jumps?: boolean;
+  /** Ohne Angabe der Rat des Spiels. */
+  family?: keyof typeof FAMILY_CHOICES;
   /** Letztes Wort nach allen anderen Entscheidungen. */
   finally?: (g: Game) => void | Promise<void>;
 }
@@ -207,14 +223,14 @@ const bestFor = (segments: MarketSegment[]) => (g: Game): (HardwareComponent | u
 };
 
 /** Führt eine Firma nach Plan: Team, regelmäßig neue Geräte, empfohlene Budgets. */
-const firm = ({ cap, every, parts = allround, price = r => r.recommended, jumps, finally: last }: Plan): Bot["play"] => (g, turn) => {
+const firm = ({ cap, every, parts = allround, price = r => r.recommended, jumps, family = "advice", finally: last }: Plan): Bot["play"] => (g, turn) => {
   // Das Team wächst erst, wenn die Kasse es trägt.
   staffUp(g, ALL, g.company.cash > 1_000_000 ? 2 : 1);
   // Reicht das Geld nicht, wird im nächsten Quartal wieder gefragt.
   const newest = g.models.at(-1);
   const age = newest ? g.year * 4 + g.quarter - (newest.releaseYear * 4 + newest.releaseQuarter) : Infinity;
   // Schreibt die Firma Verluste, wartet niemand Vernünftiges auf den Kalender.
-  if (age >= every || (age >= 4 && (g.profitHistory?.at(-1) ?? 0) < 0)) design(g, parts(g, cap(g)), c => c * 2);
+  if (age >= every || (age >= 4 && (g.profitHistory?.at(-1) ?? 0) < 0)) design(g, parts(g, cap(g)), c => c * 2, FAMILY_CHOICES[family](g));
   if (g.models.at(-1)?.status === "released") retireOld(g, every);
   reprice(g, guide => price(guide, turn), jumps);
   borrowForProduction(g);
@@ -241,6 +257,12 @@ const produceTimes = (factor: number) => async (g: Game): Promise<void> => {
   for (const r of modelResults) g.models = withProduction(g.models, r.modelId, Math.round((r.recommended + r.stockBefore) * factor));
   Object.assign(g, withBooking(g, factor > 1 ? Infinity : capacity.recommended * factor));
 };
+
+/** Verkauft Anteile, wenn das Geld für die nächste Fertigung fehlt: je Quartal ein Investor. */
+function sellSharesInNeed(g: Game): void {
+  const [investor] = openInvestors(g.vcRounds);
+  if (investor && g.models.length > 1 && g.company.cash < (g.revenueHistory?.at(-1) ?? 0) / 2 + 100_000) Object.assign(g, invest(g, investor, 20));
+}
 
 /** Nimmt jeden Kredit, den die Bank gibt, und steckt alles in Fertigung, Verträge und Werbung. */
 function spendCredit(g: Game): void {
@@ -296,11 +318,54 @@ export const DEGENERATE_BOTS: Bot[] = [
 
 export const TECH_LEADER: Bot = { name: "Technikführer: beste Teile, jährlich neu", play: firm(TOP) };
 
+
+/** Firmen bezahlen Rechenleistung, Speicher und einen guten Monitor. */
+export const OFFICE: Bot = {
+  name: "Büro: beste Teile mit Monitor, jährlich neu",
+  play: firm({ ...TOP, parts: (g, cap) => [...allround(g, cap), best(g, "display", cap)] }),
+};
+
+/** Der Technikführer mit anderer Familienplanung. */
+export const withFamilies = (family: keyof typeof FAMILY_CHOICES): Bot => ({ name: `Technikführer (${family})`, play: firm({ ...TOP, family }) });
+
+/**
+ * Eine Firma mit Investoren: Sie verkauft zu Beginn je Quartal einem 10 %, und sobald die Kasse
+ * es leicht trägt, kauft sie alles zurück, was über den Mindestanteil für dessen Beitrag hinausgeht.
+ */
+export const withInvestors = (bot: Bot, investors: InvestorId[]): Bot => ({
+  name: `${bot.name} (${investors.join(", ")})`,
+  play: (g, turn) => {
+    if (investors[turn]) Object.assign(g, invest(g, investors[turn], 10));
+    for (const r of shareholders(g.vcRounds)) {
+      const points = stakeOf(r) - ACTIVE_STAKE;
+      if (points > 0 && buybackCost(g, r, points) * 1.5 < g.company.cash) Object.assign(g, buyBack(g, r.id, points));
+    }
+    return bot.play(g, turn);
+  },
+});
+export const withInvestor = (investor: InvestorId): Bot => withInvestors(TECH_LEADER, [investor]);
+
+/** Folgt der Schätzung für Großprojekte (`share`: höchster Anteil der Kasse), oder baut mit "all", was die Kasse irgend hergibt. */
+export const withProjects = (bot: Bot, share: number | "all"): Bot => ({
+  name: `${bot.name} (${share === "all" ? "alle Projekte sofort" : "Projekte nach Schätzung"})`,
+  play: async (g, turn) => {
+    await bot.play(g, turn);
+    const own = playerProjectFirm(g), projects = g.megaProjects ?? {};
+    const team = () => g.staff.filter((s: any) => s.role === "researcher").length;
+    const ready = (id: MegaProjectId) => canStartProject(projectDef(id), g.year, g.company.cash, team(), projects, own.yearRevenue).ok;
+    const id = share === "all" ? MEGA_PROJECTS.find(p => g.year >= p.minYear && projects[p.id]?.status !== "building" && levelOf(projects[p.id]) < MAX_LEVEL)?.id
+      : bestProject(projects, own, g.year, g.quarter, g.company.cash * share);
+    // Fehlende Forscher:innen einstellen, eine Person je Quartal.
+    if (id && team() < projectDef(id).minResearchStaff) staffUp(g, ["researcher"], projectDef(id).minResearchStaff);
+    if (id && ready(id)) g.megaProjects = startProject(projects, id, own.yearRevenue);
+  },
+});
+
 /** Vernünftige, unterschiedliche Strategien. */
 export const SENSIBLE_BOTS: Bot[] = [
   { name: "Massenmarkt: Spielgeräte zum kleinen Preis, jährlich neu", play: firm({ cap: () => 0, every: 4, parts: bestFor(["gamer"]), price: r => Math.max(r.breakEven * 1.1, r.recommended * 0.85) }) },
   { name: "Mittelklasse: solide Teile, jährlich neu", play: firm(MID_RANGE) },
   TECH_LEADER,
-  { name: "Nische: Bürogeräte, jährlich neu", play: firm({ cap: () => 0, every: 4, parts: bestFor(["business", "workstation"]) }) },
-  { name: "Gemächlich: alle zwei Jahre ein Gerät", play: firm({ cap: rising(120, 25), every: 8 }) },
+  OFFICE,
+  { name: "Gemächlich: alle zwei Jahre ein Gerät", play: firm({ cap: rising(120, 25), every: 8, finally: sellSharesInNeed }) },
 ];

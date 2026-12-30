@@ -10,7 +10,9 @@ import type { Competitor, CompetitorModel } from "@/lib/game/GameMechanics";
 import type { DifficultyProfile } from "@/lib/game/Difficulty";
 import { quarterIndex } from "@/lib/game/Difficulty";
 import { DISRUPTIONS, SEG_LEADER } from "@/lib/game/LateGame";
-import { awarenessToReach, type MarketFirm } from "@/lib/game/Market";
+import { awarenessToReach, usualBuyers, type MarketFirm } from "@/lib/game/Market";
+import { projectBonus } from "@/lib/game/Projects";
+import { loyaltyOf } from "@/lib/game/Family";
 import { stockOf } from "@/lib/game/Production";
 import { EconomyModel } from "@/components/EconomyModel";
 import { HardwareManager, type HardwareComponent } from "@/utils/HardwareManager";
@@ -73,7 +75,7 @@ export const RIVALS: RivalCharacter[] = [
   {
     // Marktführer im Büro: groß, teuer, bewegt sich in kleinen Schritten.
     id: "ibm", name: "IBM", segment: "business", series: "PC",
-    partBudget: 200, partBudgetPerYear: 140, ambition: [1, 1.3], markup: 2.1, withDisplay: true,
+    partBudget: 200, partBudgetPerYear: 140, ambition: [1, 1.3, 1.7], markup: 2.1, withDisplay: true,
     cadenceOffset: 3, cadence: 1, hungerForShare: 0, boldestCut: 0.08, copies: false, riskAppetite: 0.4,
     adShare: 0.06, adMinimum: 350_000, overhead: 600_000, startCash: 40_000_000, reputation: 85, awareness: 0.92,
   },
@@ -87,7 +89,7 @@ export const RIVALS: RivalCharacter[] = [
   {
     // Konservativ: selten neue Geräte, solide Bilanz.
     id: "bluechip", name: "BlueChip Industries", segment: "business", series: "BC",
-    partBudget: 130, partBudgetPerYear: 90, ambition: [0.8, 1], markup: 2.0, withDisplay: true,
+    partBudget: 130, partBudgetPerYear: 90, ambition: [0.8, 1, 1.4], markup: 2.0, withDisplay: true,
     cadenceOffset: 1, cadence: 1.5, hungerForShare: 0, boldestCut: 0.05, copies: false, riskAppetite: 0.25,
     adShare: 0.04, adMinimum: 80_000, overhead: 200_000, startCash: 8_000_000, reputation: 65, awareness: 0.4,
   },
@@ -199,6 +201,9 @@ function seedModels(c: RivalCharacter, profile: DifficultyProfile, year: number,
       unitsSold: 0, spec,
     });
   }
+  // Was eine Firma schon anbietet, gehört zusammen.
+  const first = models[0];
+  for (const m of models) Object.assign(m, { family: first.name, familySince: quarterIndex(first.releaseYear, first.releaseQuarter) });
   return models.reverse().slice(0, MAX_RIVAL_MODELS);
 }
 
@@ -215,7 +220,7 @@ export function seedRivals(profile: DifficultyProfile, year = 1983, quarter = 1)
       id: c.id, name: c.name, segment: c.segment,
       marketShare: 0, reputation: c.reputation,
       awareness: Math.min(0.95, c.awareness + 0.03 * (year - 1983)),
-      cash: Math.round(c.startCash * profile.aiAggression * growth),
+      cash: Math.round(c.startCash * profile.rivalCapital * growth),
       marketingBudget: Math.round(c.adMinimum * inflationAt(year) * growth),
       developmentBudget: 0,
       overheadFactor: 1,
@@ -240,6 +245,7 @@ export function toMarketFirms(
   competitors: Competitor[], profile: DifficultyProfile, year: number, quarter: number,
 ): MarketFirm[] {
   const now = quarterIndex(year, quarter);
+  const buyers = usualBuyers(year, quarter);
   return competitors.filter(c => c.status !== "bankrupt").map(c => {
     let pull = 1;
     if (profile.rivalsFightBack) {
@@ -254,7 +260,8 @@ export function toMarketFirms(
       id: c.id,
       awareness: awarenessToReach((c.awareness ?? 0) * 100),
       reputation: { gamer: c.reputation, business: c.reputation, workstation: c.reputation },
-      pull,
+      pull: pull * projectBonus(c.projects).pull,
+      loyalty: loyaltyOf(c.owners, buyers),
       devices: c.models.filter(m => m.spec).map(m => ({
         id: m.name, device: toDevice(m), ...(m.produced !== undefined && { stock: stockOf(m) + m.produced }),
       })),
@@ -263,4 +270,4 @@ export function toMarketFirms(
 }
 
 export const toDevice = (m: CompetitorModel) =>
-  ({ ...m.spec!, price: m.price, releaseYear: m.releaseYear, releaseQuarter: m.releaseQuarter });
+  ({ ...m.spec!, price: m.price, releaseYear: m.releaseYear, releaseQuarter: m.releaseQuarter, family: m.family, familySince: m.familySince });

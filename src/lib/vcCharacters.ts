@@ -1,10 +1,11 @@
-// VC-Cast — 80s-Comic-Charaktere. Pro Pitch-Runde wird ein anderer VC zugeordnet.
+// VC-Cast — 80s-Comic-Charaktere. Ziele und Beitrag stehen in Investors.ts und Shareholders.ts.
+import type { InvestorId } from "@/lib/game/Investors";
 import charles from "@/assets/vc-charles.jpg";
 import veronica from "@/assets/vc-veronica.jpg";
 import hiroshi from "@/assets/vc-hiroshi.jpg";
 
 export interface VcCharacter {
-  id: string;
+  id: InvestorId;
   name: string;
   firm: string;
   tagline: string;
@@ -57,8 +58,4 @@ export const VC_CAST: VcCharacter[] = [
   },
 ];
 
-export function pickVcForRound(roundNumber: number): VcCharacter {
-  const n = VC_CAST.length;
-  const idx = (((roundNumber - 1) % n) + n) % n;
-  return VC_CAST[idx];
-}
+export const vcById = (id: InvestorId): VcCharacter => VC_CAST.find(v => v.id === id)!;

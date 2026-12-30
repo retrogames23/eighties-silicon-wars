@@ -26,6 +26,7 @@ export function describeMove(move: RivalMove, t: TFunction, language: string): M
   const otherName = RIVALS.find(r => r.id === move.other)?.name;
   return {
     what: t(`ui:competitors.moves.${move.kind}`, {
+      ...(move.project && { project: t(`lategame:projects.${move.project}.name`) }),
       model: move.model, from: dollars(move.from, language), to: dollars(move.to, language),
     }),
     why: move.reason === "lost_customers" || move.reason === "copied"
@@ -34,7 +35,7 @@ export function describeMove(move: RivalMove, t: TFunction, language: string): M
   };
 }
 
-const NEWSWORTHY: RivalMoveKind[] = ["bankrupt", "new_model", "layoffs", "clearance_sale", "price_cut", "new_line", "marketing_push", "price_hike"];
+const NEWSWORTHY: RivalMoveKind[] = ["bankrupt", "new_model", "layoffs", "clearance_sale", "price_cut", "new_project", "new_line", "marketing_push", "price_hike"];
 
 export interface NewsItem {
   firm: Competitor;

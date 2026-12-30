@@ -45,13 +45,21 @@
       "title": "Bauteile sichern",
       "description": "Der Tagespreis der Teile schwankt. Vor einem Engpass warnt die Prognose ein Quartal vorher. Ein Liefervertrag sichert dann Preis und Menge für ein Jahr. Vereinbare nicht mehr, als du auch im schwächsten Quartal brauchst."
     },
+    "family": {
+      "title": "Produktfamilien pflegen",
+      "description": "Ein Nachfolger ist billiger zu entwickeln, und Besitzer deiner Geräte kaufen ihn eher. Nach einigen Jahren bremst die alte Technik mehr, als die Stammkunden bringen. Dann lohnt sich ein Neuanfang."
+    },
+    "projects": {
+      "title": "Großprojekte abwägen",
+      "description": "Ab 1985 kannst du ein Händlernetz, später auch ein Betriebssystem, eine Chipfabrik und eigene Prozessoren aufbauen. Die Schätzung in der Zentrale zeigt, ob sich das bis 1992 noch lohnt. Behalte genug Geld für Fertigung und neue Geräte."
+    },
     "step4": {
       "title": "Finanzierung sichern",
-      "description": "Reicht das Geld nicht? Nimm einen Bankkredit auf oder pitche bei einem VC für Wachstumskapital."
+      "description": "Reicht das Geld nicht? Nimm einen Bankkredit auf oder verkaufe Anteile an einen Investor. Jeder bringt etwas mit, setzt dir aber jedes Jahr ein Ziel. Anteile kannst du später zurückkaufen."
     },
     "step5": {
       "title": "Quartale abschließen",
-      "description": "Beobachte Verkäufe, Marktanteil und die Züge der Konkurrenz — und passe deine Strategie an."
+      "description": "Beobachte Verkäufe, Marktanteil und die Züge der Konkurrenz — und passe deine Strategie an. Nach jedem Jahr sagt dir der Bericht, was gewirkt hat, und nennt das nächste Jahresziel."
     }
   },
   "hardware": {
@@ -132,7 +140,7 @@
     "options": {
       "bootstrap": "Bootstrap — wachse aus eigenen Einnahmen. Maximale Kontrolle, langsames Tempo.",
       "loan": "Bankkredit — feste Rate pro Quartal. Verpasste Raten kosten Strafzins und Ruf; nach drei in Folge zieht die Bank die ganze Restschuld sofort ein.",
-      "vc": "Venture Capital — pitche bei einem VC. Großer Geldzufluss gegen Anteile an deinem Unternehmen."
+      "vc": "Investoren: Geld und Hilfe gegen Anteile an deiner Firma und ein Ziel pro Jahr."
     }
   },
   "warning": {

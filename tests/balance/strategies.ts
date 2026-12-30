@@ -3,7 +3,7 @@
 // Sinnlose Strategien dürfen nie gewinnen, mehrere vernünftige müssen es können.
 
 import { describe, it, expect } from "bun:test";
-import { DEGENERATE_BOTS, SENSIBLE_BOTS, TECH_LEADER, playGame, type Bot } from "./bots";
+import { DEGENERATE_BOTS, OFFICE, SENSIBLE_BOTS, TECH_LEADER, playGame, withInvestors, withProjects, type Bot } from "./bots";
 import { DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
 
 // 24 Partien, um "kann gewinnen" von Zufall zu trennen; in Portionen wegen der Zeitgrenze je Test.
@@ -13,6 +13,13 @@ const PORTIONS = [0, 4, 8, 12, 16, 20].map(from => Array.from({ length: 4 }, (_,
 const BEST_WIN_RATE: Record<DifficultyId, [min: number, max: number]> = { easy: [0.85, 1], normal: [0.6, 0.8], hard: [0.3, 0.55] };
 /** So oft muss eine Strategie gewinnen, um als Weg zum Sieg zu zählen. */
 const VIABLE = 0.2;
+
+/** Die beiden stärksten Firmen mit allem, was das Langzeitspiel bietet. */
+const FULL_BOTS: Bot[] = [TECH_LEADER, OFFICE].flatMap(bot => [
+  withProjects(bot, 0.5),
+  withProjects(withInvestors(bot, ["veronica"]), 0.5),
+  withProjects(withInvestors(bot, ["veronica", "charles", "hiroshi"]), 0.5),
+]);
 
 interface Outcome { rank: number; bankrupt: boolean; lowestFirstYearCash: number }
 
@@ -49,15 +56,27 @@ export const describeStrategies = (level: DifficultyId) => describe(`Strategien 
     }
   });
 
+  for (const bot of FULL_BOTS) {
+    it(`Projekte und Investoren sprengen die Stufe nicht: ${bot.name}`, async () => {
+      const played = await outcomes(bot, level, PORTIONS.flat());
+      const rate = played.filter(o => o.rank === 1).length / played.length;
+      expect(played.filter(o => o.bankrupt)).toEqual([]);
+      expect(rate).toBeLessThanOrEqual(BEST_WIN_RATE[level][1]);
+      // Auch mit fremdem Geld bleibt es ein Weg zum Sieg.
+      expect(rate).toBeGreaterThanOrEqual(VIABLE);
+    }, 40_000);
+  }
+
   // Ab hier sind alle Partien schon gespielt.
   const all = PORTIONS.flat();
 
-  it("mindestens drei verschiedene vernünftige Strategien gewinnen regelmäßig, darunter die teuerste, und keine zu oft oder zu selten", async () => {
+  it("mindestens drei verschiedene vernünftige Strategien gewinnen regelmäßig, darunter die teuerste und die Bürofirma, und keine zu oft oder zu selten", async () => {
     const rates = new Map<string, number>();
     for (const b of SENSIBLE_BOTS) rates.set(b.name, (await outcomes(b, level, all)).filter(o => o.rank === 1).length / all.length);
     const winners = [...rates].filter(([, rate]) => rate >= VIABLE).map(([name]) => name);
     expect(winners.length).toBeGreaterThanOrEqual(3);
     expect(winners).toContain(TECH_LEADER.name);
+    expect(winners).toContain(OFFICE.name);
     const best = Math.max(...rates.values());
     expect(best).toBeGreaterThanOrEqual(BEST_WIN_RATE[level][0]);
     expect(best).toBeLessThanOrEqual(BEST_WIN_RATE[level][1]);

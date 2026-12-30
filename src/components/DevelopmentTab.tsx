@@ -9,6 +9,7 @@ import { PriceEditor } from '@/components/PriceEditor';
 import { CapacityPanel } from '@/components/CapacityPanel';
 import type { GameState } from '@/lib/game/NewGame';
 import { SupplyPanel } from '@/components/SupplyPanel';
+import { FamilyPanel } from '@/components/FamilyPanel';
 import { ProductionEditor } from '@/components/ProductionEditor';
 import type { Forecast } from '@/lib/game/Forecast';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +19,8 @@ interface DevelopmentTabProps {
   gameState: GameState;
   onOperations: (update: (g: GameState) => GameState) => void;
   models: ComputerModel[];
-  onDevelopNewModel: () => void;
+  /** Mit Familie: Nachfolger entwickeln. */
+  onDevelopNewModel: (family?: string) => void;
   onDiscontinueModel?: (modelId: string) => void;
   onPriceChange: (modelId: string, price: number) => void;
   forecast: Forecast | null;
@@ -118,7 +120,7 @@ export const DevelopmentTab = ({ gameState, onOperations, models, onDevelopNewMo
             </p>
           </div>
           <Button 
-            onClick={onDevelopNewModel}
+            onClick={() => onDevelopNewModel()}
             className="retro-button bg-neon-green text-black hover:bg-neon-green/80 font-bold w-full sm:w-auto shrink-0"
             size="lg"
           >
@@ -128,6 +130,7 @@ export const DevelopmentTab = ({ gameState, onOperations, models, onDevelopNewMo
         </div>
       </Card>
 
+      <FamilyPanel models={models} owners={gameState.owners} year={year} quarter={quarter} onDevelop={onDevelopNewModel} />
       {forecast && models.length > 0 && <CapacityPanel gameState={gameState} plan={forecast.capacity} onChange={onOperations} />}
       {forecast && models.length > 0 && <SupplyPanel plan={forecast.supply} onChange={onOperations} />}
 
@@ -152,7 +155,7 @@ export const DevelopmentTab = ({ gameState, onOperations, models, onDevelopNewMo
                     <h4 className="text-lg font-bold text-primary">{model.displayName || model.name}</h4>
                     {model.revision > 1 && (
                       <Badge variant="outline" className="text-xs">
-                        Rev. {model.revision}
+                        {t('ui:family.generation', { number: model.revision })}
                       </Badge>
                     )}
                     <Badge variant="outline" className={getStatusColor(model.status)}>

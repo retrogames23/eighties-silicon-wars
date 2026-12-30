@@ -99,3 +99,8 @@ export const useLanguageSwitcher = () => {
     isEnglish: currentLanguage === 'en'
   };
 };
+/** 0.12 → „+12 %“, −0.05 → „−5 %“. */
+export const signedPercent = (value: number): string => {
+  const p = Math.round(value * 100);
+  return `${p > 0 ? "+" : p < 0 ? "−" : "±"}${Math.abs(p)} %`;
+};

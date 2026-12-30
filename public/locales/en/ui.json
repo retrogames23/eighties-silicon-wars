@@ -370,6 +370,7 @@
       "new_model": "Now on sale: {{model}} for {{to}}",
       "clearance_sale": "Clearance sale: {{model}} for {{to}}, down from {{from}}",
       "new_line": "New assembly line of its own",
+      "new_project": "Major project started: {{project}}",
       "supply_deal": "Signed a supply contract",
       "marketing_push": "Big advertising campaign",
       "layoffs": "Layoffs",
@@ -389,9 +390,11 @@
       "better_profit": "The lower price is meant to bring in more profit.",
       "more_demand": "Demand supports a higher price.",
       "old_lineup": "The old lineup had grown dated.",
+      "fresh_start": "The old product family held it back, so the company is starting a new one.",
       "new_technology": "New processors are available.",
       "full_stock": "The warehouse is too full.",
       "cheaper_units": "Building in-house makes the machines cheaper.",
+      "long_term": "The investment should pay off by 1992.",
       "shortage_ahead": "A parts shortage is coming.",
       "cheap_parts": "The fixed price is favourable right now.",
       "unknown_brand": "Too few buyers know the brand.",
@@ -402,6 +405,8 @@
     "stock": "{{units}} in stock",
     "soldOut": "sold out",
     "lines": "Own assembly lines: {{lines}}",
+    "project": "{{name}}: level {{level}}",
+    "projectBuilding": "{{name}}: level {{level}} under construction",
     "portrait": "About {{firm}} — {{character}}.",
     "value": "Value"
   },
@@ -509,6 +514,24 @@
     "next": "Next track",
     "previous": "Previous track"
   },
+  "meeting": {
+    "title": "Annual meeting {{year}}",
+    "revenue": "Annual revenue",
+    "profit": "Annual profit",
+    "share": "Market share over the year",
+    "cash": "Cash",
+    "rival": "Strongest rival: {{name}}",
+    "met": "{{name}}: goal met",
+    "missed": "{{name}}: goal missed",
+    "compared": "{{goal}}: {{actual}}, required was {{target}}.",
+    "stake": "Stake {{before}} → {{after}}.",
+    "stakeSame": "The stake stays at {{pct}}.",
+    "trust": "Trust is now {{trust}} of 100.",
+    "newGoals": "Goals for {{year}}",
+    "alone": "The company is all yours. Nobody interferes, and nobody helps.",
+    "aloneFirst": "The company is all yours, and none is worth more.",
+    "close": "Start new financial year"
+  },
   "value": {
     "title": "Company value",
     "goal": "At the end of 1992 the most valuable company wins.",
@@ -552,8 +575,31 @@
     "buildingItem": "ready in {{quarters}} Q",
     "build": "Build a line ({{cost}})",
     "tooExpensive": "Not enough money ({{cost}})",
+    "refused": "Investors refuse",
     "cancel": "Cancel order",
     "close": "Close a line without proceeds"
+  },
+  "family": {
+    "title": "Product families",
+    "intro": "Devices in a family work with each other. People who own one tend to buy the same family again. The older the first device, the more it holds back its successors.",
+    "empty": "No family yet. Your first device starts one.",
+    "generation": "Generation {{number}}",
+    "latest": "Newest device: {{name}}",
+    "owners": "{{units}} devices in use. {{share}}% of buyers in these target groups already own one.",
+    "effect": "How much more a successor attracts buyers than a fresh start: loyal customers {{loyalty}}, legacy {{drag}}, together {{total}}.",
+    "develop": "Develop successor",
+    "advice": {
+      "continue": "Recommendation: continue this family.",
+      "stop": "Recommendation: start afresh. The legacy outweighs the loyal customers."
+    },
+    "picker": {
+      "title": "Which family does the device belong to?",
+      "fresh": "New family",
+      "freshInfo": "No legacy, but no loyal customers either. Full development cost.",
+      "successor": "Successor in the “{{name}}” family",
+      "successorInfo": "Development {{saving}}% cheaper. Loyal customers {{loyalty}}, legacy {{drag}}, together {{total}}.",
+      "recommended": "Recommended"
+    }
   },
   "supply": {
     "title": "Parts",

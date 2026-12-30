@@ -17,8 +17,8 @@
     "rivals": {
       "label": "Konkurrenz",
       "easy": "solide, führt keine Preiskriege",
-      "normal": "stark, führt Preiskriege",
-      "hard": "sehr stark, plant gründlich, reagiert jedes Quartal"
+      "normal": "stark und wohlhabend, führt Preiskriege",
+      "hard": "sehr stark und reich, plant gründlich, reagiert jedes Quartal"
     },
     "bankruptcy": "Bei Bankrott",
     "bankruptcyLoan": "einmaliger Notkredit",
@@ -33,7 +33,7 @@
     },
     "hard": {
       "label": "Schwer",
-      "tagline": "Wenig Kapital, sehr starke Rivalen und häufige Krisen. Das einzige Rettungsnetz ist ein teurer Notkredit."
+      "tagline": "Wenig Kapital, sehr starke Rivalen und häufige Krisen. Im Notfall helfen nur Investoren oder ein teurer Notkredit."
     }
   },
   "selection": {

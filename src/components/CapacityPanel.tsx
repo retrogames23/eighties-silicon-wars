@@ -11,6 +11,7 @@ import type { Forecast } from "@/lib/game/Forecast";
 import {
   cancelLine, canOrderLine, CONTRACT_SURCHARGE, closeLine, FREE_SLOTS, LINE, lineCost, lineUpkeep, orderLine, reservationCost, slotFee, withBooking,
 } from "@/lib/game/Capacity";
+import { investorsApprove } from "@/lib/game/Shareholders";
 import type { GameState } from "@/lib/game/NewGame";
 import { parseQuantity } from "@/lib/game/Production";
 
@@ -91,7 +92,7 @@ export const CapacityPanel = ({ gameState, plan, onChange }: Props) => {
         )}
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" variant="outline" disabled={!canOrderLine(gameState)} onClick={() => onChange(orderLine)}>
-            {t(canOrderLine(gameState) ? "capacity.build" : "capacity.tooExpensive", { cost: money(lineCost(year)) })}
+            {t(canOrderLine(gameState) ? "capacity.build" : investorsApprove(gameState.vcRounds) ? "capacity.tooExpensive" : "capacity.refused", { cost: money(lineCost(year)) })}
           </Button>
           {now.building.includes(LINE.buildQuarters) && (
             <Button type="button" size="sm" variant="ghost" onClick={() => onChange(cancelLine)}>{t("capacity.cancel")}</Button>

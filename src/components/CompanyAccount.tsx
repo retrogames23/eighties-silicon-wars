@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { DollarSign, TrendingUp, TrendingDown, Calculator, Landmark, PieChart } from "lucide-react";
 import { formatCurrency } from "@/lib/formatters";
-import { equityGivenAway } from '@/lib/game/CompanyValue';
+import { equityGivenAway } from '@/lib/game/Shareholders';
 import { LoanService } from '@/services/LoanService';
 import type { Loan, VcRound } from '@/types/financing';
 import { useTranslation } from 'react-i18next';
@@ -165,13 +165,13 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
         <Card className="retro-border bg-card/50 backdrop-blur-sm p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Equity-frei</p>
+              <p className="text-sm text-muted-foreground">{t('financing:stats.founderRemaining')}</p>
               <p className="text-xl font-bold text-neon-magenta neon-text font-mono">
                 {(100 - equityGiven).toFixed(1)}%
               </p>
               {equityGiven > 0 && (
                 <p className="text-[10px] text-muted-foreground">
-                  −{equityGiven.toFixed(1)}% an VCs
+                  {t('financing:stats.equityGiven')}: {equityGiven.toFixed(1)} %
                 </p>
               )}
             </div>

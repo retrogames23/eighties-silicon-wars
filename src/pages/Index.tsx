@@ -34,13 +34,16 @@ import { PLAYER_ID } from "@/lib/game/Market";
 import { RivalPressService } from "@/services/RivalPressService";
 import i18n from "@/lib/i18n";
 import { StaffService } from "@/services/StaffService";
+import type { GoalResult } from "@/lib/game/Investors";
 import { AnnualMeeting } from "@/components/AnnualMeeting";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { evaluateTurnReadiness, type ReadinessTab, type TurnReadinessResult } from "@/lib/game/TurnReadiness";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { upcomingThreats, type MegaProjectId } from "@/lib/game/LateGame";
+import { recordQuarter } from "@/lib/game/Chronicle";
+import { upcomingThreats } from "@/lib/game/LateGame";
+import { cancelProject, playerProjectFirm, startProject, type MegaProjectId } from "@/lib/game/Projects";
 import { getDifficultyFromGameState } from "@/lib/game/Difficulty";
 import { sfx } from "@/lib/sfx";
 
@@ -96,18 +99,7 @@ const Index = () => {
   const [advisorOpen, setAdvisorOpen] = useState(false);
 
   // Jahreshauptversammlung
-  const [annualMeeting, setAnnualMeeting] = useState<{
-    isOpen: boolean;
-    year: number;
-    yearRevenue: number;
-    cash: number;
-    reputation: number;
-    marketShare: number;
-    modelsReleased: number;
-  } | null>(null);
-
-  // Akkumuliert Jahresumsatz für die Jahreshauptversammlung
-  const yearRevenueRef = useRef({ year: 1983, total: 0, modelsReleased: 0 });
+  const [annualMeeting, setAnnualMeeting] = useState<{ year: number; results: GoalResult[] } | null>(null);
 
   const [gameState, setGameState] = useState<GameState>(() => createNewGame());
   const staffAgg = useMemo(() => StaffService.aggregate(gameState.staff), [gameState.staff]);
@@ -129,7 +121,6 @@ const Index = () => {
     setNewspaper({ isOpen: false, quarter: 1, year: 1983, newsEvents: [], marketData: null });
     setHardwareAnnouncement({ isOpen: false, newHardware: [] });
     setAnnouncedHardware([]);
-    yearRevenueRef.current = { year: 1983, total: 0, modelsReleased: 0 };
   };
 
   const handleCompanySetup = (setup: CompanySetupData) => {
@@ -145,7 +136,9 @@ const Index = () => {
     }));
   };
 
-  const handleDevelopNewModel = () => {
+  const [startFamily, setStartFamily] = useState<string | undefined>();
+  const handleDevelopNewModel = (family?: string) => {
+    setStartFamily(family);
     setCurrentScreen('development');
   };
 
@@ -312,18 +305,6 @@ const Index = () => {
       });
     }
 
-    // Jahresumsatz aufaddieren (für die Jahreshauptversammlung)
-    const quarterRevenue = result.quarterResults?.totalRevenue ?? 0;
-    const newlyReleasedCount = (result.updatedGameState.models ?? []).filter((model: any) =>
-      model.status === 'released' &&
-      gameState.models.find((oldModel: any) => oldModel.id === model.id)?.status === 'development'
-    ).length;
-    if (yearRevenueRef.current.year !== gameState.year) {
-      yearRevenueRef.current = { year: gameState.year, total: 0, modelsReleased: 0 };
-    }
-    yearRevenueRef.current.total += quarterRevenue;
-    yearRevenueRef.current.modelsReleased += newlyReleasedCount;
-
     // Proaktive Berater-Trigger (Phase 3c)
     const advisorIsEn = (typeof navigator !== 'undefined' && localStorage.getItem('i18nextLng')?.startsWith('en')) ?? false;
     const advisorLabel = advisorIsEn ? 'Advisors' : 'Berater';
@@ -364,6 +345,7 @@ const Index = () => {
     }
 
     const salesAnalysis = analyzeSales(gameState, result);
+    const chronicle = recordQuarter(gameState, result, salesAnalysis);
 
     // Zeige Quartalsresultate
     setQuarterResults({
@@ -381,12 +363,13 @@ const Index = () => {
     const nextQuarter = gameState.quarter === 4 ? 1 : gameState.quarter + 1;
     const nextYear = gameState.quarter === 4 ? gameState.year + 1 : gameState.year;
     
-    setGameState(prev => ({
+    setGameState({
       ...result.updatedGameState,
       quarter: nextQuarter,
       year: nextYear,
       competitors: result.updatedCompetitors,
       salesAnalysis,
+      chronicle,
       totalRevenue: (gameState.totalRevenue || 0) + (result.quarterResults?.totalRevenue || 0),
       worldEvents: [
         ...tickWorldEvents(gameState.worldEvents ?? [], gameState.year, gameState.quarter),
@@ -396,14 +379,7 @@ const Index = () => {
         ...recentPress(gameState.pressArticles ?? [], gameState.year, gameState.quarter),
         ...newPress,
       ],
-      // Während der Berechnung ist die Oberfläche gesperrt; nur ein bereits
-      // laufender Investoren-Pitch kann noch fertig werden. Er darf nicht verloren gehen.
-      vcRounds: prev.vcRounds,
-      company: {
-        ...result.updatedGameState.company,
-        cash: result.updatedGameState.company.cash + (prev.company.cash - gameState.company.cash),
-      },
-    }));
+    });
     
     // Show hardware announcement if there's new hardware
     if (newHardware.length > 0) {
@@ -473,21 +449,7 @@ const Index = () => {
 
     // Jahreshauptversammlung am Jahresende: gerade abgelaufenes Quartal war Q4
     if (quarterResults && quarterResults.quarter === 4) {
-      const closedYear = quarterResults.year;
-      const summary = yearRevenueRef.current.year === closedYear
-        ? yearRevenueRef.current
-        : { year: closedYear, total: 0, modelsReleased: 0 };
-      setAnnualMeeting({
-        isOpen: true,
-        year: closedYear,
-        yearRevenue: summary.total,
-        cash: gameState.company.cash,
-        reputation: gameState.company.reputation,
-        marketShare: gameState.company.marketShare,
-        modelsReleased: summary.modelsReleased,
-      });
-      // Reset für das neue Jahr
-      yearRevenueRef.current = { year: closedYear + 1, total: 0, modelsReleased: 0 };
+      setAnnualMeeting({ year: quarterResults.year, results: quarterResults.results.investorGoals ?? [] });
     }
 
     setCurrentScreen('dashboard');
@@ -498,9 +460,13 @@ const Index = () => {
   const handleStartMegaProject = (id: MegaProjectId) => {
     setGameState(prev => ({
       ...prev,
-      megaProjects: { ...(prev.megaProjects ?? {}), [id]: { status: 'building' as const, quartersDone: 0 } },
+      megaProjects: startProject(prev.megaProjects, id, playerProjectFirm(prev).yearRevenue),
     }));
     toast({ title: tt('lategame:started', { name: tt(`lategame:projects.${id}.name`) }) });
+  };
+
+  const handleCancelMegaProject = (id: MegaProjectId) => {
+    setGameState(prev => ({ ...prev, megaProjects: cancelProject(prev.megaProjects, id) }));
   };
 
   const handlePriceChange = (modelId: string, price: number) => {
@@ -680,17 +646,11 @@ const Index = () => {
             loans: [...(prev.loans ?? []), loan],
             company: { ...prev.company, cash: prev.company.cash + loan.principal },
           }))}
-          onVcRoundChange={(round) => setGameState(prev => ({
-            ...prev,
-            vcRounds: [...(prev.vcRounds ?? []).filter(r => r.id !== round.id), round],
-            company: round.status === 'accepted'
-              ? { ...prev.company, cash: prev.company.cash + (round.cash_received ?? 0) }
-              : prev.company,
-          }))}
           isProcessingTurn={isProcessingTurn}
           focusTab={focusTab}
           researchStaff={staffAgg.byRole?.researcher ?? 0}
           onStartMegaProject={handleStartMegaProject}
+          onCancelMegaProject={handleCancelMegaProject}
         />
         );
       
@@ -702,7 +662,9 @@ const Index = () => {
             currentYear={gameState.year}
             currentQuarter={gameState.quarter}
             customChips={gameState.customChips || []}
-            existingModels={gameState.models}
+            models={gameState.models}
+            owners={gameState.owners}
+            startFamily={startFamily}
             cash={gameState.company.cash}
           />
         );
@@ -773,19 +735,7 @@ const Index = () => {
 
       {/* Jahreshauptversammlung (Phase 3a) */}
       {annualMeeting && (
-        <AnnualMeeting
-          isOpen={annualMeeting.isOpen}
-          onClose={() => setAnnualMeeting(null)}
-          year={annualMeeting.year}
-          yearRevenue={annualMeeting.yearRevenue}
-          cash={annualMeeting.cash}
-          reputation={annualMeeting.reputation}
-          marketShare={annualMeeting.marketShare}
-          modelsReleased={annualMeeting.modelsReleased}
-          companyValue={playerValue(gameState).total}
-          valueRank={valueRanking(gameState, gameState.competitors).findIndex(r => r.id === PLAYER_ID) + 1}
-          competitors={gameState.competitors}
-        />
+        <AnnualMeeting onClose={() => setAnnualMeeting(null)} year={annualMeeting.year} results={annualMeeting.results} gameState={gameState} />
       )}
 
       {/* Floating advisor companion + full chat — only on the dashboard */}

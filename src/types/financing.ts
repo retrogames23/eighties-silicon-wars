@@ -1,5 +1,7 @@
 // Finanzierungs-Domain-Types
 
+import type { GoalResult, InvestorGoal, InvestorId } from "@/lib/game/Investors";
+
 export type LoanStatus = 'active' | 'paid_off' | 'defaulted' | 'cancelled';
 export type VcRoundStatus = 'in_progress' | 'accepted' | 'rejected';
 
@@ -22,7 +24,16 @@ export interface Loan {
 export interface VcRound {
   id: string;
   round_number: number;
+  /** Anteil beim Einstieg. */
   offered_equity_pct: number;
+  /** Heutiger Anteil, Vertrauen (0..100), laufendes Jahresziel und abgerechnete Ziele. */
+  investor?: InvestorId;
+  stake_pct?: number;
+  trust?: number;
+  goal?: InvestorGoal;
+  results?: GoalResult[];
+  /** Für Rückkäufe bezahlt. */
+  buyback_paid?: number;
   proposed_valuation: number;
   use_of_funds: string;
   vc_persona: string;

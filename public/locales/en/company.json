@@ -17,8 +17,8 @@
     "rivals": {
       "label": "Competition",
       "easy": "solid, starts no price wars",
-      "normal": "strong, starts price wars",
-      "hard": "very strong, plans thoroughly, reacts every quarter"
+      "normal": "strong and wealthy, starts price wars",
+      "hard": "very strong and rich, plans thoroughly, reacts every quarter"
     },
     "bankruptcy": "On bankruptcy",
     "bankruptcyLoan": "one-time emergency loan",
@@ -33,7 +33,7 @@
     },
     "hard": {
       "label": "Hard",
-      "tagline": "Little capital, very strong rivals and frequent crises. The only safety net is an expensive emergency loan."
+      "tagline": "Little capital, very strong rivals and frequent crises. In an emergency, only investors or an expensive emergency loan can help."
     }
   },
   "selection": {

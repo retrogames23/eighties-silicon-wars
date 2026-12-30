@@ -1,5 +1,4 @@
 import { useState } from "react";
-import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,8 +25,8 @@ import {
 import { TestReport } from "./TestReport";
 import { EnhancedTestReportGenerator } from "./EnhancedTestReportGenerator";
 import { GameMechanics } from "@/lib/game";
-import { averagePerformance, buildModel, draftComplexity, draftDevelopmentCost, draftSpec, draftUnitCost } from '@/lib/game/ModelFactory';
-import { recommendPrice } from '@/lib/game/Market';
+import { averagePerformance, buildModel, draftDevelopmentCost, draftSpec, draftUnitCost } from '@/lib/game/ModelFactory';
+import { recommendPrice, usualBuyers } from '@/lib/game/Market';
 import { EconomyModel } from '@/components/EconomyModel';
 import { newId } from '@/lib/game/Playthrough';
 import { HardwareManager, type HardwareComponent } from "@/utils/HardwareManager";
@@ -44,34 +43,18 @@ import { getComputerCases } from '@/data/computerCases';
 
 // Removed duplicate hardware logic - now using HardwareManager
 
-import { ComputerModel, ComponentsSnapshot, ModelRevisionManager } from '@/types/ComputerModel';
-
-interface LocalComputerModel extends ComputerModel {
-  case?: {
-    id: string;
-    name: string;
-    type: 'gamer' | 'office';
-    quality: number;
-    design: number;
-    price: number;
-  };
-  price: number;
-  developmentCost: number;
-  performance: number;
-  unitsSold: number;
-  status: 'development' | 'released';
-  releaseQuarter: number;
-  releaseYear: number;
-  developmentTime: number;
-  developmentProgress: number;
-  complexity: number;
-}
+import type { ComputerModel } from '@/types/ComputerModel';
+import { adviseFamily, familyOf, familyOutlook, joinFamily, type Owners } from '@/lib/game/Family';
+import { FamilyPicker } from './FamilyPicker';
 
 interface ComputerDevelopmentProps {
   onBack: () => void;
   onModelComplete: (model: ComputerModel) => void;
-  existingModels?: ComputerModel[]; // For revision checking
-  editingModel?: ComputerModel; // Model being edited for revision
+  /** Bisherige Geräte und Besitzer der eigenen Firma, für die Produktfamilien. */
+  models: ComputerModel[];
+  owners?: Owners;
+  /** Familie, die fortgesetzt werden soll; ohne Angabe schlägt das Spiel eine vor. */
+  startFamily?: string;
   currentYear: number;
   currentQuarter: number;
   customChips: any[];
@@ -79,12 +62,10 @@ interface ComputerDevelopmentProps {
   cash: number;
 }
 
-export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, currentQuarter, customChips, cash, existingModels = [], editingModel }: ComputerDevelopmentProps) => {
+export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, currentQuarter, customChips, cash, models, owners, startFamily }: ComputerDevelopmentProps) => {
   const { t } = useTranslation(['hardware', 'common']);
   const computerCases = getComputerCases(t, currentYear, currentQuarter);
   
-  const [selectedComponents, setSelectedComponents] = useState<HardwareComponent[]>([]);
-  const [selectedCase, setSelectedCase] = useState<any>(null);
   const [modelName, setModelName] = useState('');
   const [sellingPrice, setSellingPrice] = useState(0);
   const [currentStep, setCurrentStep] = useState<'build' | 'testreport'>('build');
@@ -94,11 +75,24 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   // Lade verfügbare Komponenten über zentralen HardwareManager
   const allComponents = HardwareManager.getAvailableComponents(currentYear, currentQuarter, customChips);
 
+  const families = familyOutlook(models, owners, usualBuyers(currentYear, currentQuarter), currentYear, currentQuarter);
+  const [family, setFamily] = useState<string | null>(() => startFamily ?? adviseFamily(families));
+  const joined = family ? joinFamily(models, family) : null;
+
+  // Ein Nachfolger beginnt mit den Teilen seines Vorgängers.
+  const predecessor = startFamily ? models.filter(m => familyOf(m) === startFamily).at(-1) : undefined;
+  const [selectedComponents, setSelectedComponents] = useState<HardwareComponent[]>(() => {
+    if (!predecessor) return [];
+    const names = [predecessor.cpu, predecessor.gpu, predecessor.ram, predecessor.sound, ...(predecessor.accessories ?? [])];
+    return allComponents.filter(c => c.available && names.includes(c.name));
+  });
+  const [selectedCase, setSelectedCase] = useState<any>(() => computerCases.find(c => c.available && c.id === predecessor?.case?.id) ?? null);
+
   const totalCost = selectedComponents.reduce((sum, comp) => sum + comp.cost, 0) + (selectedCase?.price || 0);
   // Was die Teile beim Verkauf in diesem Quartal kosten.
   const unitCost = draftUnitCost(selectedComponents, selectedCase?.price || 0, currentYear, currentQuarter);
   const averagePerf = averagePerformance(selectedComponents);
-  const developmentCost = draftDevelopmentCost(selectedComponents, currentYear);
+  const developmentCost = draftDevelopmentCost(selectedComponents, currentYear, joined !== null);
 
   // Era-relative preview score (what the test report will likely show)
   const cpuName = selectedComponents.find(c => c.type === 'cpu')?.name || '';
@@ -114,8 +108,7 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   // Preisempfehlung auf Basis der Test-Logik (ohne Testlauf)
   // Je Entwurf eine eigene ID — sonst teilen sich zwei Geräte desselben Quartals
   // Verkäufe, Preisempfehlung und Einstellung.
-  const [draftId] = useState(() => newId('model'));
-  const modelId = editingModel?.id || draftId;
+  const [modelId] = useState(() => newId('model'));
   const existingRecommendation = PriceRecommendationManager.getPriceRecommendation(modelId);
   
   let suggestedPrice: number;
@@ -124,7 +117,7 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   } else {
     suggestedPrice = totalCost > 0
       ? recommendPrice(
-          { ...draftSpec(selectedComponents), releaseYear: currentYear, releaseQuarter: currentQuarter },
+          { ...draftSpec(selectedComponents), releaseYear: currentYear, releaseQuarter: currentQuarter, ...joined },
           EconomyModel.costPerSale(unitCost, currentYear), currentYear, currentQuarter)
       : 0;
   }
@@ -138,38 +131,7 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
     setSellingPrice(suggestedPrice);
   }
 
-  // Initialize state from editing model if provided
-  React.useEffect(() => {
-    if (editingModel) {
-      setCurrentStep('build');
-      setModelName(editingModel.baseName);
-      setSellingPrice(editingModel.price);
-      
-      // Load components from snapshot
-      const snapshot = editingModel.componentsSnapshot;
-      const loadedComponents: HardwareComponent[] = [];
-      
-      // Find components by name from available components
-      const cpu = allComponents.find(c => c.name === snapshot.cpu);
-      const gpu = allComponents.find(c => c.name === snapshot.gpu);
-      const memory = allComponents.find(c => c.name === snapshot.memory);
-      const sound = allComponents.find(c => c.name === snapshot.sound);
-      
-      if (cpu) loadedComponents.push(cpu);
-      if (gpu) loadedComponents.push(gpu);
-      if (memory) loadedComponents.push(memory);
-      if (sound) loadedComponents.push(sound);
-      
-      setSelectedComponents(loadedComponents);
-      
-      // Load case
-      const caseItem = computerCases.find(c => c.name === snapshot.case);
-      if (caseItem) setSelectedCase(caseItem);
-    }
-  }, [editingModel, allComponents]);
-
   const handleCaseSelection = (computerCase: any) => {
-    console.log('Selecting case:', computerCase.name);
     setSelectedCase(computerCase);
   };
 
@@ -235,60 +197,11 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   const startDevelopment = () => {
     if (!modelName.trim() || !selectedCase || sellingPrice === 0) return;
 
-    const cpu = selectedComponents.find(c => c.type === 'cpu');
-    const gpu = selectedComponents.find(c => c.type === 'gpu');
-    const memory = selectedComponents.find(c => c.type === 'memory');
-    const sound = selectedComponents.find(c => c.type === 'sound') || { name: 'PC Speaker' };
-    const accessories = selectedComponents.filter(c => ['storage', 'display'].includes(c.type));
-
-    const complexity = draftComplexity(selectedComponents);
-    
-    // Create components snapshot
-    const newComponentsSnapshot: ComponentsSnapshot = {
-      cpu: cpu?.name || 'Unknown',
-      gpu: gpu?.name || 'Unknown', 
-      memory: memory?.name || 'Unknown',
-      sound: sound?.name || 'PC Speaker',
-      accessories: accessories.map(a => a.name),
-      case: selectedCase.name
-    };
-
-    // Check if this is a revision (editing existing model with changed components)
-    if (editingModel && ModelRevisionManager.shouldCreateRevision(editingModel.componentsSnapshot, newComponentsSnapshot)) {
-      console.log(`🔄 Creating revision for ${editingModel.baseName} due to component changes`);
-      
-      const newRevision = ModelRevisionManager.createRevision(
-        editingModel,
-        newComponentsSnapshot,
-        currentQuarter,
-        currentYear
-      );
-      
-      // Update with new components and calculated values
-      const completedRevision: ComputerModel = {
-        ...newRevision,
-        cpu: cpu?.name || 'Unknown',
-        gpu: gpu?.name,
-        ram: memory?.name || 'Unknown',
-        sound: sound?.name,
-        accessories: accessories.map(a => a.name),
-        case: selectedCase,
-        price: sellingPrice,
-        performance: averagePerf,
-        complexity,
-        developmentCost,
-        developmentTime: GameMechanics.calculateDevelopmentTime(complexity)
-      };
-      
-      console.log(`✅ ASSERTION: Revision ${completedRevision.revision} created with name "${completedRevision.displayName}"`);
-      onModelComplete(completedRevision);
-      return;
-    }
-
     const newModel: ComputerModel = {
       ...buildModel({
         name: modelName, price: sellingPrice, components: selectedComponents, case: selectedCase,
         year: currentYear, quarter: currentQuarter,
+        ...(family && { successor: { family, models } }),
       }),
       id: modelId,
     };
@@ -372,6 +285,7 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
             </h1>
           </div>
 
+          {currentStep === 'build' && families.length > 0 && <FamilyPicker families={families} value={family} onChange={setFamily} />}
           {currentStep === 'build' && (
             <Workbench
               components={allComponents}
@@ -396,6 +310,7 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
               developmentCost={developmentCost}
               cash={cash}
               eraScore={eraRelativeScore}
+              familySince={joined?.familySince}
               currentYear={currentYear}
               canFinish={canFinish}
               onFinish={startDevelopment}

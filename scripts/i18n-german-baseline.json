@@ -1,13 +1,4 @@
 {
-  "src/components/AnnualMeeting.tsx": [
-    "headline: 'Aktionärinnen zufrieden',",
-    "headline: 'Aktionärinnen unzufrieden',",
-    "body: 'Margarete Vogel runzelt die Stirn: „Das nächste Jahr braucht klare Ergebnisse, sonst gibt es Konsequenzen.\"',",
-    "headline: 'Aktionärinnen abwartend',",
-    "body: 'Margarete Vogel nickt knapp: „Solide. Aber wir hätten mehr erwartet.\"',",
-    "Stärkster Konkurrent",
-    "Neues Geschäftsjahr beginnen"
-  ],
   "src/components/EnhancedTestReportGenerator.ts": [
     "['Workstation-Markt existiert noch nicht in den frühen 80er Jahren'];",
     "comments.push(\"Exzellente Grafikleistung setzt neue Maßstäbe für Gaming-Computer\");",
@@ -162,10 +153,6 @@
     "content: 'Günstiger 16-bit Computer mit MIDI-Unterstützung für Musiker. Preis: $799.'",
     "headline: 'Tschernobyl-Katastrophe erschüttert Europa',",
     "content: 'Nuklearunfall verstärkt Interesse an computergestützter Sicherheitstechnik.'"
-  ],
-  "src/lib/game/Difficulty.ts": [
-    "tagline: \"Klassische Marktwirtschaft mit echter Konkurrenz und einem Rettungsnetz.\",",
-    "tagline: \"Hardcore: wenig Kapital, harte KI, häufige Krisen, kein Rettungsnetz.\","
   ],
   "src/lib/game/GameMechanics.ts": [
     "4: ['Game Ende - PC-Ära beginnt']",

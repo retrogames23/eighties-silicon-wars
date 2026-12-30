@@ -1,141 +1,79 @@
-/**
- * AnnualMeeting (Phase 3a)
- *
- * Jahreshauptversammlung am Ende eines Spieljahres (nach Q4).
- * Zeigt eine zusammenfassende Bilanz und ein knappes Aktionärs-Verdikt.
- */
+// Hauptversammlung nach dem vierten Quartal: Bilanz, abgerechnete Ziele der Investoren und neue Ziele.
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { rivalValue } from '@/lib/game/CompanyValue';
-import type { Competitor } from '@/lib/game/GameMechanics';
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useReportText, YearReportView } from "@/components/YearReportView";
+import { useGoalValue } from "@/components/InvestorsCard";
+import { goalLead, yearGoal } from "@/lib/game/Chronicle";
+import type { GoalResult } from "@/lib/game/Investors";
+import type { GameState } from "@/lib/game/NewGame";
+import { investorOf, investorsApprove, lostMajority, shareholders } from "@/lib/game/Shareholders";
+import { vcById } from "@/lib/vcCharacters";
 
-interface AnnualMeetingProps {
-  isOpen: boolean;
+interface Props {
   onClose: () => void;
-  year: number; // das gerade abgeschlossene Jahr
-  yearRevenue: number;
-  cash: number;
-  reputation: number;
-  marketShare: number;
-  modelsReleased: number;
-  companyValue: number;
-  valueRank: number;
-  competitors: Competitor[];
+  /** Das gerade abgeschlossene Jahr. */
+  year: number;
+  results: GoalResult[];
+  gameState: GameState;
 }
 
-function formatCurrency(n: number) {
-  return new Intl.NumberFormat('de-DE', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  }).format(n);
-}
-
-function verdict(reputation: number, marketShare: number, yearRevenue: number) {
-  const score =
-    (reputation - 50) * 0.4 + marketShare * 1.5 + Math.min(20, yearRevenue / 500_000);
-  if (score > 25) {
-    return {
-      icon: TrendingUp,
-      tone: 'text-emerald-400',
-      headline: 'Aktionärinnen zufrieden',
-      body: 'Margarete Vogel hebt das Glas: „Solides Jahr. Weiter so — aber ruht euch nicht aus."',
-    };
-  }
-  if (score < 0) {
-    return {
-      icon: TrendingDown,
-      tone: 'text-red-400',
-      headline: 'Aktionärinnen unzufrieden',
-      body: 'Margarete Vogel runzelt die Stirn: „Das nächste Jahr braucht klare Ergebnisse, sonst gibt es Konsequenzen."',
-    };
-  }
-  return {
-    icon: Minus,
-    tone: 'text-yellow-400',
-    headline: 'Aktionärinnen abwartend',
-    body: 'Margarete Vogel nickt knapp: „Solide. Aber wir hätten mehr erwartet."',
-  };
-}
-
-export const AnnualMeeting = ({
-  isOpen,
-  onClose,
-  year,
-  yearRevenue,
-  cash,
-  reputation,
-  marketShare,
-  modelsReleased,
-  companyValue,
-  valueRank,
-  competitors,
-}: AnnualMeetingProps) => {
-  const { t } = useTranslation('ui');
-  const v = verdict(reputation, marketShare, yearRevenue);
-  const Icon = v.icon;
-
-  const topCompetitor = [...competitors].sort((a, b) => rivalValue(b) - rivalValue(a))[0];
+export const AnnualMeeting = ({ onClose, year, results, gameState }: Props) => {
+  const { t, i18n } = useTranslation(["ui", "financing", "reports"]);
+  const value = useGoalValue();
+  const percent = (n: number) => `${n.toLocaleString(i18n.language, { maximumFractionDigits: 1 })} %`;
+  const reports = gameState.chronicle?.reports ?? [];
+  const index = reports.findIndex(r => r.year === year);
+  const report = reports[index];
+  const goal = yearGoal(gameState);
+  const { goal: goalText, money } = useReportText();
+  const holders = shareholders(gameState.vcRounds);
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="text-xl">
-            Jahreshauptversammlung {year}
-          </DialogTitle>
-        </DialogHeader>
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogHeader><DialogTitle className="text-xl">{t("meeting.title", { year })}</DialogTitle></DialogHeader>
+        <div className="space-y-4 text-sm">
+          {report && <YearReportView report={report} previous={reports[index - 1]} />}
 
-        <div className="space-y-4">
-          <Card>
-            <CardContent className="pt-4 space-y-2 text-sm">
-              <div className="grid grid-cols-2 gap-2">
-                <div className="text-muted-foreground">Jahresumsatz</div>
-                <div className="text-right font-mono">{formatCurrency(yearRevenue)}</div>
-                <div className="text-muted-foreground">{t('value.title')}</div>
-                <div className="text-right font-mono">{t('value.withRank', { value: formatCurrency(companyValue), rank: valueRank })}</div>
-                <div className="text-muted-foreground">Liquide Mittel</div>
-                <div className="text-right font-mono">{formatCurrency(cash)}</div>
-                <div className="text-muted-foreground">Reputation</div>
-                <div className="text-right font-mono">{Math.round(reputation)} / 100</div>
-                <div className="text-muted-foreground">Marktanteil</div>
-                <div className="text-right font-mono">{marketShare.toFixed(1)} %</div>
-                <div className="text-muted-foreground">Neue Modelle</div>
-                <div className="text-right font-mono">{modelsReleased}</div>
+          {results.map(r => (
+            <div key={r.investor} className="flex gap-3 rounded-md border p-3">
+              <img src={vcById(r.investor).image} alt="" width={48} height={48} className="w-12 h-12 rounded-md object-cover shrink-0" />
+              <div className="min-w-0 space-y-1">
+                <div className={`font-semibold ${r.met ? "text-neon-green" : "text-red-400"}`}>
+                  {t(r.met ? "meeting.met" : "meeting.missed", { name: vcById(r.investor).name })}
+                </div>
+                <p>{t("meeting.compared", { goal: t(`financing:investors.kind.${r.kind}`), target: value(r.kind, r.target), actual: value(r.kind, r.actual) })}</p>
+                <p className="text-muted-foreground">
+                  {r.stakeBefore === r.stakeAfter ? t("meeting.stakeSame", { pct: percent(r.stakeAfter) })
+                    : t("meeting.stake", { before: percent(r.stakeBefore), after: percent(r.stakeAfter) })}{" "}
+                  {t("meeting.trust", { trust: r.trust })}
+                </p>
               </div>
-            </CardContent>
-          </Card>
-
-          {topCompetitor && (
-            <Card>
-              <CardContent className="pt-4 text-sm space-y-1">
-                <div className="text-muted-foreground text-xs uppercase tracking-wide">
-                  Stärkster Konkurrent
-                </div>
-                <div className="font-semibold">{topCompetitor.name}</div>
-                <div className="text-xs text-muted-foreground">
-                  {t('value.title')} {formatCurrency(rivalValue(topCompetitor))} · Marktanteil {topCompetitor.marketShare.toFixed(1)} % · Ruf{' '}
-                  {Math.round(topCompetitor.reputation)}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          <div className="border rounded-md p-3 bg-muted/30 flex gap-3 items-start">
-            <Icon className={`w-5 h-5 mt-0.5 ${v.tone}`} />
-            <div>
-              <div className={`font-semibold text-sm ${v.tone}`}>{v.headline}</div>
-              <p className="text-sm text-muted-foreground mt-1">{v.body}</p>
             </div>
-          </div>
+          ))}
 
-          <Button className="w-full" onClick={onClose}>
-            Neues Geschäftsjahr beginnen
-          </Button>
+          {holders.some(h => h.goal) ? (
+            <div>
+              <div className="font-semibold">{t("meeting.newGoals", { year: year + 1 })}</div>
+              <ul className="list-disc list-inside">
+                {holders.filter(h => h.goal).map(h => (
+                  <li key={h.id}>{vcById(investorOf(h)).name}: {t(`financing:investors.goals.${h.goal!.kind}`, { target: value(h.goal!.kind, h.goal!.target) })}</li>
+                ))}
+              </ul>
+            </div>
+          ) : <p className="text-muted-foreground">{t(report?.rank === 1 ? "meeting.aloneFirst" : "meeting.alone")}</p>}
+          {lostMajority(gameState.vcRounds) && (
+            <p className="text-yellow-300">{t(investorsApprove(gameState.vcRounds) ? "financing:investors.minorityApproved" : "financing:investors.minorityRefused")}</p>
+          )}
+          {goal && (
+            <p className="rounded-md border border-neon-cyan/40 p-3">
+              <span className="font-semibold">{t("reports:year.goalTitle", { year: goal.year })}:</span> {goalText(goal)}{" "}
+              {t(goal.defend ? "reports:year.ahead" : "reports:year.behind", { amount: money(Math.abs(goalLead(gameState, goal))) })}
+            </p>
+          )}
+          <Button className="w-full" onClick={onClose}>{t("meeting.close")}</Button>
         </div>
       </DialogContent>
     </Dialog>

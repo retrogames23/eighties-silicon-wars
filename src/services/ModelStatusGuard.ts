@@ -1,14 +1,12 @@
 // Model Status Guards - Prevent development models from appearing in statistics
-import { ComputerModel, ModelRevisionManager } from '@/types/ComputerModel';
+import type { ComputerModel } from '@/types/ComputerModel';
 
 export class ModelStatusGuard {
   /**
    * Filter out development models from sales statistics
    */
   static getMarketRelevantModels(models: ComputerModel[]): ComputerModel[] {
-    // Get latest revisions only and exclude development status
-    const latestRevisions = ModelRevisionManager.getLatestRevisions(models);
-    return latestRevisions.filter(model => model.status === 'released');
+    return models.filter(model => model.status === 'released');
   }
 
   /**
@@ -31,7 +29,7 @@ export class ModelStatusGuard {
    * Filter models for market share calculations
    */
   static getMarketShareModels(models: ComputerModel[]): ComputerModel[] {
-    return ModelRevisionManager.getMarketRelevantModels(models);
+    return this.getMarketRelevantModels(models);
   }
 
   /**

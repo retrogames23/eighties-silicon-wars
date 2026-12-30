@@ -35,6 +35,8 @@ interface WorkbenchProps {
   cash: number;
   performance: number;
   eraScore: number;
+  /** Beginn der fortgesetzten Familie (Altlasten). */
+  familySince?: number;
   currentYear: number;
   currentQuarter: number;
   canFinish: boolean;
@@ -174,6 +176,7 @@ export const Workbench = (props: WorkbenchProps) => {
             selectedCase={props.selectedCase}
             performance={props.performance}
             eraScore={props.eraScore}
+            familySince={props.familySince}
             totalCost={props.totalCost}
             unitCost={props.unitCost}
             developmentCost={props.developmentCost}

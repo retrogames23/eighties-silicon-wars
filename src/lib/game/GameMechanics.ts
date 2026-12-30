@@ -557,11 +557,10 @@ export class GameMechanics {
     // 5. PORTFOLIO-SIMULATION: Sammle alle markt-relevanten Modelle, gruppiere nach Segment,
     //    teile Marktanteile innerhalb des Segments (Kannibalisierung).
     let totalRevenue = 0;
-    let totalGrossProfit = 0;
     let totalProductCosts = 0;
     let totalUnitsSold = 0;
     const modelResults: any[] = [];
-    const salesByModelId = new Map<string, { unitsSold: number; revenue: number; profit: number }>();
+    const salesByModelId = new Map<string, { unitsSold: number; revenue: number; profit: number; stock: number; stockCost: number }>();
 
     // 5b. KI-Welt-Events (LLM-Narrativ, geclampt) → Sim-Multiplikatoren.
     //     Das LLM liefert nur Stärke/Segmente; die Wirkung rechnet worldEventsToSimEffects.
@@ -622,7 +621,7 @@ export class GameMechanics {
       rivalsOf(gameState.competitors, diff, gameState.year, gameState.quarter),
       buyersNow, prevRivalHistory, gameState.year,
     );
-    const firms = [
+    const demandedFirms = [
       {
         id: Market.PLAYER_ID,
         awareness: Market.awarenessToReach(newBrandAwareness),
@@ -632,33 +631,64 @@ export class GameMechanics {
       },
       ...toMarketFirms(competitors, diff, gameState.year, gameState.quarter),
     ];
-
-    const marketInput: MarketInput = {
+    const demandInput: MarketInput = {
       year: gameState.year,
       quarter: gameState.quarter,
       seed: rngSeed,
       demand: Object.fromEntries(SEGMENTS.map(seg =>
         [seg, demandMultiplier * (segmentDemandMultiplier[seg] ?? 1)])) as Record<typeof SEGMENTS[number], number>,
-      firms,
+      firms: demandedFirms,
       luck: forecast?.luck,
     };
-    const market = Market.resolveMarket(marketInput);
+    const ownUnits = (result: import('@/lib/game/Market').MarketResult, id: string) =>
+      SEGMENTS.reduce((s, seg) => s + result.units[Market.PLAYER_ID][id][seg], 0);
 
+    // 5f. Produktion: bestellt und bezahlt, bevor sich zeigt, wie viele kaufen.
+    //     Die Empfehlung rechnet mit mittlerem Zufall und verrät den echten nicht.
+    const Production = await import('@/lib/game/Production');
+    const expected = Market.resolveMarket({ ...demandInput, luck: () => 1 });
+    const orders = relevantModels.map(m => {
+      const recommended = Production.recommendQuantity(ownUnits(expected, m.id), Production.stockOf(m));
+      return {
+        id: m.id, recommended, wanted: m.productionPlan ?? recommended,
+        cost: EconomyModel.productionCost(EconomyModel.calculateBOMCostsWithDecay(m, gameState.year, gameState.quarter, bomMultiplier)),
+      };
+    });
+    const production = Production.affordableProduction(orders, company.cash);
+
+    const firms = demandedFirms.map(f => f.id !== Market.PLAYER_ID ? f : {
+      ...f, devices: relevantModels.map(m => ({ id: m.id, device: m, stock: Production.stockOf(m) + production.get(m.id)! })),
+    });
+    const marketInput: MarketInput = { ...demandInput, firms };
+    const market = Market.resolveMarket(marketInput);
+    const demanded = Market.resolveMarket(demandInput);
+
+    let storageCosts = 0;
+    let productionCosts = 0;
     for (const model of relevantModels) {
+      const { recommended, wanted, cost } = orders.find(o => o.id === model.id)!;
+      const produced = production.get(model.id)!;
       const segmentSales = market.units[Market.PLAYER_ID][model.id];
-      const unitsSold = SEGMENTS.reduce((s, seg) => s + segmentSales[seg], 0);
-      const unitCost = EconomyModel.calculateBOMCostsWithDecay(model, gameState.year, gameState.quarter, bomMultiplier);
+      const unitsSold = ownUnits(market, model.id);
+      const settled = Production.settleStock({
+        stock: Production.stockOf(model), stockCost: model.stockCost ?? 0, produced, cost, sold: unitsSold,
+      });
       const breakdown = EconomyModel.calculateProfitBreakdown(
-        model, unitsSold, unitCost, effectiveBudget.marketing, gameState.year,
+        model, unitsSold, settled.averageCost / EconomyModel.productionCost(1), effectiveBudget.marketing, gameState.year,
       );
 
       totalRevenue += breakdown.revenue;
-      totalGrossProfit += breakdown.netProfit;
-      totalProductCosts += Math.max(0, breakdown.revenue - breakdown.netProfit);
+      productionCosts += produced * cost;
+      storageCosts += settled.storage;
+      // Kasse: Die ganze Produktion ist bezahlt, der Versand nur für Verkauftes.
+      totalProductCosts += produced * cost + unitsSold * EconomyModel.shippingCost(gameState.year);
       totalUnitsSold += unitsSold;
       for (const seg of SEGMENTS) segmentUnits[seg] += segmentSales[seg];
 
-      const sales = { unitsSold, revenue: breakdown.revenue, profit: breakdown.netProfit };
+      const sales = {
+        unitsSold, revenue: breakdown.revenue, profit: breakdown.netProfit - settled.writeDown,
+        stock: settled.left, stockCost: settled.stockCost,
+      };
       salesByModelId.set(model.id, sales);
       modelResults.push({
         modelId: model.id,
@@ -667,6 +697,9 @@ export class GameMechanics {
         price: model.price,
         profitBreakdown: breakdown,
         segmentUnits: segmentSales,
+        stockBefore: Production.stockOf(model), recommended, wanted, produced, productionCost: cost,
+        /** Wer das Gerät wollte, aber keines mehr bekam. */
+        missed: Math.max(0, ownUnits(demanded, model.id) - unitsSold),
       });
     }
 
@@ -687,6 +720,10 @@ export class GameMechanics {
 
       return {
         ...model,
+        stock: sales.stock,
+        stockCost: sales.stockCost,
+        // Eine eigene Menge gilt für ein Quartal, danach wieder die Empfehlung.
+        productionPlan: undefined,
         unitsSold: (model.unitsSold || 0) + sales.unitsSold,
         lifetimeRevenue: (model.lifetimeRevenue || 0) + sales.revenue,
         lifetimeProfit: (model.lifetimeProfit || 0) + sales.profit,
@@ -727,6 +764,7 @@ export class GameMechanics {
 
     const quarterlyExpenses = {
       productCosts: Math.round(totalProductCosts),
+      storage: Math.round(storageCosts),
       marketing: budget.marketing,
       development: budget.development,
       research: budget.research,
@@ -744,8 +782,10 @@ export class GameMechanics {
     const totalPeriodExpenses = Object.values(quarterlyExpenses).reduce((sum, exp) => sum + exp, 0) - quarterlyExpenses.productCosts - megaFx.licenseIncome;
     const totalExpensesForReporting = Math.round(totalProductCosts + totalPeriodExpenses);
 
-    // 7. Cash = Bruttogewinn aus Verkäufen − Periodenkosten.
-    let totalProfit = totalGrossProfit - totalPeriodExpenses;
+    totalProductCosts = Math.round(totalProductCosts);
+    // 7. Kasse = Umsatz − Herstellung und Versand − Periodenkosten.
+    const totalGrossProfit = totalRevenue - totalProductCosts;
+    const totalProfit = totalGrossProfit - totalPeriodExpenses;
     let cashAfterOps = company.cash + totalProfit;
 
     // 7b. Kreditraten. Nach drei verpassten Raten zieht die Bank die Restschuld ein.
@@ -762,7 +802,14 @@ export class GameMechanics {
       .filter(m => m.revisedAtYear === gameState.year && m.revisedAtQuarter === gameState.quarter)
       .reduce((s, m) => s + (m.developmentCost ?? 0), 0);
     const loanInterest = loanCashOut - (LoanService.outstandingDebt(gameState.loans) - outstandingDebt);
-    const profitHistory = addProfit(gameState.profitHistory, totalProfit - developmentSpent - loanInterest);
+    // Volles Lager ist noch kein Verlust und Abverkauf kein geschenkter Gewinn: Was im
+    // Lager dazukommt oder fehlt, zählt mit. Restposten sind schon in der Kasse.
+    const stockBookValue = Production.stockValue(modelsAfterSales);
+    const stockChange = stockBookValue - (gameState.stockBookValue ?? 0);
+    const clearanceIncome = gameState.clearanceIncome ?? 0;
+    const profitHistory = addProfit(
+      gameState.profitHistory, totalProfit - developmentSpent - loanInterest + stockChange + clearanceIncome,
+    );
 
     // 8. Marktanteil und Reputation Updates (inkl. Kredit-Default-Schaden).
     const stateWithSales = { ...gameState, models: modelsAfterSales };
@@ -876,6 +923,8 @@ export class GameMechanics {
       unitHistory,
       rivalUnitHistory,
       profitHistory,
+      stockBookValue,
+      clearanceIncome: 0,
       marketReports: [...(gameState.marketReports ?? []), marketReport].slice(-4),
       marketSnapshot,
       lastSupportCoverage: scale.supportCoverage,
@@ -914,6 +963,9 @@ export class GameMechanics {
       netCashFlow,
       cashBefore: company.cash,
       developmentSpent,
+      clearanceIncome,
+      stock: { value: stockBookValue, change: stockChange },
+      production: { cost: productionCosts, limited: orders.some(o => production.get(o.id)! < o.wanted) },
       /** Vorquartal zum Vergleich; fehlt im ersten Quartal. */
       previous: company.lastQuarterExpenses && {
         revenue: company.quarterlyRevenue ?? 0,

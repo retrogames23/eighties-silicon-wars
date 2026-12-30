@@ -6,13 +6,14 @@
 // verwandelt (Saison, Konjunktur, eigener Preis, jeder Rivale einzeln …). Jeder
 // Schritt läuft durch dieselbe Marktrechnung wie der Verkauf; die Differenz ist
 // sein Beitrag. Weil die Reihenfolge das Ergebnis färbt, wird vorwärts und
-// rückwärts gerechnet und gemittelt. Die Summe ergibt exakt die Veränderung.
+// rückwärts gerechnet und gemittelt. Gerechnet wird mit dem, was die Käufer haben
+// wollten; was mangels Geräten entging, ist die eigene Ursache "soldOut". Die Summe ergibt exakt die Veränderung.
 // ============================================================================
 
 import { EconomyModel } from "@/components/EconomyModel";
 import type { Competitor, QuarterTurnResult } from "@/lib/game/GameMechanics";
 import {
-  customerFlow, MARKET_SEGMENTS, PLAYER_ID, resolveMarket,
+  customerFlow, MARKET_SEGMENTS, PLAYER_ID, resolveMarket, withoutStockLimits,
   type CustomerFlow, type MarketDevice, type MarketFirm, type MarketInput, type MarketSegment,
 } from "@/lib/game/Market";
 import type { RivalMove } from "@/lib/game/RivalTurn";
@@ -21,7 +22,7 @@ import type { RivalMove } from "@/lib/game/RivalTurn";
 export type MarketSnapshot = Pick<MarketInput, "year" | "quarter" | "firms" | "demand" | "seed">;
 
 export type SalesCause =
-  | "season" | "economy" | "aging" | "lineup" | "price" | "awareness" | "reputation" | "projects" | "luck" | "rival";
+  | "season" | "economy" | "aging" | "lineup" | "price" | "awareness" | "reputation" | "projects" | "luck" | "rival" | "soldOut";
 
 export interface SalesChange {
   cause: SalesCause;
@@ -44,6 +45,8 @@ export interface LostTo {
 export interface SegmentAnalysis extends Omit<CustomerFlow, "others"> {
   /** Käufer, die uns kennen und trotzdem woanders kauften, größte zuerst. */
   lost: LostTo[];
+  /** Wollten bei uns kaufen, aber es gab keine Geräte mehr. */
+  missed: number;
 }
 
 export interface SalesAnalysis {
@@ -64,8 +67,9 @@ export const snapshotOf = ({ year, quarter, firms, demand, seed }: MarketInput):
   year, quarter, demand, seed,
   firms: firms.map(f => ({
     ...f,
-    devices: f.devices.map(({ id, device: d }) => ({
+    devices: f.devices.map(({ id, device: d, stock }) => ({
       id,
+      ...(stock !== undefined && { stock }),
       device: {
         cpu: d.cpu, gpu: d.gpu, ram: d.ram, sound: d.sound, accessories: d.accessories,
         price: d.price, releaseYear: d.releaseYear, releaseQuarter: d.releaseQuarter,
@@ -91,6 +95,15 @@ function roundKeepingSum(values: number[], total: number): number[] {
 
 /** Zerlegt die Veränderung der eigenen Verkäufe vollständig in Ursachen. */
 export function explainSales(before: MarketSnapshot, after: MarketSnapshot): SalesChange[] {
+  const wanted = [withoutStockLimits(before), withoutStockLimits(after)] as const;
+  const missed = (now: MarketSnapshot, all: MarketSnapshot) => unitsOf(all) - unitsOf(now);
+  const soldOut = missed(before, wanted[0]) - missed(after, wanted[1]);
+  return [...explainDemand(...wanted), { cause: "soldOut" as const, units: soldOut }]
+    .filter(c => c.units !== 0)
+    .sort((x, y) => Math.abs(y.units) - Math.abs(x.units));
+}
+
+function explainDemand(before: MarketSnapshot, after: MarketSnapshot): SalesChange[] {
   const a = firmIn(before, PLAYER_ID)!, b = firmIn(after, PLAYER_ID)!;
   const delta = () => unitsOf(after) - unitsOf(before);
   // Erster Verkaufsstart oder leeres Regal: Alles andere hätte ohne Gerät nichts bewirkt.
@@ -133,9 +146,7 @@ export function explainSales(before: MarketSnapshot, after: MarketSnapshot): Sal
     }
   }
   return roundKeepingSum(sum, sum.reduce((s, v) => s + v, 0))
-    .map((units, i) => ({ ...steps[i], units }))
-    .filter(c => c.units !== 0)
-    .sort((x, y) => Math.abs(y.units) - Math.abs(x.units));
+    .map((units, i) => ({ ...steps[i], units }));
 }
 
 /** Technik zählt erst ab diesem Abstand als Vorsprung (Skala 0..100). */
@@ -162,7 +173,9 @@ function segmentAnalysis(input: MarketSnapshot, segment: MarketSegment): Segment
     }
     return { rival, units: n, device: best.id, price: best.device.price, edges };
   });
-  return { ...flow, lost };
+  const wanted = resolveMarket(withoutStockLimits(input)).units[PLAYER_ID];
+  const total = (devices: typeof wanted) => Object.values(devices).reduce((s, d) => s + d[segment], 0);
+  return { ...flow, lost, missed: Math.max(0, total(wanted) - total(units[PLAYER_ID])) };
 }
 
 /**

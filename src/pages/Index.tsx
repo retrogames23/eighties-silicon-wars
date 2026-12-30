@@ -28,6 +28,7 @@ import { LivingWorldService, type AiWorldEvent } from "@/services/LivingWorldSer
 import { forecastQuarter } from "@/lib/game/Forecast";
 import { analyzeSales } from "@/lib/game/SalesAnalysis";
 import { withPrice } from "@/lib/game/ModelFactory";
+import { clearStock, discontinue, withProduction } from "@/lib/game/Production";
 import { playerValue, valueRanking } from "@/lib/game/CompanyValue";
 import { PLAYER_ID } from "@/lib/game/Market";
 import { RivalPressService } from "@/services/RivalPressService";
@@ -506,16 +507,17 @@ const Index = () => {
     setGameState(prev => ({ ...prev, models: withPrice(prev.models, modelId, price) }));
   };
 
+  const handleProductionChange = (modelId: string, quantity: number | null) => {
+    setGameState(prev => ({ ...prev, models: withProduction(prev.models, modelId, quantity) }));
+  };
+
+  const handleClearStock = (modelId: string) => {
+    setGameState(prev => clearStock(prev, modelId));
+  };
+
   const handleDiscontinueModel = (modelId: string) => {
-    setGameState(prev => ({
-      ...prev,
-      models: prev.models.map(model => 
-        model.id === modelId 
-          ? { ...model, status: 'discontinued' as const }
-          : model
-      )
-    }));
-    
+    setGameState(prev => discontinue(prev, modelId));
+
     const model = gameState.models.find(m => m.id === modelId);
     if (model) {
       toast({
@@ -666,6 +668,8 @@ const Index = () => {
           onDevelopNewModel={handleDevelopNewModel}
           onDiscontinueModel={handleDiscontinueModel}
           onPriceChange={handlePriceChange}
+          onProductionChange={handleProductionChange}
+          onClearStock={handleClearStock}
           onOpenSaveManager={handleOpenSaveManager}
           onStaffChange={(staff) => setGameState(prev => ({
             ...prev, staff, company: { ...prev.company, employees: staff.length },

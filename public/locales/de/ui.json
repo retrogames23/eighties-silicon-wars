@@ -116,7 +116,8 @@
       "warranty": "Garantie & Service",
       "bureaucracy": "Verwaltung",
       "portfolioComplexity": "Modellvielfalt",
-      "megaProjects": "Großprojekte"
+      "megaProjects": "Großprojekte",
+      "storage": "Lagerkosten"
     },
     "income": {
       "computerSales": "Computer-Verkäufe",
@@ -505,7 +506,8 @@
     "total": "Firmenwert",
     "rank": "Platz {{rank}} von {{of}}",
     "withRank": "{{value}} (Platz {{rank}})",
-    "bankrupt": "pleite"
+    "bankrupt": "pleite",
+    "stock": "Lager zum Restpostenpreis"
   },
   "price": {
     "label": "Verkaufspreis ($)",
@@ -514,5 +516,18 @@
     "hint": "Kostendeckend zurzeit ab {{breakEven}}, einschließlich Vertrieb und Verwaltung. Der Preis gilt ab diesem Quartal; die Empfehlung kennt die Konkurrenz nicht.",
     "belowCost": "Unter Kosten: Du verlierst {{loss}} an jedem verkauften Gerät.",
     "bigHike": "Mehr als 10 % teurer als im letzten Quartal: Das nehmen Kunden übel und kostet etwa {{points}} Punkte Ruf."
+  },
+  "production": {
+    "label": "Produktion (Stück)",
+    "apply": "Übernehmen",
+    "recommended": "Empfehlung {{units}}",
+    "cost": "Kostet {{cost}} ({{each}} je Gerät), fällig vor dem Verkauf.",
+    "automatic": "Die Menge folgt der Empfehlung.",
+    "manual": "Deine Menge gilt nur für dieses Quartal.",
+    "limited": "Dein Geld reicht nur für {{units}} Geräte. Mehr geht mit einem Kredit unter „Finanzierung“ oder kleineren Budgets im nächsten Quartal.",
+    "missed": "Ausverkauft: {{units}} Käufer könnten leer ausgehen.",
+    "left": "Übrig bleiben voraussichtlich {{units}} Geräte. Das Lager kostet je Quartal {{rate}} % seines Werts.",
+    "stock": "Im Lager: {{units}}",
+    "clear": "Sofort verramschen für {{amount}}"
   }
 }

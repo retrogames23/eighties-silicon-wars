@@ -114,7 +114,7 @@ export const GameTutorial = ({ onClose }: GameTutorialProps) => {
                 </div>
               </div>
               
-              {(['step3', 'step4', 'step5'] as const).map((key, idx) => (
+              {(['step3', 'production', 'step4', 'step5'] as const).map((key, idx) => (
                 <div key={key} className="flex items-start gap-3 p-3 bg-accent/10 rounded">
                   <div className="bg-neon-green text-black rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">{idx + 3}</div>
                   <div>

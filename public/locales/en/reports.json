@@ -4,7 +4,9 @@
   "models": {
     "title": "Computer Models Sold",
     "unitsLabel": "units",
-    "noSales": "No sales - You haven't published any computer models yet"
+    "noSales": "No sales - You haven't published any computer models yet",
+    "production": "{{produced}} built, {{stock}} in stock.",
+    "soldOut": "Sold out: {{units}} buyers left empty-handed."
   },
   "financial": {
     "revenue": {
@@ -15,7 +17,7 @@
     },
     "expenses": {
       "title": "Expenses",
-      "productCosts": "Product Costs",
+      "productCosts": "Production and shipping",
       "marketing": "Marketing",
       "development": "Development",
       "research": "Research",
@@ -29,7 +31,8 @@
       "warranty": "Warranty & Service",
       "bureaucracy": "Administration",
       "portfolioComplexity": "Model Variety",
-      "megaProjects": "Major Projects"
+      "megaProjects": "Major Projects",
+      "storage": "Storage"
     },
     "netProfit": "Net profit"
   },
@@ -113,7 +116,9 @@
     "crisis": "Right now: {{names}}.",
     "demand": "demand {{value}}",
     "parts": "part costs {{value}}",
-    "noDevice": "No device is on sale this quarter."
+    "noDevice": "No device is on sale this quarter.",
+    "production": "Production paid up front: {{cost}}.",
+    "productionLimited": "Your money does not cover the planned production. See “Development” for details."
   },
   "analysis": {
     "title": "Why this many sales?",
@@ -135,7 +140,8 @@
       "reputation": "Reputation with target groups",
       "projects": "Mega projects",
       "luck": "Luck",
-      "rival": "{{firm}}"
+      "rival": "{{firm}}",
+      "soldOut": "Sold-out devices"
     },
     "crisisOver": "{{name}} is over",
     "rivalQuiet": "Awareness, reputation and earlier decisions",
@@ -153,7 +159,13 @@
       "newer": "newer",
       "trusted": "better reputation"
     },
-    "noEdge": "not better in a direct comparison"
+    "noEdge": "not better in a direct comparison",
+    "soldOutLess": "Fewer buyers left empty-handed than last quarter.",
+    "soldOutMore": "More buyers left empty-handed than last quarter.",
+    "stockUp": "Your stock value rose by {{amount}} to {{value}}. For the company value this counts as profit.",
+    "stockDown": "Your stock value fell by {{amount}} to {{value}}. For the company value this reduces profit.",
+    "clearance": "Clearing out stock brought in {{amount}} beforehand. That money was already in your account.",
+    "missed": "{{units}} wanted to buy from you, but there were no devices left."
   },
   "crises": {
     "dip1985": "1985 slump",

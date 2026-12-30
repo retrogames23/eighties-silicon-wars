@@ -25,7 +25,17 @@ export interface Forecast {
   cashFlow: Range;
   /** Kasse am Quartalsende, ohne einen möglichen Notkredit. */
   cash: Range;
-  models: { id: string; name: string; units: Range }[];
+  models: {
+    id: string; name: string; units: Range;
+    /** Lager zu Beginn, Empfehlung, Bestellung und was davon bezahlbar ist. */
+    stock: number; recommended: number; wanted: number; produced: number;
+    /** Herstellungskosten je Gerät. */
+    cost: number;
+    /** So viele Geräte bleiben übrig bzw. so viele Käufer gehen leer aus. */
+    left: Range; missed: Range;
+  }[];
+  /** Kosten der Produktion zu Beginn; `limited`: Das Geld reicht nicht für alles Bestellte. */
+  production: { cost: number; limited: boolean };
   /** Laufende Krisen (Schlüssel aus dem Krisenkalender). */
   crises: string[];
   /** Deren Wirkung auf Nachfrage und Bauteilkosten (−0,15 = 15 % weniger). */
@@ -54,7 +64,10 @@ export async function forecastQuarter(gameState: any): Promise<Forecast | null> 
     cash: range(r => gameState.company.cash + r.netCashFlow),
     models: runs[1].modelResults.map((m: any, i: number) => ({
       id: m.modelId, name: m.modelName, units: range(r => r.modelResults[i].unitsSold),
+      stock: m.stockBefore, recommended: m.recommended, wanted: m.wanted, produced: m.produced, cost: m.productionCost,
+      left: range(r => r.modelResults[i].stock), missed: range(r => r.modelResults[i].missed),
     })),
+    production: runs[1].production,
     crises: runs[1].activeCrises,
     crisisEffect: runs[1].crisisEffect,
     failure: failed === 0 ? "none" : failed === runs.length ? "certain" : "possible",

@@ -116,7 +116,8 @@
       "warranty": "Warranty & Service",
       "bureaucracy": "Administration",
       "portfolioComplexity": "Model Variety",
-      "megaProjects": "Major Projects"
+      "megaProjects": "Major Projects",
+      "storage": "Storage"
     },
     "income": {
       "computerSales": "Computer Sales",
@@ -505,7 +506,8 @@
     "total": "Company value",
     "rank": "Rank {{rank}} of {{of}}",
     "withRank": "{{value}} (rank {{rank}})",
-    "bankrupt": "bankrupt"
+    "bankrupt": "bankrupt",
+    "stock": "Stock at clearance price"
   },
   "price": {
     "label": "Selling price ($)",
@@ -514,5 +516,18 @@
     "hint": "Currently covers all costs from {{breakEven}}, including sales and administration. The price applies from this quarter; the recommendation ignores competitors.",
     "belowCost": "Below cost: you lose {{loss}} on every unit sold.",
     "bigHike": "More than 10% above last quarter's price: customers resent this, costing about {{points}} reputation points."
+  },
+  "production": {
+    "label": "Production (units)",
+    "apply": "Apply",
+    "recommended": "Recommended {{units}}",
+    "cost": "Costs {{cost}} ({{each}} per device), due before the sale.",
+    "automatic": "The quantity follows the recommendation.",
+    "manual": "Your quantity applies to this quarter only.",
+    "limited": "Your money only covers {{units}} devices. To build more, take out a loan under “Financing” or lower your budgets next quarter.",
+    "missed": "Sold out: {{units}} buyers may leave empty-handed.",
+    "left": "Expected to remain: {{units}} devices. Storage costs {{rate}} % of their value per quarter.",
+    "stock": "In stock: {{units}}",
+    "clear": "Clear out now for {{amount}}"
   }
 }

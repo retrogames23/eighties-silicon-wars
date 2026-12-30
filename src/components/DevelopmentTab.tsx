@@ -6,6 +6,8 @@ import { Cpu, Monitor, Zap, TrendingUp, Plus } from "lucide-react";
 import type { ComputerModel } from '@/types/ComputerModel';
 import { ModelStatusGuard } from '@/services/ModelStatusGuard';
 import { PriceEditor } from '@/components/PriceEditor';
+import { ProductionEditor } from '@/components/ProductionEditor';
+import type { Forecast } from '@/lib/game/Forecast';
 import { useTranslation } from 'react-i18next';
 import { useEconomyTranslation } from '@/utils/i18nHelpers';
 
@@ -14,11 +16,14 @@ interface DevelopmentTabProps {
   onDevelopNewModel: () => void;
   onDiscontinueModel?: (modelId: string) => void;
   onPriceChange: (modelId: string, price: number) => void;
+  forecast: Forecast | null;
+  onProductionChange: (modelId: string, quantity: number | null) => void;
+  onClearStock: (modelId: string) => void;
   year: number;
   quarter: number;
 }
 
-export const DevelopmentTab = ({ models, onDevelopNewModel, onDiscontinueModel, onPriceChange, year, quarter }: DevelopmentTabProps) => {
+export const DevelopmentTab = ({ models, onDevelopNewModel, onDiscontinueModel, onPriceChange, forecast, onProductionChange, onClearStock, year, quarter }: DevelopmentTabProps) => {
   const { t } = useTranslation(['ui', 'common']);
   const { formatCurrency } = useEconomyTranslation();
   
@@ -173,6 +178,17 @@ export const DevelopmentTab = ({ models, onDevelopNewModel, onDiscontinueModel, 
                   {model.status !== 'discontinued' && (
                     <PriceEditor model={model} year={year} quarter={quarter} onChange={price => onPriceChange(model.id, price)} />
                   )}
+                  {(() => {
+                    const plan = forecast?.models.find(m => m.id === model.id);
+                    return plan && model.status !== 'discontinued' && (
+                      <ProductionEditor
+                        model={model}
+                        plan={plan}
+                        onChange={quantity => onProductionChange(model.id, quantity)}
+                        onClearStock={() => onClearStock(model.id)}
+                      />
+                    );
+                  })()}
 
                   {model.status === 'development' && model.developmentProgress !== undefined && (
                     <div className="mb-4">

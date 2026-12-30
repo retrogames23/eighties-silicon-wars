@@ -4,7 +4,9 @@
   "models": {
     "title": "Verkaufte Computer-Modelle",
     "unitsLabel": "Einheiten",
-    "noSales": "Keine Verkäufe - Du hast noch keine Computer-Modelle veröffentlicht"
+    "noSales": "Keine Verkäufe - Du hast noch keine Computer-Modelle veröffentlicht",
+    "production": "{{produced}} gebaut, {{stock}} im Lager.",
+    "soldOut": "Ausverkauft: {{units}} Käufer gingen leer aus."
   },
   "financial": {
     "revenue": {
@@ -15,7 +17,7 @@
     },
     "expenses": {
       "title": "Ausgaben",
-      "productCosts": "Produktkosten",
+      "productCosts": "Herstellung und Versand",
       "marketing": "Marketing",
       "development": "Entwicklung",
       "research": "Forschung",
@@ -29,7 +31,8 @@
       "warranty": "Garantie & Service",
       "bureaucracy": "Verwaltung",
       "portfolioComplexity": "Modellvielfalt",
-      "megaProjects": "Großprojekte"
+      "megaProjects": "Großprojekte",
+      "storage": "Lagerkosten"
     },
     "netProfit": "Nettogewinn"
   },
@@ -113,7 +116,9 @@
     "crisis": "Zurzeit: {{names}}.",
     "demand": "Nachfrage {{value}}",
     "parts": "Bauteilkosten {{value}}",
-    "noDevice": "In diesem Quartal ist kein Gerät im Verkauf."
+    "noDevice": "In diesem Quartal ist kein Gerät im Verkauf.",
+    "production": "Produktion vorab: {{cost}}.",
+    "productionLimited": "Dein Geld reicht nicht für die geplante Produktion. Näheres unter „Entwicklung“."
   },
   "analysis": {
     "title": "Warum so viele Verkäufe?",
@@ -135,7 +140,8 @@
       "reputation": "Ruf bei den Zielgruppen",
       "projects": "Großprojekte",
       "luck": "Zufall",
-      "rival": "{{firm}}"
+      "rival": "{{firm}}",
+      "soldOut": "Ausverkaufte Geräte"
     },
     "crisisOver": "{{name}} ist vorbei",
     "rivalQuiet": "Bekanntheit, Ruf und ältere Entscheidungen",
@@ -153,7 +159,13 @@
       "newer": "neuer",
       "trusted": "besserer Ruf"
     },
-    "noEdge": "im direkten Vergleich nicht besser"
+    "noEdge": "im direkten Vergleich nicht besser",
+    "soldOutLess": "Es gingen weniger K\u00e4ufer leer aus als im Vorquartal.",
+    "soldOutMore": "Es gingen mehr K\u00e4ufer leer aus als im Vorquartal.",
+    "stockUp": "Dein Lagerwert stieg um {{amount}} auf {{value}}. Das zählt für den Firmenwert zum Gewinn.",
+    "stockDown": "Dein Lagerwert sank um {{amount}} auf {{value}}. Das mindert für den Firmenwert den Gewinn.",
+    "clearance": "Restposten haben vorher {{amount}} eingebracht. Das Geld war schon in der Kasse.",
+    "missed": "{{units}} wollten bei dir kaufen, aber es gab keine Geräte mehr."
   },
   "crises": {
     "dip1985": "Flaute 1985",

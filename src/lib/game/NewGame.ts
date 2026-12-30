@@ -57,6 +57,9 @@ export interface GameState extends PlaythroughData {
   lastSupportCoverage?: number;
   /** Gewinne der letzten vier Quartale nach Entwicklungskosten und Zinsen (für den Firmenwert). */
   profitHistory?: number[];
+  /** Lagerwert am Ende des letzten Quartals und Restposten-Erlös seither (für den Gewinn). */
+  stockBookValue?: number;
+  clearanceIncome?: number;
   /** Marktberichte der letzten vier Quartale, neuester zuletzt. */
   marketReports?: MarketReport[];
   /** Markt des letzten Quartals und warum sich die Verkäufe geändert haben. */

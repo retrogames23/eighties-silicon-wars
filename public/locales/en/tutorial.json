@@ -5,7 +5,7 @@
     "title": "🎯 Game Goals",
     "marketLeader": {
       "title": "Become the most valuable company",
-      "description": "At the end of 1992 the most valuable company wins: cash minus debt plus five times last year's profit, times your own share. So loans and equity you sold count too.",
+      "description": "At the end of 1992 the most valuable company wins: cash and half the stock value minus debt plus five times last year's profit, times your own share. So loans and equity you sold count too.",
       "badge": "Main Goal"
     },
     "wealthy": {
@@ -32,6 +32,10 @@
     "step3": {
       "title": "Hire staff",
       "description": "Every budget only works with the right people: without a specialist the money fizzles out, and more skill makes more of it count."
+    },
+    "production": {
+      "title": "Plan production",
+      "description": "You build and pay for devices before they sell. Build too few and people buy elsewhere; build too many and storage costs money. If you enter nothing, the recommendation applies."
     },
     "step4": {
       "title": "Secure financing",

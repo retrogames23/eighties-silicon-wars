@@ -5,7 +5,7 @@
     "title": "🎯 Spielziel",
     "marketLeader": {
       "title": "Wertvollste Firma werden",
-      "description": "Ende 1992 gewinnt die Firma mit dem höchsten Wert: Kasse minus Schulden plus das Fünffache des letzten Jahresgewinns, mal deinem eigenen Anteil. Kredite und verkaufte Anteile zählen also mit.",
+      "description": "Ende 1992 gewinnt die Firma mit dem höchsten Wert: Kasse und halber Lagerwert minus Schulden plus das Fünffache des letzten Jahresgewinns, mal deinem eigenen Anteil. Kredite und verkaufte Anteile zählen also mit.",
       "badge": "Hauptziel"
     },
     "wealthy": {
@@ -32,6 +32,10 @@
     "step3": {
       "title": "Personal einstellen",
       "description": "Jedes Budget wirkt nur mit passenden Leuten: Ohne Fachkraft verpufft das Geld, mit mehr Können im Team wirkt mehr davon."
+    },
+    "production": {
+      "title": "Produktion planen",
+      "description": "Geräte baust und bezahlst du vor dem Verkauf. Baust du zu wenig, kaufen die Leute woanders; baust du zu viel, kostet das Lager Geld. Ohne eigene Eingabe gilt die Empfehlung."
     },
     "step4": {
       "title": "Finanzierung sichern",

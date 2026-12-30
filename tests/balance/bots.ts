@@ -6,7 +6,10 @@ import { DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
 import { emptyPlaythrough } from "@/lib/game/Playthrough";
 import { baseBuyers, PRICE_HIKE_TOLERANCE, soloInterest, type MarketSegment } from "@/lib/game/Market";
 import { buildModel, draftSpec, draftUnitCost, priceGuide, withPrice } from "@/lib/game/ModelFactory";
+import { discontinue } from "@/lib/game/Production";
 import { recommendBudget, type Budget } from "@/lib/game/BudgetRules";
+import { LoanService } from "@/services/LoanService";
+import { calculateLoanOffer } from "@/types/financing";
 import { StaffService, type StaffRole } from "@/services/StaffService";
 import { HardwareManager, type HardwareComponent } from "@/utils/HardwareManager";
 
@@ -62,8 +65,9 @@ export function staffUp(g: Game, roles: StaffRole[], perRole = 1): void {
 /** Nimmt Geräte vom Markt, die älter als `quarters` sind (wie "Einstellen" in der Oberfläche). */
 export function retireOld(g: Game, quarters: number): void {
   const now = g.year * 4 + g.quarter;
-  g.models = g.models.map((m: any) =>
-    m.status === "released" && now - (m.releaseYear * 4 + m.releaseQuarter) > quarters ? { ...m, status: "discontinued" } : m);
+  for (const m of g.models) {
+    if (m.status === "released" && now - (m.releaseYear * 4 + m.releaseQuarter) > quarters) Object.assign(g, discontinue(g, m.id));
+  }
 }
 
 /** Übernimmt die Budget-Empfehlung des Spiels. */
@@ -74,6 +78,20 @@ export function recommended(g: Game): Budget {
     hasActiveModels: g.models.some((m: any) => m.status !== "discontinued"),
     agg: StaffService.aggregate(g.staff),
   });
+}
+
+/**
+ * Geräte sind vor dem Verkauf zu bezahlen. Wird das Geld dafür knapp, nimmt eine
+ * vernünftige Firma rechtzeitig einen Bankkredit zu den Bedingungen des Spiels auf.
+ */
+export function borrowForProduction(g: Game): void {
+  const revenues: number[] = g.revenueHistory ?? [];
+  if (g.company.cash >= (revenues.at(-1) ?? 0)) return;
+  const offer = calculateLoanOffer(g.company.reputation, g.year, revenues, LoanService.outstandingDebt(g.loans));
+  if (!offer.eligible) return;
+  const principal = Math.round(Math.min(offer.maxPrincipal, offer.avgQuarterlyRevenue));
+  g.loans = [...g.loans, LoanService.create({ principal, annualRate: offer.annualRate, quartersTotal: 12, year: g.year, quarter: g.quarter })];
+  g.company = { ...g.company, cash: g.company.cash + principal };
 }
 
 export interface RunResult {
@@ -168,6 +186,7 @@ const firm = ({ cap, every, parts = allround, price = r => r.recommended, jumps 
   if (age >= every || (age >= 4 && (g.profitHistory?.at(-1) ?? 0) < 0)) design(g, parts(g, cap(g)), c => c * 2);
   if (g.models.at(-1)?.status === "released") retireOld(g, every);
   reprice(g, guide => price(guide, turn), jumps);
+  borrowForProduction(g);
   g.budget = recommended(g);
 };
 

@@ -1,11 +1,10 @@
-// Prognose fürs laufende Quartal, rechnet bei jeder Entscheidung neu.
+// Prognose fürs laufende Quartal.
 
-import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { AlertTriangle, LineChart } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatters } from "@/lib/i18n";
-import { forecastQuarter, type Forecast, type Range } from "@/lib/game/Forecast";
+import type { Forecast, Range } from "@/lib/game/Forecast";
 
 const compactMoney = (language: string) => {
   const format = new Intl.NumberFormat(language, { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
@@ -26,20 +25,8 @@ const crisisText = (f: Forecast, t: (key: string, options?: Record<string, unkno
   return t("forecast.crisis", { names: `${f.crises.map(c => t(`crises.${c}`)).join(", ")} (${effects})` });
 };
 
-export const ForecastCard = ({ gameState }: { gameState: unknown }) => {
+export const ForecastCard = ({ forecast }: { forecast: Forecast | null }) => {
   const { t, i18n } = useTranslation("reports");
-  const [forecast, setForecast] = useState<Forecast | null>(null);
-
-  useEffect(() => {
-    let current = true;
-    // Kurz warten, damit Schieberegler nicht bei jedem Pixel rechnen.
-    const timer = setTimeout(() => {
-      forecastQuarter(gameState)
-        .then(f => { if (current) setForecast(f); })
-        .catch(e => { console.error("[Forecast] failed", e); if (current) setForecast(null); });
-    }, 250);
-    return () => { current = false; clearTimeout(timer); };
-  }, [gameState]);
 
   if (!forecast) return null;
   const money = compactMoney(i18n.language);
@@ -65,6 +52,10 @@ export const ForecastCard = ({ gameState }: { gameState: unknown }) => {
       {forecast.failure !== "none" && (
         <p className="text-red-400 flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />{t(`forecast.${forecast.failure}`)}</p>
       )}
+      {forecast.production.limited && (
+        <p className="text-red-400 flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />{t("forecast.productionLimited")}</p>
+      )}
+      {forecast.production.cost > 0 && <p className="text-muted-foreground">{t("forecast.production", { cost: money(forecast.production.cost) })}</p>}
       {forecast.crises.length > 0 && <p className="text-yellow-300">{crisisText(forecast, t)}</p>}
       {forecast.models.length === 0 ? <p className="text-muted-foreground">{t("forecast.noDevice")}</p> : (
         <details>

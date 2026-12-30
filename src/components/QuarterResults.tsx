@@ -32,6 +32,7 @@ interface QuarterResultsProps {
     reputationChange: number;
     expenses: {
       productCosts?: number;
+      storage?: number;
       marketing: number;
       development: number;
       research: number;
@@ -52,6 +53,9 @@ interface QuarterResultsProps {
     /** Kasse zu Beginn der Abrechnung (Geräte dieses Quartals schon bezahlt). */
     cashBefore?: number;
     developmentSpent?: number;
+    /** Lagerwert am Quartalsende und Veränderung. */
+    stock?: { value: number; change: number };
+    clearanceIncome?: number;
     previous?: { revenue: number; licenseIncome: number; expenses: Record<string, number>; netCashFlow: number };
     salesAnalysis?: SalesAnalysis;
     activeCrises?: string[];
@@ -81,6 +85,7 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
   const competitorActions = results.competitorActions || [];
   const expenseRows = [
     { key: 'productCosts', amount: results?.expenses?.productCosts ?? 0 },
+    { key: 'storage', amount: results?.expenses?.storage ?? 0 },
     { key: 'marketing', amount: results?.expenses?.marketing ?? 0 },
     { key: 'development', amount: results?.expenses?.development ?? 0 },
     { key: 'research', amount: results?.expenses?.research ?? 0 },
@@ -139,6 +144,12 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
                       <div className="text-sm text-muted-foreground">
                         {model.unitsSold} {t('models.unitsLabel')} × {formatCurrency(model.price || 0)}
                       </div>
+                      {model.produced !== undefined && (
+                        <div className="text-xs text-muted-foreground">
+                          {t('models.production', { produced: formatters.number(model.produced), stock: formatters.number(model.stock ?? 0) })}
+                          {(model.missed ?? 0) > 0 && <span className="text-yellow-300"> {t('models.soldOut', { units: formatters.number(model.missed!) })}</span>}
+                        </div>
+                      )}
                     </div>
                     <Badge variant="outline" className="font-mono">
                       {formatCurrency(model.revenue)}
@@ -224,6 +235,12 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
                   <p>{t('analysis.cashBridge', { from: formatCurrency(results.cashBefore), to: formatCurrency(results.cashBefore + totalProfit) })}</p>
                 )}
                 {(results.developmentSpent ?? 0) > 0 && <p>{t('analysis.developmentPaid', { amount: formatCurrency(results.developmentSpent!) })}</p>}
+                {results.stock && Math.round(results.stock.change) !== 0 && (
+                  <p>{t(results.stock.change > 0 ? 'analysis.stockUp' : 'analysis.stockDown', {
+                    amount: formatCurrency(Math.abs(results.stock.change)), value: formatCurrency(results.stock.value),
+                  })}</p>
+                )}
+                {(results.clearanceIncome ?? 0) > 0 && <p>{t('analysis.clearance', { amount: formatCurrency(results.clearanceIncome!) })}</p>}
                 {forecast && (
                   <p>{t('analysis.forecastWas', {
                     units: rangeText(forecast.units, n => formatters.number(n)), cash: rangeText(forecast.cashFlow, n => `${n < 0 ? '−' : '+'}${formatCurrency(Math.abs(n))}`),

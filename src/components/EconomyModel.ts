@@ -139,7 +139,17 @@ export class EconomyModel {
    */
   /** Kosten je verkauftem Gerät: Material, 8 % Fertigung, Versand. */
   static costPerSale(unitCost: number, year: number): number {
-    return unitCost * 1.08 + 50 * this.getInflationFactor(year);
+    return this.productionCost(unitCost) + this.shippingCost(year);
+  }
+
+  /** Herstellung eines Geräts: Material und 8 % Fertigung. Fällig, sobald es gebaut wird. */
+  static productionCost(unitCost: number): number {
+    return unitCost * 1.08;
+  }
+
+  /** Versand je Gerät. Fällig erst beim Verkauf. */
+  static shippingCost(year: number): number {
+    return 50 * this.getInflationFactor(year);
   }
 
   /** Vertrieb und Verwaltung kosten jede Firma diesen Anteil ihres Umsatzes. */

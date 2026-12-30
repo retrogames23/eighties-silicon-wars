@@ -24,6 +24,7 @@ export const CompanyValueCard = ({ gameState, competitors }: Props) => {
   const steps: [string, string][] = [
     [t("value.cash"), money(value.cash)],
     [t("value.debt"), value.debt > 0 ? `−${money(value.debt)}` : money(0)],
+    ...(value.stock > 0 ? [[t("value.stock"), money(value.stock)] as [string, string]] : []),
     [t("value.profit", { multiple: PROFIT_MULTIPLE, profit: money(value.yearProfit) }), money(value.profitValue)],
     [t("value.ownShare"), `× ${Math.round(value.ownShare * 100)} %`],
   ];

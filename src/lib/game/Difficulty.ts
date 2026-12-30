@@ -13,10 +13,6 @@ export type DifficultyId = "easy" | "normal" | "hard";
 
 export interface DifficultyProfile {
   id: DifficultyId;
-  /** Sichtbarer Name (DE — i18n übersetzt das im UI separat). */
-  label: string;
-  /** Kurzbeschreibung für die Auswahl-Karte. */
-  tagline: string;
 
   // ----- Wirtschaft -----
   /** Startkapital in $. */
@@ -116,8 +112,6 @@ const CRISES_HARD: ScheduledCrisis[] = [
 export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
   easy: {
     id: "easy",
-    label: "Leicht",
-    tagline: "Entspannt aufbauen, jeder Fehler ist verzeihbar.",
     startingCash: 1_000_000,
     bankruptcyCashThreshold: -2_000_000,
     bankruptcyMode: "game_over",
@@ -136,8 +130,6 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
   },
   normal: {
     id: "normal",
-    label: "Normal",
-    tagline: "Klassische Marktwirtschaft mit echter Konkurrenz. Im ersten Jahr ist das Geld knapp.",
     startingCash: 500_000,
     bankruptcyCashThreshold: -1_000_000,
     bankruptcyMode: "emergency_loan_then_game_over",
@@ -156,8 +148,6 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
   },
   hard: {
     id: "hard",
-    label: "Schwer",
-    tagline: "Wenig Kapital, sehr starke Rivalen und häufige Krisen. Das einzige Rettungsnetz ist ein teurer Notkredit.",
     startingCash: 400_000,
     bankruptcyCashThreshold: -900_000,
     // Auch Hardcore braucht eine (teure) zweite Chance, sonst sind

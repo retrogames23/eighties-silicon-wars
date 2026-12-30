@@ -80,6 +80,7 @@
     "toast": {
       "unreachableTitle": "Gespräch nicht möglich",
       "evalFailedTitle": "Die Antworten konnten nicht bewertet werden",
+      "guest": "Für das Gespräch musst du angemeldet sein. Das berechnete Angebot kannst du auch ohne Konto annehmen.",
       "withoutTalk": "Du kannst das berechnete Angebot auch ohne Gespräch annehmen.",
       "investedTitle": "Investor an Bord",
       "investedDesc": "{{amount}} für {{pct}} % der Firma"

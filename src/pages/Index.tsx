@@ -628,6 +628,7 @@ const Index = () => {
       case 'dashboard':
         return (
         <GameDashboard
+          user={user}
           gameState={gameState}
           onNextTurn={handleNextTurn}
           onBudgetChange={handleBudgetChange}

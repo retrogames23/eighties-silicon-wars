@@ -1,7 +1,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { TrendingUp, TrendingDown, Package, DollarSign, Users, Target } from "lucide-react";
+import { useState } from "react";
+import { Loader2, TrendingUp, TrendingDown, Package, DollarSign, Users, Target } from "lucide-react";
 import { formatCurrency } from "@/lib/formatters";
 import { useTranslation } from "react-i18next";
 import { formatters } from "@/lib/i18n";
@@ -69,7 +70,7 @@ interface QuarterResultsProps {
       effect: string;
     };
   };
-  onContinue: () => void;
+  onContinue: () => void | Promise<void>;
   /** Events, die in DIESEM Quartal auf die Verkäufe gewirkt haben. */
   aiEvents?: AiWorldEvent[];
   /** Neu gemeldete Events — wirken ab dem nächsten Quartal. */
@@ -82,6 +83,12 @@ interface QuarterResultsProps {
 
 export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = [], upcomingEvents = [], forecast, isFinal = false }: QuarterResultsProps) => {
   const { t } = useTranslation(['reports', 'common']);
+  // Mit Konto schreibt die KI erst noch die Zeitung; so lange ist der Knopf gesperrt.
+  const [leaving, setLeaving] = useState(false);
+  const leave = async () => {
+    setLeaving(true);
+    try { await onContinue(); } finally { setLeaving(false); }
+  };
   
   // Handle both old and new data structures from GameMechanics
   const modelSales = results.modelSales || results.modelResults || [];
@@ -334,9 +341,11 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
 
           <div className="flex justify-center pt-4">
             <Button 
-              onClick={onContinue}
+              onClick={leave}
+              disabled={leaving}
               className="px-8 py-2 font-mono"
             >
+              {leaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
               {isFinal ? t('toFinalResults') : `${t('continue')} ${formatters.quarter(quarter === 4 ? 1 : quarter + 1, quarter === 4 ? year + 1 : year)}`}
             </Button>
           </div>

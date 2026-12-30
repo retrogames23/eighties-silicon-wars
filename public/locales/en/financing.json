@@ -80,6 +80,7 @@
     "toast": {
       "unreachableTitle": "Talk not possible",
       "evalFailedTitle": "The answers could not be assessed",
+      "guest": "You need to be logged in for the talk. You can accept the calculated offer without an account.",
       "withoutTalk": "You can also accept the calculated offer without a talk.",
       "investedTitle": "Investor on board",
       "investedDesc": "{{amount}} for {{pct}}% of the company"

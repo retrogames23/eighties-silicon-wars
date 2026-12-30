@@ -22,8 +22,9 @@ interface Props {
 /** Zielwert in seiner Einheit. */
 export const useGoalValue = () => {
   const { t, i18n } = useTranslation("financing");
-  return (kind: GoalKind, n: number) => t(`investors.value.${kind}`, {
-    n: n.toLocaleString(i18n.language, { maximumFractionDigits: kind === "share" ? 1 : 0 }),
+  // Das Minus steht vor dem Dollarzeichen: −$165.921, nicht $-165.921.
+  return (kind: GoalKind, n: number) => (n < 0 ? "−" : "") + t(`investors.value.${kind}`, {
+    n: Math.abs(n).toLocaleString(i18n.language, { maximumFractionDigits: kind === "share" ? 1 : 0 }),
   });
 };
 

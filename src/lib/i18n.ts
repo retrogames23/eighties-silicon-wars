@@ -104,7 +104,7 @@ i18n
       loadPath: '/locales/{{lng}}/{{ns}}.json',
       // Cache-Busting: verhindert, dass veraltete Übersetzungen aus dem
       // HTTP-Cache geladen werden, wenn JSON-Dateien aktualisiert wurden.
-      queryStringParams: { v: import.meta.env.DEV ? String(Date.now()) : '20261018' },
+      queryStringParams: { v: import.meta.env.DEV ? String(Date.now()) : '20261230' },
 
       // Lazy loading configuration
       allowMultiLoading: false,
@@ -165,15 +165,7 @@ export const formatters = {
     }).format(date);
   },
   
-  quarter: (quarter: number, year: number, locale: string = i18n.language) => {
-    if (locale === 'de') {
-      return `Q${quarter} ${year}`;
-    }
-    
-    const ordinal = ['st', 'nd', 'rd', 'th'];
-    const suffix = ordinal[quarter - 1] || 'th';
-    return `Q${quarter}${suffix} ${year}`;
-  }
+  quarter: (quarter: number, year: number) => `Q${quarter} ${year}`
 };
 
 // Language switching utility

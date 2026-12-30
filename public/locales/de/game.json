@@ -17,6 +17,12 @@
     "subtitle": "10 Jahre Computer Evolution",
     "rank": "Platz",
     "marketShare": "Marktanteil",
+    "result": {
+      "win": "🏆 Gewonnen! Mit {{share}} % Marktanteil im letzten Geschäftsjahr bist du Marktführer der Heimcomputer-Ära.",
+      "podium": "🥈 Starke Leistung! Platz {{rank}} im letzten Geschäftsjahr.",
+      "other": "📊 Platz {{rank}} im letzten Geschäftsjahr. Die Heimcomputer-Ära ist vorbei, aber du hast Erfahrungen gesammelt.",
+      "bankrupt": "💸 Bankrott im Quartal {{quarter}}/{{year}}. Das Konto liegt unter der Grenze von {{limit}}."
+    },
     "performance": {
       "title": "Deine Leistung",
       "finalRank": "Endrang:",

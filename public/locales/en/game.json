@@ -17,6 +17,12 @@
     "subtitle": "10 years of Computer Evolution",
     "rank": "Rank",
     "marketShare": "Market Share",
+    "result": {
+      "win": "🏆 You won! With {{share}}% market share in the final business year you lead the home computer era.",
+      "podium": "🥈 Strong showing! Rank {{rank}} in the final business year.",
+      "other": "📊 Rank {{rank}} in the final business year. The home computer era is over, but you gained experience.",
+      "bankrupt": "💸 Bankrupt in quarter {{quarter}}/{{year}}. Your account is below the limit of {{limit}}."
+    },
     "performance": {
       "title": "Your Performance",
       "finalRank": "Final Rank:",

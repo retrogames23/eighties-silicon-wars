@@ -30,6 +30,10 @@
     "loginRequired": "Bitte melden Sie sich an, um Spielstände zu verwalten",
     "loginRequiredSave": "Bitte melden Sie sich an, um zu speichern"
   },
+  "loan": {
+    "calledTitle": "🏦 Kredit fällig gestellt",
+    "calledDesc": "Drei Raten in Folge verpasst: Die Bank hat die gesamte Restschuld eingezogen."
+  },
   "turn": {
     "failedTitle": "Runde konnte nicht abgeschlossen werden",
     "failedDescription": "Bitte versuche es erneut."

@@ -30,6 +30,10 @@
     "loginRequired": "Please log in to manage saved games",
     "loginRequiredSave": "Please log in to save"
   },
+  "loan": {
+    "calledTitle": "🏦 Loan called in",
+    "calledDesc": "Three missed payments in a row: the bank has collected the entire remaining debt."
+  },
   "turn": {
     "failedTitle": "Could not finish the quarter",
     "failedDescription": "Please try again."

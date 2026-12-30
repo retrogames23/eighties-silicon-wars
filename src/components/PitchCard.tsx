@@ -94,7 +94,9 @@ export const PitchCard = ({ gameState, onChange }: Props) => {
     try {
       await action();
     } catch (e) {
-      toast({ title, description: t("vc.toast.withoutTalk"), variant: "destructive" });
+      // Das Gespräch läuft über den Server und braucht ein Konto.
+      const guest = (e as { context?: { status?: number } })?.context?.status === 401;
+      toast({ title, description: t(guest ? "vc.toast.guest" : "vc.toast.withoutTalk"), variant: guest ? undefined : "destructive" });
       console.warn("[vc-pitch]", e);
     } finally {
       setBusy(false);

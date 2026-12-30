@@ -1,12 +1,12 @@
 {
   "auth": {
     "signOutSuccess": "Erfolgreich abgemeldet",
-    "signOutError": "Fehler beim Abmelden: {message}",
+    "signOutError": "Fehler beim Abmelden: {{message}}",
     "loginSuccess": "Erfolgreich angemeldet!",
     "loginError": "Fehler bei der Anmeldung: {{error}}",
     "logoutSuccess": "Erfolgreich abgemeldet",
     "logoutError": "Fehler beim Abmelden: {{error}}",
-    "registerSuccess": "Registrierung erfolgreich! Sie können sich jetzt anmelden.",
+    "registerSuccess": "Registrierung erfolgreich! Öffne jetzt den Link in der Bestätigungsmail, danach kannst du dich anmelden.",
     "registerError": "Fehler bei der Registrierung: {{error}}",
     "invalidCredentials": "Ungültige Anmeldedaten. Bitte überprüfen Sie E-Mail und Passwort.",
     "emailExists": "Diese E-Mail-Adresse ist bereits registriert. Bitte melden Sie sich an.",

@@ -89,9 +89,9 @@ export const Newspaper = ({
         {/* Newspaper Header */}
         <div className="border-b-4 border-black pb-4 mb-6">
           <div className="text-center">
-            <h1 className="text-6xl font-bold font-serif tracking-wider mb-2">
+            <DialogTitle className="text-6xl font-bold font-serif tracking-wider mb-2">
               {t('title')}
-            </h1>
+            </DialogTitle>
             <div className="flex justify-between items-center text-sm font-mono border-t-2 border-b-2 border-black py-1">
               <span>{t('issue')} #{(year - 1983) * 4 + quarter}</span>
               <span className="font-bold text-lg">{getMonthName(quarter)} {year}</span>

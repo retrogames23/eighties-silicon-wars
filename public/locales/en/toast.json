@@ -1,12 +1,12 @@
 {
   "auth": {
     "signOutSuccess": "Successfully signed out",
-    "signOutError": "Error signing out: {message}",
+    "signOutError": "Error signing out: {{message}}",
     "loginSuccess": "Successfully logged in!",
     "loginError": "Login error: {{error}}",
     "logoutSuccess": "Successfully logged out",
     "logoutError": "Logout error: {{error}}",
-    "registerSuccess": "Registration successful! You can now log in.",
+    "registerSuccess": "Registration successful! Open the link in the confirmation email, then you can log in.",
     "registerError": "Registration error: {{error}}",
     "invalidCredentials": "Invalid credentials. Please check email and password.",
     "emailExists": "This email address is already registered. Please log in.",

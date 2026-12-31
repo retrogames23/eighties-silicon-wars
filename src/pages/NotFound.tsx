@@ -1,9 +1,9 @@
-import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
-
-import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { Link, useLocation } from "react-router-dom";
 
 const NotFound = () => {
+  const { t } = useTranslation("ui");
   const location = useLocation();
 
   useEffect(() => {
@@ -11,13 +11,11 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-gray-600">Oops! Page not found</p>
-        <Link to="/" className="text-blue-500 underline hover:text-blue-700">
-          Return to Home
-        </Link>
+    <div className="flex min-h-screen items-center justify-center bg-gradient-crt p-4 font-mono">
+      <div className="text-center space-y-4">
+        <h1 className="text-4xl font-bold neon-text text-neon-green">404</h1>
+        <p className="text-xl text-muted-foreground">{t("notFound.text")}</p>
+        <Link to="/" className="text-neon-cyan underline hover:text-neon-green">{t("notFound.home")}</Link>
       </div>
     </div>
   );

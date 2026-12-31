@@ -1,5 +1,5 @@
 // Zentrale Hardware-Verwaltung - Single Source of Truth
-import { type CustomChip } from "@/lib/game";
+import { type CustomChip } from "@/lib/game/types";
 
 export interface HardwareComponent {
   id: string;

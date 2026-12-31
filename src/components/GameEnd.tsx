@@ -3,7 +3,7 @@ import { chipText } from '@/utils/chipText';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Trophy, Star, DollarSign, Cpu, TrendingUp } from "lucide-react";
-import { GameEndCondition } from "@/lib/game";
+import { GameEndCondition } from "@/lib/game/types";
 import { GameReview } from "@/components/GameReview";
 import { valueRanking } from "@/lib/game/CompanyValue";
 import { PLAYER_ID } from "@/lib/game/Market";

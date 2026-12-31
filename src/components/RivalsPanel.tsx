@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { Competitor } from '@/lib/game/GameMechanics';
+import type { Competitor } from '@/lib/game/types';
 import type { RivalMoveKind } from '@/lib/game/RivalTurn';
 import { rivalValue } from '@/lib/game/CompanyValue';
 import { levelOf, MEGA_PROJECTS } from '@/lib/game/Projects';

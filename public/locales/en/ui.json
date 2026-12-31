@@ -1,4 +1,8 @@
 {
+  "notFound": {
+    "text": "This page does not exist.",
+    "home": "Back to the game"
+  },
   "caseSelection": {
     "title": "Case Selection",
     "description": "Choose a case for: {{modelName}}",

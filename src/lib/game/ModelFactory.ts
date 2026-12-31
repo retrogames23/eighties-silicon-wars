@@ -1,7 +1,7 @@
 // Baut aus der Werkbank-Auswahl ein Modell. Eine Quelle für die Oberfläche und
 // die automatischen Spieler der Balance-Tests.
 
-import { GameMechanics } from "@/lib/game/GameMechanics";
+import { developmentCost, developmentTime } from "@/lib/game/ModelDevelopment";
 import { joinFamily, SUCCESSOR_COST } from "@/lib/game/Family";
 import { newId } from "@/lib/game/Playthrough";
 import { recommendPrice } from "@/lib/game/Market";
@@ -32,7 +32,7 @@ export function draftComplexity(components: HardwareComponent[]): number {
 
 /** Einmalige Entwicklungskosten der aktuellen Auswahl; ein Nachfolger übernimmt vieles vom Vorgänger. */
 export function draftDevelopmentCost(components: HardwareComponent[], year: number, successor = false): number {
-  const cost = GameMechanics.calculateDevelopmentCost(draftComplexity(components), year);
+  const cost = developmentCost(draftComplexity(components), year);
   return successor ? Math.round(cost * SUCCESSOR_COST / 1000) * 1000 : cost;
 }
 
@@ -78,7 +78,7 @@ export function buildModel(draft: ModelDraft): ComputerModel {
     price: draft.price,
     performance: averagePerformance(components),
     developmentCost: draftDevelopmentCost(components, year, family !== null),
-    developmentTime: GameMechanics.calculateDevelopmentTime(complexity),
+    developmentTime: developmentTime(complexity),
     developmentProgress: 0,
     complexity,
     unitsSold: 0,

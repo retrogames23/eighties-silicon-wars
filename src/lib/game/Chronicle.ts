@@ -9,7 +9,7 @@
 
 import { EconomyModel } from "@/components/EconomyModel";
 import { companyValue, playerValue, valueRanking, type CompanyValue, type RankedCompany } from "@/lib/game/CompanyValue";
-import type { Competitor, QuarterTurnResult } from "@/lib/game/GameMechanics";
+import type { Competitor, QuarterTurnResult } from "@/lib/game/types";
 import type { GoalResult } from "@/lib/game/Investors";
 import { PLAYER_ID, resolveMarket } from "@/lib/game/Market";
 import { trailingShares } from "@/lib/game/MarketShare";

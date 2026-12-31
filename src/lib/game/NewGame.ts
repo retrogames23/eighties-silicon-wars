@@ -3,7 +3,7 @@
 import type { SupplyContract } from "@/lib/game/Supply";
 import type { Capacity } from "@/lib/game/Capacity";
 import type { Owners } from "@/lib/game/Family";
-import type { Competitor, CustomChip } from "@/lib/game/GameMechanics";
+import type { Competitor, CustomChip } from "@/lib/game/types";
 import type { ComputerModel } from "@/types/ComputerModel";
 import type { Budget } from "@/lib/game/BudgetRules";
 import type { PriceWar } from "@/lib/game/LateGame";

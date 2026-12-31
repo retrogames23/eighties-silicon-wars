@@ -8,7 +8,7 @@
 
 import type { TFunction } from "i18next";
 import { supabase } from "@/integrations/supabase/client";
-import type { Competitor } from "@/lib/game/GameMechanics";
+import type { Competitor } from "@/lib/game/types";
 import type { PressArticle } from "@/lib/game/Playthrough";
 import { article, describeMove, newsworthyMoves } from "@/lib/game/RivalNews";
 

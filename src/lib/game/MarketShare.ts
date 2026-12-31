@@ -7,7 +7,7 @@
 // Rivalen — der Anteil wuchs dadurch auch ohne neue Verkäufe weiter.)
 // ============================================================================
 
-import type { Competitor } from "@/lib/game/GameMechanics";
+import type { Competitor } from "@/lib/game/types";
 
 /** Die Schlusswertung umfasst das letzte Geschäftsjahr, nicht ein Einzelquartal. */
 export const FINAL_RANKING_QUARTERS = 4;

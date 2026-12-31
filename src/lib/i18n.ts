@@ -76,7 +76,7 @@ void i18n
       loadPath: '/locales/{{lng}}/{{ns}}.json',
       // Cache-Busting: verhindert, dass veraltete Übersetzungen aus dem
       // HTTP-Cache geladen werden, wenn JSON-Dateien aktualisiert wurden.
-      queryStringParams: { v: import.meta.env.DEV ? String(Date.now()) : '20261231d' },
+      queryStringParams: { v: import.meta.env.DEV ? String(Date.now()) : '20261231e' },
 
       // Lazy loading configuration
       allowMultiLoading: false,

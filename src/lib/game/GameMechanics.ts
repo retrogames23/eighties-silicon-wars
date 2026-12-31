@@ -933,7 +933,7 @@ export class GameMechanics {
       // Anteile zeigen das zuletzt abgeschlossene Quartal (am Ende: das Schlussjahr).
       updatedCompetitors: withShares(nextCompetitors, finalShares ?? shares),
 
-      newCustomChip,
+      newCustomChip: newCustomChip ?? undefined,
       newsEvents,
       marketData: marketReport,
       gameEndCondition: bankruptcyEnd ?? timeEnd,

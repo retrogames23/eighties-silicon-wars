@@ -57,7 +57,7 @@ type SaveGame = Database['public']['Tables']['save_games']['Row'];
 
 export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }: SaveGameManagerProps) => {
   const { t, i18n } = useTranslation(['toast', 'common', 'ui']);
-  const tSgm = (key: string, opts?: Record<string, unknown>) => t(`ui:saveGameManager.${key}`, opts);
+  const tSgm = (key: string, opts: Record<string, unknown> = {}) => t(`ui:saveGameManager.${key}`, opts);
   const [saves, setSaves] = useState<SaveGame[]>([]);
   const [loading, setLoading] = useState(false);
   const [saveName, setSaveName] = useState('');
@@ -68,14 +68,6 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
 
   // Check if Supabase is properly configured
   const supabaseReady = !!supabase;
-
-  useEffect(() => {
-    if (isOpen && supabaseReady) {
-      void loadSaves();
-    }
-    // Nur beim Öffnen laden, nicht bei jedem Zeichnen.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, supabaseReady]);
 
   const loadSaves = async () => {
     if (!supabaseReady) {
@@ -105,6 +97,14 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (isOpen && supabaseReady) {
+      void loadSaves();
+    }
+    // Nur beim Öffnen laden, nicht bei jedem Zeichnen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, supabaseReady]);
 
   const saveGame = async (slotNumber: number, name: string) => {
     if (!supabaseReady) {
@@ -181,7 +181,7 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
 
   const getEmptySlots = () => {
     const usedSlots = saves.map(save => save.slot_number);
-    const emptySlots = [];
+    const emptySlots: number[] = [];
     for (let i = 1; i <= 5; i++) {
       if (!usedSlots.includes(i)) {
         emptySlots.push(i);
@@ -220,7 +220,7 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
                 <Button 
                   onClick={() => {
                     onClose();
-                    navigate('/auth', { state: { from: location.pathname + location.search + location.hash } });
+                    void navigate('/auth', { state: { from: location.pathname + location.search + location.hash } });
                   }}
                   size="sm"
                   className="mb-2"

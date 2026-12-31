@@ -26,6 +26,7 @@ import { playerProjectFirm, type MegaProjectId, type MegaProjects } from "@/lib/
 import { getDifficultyFromGameState } from "@/lib/game/Difficulty";
 import { GameTutorial } from "@/components/GameTutorial";
 import { UserProfile } from "@/components/UserProfile";
+import type { LucideIcon } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSwipeable } from "react-swipeable";
 import { useTranslation } from "react-i18next";
@@ -115,6 +116,8 @@ interface GameDashboardProps {
 // Reihenfolge der Reiter für das Wischen am Handy
 const tabs = ["account", "development", "market", "management", "financing", "headquarters"];
 
+const COMPANY_ICONS: Record<string, LucideIcon> = { building: Building2, cpu: Cpu, monitor: Monitor, zap: Zap };
+
 export const GameDashboard = ({ 
   gameState, 
   onNextTurn, 
@@ -167,15 +170,7 @@ export const GameDashboard = ({
     delta: 50 // Minimum swipe distance
   });
   
-  const getCompanyIcon = () => {
-    switch (gameState.company.logo) {
-      case 'building': return Building2;
-      case 'cpu': return Cpu;
-      case 'monitor': return Monitor;
-      case 'zap': return Zap;
-      default: return Building2;
-    }
-  };
+  const CompanyIcon = COMPANY_ICONS[gameState.company.logo] ?? Building2;
 
   return (
     <div className={`min-h-screen bg-gradient-crt ${isMobile ? 'mobile-overflow-x-hidden p-4' : 'p-6'}`}>
@@ -187,10 +182,7 @@ export const GameDashboard = ({
           <div className={`${isMobile ? 'mobile-header' : 'flex justify-between items-center'} mb-6`}>
             {/* Company Info */}
             <div className="flex items-center space-x-3">
-              {(() => {
-                const IconComponent = getCompanyIcon();
-                return <IconComponent className={`${isMobile ? 'w-8 h-8' : 'w-12 h-12'} text-neon-green`} />;
-              })()}
+              <CompanyIcon className={`${isMobile ? 'w-8 h-8' : 'w-12 h-12'} text-neon-green`} />
               <div>
                 <h1 className={`${isMobile ? 'text-2xl' : 'text-4xl'} font-bold neon-text text-neon-green`}>
                   {gameState.company.name}

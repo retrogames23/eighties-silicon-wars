@@ -1,5 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
-import type { Json } from '@/integrations/supabase/types';
+import type { TablesInsert } from '@/integrations/supabase/types';
 
 /** Platz 0 gehört dem automatischen Speichern, 1 bis 5 wählt der Spieler selbst. */
 export const AUTOSAVE_SLOT = 0;
@@ -10,7 +10,7 @@ export const storeGame = async (userId: string, slot: number, name: string, stat
     user_id: userId,
     slot_number: slot,
     save_name: name,
-    game_state: state as Json,
+    game_state: state as TablesInsert<"save_games">["game_state"],
     updated_at: new Date().toISOString(),
   }, { onConflict: 'user_id,slot_number' });
   if (error) throw error;

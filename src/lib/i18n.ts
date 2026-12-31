@@ -70,34 +70,8 @@ void i18n
     
     interpolation: {
       escapeValue: false, // React already escapes values
-      format: (value, format, lng) => {
-        // Custom ICU-like formatting
-        if (format === 'currency') {
-          return new Intl.NumberFormat(lng, { 
-            style: 'currency', 
-            currency: 'USD'
-          }).format(value);
-        }
-        
-        if (format === 'percent') {
-          return new Intl.NumberFormat(lng, { 
-            style: 'percent', 
-            minimumFractionDigits: 1 
-          }).format(value / 100);
-        }
-        
-        if (format === 'number') {
-          return new Intl.NumberFormat(lng).format(value);
-        }
-        
-        if (format === 'date') {
-          return new Intl.DateTimeFormat(lng).format(new Date(value));
-        }
-        
-        return value;
-      }
     },
-    
+
     backend: {
       loadPath: '/locales/{{lng}}/{{ns}}.json',
       // Cache-Busting: verhindert, dass veraltete Übersetzungen aus dem

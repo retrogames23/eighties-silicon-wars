@@ -8,6 +8,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 
+const recoveryParams = () => new URLSearchParams(window.location.hash.split('?')[1] || '');
+
 export default function ResetPassword() {
   const { t } = useTranslation(['toast', 'ui']);
   const navigate = useNavigate();
@@ -16,14 +18,16 @@ export default function ResetPassword() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
-  const [isRecoveryMode, setIsRecoveryMode] = useState(false);
+  const [isRecoveryMode] = useState(() => {
+    const params = recoveryParams();
+    return params.get('type') === 'recovery' && !!params.get('access_token');
+  });
 
   useEffect(() => {
-    const hashParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+    const hashParams = recoveryParams();
     const type = hashParams.get('type');
     const accessToken = hashParams.get('access_token');
     if (type === 'recovery' && accessToken) {
-      setIsRecoveryMode(true);
       // Set the session from the URL token so updateUser works
       const refreshToken = hashParams.get('refresh_token') || '';
       void supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });

@@ -28,7 +28,7 @@ export default function Auth() {
 
         // Redirect back to where the user came from (preserves in-progress game)
         if (session?.user) {
-          navigate(from, { replace: true });
+          void navigate(from, { replace: true });
         }
       }
     );
@@ -38,7 +38,7 @@ export default function Auth() {
       setUser(session?.user ?? null);
 
       if (session?.user) {
-        navigate(from, { replace: true });
+        void navigate(from, { replace: true });
       }
     });
 

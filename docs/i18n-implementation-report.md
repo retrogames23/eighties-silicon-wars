@@ -1,5 +1,7 @@
 # i18n Namespace Implementation Report
 
+> **Historical document.** Describes the i18n migration of October 2025 and is no longer maintained. Files, numbers and commands may no longer exist. Current state: [docs/README.md](README.md).
+
 **Status:** ✅ Complete - Namespace Structure Implemented  
 **Date:** 2025-10-04  
 **Goal:** Organize all translations into clear namespaces with consistent key naming

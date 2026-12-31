@@ -1,5 +1,7 @@
 # i18n Glossary System Implementation Report
 
+> **Historical document.** Describes the i18n migration of October 2025 and is no longer maintained. Files, numbers and commands may no longer exist. Current state: [docs/README.md](README.md).
+
 ## 📋 Overview
 
 Implemented comprehensive glossary system with validation to ensure consistent terminology across all translations, particularly in News, Reviews, and Events.

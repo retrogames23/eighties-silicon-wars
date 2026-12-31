@@ -1,5 +1,7 @@
 # i18n Testing & Validation Report
 
+> **Historical document.** Describes the i18n migration of October 2025 and is no longer maintained. Files, numbers and commands may no longer exist. Current state: [docs/README.md](README.md).
+
 ## 📋 Overview
 
 Comprehensive testing infrastructure implemented to ensure 100% i18n coverage and zero German text leakage in English builds.

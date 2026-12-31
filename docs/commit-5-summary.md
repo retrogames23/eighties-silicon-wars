@@ -1,5 +1,7 @@
 # Commit 5: I18N Migration - Game Flow Components (FINAL)
 
+> **Historical document.** Describes the i18n migration of October 2025 and is no longer maintained. Files, numbers and commands may no longer exist. Current state: [docs/README.md](README.md).
+
 ## Overview
 Successfully completed the final I18N migration batch, reaching **100% coverage** by migrating all remaining game flow components to new `game`, `tutorial`, and `company` namespaces.
 

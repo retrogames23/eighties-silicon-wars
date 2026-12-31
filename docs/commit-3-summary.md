@@ -1,5 +1,7 @@
 # Commit 3 Summary: Hardware Namespace Migration
 
+> **Historical document.** Describes the i18n migration of October 2025 and is no longer maintained. Files, numbers and commands may no longer exist. Current state: [docs/README.md](README.md).
+
 ## 🎯 Objective
 Migrate all hardware-related hardcoded German strings to the `hardware` namespace with proper i18n implementation.
 

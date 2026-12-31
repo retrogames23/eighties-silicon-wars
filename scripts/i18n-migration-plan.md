@@ -1,5 +1,7 @@
 # I18N Migration Plan - Static UI Strings
 
+> **Historical document.** Describes the i18n migration of October 2025 and is no longer maintained. Files, numbers and commands may no longer exist. Current state: [docs/README.md](../docs/README.md).
+
 ## Phase 1 - Plan ✅
 
 ### Top-Dateien mit hart codierten UI-Strings (Priorität)

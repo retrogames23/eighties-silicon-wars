@@ -1,5 +1,7 @@
 # Commit 1 Summary: UI Static Strings Migration
 
+> **Historical document.** Describes the i18n migration of October 2025 and is no longer maintained. Files, numbers and commands may no longer exist. Current state: [docs/README.md](README.md).
+
 **Branch:** refactor/i18n-ui-static  
 **Commit:** `refactor(i18n-ui): codemod static strings to t() [ui]`  
 **Status:** ✅ Complete

@@ -1,5 +1,7 @@
 # i18n Audit Report - German Text Removal
 
+> **Historical document.** Describes the i18n migration of October 2025 and is no longer maintained. Files, numbers and commands may no longer exist. Current state: [docs/README.md](README.md).
+
 ## Executive Summary
 Successfully removed hardcoded German text from EN build. All UI components now use i18n translation keys.
 

@@ -1,6 +1,6 @@
 # Computer Tycoon
 
-A turn-based business simulation set in the early home-computer era. Found a hardware company in 1983, design and manufacture machines, hire and grow a team, react to market events, raise capital, and try to outlast the AI competitors as the industry evolves through the 80s and 90s.
+A turn-based business simulation set in the early home-computer era. Found a hardware company in 1983, design and manufacture machines, hire and grow a team, react to market events, raise capital, and try to end 1992 as the most valuable company in the industry.
 
 Live: https://computertycoon.app
 
@@ -9,39 +9,49 @@ Live: https://computertycoon.app
 You play the founder and CEO of a young computer manufacturer. Each quarter you:
 
 - **Design hardware** — pick CPU, RAM, storage, display, sound and case; balance specs against BOM cost and target price.
-- **Run the company** — set R&D, marketing and support budgets; hire engineers, marketers and support staff; manage morale and salaries.
-- **Sell into the market** — products are scored by a deterministic economy model against current era expectations and competitor pressure, then converted into unit sales and revenue.
-- **React to the world** — quarterly news, paradigm shifts (8-bit → 16-bit → GUI → multimedia), hardware-component availability, and AI competitor moves.
-- **Finance growth** — take annuity bank loans or pitch to LLM-driven venture capitalists.
-- **Become the most valuable company** — at the end of 1992 the highest company value wins: cash minus debt plus five times last year's profit, times the share you still own (`src/lib/game/CompanyValue.ts`). Prices can be changed every quarter.
+- **Run the company** — set R&D, marketing and support budgets; hire engineers, researchers, marketers and support staff.
+- **Plan production** — units are built and paid at the start of the quarter, within cash, credit, booked capacity and available parts. Too few and customers leave, too many and they sit in the warehouse.
+- **Sell into the market** — buyers choose between all devices of all companies, or buy nothing. A better rival product costs you customers, and the other way round.
+- **React to the world** — quarterly news, historical market shifts (the 1983 home-computer crash, the wave of PC clones, the rise of graphical interfaces), parts shortages, and AI competitor moves.
+- **Finance growth** — take bank loans or sell shares to investors who set yearly goals. A talk with them can move the price slightly.
+- **Become the most valuable company** — at the end of 1992 the highest company value wins: cash minus debt, plus the clearance value of your stock, plus five times last year's profit, times the share you still own (`src/lib/game/CompanyValue.ts`). Prices can be changed every quarter.
 - **See why** — a forecast with a range before every round, and afterwards an exact breakdown of what changed your sales and which rivals your customers went to.
 - **Get advice** — an in-game advisor flags low utilization, missing roles, budget waste, and when the competition is pulling away.
 
-The goal: stay solvent, grow market share, and survive long enough to become an industry icon.
+Three difficulty levels change starting capital, credit, crises and how well the rivals plan. They never add hidden multipliers for the player.
 
 ## Tech Stack
 
 - **Frontend:** React 18, TypeScript, Vite 5, Tailwind CSS, shadcn/ui
 - **Routing:** React Router (HashRouter)
-- **i18n:** i18next with ICU MessageFormat (German fallback, English supported)
-- **State:** Local React state + `useGameState` hook, persisted via Lovable Cloud save games
+- **i18n:** i18next (German fallback, English supported)
+- **State:** Local React state; a playthrough lives entirely in `gameState` and is stored as a save game (login required to save)
 - **Backend (Lovable Cloud / Supabase):**
-  - Postgres with Row-Level Security for save games, competitors, loans, news
-  - Edge Functions: `advisor-chat`, `vc-pitch`, `competitor-turn`, `world-director`, `press-write`, `auth-email-hook`, `process-email-queue`
-  - Lovable AI Gateway for LLM features (advisor, VC pitches, generated news)
-- **Audio:** Global singleton store for consistent music playback across navigation
+  - Postgres with Row-Level Security. The game writes only `save_games`; the older per-user tables are read once to import legacy saves
+  - Edge Functions: `advisor-chat`, `vc-pitch`, `competitor-turn`, `world-director`, `press-write` (all require a login), `auth-email-hook`, `preview-transactional-email`
+  - Text generation through [OpenRouter](https://openrouter.ai); account emails through Lovable. The game stays playable without AI and without a login
+- **Audio:** one shared Web Audio player (`src/lib/musicPlayer.ts`) with crossfades and a music switch in the top bar
 
 ## Key Systems
 
 ### Economy & Sales
-All firms sell in one shared market (`src/lib/game/Market.ts`): in each segment, buyers choose between every device they know and buying nothing, based on technology, price, brand and age. Sales use a seeded RNG (`rngSeed`) — no `Math.random` in the sales pipeline — so results are reproducible; automatic players run the real quarter calculation via `bun scripts/sim/playBots.ts`.
+All firms sell in one shared market (`src/lib/game/Market.ts`): in each segment, buyers choose between every device they know and buying nothing, based on technology, price, brand and age. Sales use a seeded RNG (`rngSeed`), never `Math.random`, so the same game with the same decisions gives the same result.
+
+`Production.ts`, `Capacity.ts` and `Supply.ts` cover stock, contractor slots, own assembly lines, parts prices, shortages and supply contracts. Player and rivals follow the same rules.
+
+### Forecast & Explanations
+`Forecast.ts` plays the real quarter with bad, average and good luck. `SalesAnalysis.ts` splits every change in sales into its causes, and `Chronicle.ts` records the annual reports and the end-of-game review.
 
 ### Budgets & Staff
-Effective budget throughput scales with the total skill points per role (`BudgetRules.ts`). Spending in an area with no staff is gated; spending above team capacity is capped. The advisor surfaces concrete hire recommendations (e.g. "+1 Engineer unlocks ~€120k effective R&D").
+Effective budget throughput scales with the total skill points per role (`BudgetRules.ts`). Spending in an area with no staff is gated; spending above team capacity is capped. The advisor surfaces concrete hire recommendations (for example how much more budget one additional engineer would make effective).
 
 ### Financing
-- **Bank loans:** annuity model with interest, term, default risk on missed payments.
-- **VC pitches:** LLM-driven character interactions with offer terms (equity, valuation, conditions).
+- **Bank loans:** fixed instalments with interest and a term. The operating credit only prepays production and is repaid in the same quarter.
+- **Investors** (`Investors.ts`, `Shareholders.ts`): the game calculates the valuation. The AI talk moves it by at most ±10 % and never decides whether an offer exists. Investors set yearly goals; shares can be bought back.
+
+### Long-Term Play
+- **Product families** (`Family.ts`): owners prefer a successor from the same family, but an old family ages.
+- **Major projects** (`Projects.ts`): large investments paid in instalments, with an estimate before you commit.
 
 ### AI Competitors
 Seven rival companies live in the save game with their own cash, products, brand awareness and character (`src/lib/game/CompetitorAI.ts`). Every quarter they settle their books and decide on prices, new models, advertising and layoffs by fixed rules — or go bankrupt (`src/lib/game/RivalTurn.ts`). The `competitor-turn` edge function only retells those decisions as newspaper items; without it the game prints fixed texts.
@@ -50,7 +60,7 @@ Seven rival companies live in the save game with their own cash, products, brand
 - Two locales: `de` (fallback) and `en`, organized by namespace under `public/locales/`.
 - Language priority: URL parameter > LocalStorage > Browser.
 - Tooling under `scripts/` for coverage, linting, glossary validation, and pseudo-locale layout testing.
-- CI check via `.github/workflows/i18n-check.yml`.
+- CI check via `.github/workflows/i18n-check.yml`. It covers translations only; tests, types and the build are not checked in CI yet.
 
 ## Project Structure
 
@@ -59,64 +69,81 @@ src/
 ├── components/        UI + game screens (Dashboard, Development, Employees, Reports, …)
 ├── pages/             Route entry points (Index, Auth, ResetPassword)
 ├── lib/
-│   ├── game/          Core mechanics: BudgetRules, GameMechanics, ParadigmEvents, rng
+│   ├── game/          Core mechanics: Market, Production, RivalTurn, Forecast, CompanyValue, …
 │   ├── i18n.ts        i18next configuration
-│   └── formatters.ts  Shared utilities
-├── services/          StaffService, RivalPressService, LoanService, MarketEventsService, …
-├── hooks/             useGameState, useAudioManager, useMobileNavigation, …
+│   ├── musicPlayer.ts  Music playback
+│   └── formatters.ts  Money and number formats
+├── services/          StaffService, RivalPressService, LoanService, VcPitchService, …
+├── hooks/             useForecast, use-toast, use-mobile
 ├── contexts/          LanguageContext
 ├── integrations/      Auto-generated Supabase client and types
 └── types/             Shared TypeScript definitions
 
 supabase/functions/    Edge functions (advisor-chat, vc-pitch, competitor-turn, …)
 public/locales/        i18n resources (de, en, glossaries)
-scripts/               i18n tooling, baselines, automatic players
-docs/                  i18n reports, style guide, commit summaries
+tests/                 Rules, balance (automatic players), music, formats, i18n
+scripts/               i18n tooling, automatic players, music build
+audio-quellen/         Original music clips used by scripts/musik-bauen.py
+docs/                  Style guide, technical status, historical reports (see docs/README.md)
 ```
 
 ## Quick Start
 
+Requires Node.js 20 or newer. The tests also need [Bun](https://bun.sh).
+
 ```bash
-# Install
-npm install
-
-# Dev server
-npm run dev
-
-# Production build
-npm run build
-
-# Quality checks
-npm run lint
-npm run typecheck
-npm run profile
+npm install --no-package-lock
+npm run dev            # dev server on http://localhost:8080
+npm run build          # production build into dist/
 ```
+
+The published site is built from `bun.lockb`. That file points partly to a package server run by Lovable, so `bun install` may fail elsewhere. `package-lock.json` is out of date and `npm ci` fails. The command above ignores both and installs the newest versions that `package.json` allows.
+
+## Tests
+
+```bash
+bun test                                   # everything, takes several minutes
+bun test tests/balance/market.test.ts      # a single file
+npx tsc --noEmit -p tsconfig.app.json      # type check
+bun scripts/sim/playBots.ts                # overview of all automatic players
+```
+
+`tests/balance/strategies.{easy,normal,hard}.test.ts` play complete games from 1983 to 1992: careless strategies must never win, and at least three sensible ones must be able to on every level. If they fail, fix the game and not the limits.
+
+`npm run lint` currently stops with a configuration error; see [docs/technical-status.md](docs/technical-status.md).
 
 ## i18n Tooling
 
 ```bash
 node scripts/i18n-coverage.js          # Translation coverage report
-node scripts/i18n-lint.js              # Lint translation files
-node scripts/i18n-glossary-validator.js # Glossary consistency
+node scripts/i18n-lint.js              # Find hardcoded German text (new cases fail)
+node scripts/i18n-glossary-validator.js # Glossary consistency (currently reports known violations)
 node scripts/i18n-pseudo.js            # Generate pseudo-locale for layout testing
 ```
 
 ## Backend
 
-The project runs on **Lovable Cloud** (managed Supabase). The database schema, auth, storage, and edge functions are deployed automatically as the project changes. AI features use the Lovable AI Gateway — no separate API keys needed.
+The project runs on **Lovable Cloud** (managed Supabase). Database changes and edge functions are deployed through Lovable; publishing the website does not deploy them.
+
+- `OPENROUTER_API_KEY` — text generation (advisor, investors, news)
+- `LOVABLE_API_KEY` — account emails
+
+Both are server-side secrets and never belong in the repository. The committed `.env` holds only the public project address and the public client key.
 
 ## Conventions
 
 - **Routing:** HashRouter only (avoids deep-link 404s on static hosting).
 - **React:** `useEffect` for side effects only — never for derived state.
-- **TypeScript:** `any` is disallowed unless explicitly documented.
+- **TypeScript:** avoid `any` in new code; older code still contains some.
 - **Mobile:** No horizontal scrolling; touch targets sized for thumb use.
 - **Design system:** Semantic tokens in `index.css` and `tailwind.config.ts`; no raw color classes in components.
 - **Refactoring:** Never change game logic or UI design during a refactor pass.
 
 ## Development
 
-This project is built and maintained with [Lovable](https://lovable.dev). Changes pushed to GitHub sync back to Lovable automatically; edits in Lovable push to GitHub.
+This project is built and maintained with [Lovable](https://lovable.dev). Changes pushed to GitHub sync back to Lovable automatically; edits in Lovable push to GitHub. Merging to `main` does **not** update the live site; it has to be published in Lovable. Never rewrite published history.
+
+Rules for changing the game are in [AGENTS.md](AGENTS.md).
 
 - **Lovable project:** https://lovable.dev/invite/LN0I260
 - **Publish:** Open the project in Lovable → Share → Publish

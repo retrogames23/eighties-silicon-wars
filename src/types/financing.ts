@@ -48,12 +48,15 @@ export interface VcRound {
   updated_at: string;
 }
 
+/** Schlüssel zu financing:loan.refusals */
+export type LoanRefusal = 'quarters' | 'reputation' | 'debt' | 'revenue';
+
 export interface LoanOffer {
   maxPrincipal: number;
   annualRate: number;
   quartersOptions: number[];
   eligible: boolean;
-  reason?: string;
+  reasons: LoanRefusal[];
   avgQuarterlyRevenue: number;
 }
 
@@ -93,18 +96,18 @@ export function calculateLoanOffer(
   const annualRate = baseInterestRateForYear(year) + reputationSpread(reputation);
   const maxPrincipalRaw = Math.max(0, 4 * avg - outstandingDebt * 2);
 
-  const reasons: string[] = [];
-  if (positiveQuarters < 2) reasons.push('Mindestens 2 Quartale mit Umsatz nötig');
-  if (reputation < 30) reasons.push('Reputation zu niedrig (Mindestens 30)');
-  if (outstandingDebt > avg * 0.5 && avg > 0) reasons.push('Bestehende Schulden zu hoch');
-  if (avg <= 0) reasons.push('Kein Umsatz nachgewiesen');
+  const reasons: LoanRefusal[] = [];
+  if (positiveQuarters < 2) reasons.push('quarters');
+  if (reputation < 30) reasons.push('reputation');
+  if (outstandingDebt > avg * 0.5 && avg > 0) reasons.push('debt');
+  if (avg <= 0) reasons.push('revenue');
 
   return {
     maxPrincipal: reasons.length === 0 ? Math.round(maxPrincipalRaw) : 0,
     annualRate,
     quartersOptions: [8, 12, 16],
     eligible: reasons.length === 0 && maxPrincipalRaw > 50_000,
-    reason: reasons.join(' · ') || undefined,
+    reasons,
     avgQuarterlyRevenue: Math.round(avg),
   };
 }

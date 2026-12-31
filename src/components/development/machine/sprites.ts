@@ -17,14 +17,6 @@ export const CPU_SPRITE: PixelMatrix = [
   '.P.P.P.P.P.',
 ];
 
-/** Extra heatsink fins that sit on top of a fast CPU. */
-export const HEATSINK_SPRITE: PixelMatrix = [
-  'L.L.L.L.L.L',
-  'LDLDLDLDLDL',
-  'LDLDLDLDLDL',
-  'DDDDDDDDDDD',
-];
-
 export const RAM_SPRITE: PixelMatrix = [
   'DDDD',
   'DllD',
@@ -83,11 +75,3 @@ export const storageSprite = (kind: StorageKind): PixelMatrix => {
     'DDDDDDDDDDDDDDDDDD',
   ];
 };
-
-/** Small speaker grill drawn on the case front. */
-export const GRILL_SPRITE: PixelMatrix = [
-  'D.D.D.D.D',
-  '.D.D.D.D.',
-  'D.D.D.D.D',
-  '.D.D.D.D.',
-];

@@ -252,13 +252,6 @@ export class NewsContentGenerator {
   }
 
   /**
-   * Reset used hashes (for testing or game restart)
-   */
-  static resetDuplicateTracking(): void {
-    this.usedHashes.clear();
-  }
-
-  /**
    * Get fallback news when no specific events are available
    */
   static generateFallbackNews(quarter: number, year: number): GeneratedNewsContent[] {

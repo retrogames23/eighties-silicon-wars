@@ -9,11 +9,6 @@ export class EnhancedTestReportGenerator {
     // hardware so a top-of-1983 build doesn't get rated against late-80s gear.
     TestScoringMatrix.setEraContext(year, quarter);
 
-    if (year === 1988 && quarter === 2) {
-      const validationResult = TestScoringMatrix.validateTopConfiguration1988Q2();
-      console.log('1988 Q2 Top Config Validation:', validationResult);
-    }
-
     // Use enhanced scoring matrix for accurate component evaluation
     const cpuScores = {
       gaming: TestScoringMatrix.evaluateCPU(model.cpu, 'gaming'),
@@ -100,7 +95,7 @@ export class EnhancedTestReportGenerator {
       this.calculatePriceValue(model.price, 3000 + (year - 1987) * 1000) : 0;
 
     // Market impact calculation
-    const marketImpact = this.calculateMarketImpact(overallScore, gamingScore, businessScore, workstationScore, model);
+    const marketImpact = this.calculateMarketImpact(overallScore);
 
     // Final verdict
     const finalVerdict = this.generateFinalVerdict(overallScore, model, gamingScore, businessScore, workstationScore);
@@ -265,7 +260,7 @@ export class EnhancedTestReportGenerator {
     ));
   }
 
-  private static calculateMarketImpact(overallScore: number, gamingScore: number, businessScore: number, workstationScore: number, model: any): any {
+  private static calculateMarketImpact(overallScore: number): any {
     let reputationChange = 0;
     if (overallScore >= 90) reputationChange = 8;
     else if (overallScore >= 80) reputationChange = 5;

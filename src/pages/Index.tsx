@@ -1,21 +1,19 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
-import { User, Session } from '@supabase/supabase-js';
+import { useState, useEffect, useMemo } from 'react';
+import { AUTOSAVE_SLOT, storeGame } from "@/services/SaveGames";
+import { chipText } from "@/utils/chipText";
+import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { generateSeedSalt, registerLoad, SAVE_SCUM_REPUTATION_PENALTY, SAVE_SCUM_THRESHOLD } from '@/lib/game/AntiExploit';
 import { ComputerModel } from '@/types/ComputerModel';
 import { GameIntro } from "@/components/GameIntro";
-import { LanguageSelection } from "@/components/LanguageSelection";
 import { CompanySetup, CompanySetupData } from "@/components/CompanySetup";
 import { GameDashboard } from "@/components/GameDashboard";
 import { ComputerDevelopment } from "@/components/ComputerDevelopment";
 import { QuarterResults } from "@/components/QuarterResults";
 import { GameEnd } from "@/components/GameEnd";
-import { HardwareAnnouncement } from "@/components/HardwareAnnouncement";
 import { Newspaper } from "@/components/Newspaper";
 import { AdvisorChat } from "@/components/AdvisorChat";
 import { AdvisorCompanion } from "@/components/AdvisorCompanion";
-import { Button } from "@/components/ui/button";
-import { MessagesSquare } from "lucide-react";
 import { SaveGameManager } from "@/components/SaveGameManager";
 import { type GameEndCondition, GameMechanics } from "@/lib/game";
 import { createNewGame, type GameState } from "@/lib/game/NewGame";
@@ -28,7 +26,7 @@ import { forecastQuarter } from "@/lib/game/Forecast";
 import { analyzeSales } from "@/lib/game/SalesAnalysis";
 import { withPrice } from "@/lib/game/ModelFactory";
 import { clearStock, discontinue, withProduction } from "@/lib/game/Production";
-import { playerValue, valueRanking } from "@/lib/game/CompanyValue";
+import { valueRanking } from "@/lib/game/CompanyValue";
 import { PLAYER_ID } from "@/lib/game/Market";
 import { RivalPressService } from "@/services/RivalPressService";
 import i18n, { formatters } from "@/lib/i18n";
@@ -46,16 +44,6 @@ import { upcomingThreats } from "@/lib/game/LateGame";
 import { cancelProject, playerProjectFirm, startProject, type MegaProjectId } from "@/lib/game/Projects";
 import { getDifficultyFromGameState } from "@/lib/game/Difficulty";
 import { sfx } from "@/lib/sfx";
-
-interface Company {
-  id: string;
-  name: string;
-  description: string;
-  startingCash: number;
-  speciality: string;
-  icon: React.ReactNode;
-}
-
 type GameScreen = 'intro' | 'company-setup' | 'dashboard' | 'development' | 'quarter-results' | 'game-end';
 
 const Index = () => {
@@ -67,25 +55,11 @@ const Index = () => {
   const [checklistOpen, setChecklistOpen] = useState(false);
   const [focusTab, setFocusTab] = useState<string | null>(null);
   
-  // Debug logging
-  console.log("Index component is rendering");
-  console.log("useLanguage hook result:", { t: typeof t });
-  
   const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
   const [currentScreen, setCurrentScreen] = useState<GameScreen>('intro');
   const [quarterResults, setQuarterResults] = useState<any>(null);
   const [gameEndCondition, setGameEndCondition] = useState<GameEndCondition | null>(null);
   const [showSaveManager, setShowSaveManager] = useState(false);
-  
-  // Hardware announcement state
-  const [hardwareAnnouncement, setHardwareAnnouncement] = useState<{
-    isOpen: boolean;
-    newHardware: any[];
-  }>({ isOpen: false, newHardware: [] });
-  
-  // Track announced hardware to avoid duplicates
-  const [announcedHardware, setAnnouncedHardware] = useState<string[]>([]);
   
   // Newspaper state
   const [newspaper, setNewspaper] = useState<{
@@ -119,8 +93,6 @@ const Index = () => {
     setChecklistOpen(false);
     setAnnualMeeting(null);
     setNewspaper({ isOpen: false, quarter: 1, year: 1983, newsEvents: [], marketData: null });
-    setHardwareAnnouncement({ isOpen: false, newHardware: [] });
-    setAnnouncedHardware([]);
   };
 
   const handleCompanySetup = (setup: CompanySetupData) => {
@@ -153,13 +125,9 @@ const Index = () => {
     }));
     setCurrentScreen('dashboard');
     
-    const isEn = (typeof navigator !== 'undefined' && localStorage.getItem('i18nextLng')?.startsWith('en')) ?? false;
-    const q = model.developmentTime;
     toast({
-      title: isEn ? "🔧 Development started" : "🔧 Entwicklung gestartet",
-      description: isEn
-        ? `${model.name} is now in development! Takes ${q} quarter${q > 1 ? 's' : ''}.`
-        : `${model.name} wird entwickelt! Dauert ${q} Quartal${q > 1 ? 'e' : ''}.`
+      title: tt('toast:model.startedTitle'),
+      description: tt('toast:model.startedDesc', { name: model.name, count: model.developmentTime }),
     });
   };
 
@@ -210,23 +178,21 @@ const Index = () => {
     await runTurn();
   };
 
+  /** Nach jeder Runde im eigenen Platz; das Spiel wartet nicht darauf. */
+  const autosave = async (userId: string, state: GameState) => {
+    try {
+      await storeGame(userId, AUTOSAVE_SLOT, state.company.name, state);
+    } catch (err) {
+      console.error('[Autosave] failed', err);
+      toast({ title: tt('toast:saveGame.autosaveErrorTitle'), description: tt('toast:saveGame.autosaveErrorDesc'), variant: 'destructive' });
+    }
+  };
+
   const executeNextTurn = async () => {
-    // Check for new hardware before processing turn
-    const previousResearchBudget = gameState.budget.research;
-    
     const forecast = await forecastQuarter(gameState);
 
     // Verarbeite das Quartal mit der neuen GameMechanics Logik (async)
     const result = await GameMechanics.processQuarterTurn(gameState, gameState.competitors);
-    
-    // Check for newly unlocked hardware
-    const newHardware = GameMechanics.checkForNewHardware(
-      previousResearchBudget,
-      result.updatedGameState.budget.research,
-      gameState.year,
-      gameState.quarter,
-      announcedHardware
-    );
     
     // Spielstand von nach dem Ende geladen: direkt zur Schlusswertung.
     const gameEnded = !!result.gameEndCondition?.isGameEnded;
@@ -239,21 +205,18 @@ const Index = () => {
 
     // Notkredit gewährt? Spieler benachrichtigen.
     if (result.quarterResults?.emergencyLoanGranted) {
-      const isEn = (typeof navigator !== 'undefined' && localStorage.getItem('i18nextLng')?.startsWith('en')) ?? false;
       toast({
-        title: isEn ? "🆘 Emergency loan granted" : "🆘 Notkredit gewährt",
-        description: isEn
-          ? "The bank stepped in once. Next bankruptcy = game over."
-          : "Die Bank greift einmalig ein. Beim nächsten Bankrott ist das Spiel vorbei.",
-        variant: "destructive",
+        title: tt('toast:loan.emergencyTitle'),
+        description: tt('toast:loan.emergencyDesc'),
+        variant: 'destructive',
       });
     }
 
     // Custom Chip Benachrichtigung
     if (result.newCustomChip) {
       toast({
-        title: "🎉 Custom Hardware entwickelt!",
-        description: `${result.newCustomChip.name}: ${result.newCustomChip.description}`
+        title: tt('toast:chip.title'),
+        description: `${result.newCustomChip.name}: ${chipText(tt, { ...result.newCustomChip, year: result.newCustomChip.developedYear })}`,
       });
     }
     
@@ -265,8 +228,8 @@ const Index = () => {
     
     newlyReleasedModels.forEach((model: any) => {
       toast({
-        title: "🚀 Computer fertiggestellt!",
-        description: `${model.name} ist jetzt verfügbar und geht in den Verkauf!`
+        title: tt('toast:model.releasedTitle'),
+        description: tt('toast:model.releasedDesc', { name: model.name }),
       });
     });
     
@@ -303,21 +266,16 @@ const Index = () => {
     }
 
     // Proaktive Berater-Trigger (Phase 3c)
-    const advisorIsEn = (typeof navigator !== 'undefined' && localStorage.getItem('i18nextLng')?.startsWith('en')) ?? false;
-    const advisorLabel = advisorIsEn ? 'Advisors' : 'Berater';
-    const advisorAlt = advisorIsEn ? 'Open advisors' : 'Berater öffnen';
     const nextCash = result.updatedGameState.company?.cash ?? gameState.company.cash;
     const monthlyBurn = (gameState.company.monthlyExpenses ?? 0) || 30000;
     const runwayMonths = monthlyBurn > 0 ? nextCash / monthlyBurn : Infinity;
     if (runwayMonths < 3 && runwayMonths > 0) {
       toast({
-        title: advisorIsEn ? '💸 Margarete Vogel is knocking' : '💸 Margarete Vogel klopft an',
-        description: advisorIsEn
-          ? `Liquidity only lasts ~${runwayMonths.toFixed(1)} more months. A chat with the shareholders would be wise.`
-          : `Liquidität reicht nur noch ~${runwayMonths.toFixed(1)} Monate. Ein Gespräch mit den Aktionärinnen wäre klug.`,
+        title: tt('toast:advisor.cashTitle'),
+        description: tt('toast:advisor.cashDesc', { months: formatters.number(Number(runwayMonths.toFixed(1))) }),
         action: (
-          <ToastAction altText={advisorAlt} onClick={() => setAdvisorOpen(true)}>
-            {advisorLabel}
+          <ToastAction altText={tt('toast:advisor.open')} onClick={() => setAdvisorOpen(true)}>
+            {tt('toast:advisor.label')}
           </ToastAction>
         ),
       });
@@ -328,13 +286,11 @@ const Index = () => {
       const top = valueRanking(result.updatedGameState, result.updatedCompetitors)[0];
       if (before.id === PLAYER_ID && top.id !== PLAYER_ID) {
         toast({
-          title: advisorIsEn ? `📈 ${top.name} is pulling ahead` : `📈 ${top.name} zieht vorbei`,
-          description: advisorIsEn
-            ? 'K.J. Jordan recommends a strategy review in development.'
-            : 'K.J. Jordan empfiehlt einen Strategie-Check in der Entwicklung.',
+          title: tt('toast:advisor.overtakenTitle', { name: top.name }),
+          description: tt('toast:advisor.overtakenDesc'),
           action: (
-            <ToastAction altText={advisorAlt} onClick={() => setAdvisorOpen(true)}>
-              {advisorLabel}
+            <ToastAction altText={tt('toast:advisor.open')} onClick={() => setAdvisorOpen(true)}>
+              {tt('toast:advisor.label')}
             </ToastAction>
           ),
         });
@@ -360,7 +316,7 @@ const Index = () => {
     const nextQuarter = gameState.quarter === 4 ? 1 : gameState.quarter + 1;
     const nextYear = gameState.quarter === 4 ? gameState.year + 1 : gameState.year;
     
-    setGameState({
+    const nextState: GameState = {
       ...result.updatedGameState,
       quarter: nextQuarter,
       year: nextYear,
@@ -376,16 +332,9 @@ const Index = () => {
         ...recentPress(gameState.pressArticles ?? [], gameState.year, gameState.quarter),
         ...newPress,
       ],
-    });
-    
-    // Show hardware announcement if there's new hardware
-    if (newHardware.length > 0) {
-      setHardwareAnnouncement({
-        isOpen: true,
-        newHardware: newHardware
-      });
-      setAnnouncedHardware(prev => [...prev, ...newHardware.map(hw => hw.name)]);
-    }
+    };
+    setGameState(nextState);
+    if (user && !gameEnded) void autosave(user.id, nextState);
     
     setCurrentScreen('quarter-results');
   };
@@ -484,8 +433,8 @@ const Index = () => {
     const model = gameState.models.find(m => m.id === modelId);
     if (model) {
       toast({
-        title: "Computer eingestellt",
-        description: `${model.name} wurde vom Markt genommen.`
+        title: tt('toast:model.discontinuedTitle'),
+        description: tt('toast:model.discontinuedDesc', { name: model.name }),
       });
     }
   };
@@ -523,16 +472,17 @@ const Index = () => {
     setCurrentScreen('dashboard');
     setShowSaveManager(false);
 
+    const loadedQuarter = formatters.quarter(loadedGameState.quarter, loadedGameState.year);
     if (penaltyApplied) {
       toast({
-        title: 'Save-Scumming erkannt',
-        description: `Dasselbe Quartal wurde ≥${SAVE_SCUM_THRESHOLD}× geladen. Reputation −${SAVE_SCUM_REPUTATION_PENALTY}.`,
+        title: tt('toast:reload.penaltyTitle'),
+        description: tt('toast:reload.penaltyDesc', { quarter: loadedQuarter, loads: next.loadCount, penalty: SAVE_SCUM_REPUTATION_PENALTY }),
         variant: 'destructive',
       });
     } else if (next.loadCount >= 2) {
       toast({
-        title: 'Hinweis',
-        description: `Quartal Q${loadedGameState.quarter}/${loadedGameState.year} wurde bereits ${next.loadCount}× geladen — RNG bleibt identisch.`,
+        title: tt('toast:reload.hintTitle'),
+        description: tt('toast:reload.hintDesc', { quarter: loadedQuarter, loads: next.loadCount, limit: SAVE_SCUM_THRESHOLD }),
       });
     }
   };
@@ -569,7 +519,6 @@ const Index = () => {
   useEffect(() => {
     // Use ModelRevisionManager to migrate existing models on first load
     if (gameState.models.length > 0 && !gameState.models[0].revision) {
-      console.log('🔄 Migrating existing models to revision system...');
       const migrateModels = async () => {
         const { ModelRevisionManager } = await import('@/types/ComputerModel');
         setGameState(prev => ({
@@ -577,21 +526,7 @@ const Index = () => {
           models: ModelRevisionManager.migrateExistingModels(prev.models)
         }));
       };
-      migrateModels();
-    }
-
-    // Sync with SaveGameManager if authenticated
-    if (user && gameState.company) {
-      try {
-        const autoSave = async () => {
-          const { SaveGameManager } = await import('@/components/SaveGameManager');
-          // Note: SaveGameManager doesn't have autoSave method, skipping for now
-          console.log('Auto-save functionality needs implementation');
-        };
-        autoSave();
-      } catch (error) {
-        console.log('Auto-save failed:', error);
-      }
+      void migrateModels();
     }
   }, [gameState, user]);
 
@@ -600,14 +535,12 @@ const Index = () => {
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        setSession(session);
         setUser(session?.user ?? null);
       }
     );
 
     // Check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
+    void supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
     });
 
@@ -703,13 +636,6 @@ const Index = () => {
       {isProcessingTurn && <div className="fixed inset-0 z-[60] cursor-wait" aria-hidden="true" />}
       
       {/* Hardware Announcement Dialog */}
-      <HardwareAnnouncement
-        isOpen={hardwareAnnouncement.isOpen}
-        onClose={() => setHardwareAnnouncement({ isOpen: false, newHardware: [] })}
-        newHardware={hardwareAnnouncement.newHardware}
-        currentYear={gameState.year}
-        currentQuarter={gameState.quarter}
-      />
       
       {/* Newspaper Dialog */}
       <Newspaper

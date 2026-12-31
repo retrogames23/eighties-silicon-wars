@@ -127,10 +127,6 @@ export class TestScoringMatrix {
     this.eraContext = { year, quarter, maxTier: computeMaxTiers(year, quarter) };
   }
 
-  static clearEraContext(): void {
-    this.eraContext = null;
-  }
-
   /**
    * Era-relative adjustment.
    * - Component at era's top tier (relative=1): score boosted toward ~95.
@@ -206,11 +202,6 @@ export class TestScoringMatrix {
       category,
       'sound',
     );
-  }
-
-  /** Returns the maximum component tier available at the given time. */
-  static getMaxAvailableTiers(year: number, quarter: number): Record<ComponentType, number> {
-    return computeMaxTiers(year, quarter);
   }
 
   /**
@@ -312,33 +303,6 @@ export class TestScoringMatrix {
     if (score >= 50) return 'Ausreichend';
     if (score >= 40) return 'Schwach';
     return 'Mangelhaft';
-  }
-
-  /**
-   * Regression: a top-of-Q2/1988 build must still score well.
-   */
-  static validateTopConfiguration1988Q2(): { passed: boolean; details: string } {
-    const prev = this.eraContext;
-    this.setEraContext(1988, 2);
-    const topConfig = {
-      cpu: this.evaluateCPU('Intel 80486', 'business'),
-      gpu: this.evaluateGPU('VGA Graphics', 'business'),
-      ram: this.evaluateRAM('2MB RAM', 'business'),
-      sound: this.evaluateSound('Yamaha YM2149', 'business'),
-    };
-    const businessScore = this.calculateCategoryScore(topConfig.cpu, topConfig.gpu, topConfig.ram, topConfig.sound, 'business');
-    const gamingScore = this.calculateCategoryScore(topConfig.cpu, topConfig.gpu, topConfig.ram, topConfig.sound, 'gaming');
-    const compatibility = this.evaluateCompatibility(topConfig);
-    const buildQuality = this.evaluateBuildQuality(topConfig, 95);
-    const overallScore = Math.round(
-      businessScore * 0.4 + gamingScore * 0.3 + compatibility.score * 0.15 + buildQuality.score * 0.15,
-    );
-    const passed = businessScore >= 70 && gamingScore >= 70 && overallScore >= 75;
-    this.eraContext = prev;
-    return {
-      passed,
-      details: `Business: ${businessScore}, Gaming: ${gamingScore}, Overall: ${overallScore}, Rating: ${this.getQualityRating(overallScore)}`,
-    };
   }
 
   /**

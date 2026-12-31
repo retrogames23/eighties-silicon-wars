@@ -7,13 +7,12 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { User, Session } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import { useTranslation } from 'react-i18next';
 
 export default function Auth() {
   const { t } = useTranslation(['toast', 'ui']);
   const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -25,7 +24,6 @@ export default function Auth() {
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        setSession(session);
         setUser(session?.user ?? null);
 
         // Redirect back to where the user came from (preserves in-progress game)
@@ -36,8 +34,7 @@ export default function Auth() {
     );
 
     // THEN check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
+    void supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
 
       if (session?.user) {

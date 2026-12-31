@@ -1,6 +1,5 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import LanguageDetector from 'i18next-browser-languagedetector';
 import Backend from 'i18next-http-backend';
 
 
@@ -9,7 +8,6 @@ const SUPPORTED_LANGUAGES = ['de', 'en'] as const;
 const NAMESPACES = ['common', 'ui', 'economy', 'toast', 'news', 'hardware', 'products', 'reviews', 'events', 'charts', 'game', 'company', 'advisor', 'financing', 'lategame'] as const;
 
 export type SupportedLanguage = typeof SUPPORTED_LANGUAGES[number];
-export type Namespace = typeof NAMESPACES[number];
 
 // URL parameter detection function
 const getLanguageFromURL = (): string | undefined => {
@@ -50,7 +48,7 @@ const customDetector = {
   }
 };
 
-i18n
+void i18n
   .use(Backend)
   .use({
     type: 'languageDetector',
@@ -104,7 +102,7 @@ i18n
       loadPath: '/locales/{{lng}}/{{ns}}.json',
       // Cache-Busting: verhindert, dass veraltete Übersetzungen aus dem
       // HTTP-Cache geladen werden, wenn JSON-Dateien aktualisiert wurden.
-      queryStringParams: { v: import.meta.env.DEV ? String(Date.now()) : '20261231c' },
+      queryStringParams: { v: import.meta.env.DEV ? String(Date.now()) : '20261231d' },
 
       // Lazy loading configuration
       allowMultiLoading: false,
@@ -169,15 +167,7 @@ export const formatters = {
 };
 
 // Language switching utility
-export const switchLanguage = (lang: SupportedLanguage) => {
-  i18n.changeLanguage(lang);
-};
 
 // Lazy namespace loading utility  
-export const loadNamespace = async (namespace: Namespace) => {
-  if (!i18n.hasResourceBundle(i18n.language, namespace)) {
-    await i18n.loadNamespaces(namespace);
-  }
-};
 
 export default i18n;

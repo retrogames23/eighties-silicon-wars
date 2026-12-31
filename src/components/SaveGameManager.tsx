@@ -9,6 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import type { User } from '@supabase/supabase-js';
 import { ComputerModel } from '@/types/ComputerModel';
+import { AUTOSAVE_SLOT, storeGame } from '@/services/SaveGames';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -67,12 +68,13 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
 
   // Check if Supabase is properly configured
   const supabaseReady = !!supabase;
-  console.log('[SaveGameManager] supabaseReady', supabaseReady);
 
   useEffect(() => {
     if (isOpen && supabaseReady) {
-      loadSaves();
+      void loadSaves();
     }
+    // Nur beim Öffnen laden, nicht bei jedem Zeichnen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, supabaseReady]);
 
   const loadSaves = async () => {
@@ -117,24 +119,9 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
 
     setLoading(true);
     try {
-      const saveData = {
-        user_id: user.id,
-        slot_number: slotNumber,
-        save_name: name || tSgm('defaultName', { slot: slotNumber }),
-        game_state: gameState as any,
-        updated_at: new Date().toISOString()
-      };
-
-      const { error } = await supabase
-        .from('save_games')
-        .upsert(saveData, { 
-          onConflict: 'user_id,slot_number'
-        });
-
-      if (error) throw error;
-      
+      await storeGame(user.id, slotNumber, name || tSgm('defaultName', { slot: slotNumber }), gameState);
       toast.success(t('toast:saveGame.saved'));
-      loadSaves();
+      void loadSaves();
       setSaveName('');
       setSelectedSlot(null);
     } catch (error) {
@@ -172,7 +159,7 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
       if (error) throw error;
       
       toast.success(t('toast:saveGame.deleted'));
-      loadSaves();
+      void loadSaves();
     } catch (error) {
       console.error('Fehler beim Löschen:', error);
       toast.error(t('toast:saveGame.deleteError'));
@@ -212,7 +199,7 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           {/* Supabase Status Check */}
           {!supabaseReady ? (
             <Card className="p-4 border border-destructive/50 bg-destructive/10">
@@ -253,6 +240,7 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
               <h3 className="font-mono text-sm text-muted-foreground">
                 {tSgm('savedGames')}
               </h3>
+              <p className="text-xs text-muted-foreground">{tSgm('autoHint')}</p>
             
             {saves.length === 0 ? (
               <Card className="p-4 text-center text-muted-foreground font-mono text-sm">
@@ -261,18 +249,18 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
             ) : (
               saves.map((save) => (
                 <Card key={save.id} className="p-4 bg-card/50 border border-primary/20">
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1 basis-60">
                       <div className="flex items-center gap-2 mb-1">
                         <Badge variant="outline" className="font-mono text-xs">
-                          {tSgm('slot')} {save.slot_number}
+                          {save.slot_number === AUTOSAVE_SLOT ? tSgm('auto') : `${tSgm('slot')} ${save.slot_number}`}
                         </Badge>
                         <span className="font-mono text-sm text-primary">
                           {save.save_name}
                         </span>
                       </div>
                       
-                      <div className="flex items-center gap-4 text-xs text-muted-familyname font-mono">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground font-mono">
                         <span>{tSgm('company')}: {(save.game_state as unknown as GameState).company?.name}</span>
                         <span>{tSgm('round')}: Q{(save.game_state as unknown as GameState).quarter}/{(save.game_state as unknown as GameState).year}</span>
                         <span>{tSgm('money')}: ${(save.game_state as unknown as GameState).company?.cash?.toLocaleString()}</span>
@@ -354,7 +342,7 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
             </div>
           )}
 
-          {saves.length >= 5 && getEmptySlots().length === 0 && (
+          {saves.length > 0 && getEmptySlots().length === 0 && (
             <Card className="p-4 text-center text-muted-foreground font-mono text-sm bg-card/30">
               {tSgm('allSlotsFull')}
             </Card>

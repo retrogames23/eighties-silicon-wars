@@ -19,13 +19,6 @@ export interface Budget {
   support: number;
 }
 
-export const EMPTY_BUDGET: Budget = {
-  marketing: 0,
-  development: 0,
-  research: 0,
-  support: 0,
-};
-
 export const AREA_TO_ROLE: Record<BudgetArea, StaffRole> = {
   marketing: "marketer",
   development: "engineer",

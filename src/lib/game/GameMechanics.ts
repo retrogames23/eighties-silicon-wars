@@ -95,25 +95,12 @@ export interface CompetitorModel {
   soldOut?: boolean;
 }
 
-export interface MarketEvent {
-  id: string;
-  title: string;
-  description: string;
-  effect: string;
-  impact: {
-    marketGrowth?: number;
-    demandShift?: { segment: string; change: number }[];
-    priceChange?: number;
-  };
-}
-
 export interface CustomChip {
   id: string;
   name: string;
   type: 'cpu' | 'gpu' | 'sound' | 'case';
   performance: number;
   cost: number;
-  description: string;
   developedYear: number;
   developedQuarter: number;
   exclusiveToPlayer: boolean;
@@ -147,163 +134,6 @@ export interface QuarterTurnResult {
 }
 
 // Zeitbasierte Hardware-Verfügbarkeit (historisch korrekt)
-export const HARDWARE_TIMELINE = {
-  1983: {
-    1: ['MOS 6502', 'Zilog Z80', 'MOS VIC', '4KB RAM', '16KB RAM', 'PC Speaker', 'Kassettenlaufwerk', 'RF Modulator'],
-    2: ['TI TMS9918'],
-    3: ['Diskettenlaufwerk 5.25"'],
-    4: ['AY-3-8910', 'Composite Monitor']
-  },
-  1984: {
-    1: ['Intel 8086', 'Atari GTIA', '64KB RAM'],
-    2: ['Motorola 68000'],
-    3: ['Commodore VIC-II', 'SID 6581'],
-    4: ['RGB Monitor']
-  },
-  1985: {
-    1: ['Intel 80286', '256KB RAM'],
-    2: ['Yamaha YM2149', 'Festplatte 5MB'],
-    3: ['Diskettenlaufwerk 3.5"'],
-    4: ['EGA Graphics']
-  },
-  1986: {
-    1: ['Intel 80386', '512KB RAM'],
-    2: ['VGA Graphics', 'AdLib Sound'],
-    3: ['1MB RAM', 'Festplatte 10MB'],
-    4: ['CD-ROM Drive (experimentell)']
-  },
-  1987: {
-    1: ['Sound Blaster', '2MB RAM'],
-    2: ['Super VGA', 'Festplatte 20MB'],
-    3: ['Intel 80387 Coprozessor'],
-    4: ['MIDI Interface']
-  },
-  1988: {
-    1: ['Intel 80486', '4MB RAM'],
-    2: ['Festplatte 40MB', 'VGA Plus'],
-    3: ['CD-ROM Standard'],
-    4: ['Netzwerkkarte']
-  },
-  1989: {
-    1: ['8MB RAM', 'Super VGA 1MB'],
-    2: ['Festplatte 80MB'],
-    3: ['Sound Blaster Pro'],
-    4: ['Local Bus Graphics']
-  },
-  1990: {
-    1: ['Intel 80486DX', '16MB RAM'],
-    2: ['Festplatte 120MB', 'SCSI Interface'],
-    3: ['Multimedia Extensions'],
-    4: ['High-End Workstation Components']
-  },
-  1991: {
-    1: ['32MB RAM', 'Festplatte 200MB'],
-    2: ['SVGA High-Res', 'Advanced Sound Cards'],
-    3: ['CD-ROM 2x Speed'],
-    4: ['Early Pentium Prototypes']
-  },
-  1992: {
-    1: ['64MB RAM', 'Festplatte 500MB'],
-    2: ['VESA Local Bus'],
-    3: ['Final Generation Components'],
-    4: ['Game Ende - PC-Ära beginnt']
-  }
-};
-
-export const MARKET_EVENTS: MarketEvent[] = [
-  {
-    id: 'crash_1983',
-    title: 'Video Game Crash',
-    description: 'Der Videospielmarkt bricht zusammen. Heimcomputer werden wichtiger!',
-    effect: '+20% Nachfrage nach Heimcomputern',
-    impact: {
-      marketGrowth: 0.2,
-      demandShift: [{ segment: 'gamer', change: 0.25 }]
-    }
-  },
-  {
-    id: 'price_war',
-    title: 'Preiskampf',
-    description: 'Commodore senkt drastisch die Preise. Der Markt wird härter umkämpft.',
-    effect: '-15% Durchschnittspreise',
-    impact: {
-      priceChange: -0.15
-    }
-  },
-  {
-    id: 'tech_breakthrough',
-    title: 'Technologischer Durchbruch',
-    description: 'Neue Chip-Technologie wird verfügbar.',
-    effect: '+10% Leistung für neue Modelle',
-    impact: {
-      marketGrowth: 0.1
-    }
-  },
-  {
-    id: 'business_boom',
-    title: 'Business-Computer Boom',
-    description: 'Unternehmen investieren massiv in Computer-Technologie!',
-    effect: '+30% Business-Nachfrage',
-    impact: {
-      demandShift: [{ segment: 'business', change: 0.3 }]
-    }
-  },
-  {
-    id: 'graphics_revolution',
-    title: 'Grafik-Revolution',
-    description: 'Neue Spiele fordern bessere Grafik-Hardware!',
-    effect: 'Grafik wird wichtiger für Verkäufe',
-    impact: {
-      demandShift: [{ segment: 'gamer', change: 0.2 }]
-    }
-  },
-  {
-    id: 'sound_trend',
-    title: 'Sound wird wichtig',
-    description: 'Musikspiele und Audio-Software treiben Sound-Chip Nachfrage.',
-    effect: '+25% Sound-Chip Nachfrage',
-    impact: {
-      demandShift: [{ segment: 'gamer', change: 0.15 }]
-    }
-  },
-  {
-    id: 'recession_quarter',
-    title: 'Wirtschaftsflaute',
-    description: 'Die Wirtschaft schwächelt - Kunden sind preisbewusster.',
-    effect: '-20% Gesamtmarkt, Preissensitivität steigt',
-    impact: {
-      marketGrowth: -0.2,
-      priceChange: -0.1
-    }
-  },
-  {
-    id: 'ram_shortage',
-    title: 'RAM-Knappheit',
-    description: 'Weltweiter Speicher-Chip Mangel treibt RAM-Preise hoch.',
-    effect: '+50% RAM-Kosten',
-    impact: {
-      priceChange: 0.1
-    }
-  },
-  {
-    id: 'magazine_review_boost',
-    title: 'Positive Presse',
-    description: 'Computer-Magazine loben innovative Designs!',
-    effect: '+15% Reputation für innovative Modelle',
-    impact: {
-      marketGrowth: 0.15
-    }
-  },
-  {
-    id: 'trade_show_success',
-    title: 'CeBIT Erfolg',
-    description: 'Erfolgreiche Messe steigert allgemeine Computer-Nachfrage.',
-    effect: '+10% Marktgröße für 2 Quartale',
-    impact: {
-      marketGrowth: 0.1
-    }
-  }
-];
 
 /** Werbe-Budget, das halb so stark wirkt wie höchstens möglich (1983er $). */
 const AD_HALF_EFFECT = 90_000;
@@ -312,30 +142,6 @@ const AD_HALF_EFFECT = 90_000;
 const EVERYDAY_REPUTATION = 70;
 
 export class GameMechanics {
-  static calculateModelComplexity(model: any): number {
-    // Basis-Komplexität abhängig von Komponenten
-    let complexity = 20; // Basis
-    
-    // Nutze HardwareManager für konsistente Daten
-    const cpuData = HardwareManager.getComponentByCPU(model.cpu);
-    const gpuData = HardwareManager.getComponentByGPU(model.gpu);
-    const ramData = HardwareManager.getComponentByRAM(model.ram);
-    const soundData = HardwareManager.getComponentBySound(model.sound);
-    
-    // Komponenten-basierte Komplexität
-    complexity += (cpuData?.performance || 20) * 0.4;
-    complexity += (gpuData?.performance || 15) * 0.2;
-    complexity += (ramData?.performance || 10) * 0.2;
-    complexity += (soundData?.performance || 5) * 0.1;
-    
-    // Zusätzliche Komponenten erhöhen Komplexität
-    if (model.accessories && model.accessories.length > 0) {
-      complexity += model.accessories.length * 10;
-    }
-    
-    return Math.min(100, complexity);
-  }
-
   static calculateDevelopmentTime(complexity: number): number {
     // Schnellere Entwicklung: 1-2 Quartale statt 1-3
     if (complexity <= 40) return 1; // Erhöht von 30 auf 40
@@ -401,7 +207,6 @@ export class GameMechanics {
       type: chipType,
       performance: customPerformance,
       cost: customCost,
-      description: `${this.generateCustomChipDescription(chipType, year)} - ${Math.round(((customPerformance/customCost) / (marketEquivalent.performance/marketEquivalent.cost) - 1) * 100)}% besseres Preis/Leistung`,
       developedYear: year,
       developedQuarter: quarter,
       exclusiveToPlayer: true
@@ -449,38 +254,6 @@ export class GameMechanics {
     const free = names.filter(n => !taken.includes(n));
     const pool = free.length > 0 ? free : names;
     return pool[Math.floor(rand() * pool.length)];
-  }
-
-  static calculateCustomChipPerformance(type: string, budget: number, year: number): number {
-    const basePerfByType = { cpu: 50, gpu: 45, sound: 60, case: 40 };
-    const basePerf = basePerfByType[type as keyof typeof basePerfByType] || 50;
-    
-    // Budget-Bonus: +20% bei 100k Budget
-    const budgetBonus = Math.min(0.4, budget / 250000);
-    
-    // Jahr-Bonus: Technologie wird besser über Zeit
-    const yearBonus = (year - 1983) * 0.05;
-    
-    return Math.round(basePerf * (1 + budgetBonus + yearBonus));
-  }
-
-  static calculateCustomChipCost(type: string, budget: number): number {
-    const baseCostByType = { cpu: 80, gpu: 60, sound: 40, case: 30 };
-    const baseCost = baseCostByType[type as keyof typeof baseCostByType] || 50;
-    
-    // Custom Chips sind etwa 30% günstiger als Markt-Äquivalente
-    return Math.round(baseCost * 0.7);
-  }
-
-  static generateCustomChipDescription(type: string, year: number): string {
-    const descriptions = {
-      cpu: `Proprietärer ${year} Prozessor mit optimierter Architektur`,
-      gpu: `Exklusiver Grafikchip mit erweiterten ${year} Features`,
-      sound: `Custom Audio-Chip mit proprietären ${year} Sound-Algorithmen`, 
-      case: `Maßgeschneidertes ${year} Gehäuse-Design mit optimierter Kühlung`
-    };
-    
-    return descriptions[type as keyof typeof descriptions] || 'Custom Hardware-Komponente';
   }
 
   /**
@@ -906,7 +679,6 @@ export class GameMechanics {
     );
 
     // 8. Marktanteil und Reputation Updates (inkl. Kredit-Default-Schaden).
-    const stateWithSales = { ...gameState, models: modelsAfterSales };
     const shares = quarterShares(unitHistory, rivalUnitHistory);
     const newMarketShare = shares.player;
     const marketShareChange = newMarketShare - (company.marketShare || 0);
@@ -1190,13 +962,6 @@ export class GameMechanics {
     };
   }
 
-  static getRandomMarketEvent(): MarketEvent | null {
-    if (Math.random() < 0.2) { // 20% chance per quarter
-      return MARKET_EVENTS[Math.floor(Math.random() * MARKET_EVENTS.length)];
-    }
-    return null;
-  }
-
   /**
    * Berechnet Obsoleszenz-Info für Modelle
    */
@@ -1209,17 +974,5 @@ export class GameMechanics {
     const quartersSinceRelease = (currentYear - releaseYear) * 4 + (currentQuarter - releaseQuarter);
     const factor = Math.pow(0.9, Math.max(0, quartersSinceRelease));
     return { factor, quarters: quartersSinceRelease };
-  }
-
-  // Legacy compatibility function
-  static checkForNewHardware(
-    previousResearchBudget: number,
-    currentResearchBudget: number,
-    year: number,
-    quarter: number,
-    announcedHardware: any[]
-  ): any[] {
-    // Placeholder for hardware announcements
-    return [];
   }
 }

@@ -1,5 +1,5 @@
 // Zentrale Hardware-Verwaltung - Single Source of Truth
-import { HARDWARE_TIMELINE, type CustomChip } from "@/lib/game";
+import { type CustomChip } from "@/lib/game";
 
 export interface HardwareComponent {
   id: string;
@@ -113,7 +113,7 @@ export class HardwareManager {
         type: chip.type as HardwareComponent['type'],
         performance: chip.performance,
         cost: chip.cost,
-        description: `${chip.description} - EXKLUSIV`,
+        description: '',
         year: chip.developedYear,
         quarter: chip.developedQuarter,
         available: true,
@@ -123,46 +123,6 @@ export class HardwareManager {
     });
 
     return components;
-  }
-
-  /**
-   * Prüft ob neue Hardware seit dem letzten Quartal verfügbar wurde
-   */
-  static getNewlyAvailableHardware(
-    previousYear: number,
-    previousQuarter: number,
-    currentYear: number,
-    currentQuarter: number
-  ): HardwareComponent[] {
-    const newHardware: HardwareComponent[] = [];
-    let componentId = 0;
-
-    Object.entries(this.BASE_COMPONENTS).forEach(([type, hardwareList]) => {
-      hardwareList.forEach(hw => {
-        const wasAvailable = (previousYear > hw.year) || 
-                            (previousYear === hw.year && previousQuarter >= (hw.quarter || 1));
-        const isNowAvailable = (currentYear > hw.year) || 
-                              (currentYear === hw.year && currentQuarter >= (hw.quarter || 1));
-        
-        if (!wasAvailable && isNowAvailable) {
-          newHardware.push({
-            id: `new-hw-${componentId++}`,
-            name: hw.name,
-            type: type as HardwareComponent['type'],
-            performance: hw.performance,
-            cost: hw.cost,
-            description: `hardware:descriptions.${hw.descriptionKey}`,
-            year: hw.year,
-            quarter: hw.quarter,
-            available: true,
-            isCustomChip: false,
-            exclusiveToPlayer: false
-          });
-        }
-      });
-    });
-
-    return newHardware;
   }
 
   /** Anzeigename eigener Chips — so steht er auch im gebauten Modell. */

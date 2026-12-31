@@ -16,7 +16,7 @@
 // ProfitBreakdown enthalten (zur Anzeige der effektiven Marketing-Last je Modell),
 // fließt aber NICHT mehr in netProfit ein, um Doppelbuchung zu vermeiden.
 
-import { HardwareManager, type HardwareComponent } from "@/utils/HardwareManager";
+import { HardwareManager } from "@/utils/HardwareManager";
 import {
   getParadigmMaxPriceMultiplier,
   getParadigmAppealDelta,

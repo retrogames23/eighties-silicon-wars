@@ -26,13 +26,6 @@ export class ModelStatusGuard {
   }
 
   /**
-   * Filter models for market share calculations
-   */
-  static getMarketShareModels(models: ComputerModel[]): ComputerModel[] {
-    return this.getMarketRelevantModels(models);
-  }
-
-  /**
    * Calculate total revenue excluding development models
    */
   static calculateTotalRevenue(models: ComputerModel[]): number {
@@ -53,12 +46,5 @@ export class ModelStatusGuard {
    */
   static getDevelopmentModels(models: ComputerModel[]): ComputerModel[] {
     return models.filter(model => model.status === 'development');
-  }
-
-  /**
-   * Check if model should be excluded from public statistics
-   */
-  static shouldExcludeFromStats(model: ComputerModel): boolean {
-    return model.status === 'development';
   }
 }

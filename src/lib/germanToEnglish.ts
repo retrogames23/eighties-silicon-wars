@@ -230,8 +230,3 @@ export function translateText(text: string | undefined | null): string {
   if (m && DE_TO_EN[m[2]]) return m[1] + DE_TO_EN[m[2]];
   return text;
 }
-
-/** Lowercase translation lookup for rating equality checks. */
-export function translateRating(rating: string): string {
-  return translateText(rating);
-}

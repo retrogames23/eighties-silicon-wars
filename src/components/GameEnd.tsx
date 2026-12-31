@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { chipText } from '@/utils/chipText';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Trophy, Star, DollarSign, Cpu, TrendingUp } from "lucide-react";
@@ -189,14 +190,14 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {gameState.customChips?.map((chip: any, index: number) => (
+                  {gameState.customChips?.map((chip: any) => (
                     <div key={chip.id} className="p-3 border rounded-lg">
                       <div className="flex justify-between items-start mb-2">
                         <h4 className="font-semibold text-purple-400">{chip.name}</h4>
                         <Badge variant="outline">{chip.type.toUpperCase()}</Badge>
                       </div>
                       <p className="text-sm text-muted-foreground mb-2">
-                        {chip.description}
+                        {chipText(t, { ...chip, year: chip.developedYear })}
                       </p>
                       <div className="flex justify-between text-sm">
                         <span>{t('game:end.customChips.performance')} {chip.performance}</span>

@@ -1,6 +1,6 @@
 // Palette helpers for the 16-bit pixel machine preview.
 // Every color is derived from semantic tokens in index.css — no hardcoded colors.
-import { caseColorVar, slotColorVar, type SlotType } from '../partTokens';
+import { slotColorVar, type SlotType } from '../partTokens';
 
 const base = (cssVar: string, alpha = 1) => `hsl(var(${cssVar}) / ${alpha})`;
 
@@ -30,26 +30,11 @@ const shadesFrom = (color: string): Shades => ({
 
 export const partShades = (slot: SlotType): Shades => shadesFrom(base(slotColorVar[slot]));
 
-export const caseShades = (caseId?: string): Shades =>
-  shadesFrom(base(caseColorVar[caseId ?? ''] ?? '--case-beige'));
-
 export const pcb = {
   board: base('--pcb'),
   boardDark: tone(base('--pcb'), -0.3),
   trace: base('--pcb-trace'),
   pad: base('--pcb-pad'),
-};
-
-export const screen = {
-  phosphor: base('--screen-phosphor'),
-  glow: base('--screen-phosphor', 0.35),
-  off: tone(base('--pcb'), -0.55),
-};
-
-export const led = {
-  on: base('--neon-green'),
-  rgb: base('--neon-magenta'),
-  cyan: base('--neon-cyan'),
 };
 
 /** Map a sprite matrix character set to concrete colors. */

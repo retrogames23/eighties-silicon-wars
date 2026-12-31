@@ -29,7 +29,7 @@ export const LanguageSwitcher = ({
 
   const handleLanguageChange = (lang: string) => {
     startTransition(() => {
-      i18n.changeLanguage(lang);
+      void i18n.changeLanguage(lang);
     });
   };
 

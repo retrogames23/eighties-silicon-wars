@@ -561,7 +561,7 @@ export const AdvisorCompanion = ({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
-                      sendChat();
+                      void sendChat();
                     }
                   }}
                   disabled={sending}

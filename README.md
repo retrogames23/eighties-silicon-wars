@@ -106,12 +106,11 @@ bun test                                   # everything, takes several minutes
 bun test tests/balance/market.test.ts      # a single file
 npm run test:rules                         # everything except complete games, under a minute
 npm run typecheck                          # type check
+npm run lint                               # code check, fails on errors and on new warnings
 bun scripts/sim/playBots.ts                # overview of all automatic players
 ```
 
 `tests/balance/strategies.{easy,normal,hard}.test.ts` play complete games from 1983 to 1992: careless strategies must never win, and at least three sensible ones must be able to on every level. If they fail, fix the game and not the limits.
-
-`npm run lint` currently stops with a configuration error; see [docs/technical-status.md](docs/technical-status.md).
 
 ## i18n Tooling
 

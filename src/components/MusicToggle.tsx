@@ -25,7 +25,7 @@ export const MusicToggle = () => {
   return (
     <div
       data-music-toggle
-      className="pointer-events-auto sticky top-0 z-[70] flex h-10 w-full items-center gap-1 border-b bg-card px-2"
+      className="pointer-events-auto sticky top-0 z-[110] flex h-10 w-full items-center gap-1 border-b bg-card px-2"
       // Ein offener Dialog soll sich durch den Musikknopf nicht schließen.
       onPointerDown={e => e.stopPropagation()}
       onMouseDown={e => e.preventDefault()}

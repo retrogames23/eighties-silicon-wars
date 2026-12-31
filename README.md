@@ -22,7 +22,7 @@ Three difficulty levels change starting capital, credit, crises and how well the
 
 ## Tech Stack
 
-- **Frontend:** React 18, TypeScript, Vite 5, Tailwind CSS, shadcn/ui
+- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS, shadcn/ui
 - **Routing:** React Router (HashRouter)
 - **i18n:** i18next (German fallback, English supported)
 - **State:** Local React state; a playthrough lives entirely in `gameState` and is stored as a save game (login required to save)
@@ -89,7 +89,7 @@ docs/                  Style guide, technical status, historical reports (see do
 
 ## Quick Start
 
-Requires Node.js 20 or newer. The tests also need [Bun](https://bun.sh).
+Requires Node.js 22.12 or newer. The tests also need [Bun](https://bun.sh).
 
 ```bash
 npm ci
@@ -97,7 +97,7 @@ npm run dev            # dev server on http://localhost:8080
 npm run build          # production build into dist/
 ```
 
-The published site is built from `bun.lockb`. That file points partly to a package server run by Lovable, so `bun install` may fail elsewhere. `package-lock.json` serves local work and CI and may contain newer versions.
+The published site is built from `bun.lockb`. `package-lock.json` serves local work and CI. After changing dependencies with npm, recreate `bun.lockb` so that both hold the same versions: in an empty folder with `package.json`, `package-lock.json` and a `bunfig.toml` containing `[install]` and `saveTextLockfile = false`, run `bun install --lockfile-only` and copy the result back.
 
 ## Tests
 

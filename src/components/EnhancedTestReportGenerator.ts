@@ -261,7 +261,7 @@ export class EnhancedTestReportGenerator {
   }
 
   private static calculateMarketImpact(overallScore: number): any {
-    let reputationChange = 0;
+    let reputationChange: number;
     if (overallScore >= 90) reputationChange = 8;
     else if (overallScore >= 80) reputationChange = 5;
     else if (overallScore >= 70) reputationChange = 2;
@@ -271,7 +271,7 @@ export class EnhancedTestReportGenerator {
 
     const salesBoost = (overallScore - 70) * 0.8;
 
-    let competitorResponse = '';
+    let competitorResponse: string;
     if (overallScore >= 85) {
       competitorResponse = 'Konkurrenten werden mit verstärkten Entwicklungsanstrengungen reagieren';
     } else if (overallScore >= 70) {
@@ -280,7 +280,7 @@ export class EnhancedTestReportGenerator {
       competitorResponse = 'Schwache Bewertung wird Konkurrenten ermutigen';
     }
 
-    let marketPosition = '';
+    let marketPosition: string;
     if (overallScore >= 90) {
       marketPosition = 'Marktführer-Potenzial';
     } else if (overallScore >= 80) {

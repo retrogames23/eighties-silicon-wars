@@ -21,6 +21,8 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       "react-hooks/exhaustive-deps": "warn",
+      // Eingabefelder übernehmen einen neuen Spielwert per Effekt; das ist hier gewollt.
+      "react-hooks/set-state-in-effect": "warn",
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": [
         "error",
@@ -31,8 +33,8 @@ export default tseslint.config(
     },
   },
   {
-    // Regeln mit Typwissen. Die no-unsafe-Regeln folgen erst, wenn "strict" an ist:
-    // Vorher melden sie rund 800 Stellen, die fast alle auf dieselben any-Typen zurückgehen.
+    // Regeln mit Typwissen. Die no-unsafe-Regeln fehlen noch: Sie melden viele Stellen,
+    // die fast alle auf dieselben any-Typen zurückgehen.
     files: ["src/**/*.{ts,tsx}"],
     languageOptions: {
       parserOptions: {

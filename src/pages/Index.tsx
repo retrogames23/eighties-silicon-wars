@@ -38,7 +38,6 @@ import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { evaluateTurnReadiness, type ReadinessTab, type TurnReadinessResult } from "@/lib/game/TurnReadiness";
-import { useLanguage } from "@/contexts/LanguageContext";
 import { recordQuarter } from "@/lib/game/Chronicle";
 import { upcomingThreats } from "@/lib/game/LateGame";
 import { cancelProject, playerProjectFirm, startProject, type MegaProjectId } from "@/lib/game/Projects";
@@ -48,8 +47,7 @@ type GameScreen = 'intro' | 'company-setup' | 'dashboard' | 'development' | 'qua
 
 const Index = () => {
   const { toast } = useToast();
-  const { t } = useLanguage();
-  const { t: tt } = useTranslation(['toast', 'ui']);
+  const { t: tt } = useTranslation(['toast', 'ui', 'game']);
   const [isProcessingTurn, setIsProcessingTurn] = useState(false);
   const [turnReadiness, setTurnReadiness] = useState<TurnReadinessResult | null>(null);
   const [checklistOpen, setChecklistOpen] = useState(false);
@@ -493,7 +491,7 @@ const Index = () => {
 
   const handleContinueGame = async () => {
     if (!user) {
-      toast({ title: t('game:intro.noSavedGames'), variant: 'destructive' });
+      toast({ title: tt('game:intro.noSavedGames'), variant: 'destructive' });
       return;
     }
     try {
@@ -505,7 +503,7 @@ const Index = () => {
         .limit(1);
       if (error) throw error;
       if (!data || data.length === 0) {
-        toast({ title: t('game:intro.noSavedGames'), variant: 'destructive' });
+        toast({ title: tt('game:intro.noSavedGames'), variant: 'destructive' });
         return;
       }
       await handleLoadGame(data[0].game_state as unknown as GameState);

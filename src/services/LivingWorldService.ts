@@ -147,7 +147,7 @@ export class LivingWorldService {
     const { year, quarter, known } = params;
     const recentHeadlines = known.slice(-8).map(e => e.headline);
 
-    let directorEvents: DirectorEvent[] = [];
+    let directorEvents: DirectorEvent[];
     try {
       const { data, error } = await supabase.functions.invoke("world-director", {
         body: { year, quarter, recentHeadlines },

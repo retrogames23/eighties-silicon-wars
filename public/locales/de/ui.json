@@ -508,6 +508,11 @@
     "allSlotsFull": "Alle 5 Speicherplätze sind belegt. Lösche einen Spielstand, um einen neuen zu speichern.",
     "defaultName": "Spielstand {{slot}}"
   },
+  "payroll": {
+    "title": "Gehälter {{quarter}}",
+    "booked_one": "{{amount}} Gehälter für eine Person verbucht.",
+    "booked_other": "{{amount}} Gehälter für {{count}} Mitarbeitende verbucht."
+  },
   "music": {
     "on": "Musik und Töne einschalten",
     "off": "Musik und Töne ausschalten",

@@ -58,8 +58,8 @@ export const QuarterlyReports = ({ reportData, onClose }: QuarterlyReportsProps)
   const totalCosts = Object.values(aggregatedBreakdown).reduce((sum, cost) => sum + cost, 0);
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <Card className="retro-border bg-card backdrop-blur-sm max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 pt-12 z-50">
+      <Card className="retro-border bg-card backdrop-blur-sm max-w-4xl w-full max-h-full overflow-y-auto">
         <div className="p-6 space-y-6">
           {/* Header */}
           <div className="flex justify-between items-center">

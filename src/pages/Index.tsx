@@ -31,7 +31,8 @@ import { clearStock, discontinue, withProduction } from "@/lib/game/Production";
 import { playerValue, valueRanking } from "@/lib/game/CompanyValue";
 import { PLAYER_ID } from "@/lib/game/Market";
 import { RivalPressService } from "@/services/RivalPressService";
-import i18n from "@/lib/i18n";
+import i18n, { formatters } from "@/lib/i18n";
+import { formatCurrency } from "@/lib/formatters";
 import { StaffService } from "@/services/StaffService";
 import type { GoalResult } from "@/lib/game/Investors";
 import { AnnualMeeting } from "@/components/AnnualMeeting";
@@ -295,12 +296,9 @@ const Index = () => {
 
     const payroll = result.quarterResults?.expenses?.salaries ?? 0;
     if (payroll > 0 && staffAgg.headcount > 0) {
-      const isEn = (typeof navigator !== 'undefined' && localStorage.getItem('i18nextLng')?.startsWith('en')) ?? false;
       toast({
-        title: `💼 Payroll Q${gameState.quarter}/${gameState.year}`,
-        description: isEn
-          ? `$${Math.round(payroll).toLocaleString('en-US')} in salaries booked for ${staffAgg.headcount} employees.`
-          : `${Math.round(payroll).toLocaleString("de-DE")} $ Gehälter für ${staffAgg.headcount} Mitarbeitende verbucht.`,
+        title: `💼 ${tt('ui:payroll.title', { quarter: formatters.quarter(gameState.quarter, gameState.year) })}`,
+        description: tt('ui:payroll.booked', { amount: formatCurrency(Math.round(payroll)), count: staffAgg.headcount }),
       });
     }
 

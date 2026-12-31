@@ -2,7 +2,8 @@
  * Gemeinsame Formatierungsfunktionen für die gesamte Anwendung
  */
 
-export const formatCurrency = (amount: number): string => `$${amount.toLocaleString()}`;
+export const formatCurrency = (amount: number): string =>
+  `${amount < 0 ? '−' : ''}$${Math.abs(amount).toLocaleString()}`;
 
 export const formatPercentage = (value: number, decimals = 1): string => 
   `${value.toFixed(decimals)}%`;

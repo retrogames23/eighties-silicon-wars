@@ -130,8 +130,8 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
   const totalProfit = results.netCashFlow ?? results.totalProfit ?? results.netProfit ?? computedProfit;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <Card className="w-full max-w-4xl max-h-[90vh] overflow-y-auto retro-border bg-card">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 pt-12 z-50">
+      <Card className="w-full max-w-4xl max-h-full overflow-y-auto retro-border bg-card">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl text-neon-green font-mono">
             {formatters.quarter(quarter, year)} - {t('title')}

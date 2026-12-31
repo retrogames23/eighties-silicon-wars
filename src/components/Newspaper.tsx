@@ -64,7 +64,7 @@ export const Newspaper = ({
   newsEvents, 
   marketData 
 }: NewspaperProps) => {
-  const { t } = useTranslation(['news', 'common']);
+  const { t, i18n } = useTranslation(['news', 'common']);
   
   const formatCurrency = (amount: number) => formatters.currency(amount / 1000000) + 'M';
   const formatUnits = (units: number) => {
@@ -85,7 +85,7 @@ export const Newspaper = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl max-h-[95vh] overflow-y-auto bg-white text-black border-8 border-black">
+      <DialogContent className="max-w-6xl max-h-[calc(100dvh-3.5rem)] overflow-y-auto bg-white text-black border-8 border-black">
         {/* Newspaper Header */}
         <div className="border-b-4 border-black pb-4 mb-6">
           <div className="text-center">
@@ -111,7 +111,7 @@ export const Newspaper = ({
                 <Badge variant="outline" className="text-xs mb-2 bg-black text-white">
                   {getCategoryLabel(mainNews[0].category, t).toUpperCase()}
                 </Badge>
-                <h2 className="text-4xl font-bold font-serif leading-tight mb-3">
+                <h2 lang={i18n.language} className="text-3xl md:text-4xl font-bold font-serif leading-tight mb-3 hyphens-auto break-words">
                   {mainNews[0].headline.startsWith('news:') ? t(mainNews[0].headline) : mainNews[0].headline}
                 </h2>
                 <div className="text-xs text-gray-600 mb-3">
@@ -172,7 +172,7 @@ export const Newspaper = ({
                     <div key={event.id} className="border-b border-gray-300 pb-3">
                       <div className="flex items-start gap-2 mb-1">
                         <IconComponent className={`w-4 h-4 mt-0.5 ${getCategoryColor(event.category)}`} />
-                        <Badge variant="outline" className="text-xs bg-gray-200">
+                        <Badge variant="outline" className="text-xs bg-gray-200 text-black">
                           {getCategoryLabel(event.category, t)}
                         </Badge>
                       </div>

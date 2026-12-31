@@ -32,7 +32,7 @@ export const AnnualMeeting = ({ onClose, year, results, gameState }: Props) => {
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-lg max-h-[calc(100dvh-3.5rem)] overflow-y-auto">
         <DialogHeader><DialogTitle className="text-xl">{t("meeting.title", { year })}</DialogTitle></DialogHeader>
         <div className="space-y-4 text-sm">
           {report && <YearReportView report={report} previous={reports[index - 1]} />}

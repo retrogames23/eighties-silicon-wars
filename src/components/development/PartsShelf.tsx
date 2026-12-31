@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { chipText } from '@/utils/chipText';
 import { Cpu, Monitor, MemoryStick, Volume2, HardDrive, Package, Tv } from 'lucide-react';
 import type { HardwareComponent } from '@/utils/HardwareManager';
 import { PartTile } from './PartTile';
@@ -67,7 +68,7 @@ export const PartsShelf = ({
             key={component.id}
             slot={activeSlot}
             name={component.name}
-            description={component.description?.startsWith('hardware:') ? t(component.description) : component.description}
+            description={component.isCustomChip ? chipText(t, component) : t(component.description)}
             cost={component.cost}
             rating={component.performance}
             available={component.available}

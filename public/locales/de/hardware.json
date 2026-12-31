@@ -112,5 +112,11 @@
     "egaMonitor": "Enhanced Graphics Monitor - Professionell",
     "vgaMonitor": "VGA High-Resolution Monitor - Beste Bildqualität",
     "multisyncMonitor": "Multi-Standard Monitor - Workstation-Klasse"
+  },
+  "ownChip": {
+    "cpu": "Eigener Prozessor von {{year}}, {{advantage}} % mehr Leistung fürs Geld als am Markt",
+    "gpu": "Eigener Grafikchip von {{year}}, {{advantage}} % mehr Leistung fürs Geld als am Markt",
+    "sound": "Eigener Soundchip von {{year}}, {{advantage}} % mehr Leistung fürs Geld als am Markt",
+    "case": "Eigenes Gehäuse von {{year}}, {{advantage}} % mehr Leistung fürs Geld als am Markt"
   }
 }

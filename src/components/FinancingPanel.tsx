@@ -147,7 +147,7 @@ function BankLoanCard({
           {!offer.eligible && (
             <div className="flex items-start gap-2 p-3 bg-destructive/10 rounded text-destructive text-xs">
               <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
-              <span>{t('loan.notEligible', { reason: offer.reason ?? t('loan.reasonFallback') })}</span>
+              <span>{t('loan.notEligible', { reason: offer.reasons.map(r => t(`loan.refusals.${r}`)).join(' · ') || t('loan.reasonFallback') })}</span>
             </div>
           )}
 

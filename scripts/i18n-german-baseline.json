@@ -79,31 +79,12 @@
     "headline: 'Tschernobyl-Katastrophe erschüttert Europa',",
     "content: 'Nuklearunfall verstärkt Interesse an computergestützter Sicherheitstechnik.'"
   ],
-  "src/lib/game/GameMechanics.ts": [
-    "description: `${this.generateCustomChipDescription(chipType, year)} - ${Math.round(((customPerformance/customCost) / (marketEquivalent.performance/marketEquivalent.cost) - 1) * 100)}% besseres Preis/Leistung`,",
-    "cpu: `Proprietärer ${year} Prozessor mit optimierter Architektur`,",
-    "sound: `Custom Audio-Chip mit proprietären ${year} Sound-Algorithmen`,",
-    "case: `Maßgeschneidertes ${year} Gehäuse-Design mit optimierter Kühlung`"
-  ],
   "src/lib/vcCharacters.ts": [
     "tagline: \"Zahlen lügen nicht — Gründer schon.\",",
     "\"Du bist Charles Whitfield III, abgebrühter Old-Money-VC aus Menlo Park. Pinstripe-Anzug, Whiskey-Tumbler, eiskalter Blick. Fragst nach Unit Economics, Gross Margin und Burn Rate. Kein Mitleid, keine Visionen ohne Zahlen.\",",
     "tagline: \"Beweg dich oder verschwinde.\",",
     "\"Du bist Veronica Ronnie Sterling, scharfzüngige VC-Partnerin aus Miami. Big Hair, Power-Blazer, gnadenlos schnell. Du interessierst dich für Markt-Timing, Vertriebskanäle und Wettbewerbsdruck. Du unterbrichst gerne.\",",
     "\"Du bist Hiroshi Hiro Tanaka, technologieaffiner Japaner-VC, brick-Cellphone am Ohr. Du fragst nach Technologie-Roadmap, Supply Chain und langfristiger Differenzierung. Höflich, aber durchdringend.\","
-  ],
-  "src/pages/Index.tsx": [
-    "title: isEn ? \"🔧 Development started\" : \"🔧 Entwicklung gestartet\",",
-    ": `${model.name} wird entwickelt! Dauert ${q} Quartal${q > 1 ? 'e' : ''}.`",
-    "title: isEn ? \"🆘 Emergency loan granted\" : \"🆘 Notkredit gewährt\",",
-    ": \"Die Bank greift einmalig ein. Beim nächsten Bankrott ist das Spiel vorbei.\",",
-    "description: `${model.name} ist jetzt verfügbar und geht in den Verkauf!`",
-    "const advisorAlt = advisorIsEn ? 'Open advisors' : 'Berater öffnen';",
-    ": `Liquidität reicht nur noch ~${runwayMonths.toFixed(1)} Monate. Ein Gespräch mit den Aktionärinnen wäre klug.`,",
-    ": 'K.J. Jordan empfiehlt einen Strategie-Check in der Entwicklung.',",
-    "description: `${model.name} wurde vom Markt genommen.`",
-    "description: `Dasselbe Quartal wurde ≥${SAVE_SCUM_THRESHOLD}× geladen. Reputation −${SAVE_SCUM_REPUTATION_PENALTY}.`,",
-    "description: `Quartal Q${loadedGameState.quarter}/${loadedGameState.year} wurde bereits ${next.loadCount}× geladen — RNG bleibt identisch.`,"
   ],
   "src/services/TestScoringMatrix.ts": [
     "synergies.push('Exzellente High-End Kombination — alle Komponenten auf Spitzenniveau der Ära');",
@@ -113,9 +94,5 @@
     "bottlenecks.push('Starkes Ungleichgewicht zwischen Prozessor und Grafik');",
     "synergies.push('Hochwertige Audio-Video Kombination für perfektes Multimedia-Erlebnis');",
     "`Gehäuse: ${this.getQualityRating(caseQuality)} — ${caseQuality >= 80 ? 'Premium' : caseQuality >= 60 ? 'Solide' : 'Basic'} Verarbeitung`,"
-  ],
-  "src/types/financing.ts": [
-    "if (positiveQuarters < 2) reasons.push('Mindestens 2 Quartale mit Umsatz nötig');",
-    "if (avg <= 0) reasons.push('Kein Umsatz nachgewiesen');"
   ]
 }

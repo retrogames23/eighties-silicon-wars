@@ -113,7 +113,7 @@ export class HardwareManager {
         type: chip.type as HardwareComponent['type'],
         performance: chip.performance,
         cost: chip.cost,
-        description: `${chip.description} - EXKLUSIV`,
+        description: '',
         year: chip.developedYear,
         quarter: chip.developedQuarter,
         available: true,

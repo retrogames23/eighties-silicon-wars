@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
+import { AUTOSAVE_SLOT, storeGame } from "@/services/SaveGames";
+import { chipText } from "@/utils/chipText";
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { generateSeedSalt, registerLoad, SAVE_SCUM_REPUTATION_PENALTY, SAVE_SCUM_THRESHOLD } from '@/lib/game/AntiExploit';
@@ -58,10 +60,6 @@ const Index = () => {
   const [quarterResults, setQuarterResults] = useState<any>(null);
   const [gameEndCondition, setGameEndCondition] = useState<GameEndCondition | null>(null);
   const [showSaveManager, setShowSaveManager] = useState(false);
-  
-  // Hardware announcement state
-  
-  // Track announced hardware to avoid duplicates
   
   // Newspaper state
   const [newspaper, setNewspaper] = useState<{
@@ -127,13 +125,9 @@ const Index = () => {
     }));
     setCurrentScreen('dashboard');
     
-    const isEn = (typeof navigator !== 'undefined' && localStorage.getItem('i18nextLng')?.startsWith('en')) ?? false;
-    const q = model.developmentTime;
     toast({
-      title: isEn ? "🔧 Development started" : "🔧 Entwicklung gestartet",
-      description: isEn
-        ? `${model.name} is now in development! Takes ${q} quarter${q > 1 ? 's' : ''}.`
-        : `${model.name} wird entwickelt! Dauert ${q} Quartal${q > 1 ? 'e' : ''}.`
+      title: tt('toast:model.startedTitle'),
+      description: tt('toast:model.startedDesc', { name: model.name, count: model.developmentTime }),
     });
   };
 
@@ -184,6 +178,16 @@ const Index = () => {
     await runTurn();
   };
 
+  /** Nach jeder Runde im eigenen Platz; das Spiel wartet nicht darauf. */
+  const autosave = async (userId: string, state: GameState) => {
+    try {
+      await storeGame(userId, AUTOSAVE_SLOT, state.company.name, state);
+    } catch (err) {
+      console.error('[Autosave] failed', err);
+      toast({ title: tt('toast:saveGame.autosaveErrorTitle'), description: tt('toast:saveGame.autosaveErrorDesc'), variant: 'destructive' });
+    }
+  };
+
   const executeNextTurn = async () => {
     const forecast = await forecastQuarter(gameState);
 
@@ -201,21 +205,18 @@ const Index = () => {
 
     // Notkredit gewährt? Spieler benachrichtigen.
     if (result.quarterResults?.emergencyLoanGranted) {
-      const isEn = (typeof navigator !== 'undefined' && localStorage.getItem('i18nextLng')?.startsWith('en')) ?? false;
       toast({
-        title: isEn ? "🆘 Emergency loan granted" : "🆘 Notkredit gewährt",
-        description: isEn
-          ? "The bank stepped in once. Next bankruptcy = game over."
-          : "Die Bank greift einmalig ein. Beim nächsten Bankrott ist das Spiel vorbei.",
-        variant: "destructive",
+        title: tt('toast:loan.emergencyTitle'),
+        description: tt('toast:loan.emergencyDesc'),
+        variant: 'destructive',
       });
     }
 
     // Custom Chip Benachrichtigung
     if (result.newCustomChip) {
       toast({
-        title: "🎉 Custom Hardware entwickelt!",
-        description: `${result.newCustomChip.name}: ${result.newCustomChip.description}`
+        title: tt('toast:chip.title'),
+        description: `${result.newCustomChip.name}: ${chipText(tt, { ...result.newCustomChip, year: result.newCustomChip.developedYear })}`,
       });
     }
     
@@ -227,8 +228,8 @@ const Index = () => {
     
     newlyReleasedModels.forEach((model: any) => {
       toast({
-        title: "🚀 Computer fertiggestellt!",
-        description: `${model.name} ist jetzt verfügbar und geht in den Verkauf!`
+        title: tt('toast:model.releasedTitle'),
+        description: tt('toast:model.releasedDesc', { name: model.name }),
       });
     });
     
@@ -265,21 +266,16 @@ const Index = () => {
     }
 
     // Proaktive Berater-Trigger (Phase 3c)
-    const advisorIsEn = (typeof navigator !== 'undefined' && localStorage.getItem('i18nextLng')?.startsWith('en')) ?? false;
-    const advisorLabel = advisorIsEn ? 'Advisors' : 'Berater';
-    const advisorAlt = advisorIsEn ? 'Open advisors' : 'Berater öffnen';
     const nextCash = result.updatedGameState.company?.cash ?? gameState.company.cash;
     const monthlyBurn = (gameState.company.monthlyExpenses ?? 0) || 30000;
     const runwayMonths = monthlyBurn > 0 ? nextCash / monthlyBurn : Infinity;
     if (runwayMonths < 3 && runwayMonths > 0) {
       toast({
-        title: advisorIsEn ? '💸 Margarete Vogel is knocking' : '💸 Margarete Vogel klopft an',
-        description: advisorIsEn
-          ? `Liquidity only lasts ~${runwayMonths.toFixed(1)} more months. A chat with the shareholders would be wise.`
-          : `Liquidität reicht nur noch ~${runwayMonths.toFixed(1)} Monate. Ein Gespräch mit den Aktionärinnen wäre klug.`,
+        title: tt('toast:advisor.cashTitle'),
+        description: tt('toast:advisor.cashDesc', { months: formatters.number(Number(runwayMonths.toFixed(1))) }),
         action: (
-          <ToastAction altText={advisorAlt} onClick={() => setAdvisorOpen(true)}>
-            {advisorLabel}
+          <ToastAction altText={tt('toast:advisor.open')} onClick={() => setAdvisorOpen(true)}>
+            {tt('toast:advisor.label')}
           </ToastAction>
         ),
       });
@@ -290,13 +286,11 @@ const Index = () => {
       const top = valueRanking(result.updatedGameState, result.updatedCompetitors)[0];
       if (before.id === PLAYER_ID && top.id !== PLAYER_ID) {
         toast({
-          title: advisorIsEn ? `📈 ${top.name} is pulling ahead` : `📈 ${top.name} zieht vorbei`,
-          description: advisorIsEn
-            ? 'K.J. Jordan recommends a strategy review in development.'
-            : 'K.J. Jordan empfiehlt einen Strategie-Check in der Entwicklung.',
+          title: tt('toast:advisor.overtakenTitle', { name: top.name }),
+          description: tt('toast:advisor.overtakenDesc'),
           action: (
-            <ToastAction altText={advisorAlt} onClick={() => setAdvisorOpen(true)}>
-              {advisorLabel}
+            <ToastAction altText={tt('toast:advisor.open')} onClick={() => setAdvisorOpen(true)}>
+              {tt('toast:advisor.label')}
             </ToastAction>
           ),
         });
@@ -322,7 +316,7 @@ const Index = () => {
     const nextQuarter = gameState.quarter === 4 ? 1 : gameState.quarter + 1;
     const nextYear = gameState.quarter === 4 ? gameState.year + 1 : gameState.year;
     
-    setGameState({
+    const nextState: GameState = {
       ...result.updatedGameState,
       quarter: nextQuarter,
       year: nextYear,
@@ -338,9 +332,9 @@ const Index = () => {
         ...recentPress(gameState.pressArticles ?? [], gameState.year, gameState.quarter),
         ...newPress,
       ],
-    });
-    
-    // Show hardware announcement if there's new hardware
+    };
+    setGameState(nextState);
+    if (user && !gameEnded) void autosave(user.id, nextState);
     
     setCurrentScreen('quarter-results');
   };
@@ -439,8 +433,8 @@ const Index = () => {
     const model = gameState.models.find(m => m.id === modelId);
     if (model) {
       toast({
-        title: "Computer eingestellt",
-        description: `${model.name} wurde vom Markt genommen.`
+        title: tt('toast:model.discontinuedTitle'),
+        description: tt('toast:model.discontinuedDesc', { name: model.name }),
       });
     }
   };
@@ -478,16 +472,17 @@ const Index = () => {
     setCurrentScreen('dashboard');
     setShowSaveManager(false);
 
+    const loadedQuarter = formatters.quarter(loadedGameState.quarter, loadedGameState.year);
     if (penaltyApplied) {
       toast({
-        title: 'Save-Scumming erkannt',
-        description: `Dasselbe Quartal wurde ≥${SAVE_SCUM_THRESHOLD}× geladen. Reputation −${SAVE_SCUM_REPUTATION_PENALTY}.`,
+        title: tt('toast:reload.penaltyTitle'),
+        description: tt('toast:reload.penaltyDesc', { quarter: loadedQuarter, loads: next.loadCount, penalty: SAVE_SCUM_REPUTATION_PENALTY }),
         variant: 'destructive',
       });
     } else if (next.loadCount >= 2) {
       toast({
-        title: 'Hinweis',
-        description: `Quartal Q${loadedGameState.quarter}/${loadedGameState.year} wurde bereits ${next.loadCount}× geladen — RNG bleibt identisch.`,
+        title: tt('toast:reload.hintTitle'),
+        description: tt('toast:reload.hintDesc', { quarter: loadedQuarter, loads: next.loadCount, limit: SAVE_SCUM_THRESHOLD }),
       });
     }
   };

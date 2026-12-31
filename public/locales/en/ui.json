@@ -494,7 +494,7 @@
     "notConfigured": "SUPABASE NOT CONFIGURED",
     "notConfiguredDesc": "Please configure your Supabase connection to save games.",
     "loginRequired": "LOGIN REQUIRED",
-    "loginRequiredDesc": "You must sign in to save and load games.",
+    "loginRequiredDesc": "Sign in to save and load games. The game then also saves automatically after every turn.",
     "signInNow": "Sign in now",
     "noAccountHint": "Don't have an account yet? You can register on the sign-in page.",
     "savedGames": "SAVED GAMES",
@@ -508,7 +508,9 @@
     "namePlaceholder": "Name for the save (optional)",
     "saveButton": "SAVE GAME",
     "allSlotsFull": "All 5 save slots are full. Delete a save to create a new one.",
-    "defaultName": "Save {{slot}}"
+    "defaultName": "Save {{slot}}",
+    "auto": "AUTO",
+    "autoHint": "The game saves automatically after every turn. A new game replaces this save, so copy it to a slot of your own first."
   },
   "payroll": {
     "title": "Payroll {{quarter}}",

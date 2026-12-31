@@ -8,8 +8,8 @@
     "logoutError": "Fehler beim Abmelden: {{error}}",
     "registerSuccess": "Registrierung erfolgreich! Öffne jetzt den Link in der Bestätigungsmail, danach kannst du dich anmelden.",
     "registerError": "Fehler bei der Registrierung: {{error}}",
-    "invalidCredentials": "Ungültige Anmeldedaten. Bitte überprüfen Sie E-Mail und Passwort.",
-    "emailExists": "Diese E-Mail-Adresse ist bereits registriert. Bitte melden Sie sich an.",
+    "invalidCredentials": "Ungültige Anmeldedaten. Bitte prüfe E-Mail und Passwort.",
+    "emailExists": "Diese E-Mail-Adresse ist bereits registriert. Bitte melde dich an.",
     "passwordTooShort": "Das Passwort muss mindestens 6 Zeichen lang sein",
     "missingFields": "Bitte E-Mail und Passwort eingeben",
     "resetEmailSent": "Reset-Link wurde an deine E-Mail gesendet",
@@ -27,15 +27,45 @@
     "deleteError": "Fehler beim Löschen des Spielstands",
     "loadListError": "Fehler beim Laden der Spielstände",
     "supabaseNotConfigured": "Supabase ist nicht konfiguriert",
-    "loginRequired": "Bitte melden Sie sich an, um Spielstände zu verwalten",
-    "loginRequiredSave": "Bitte melden Sie sich an, um zu speichern"
+    "loginRequired": "Bitte melde dich an, um Spielstände zu verwalten",
+    "loginRequiredSave": "Bitte melde dich an, um zu speichern",
+    "autosaveErrorTitle": "Automatisches Speichern fehlgeschlagen",
+    "autosaveErrorDesc": "Speichere von Hand über „Spiel speichern“, damit nichts verloren geht."
   },
   "loan": {
     "calledTitle": "🏦 Kredit fällig gestellt",
-    "calledDesc": "Drei Raten in Folge verpasst: Die Bank hat die gesamte Restschuld eingezogen."
+    "calledDesc": "Drei Raten in Folge verpasst: Die Bank hat die gesamte Restschuld eingezogen.",
+    "emergencyTitle": "🆘 Notkredit gewährt",
+    "emergencyDesc": "Die Bank greift einmalig ein. Beim nächsten Bankrott ist das Spiel vorbei."
   },
   "turn": {
     "failedTitle": "Runde konnte nicht abgeschlossen werden",
     "failedDescription": "Bitte versuche es erneut."
+  },
+  "model": {
+    "startedTitle": "🔧 Entwicklung gestartet",
+    "startedDesc_one": "{{name}} wird entwickelt. Das dauert ein Quartal.",
+    "startedDesc_other": "{{name}} wird entwickelt. Das dauert {{count}} Quartale.",
+    "releasedTitle": "🚀 Computer fertiggestellt",
+    "releasedDesc": "{{name}} geht jetzt in den Verkauf.",
+    "discontinuedTitle": "Computer eingestellt",
+    "discontinuedDesc": "{{name}} wurde vom Markt genommen."
+  },
+  "chip": {
+    "title": "🎉 Eigener Chip entwickelt"
+  },
+  "advisor": {
+    "label": "Berater",
+    "open": "Berater öffnen",
+    "cashTitle": "💸 Margarete Vogel klopft an",
+    "cashDesc": "Das Geld reicht nur noch für etwa {{months}} Monate. Sprich mit den Aktionären.",
+    "overtakenTitle": "📈 {{name}} zieht vorbei",
+    "overtakenDesc": "K.J. Jordan rät, die Strategie in der Entwicklung zu prüfen."
+  },
+  "reload": {
+    "penaltyTitle": "Quartal zu oft geladen",
+    "penaltyDesc": "Du hast {{quarter}} schon {{loads}}-mal geladen. Dein Ruf sinkt um {{penalty}}.",
+    "hintTitle": "Quartal erneut geladen",
+    "hintDesc": "Du hast {{quarter}} schon {{loads}}-mal geladen. Der Zufall bleibt derselbe. Ab dem {{limit}}. Mal leidet dein Ruf."
   }
 }

@@ -494,9 +494,9 @@
     "notConfigured": "SUPABASE NICHT KONFIGURIERT",
     "notConfiguredDesc": "Bitte konfiguriere deine Supabase-Verbindung, um Spielstände zu speichern.",
     "loginRequired": "ANMELDUNG ERFORDERLICH",
-    "loginRequiredDesc": "Sie müssen sich anmelden, um Spielstände zu speichern und zu laden.",
+    "loginRequiredDesc": "Melde dich an, um Spielstände zu speichern und zu laden. Dann speichert das Spiel auch nach jeder Runde automatisch.",
     "signInNow": "Jetzt anmelden",
-    "noAccountHint": "Haben Sie noch kein Konto? Sie können sich auf der Anmeldeseite registrieren.",
+    "noAccountHint": "Noch kein Konto? Auf der Anmeldeseite kannst du dich registrieren.",
     "savedGames": "GESPEICHERTE SPIELSTÄNDE",
     "noSaves": "Keine Spielstände vorhanden",
     "slot": "SLOT",
@@ -508,7 +508,9 @@
     "namePlaceholder": "Name für den Spielstand (optional)",
     "saveButton": "SPIELSTAND SPEICHERN",
     "allSlotsFull": "Alle 5 Speicherplätze sind belegt. Lösche einen Spielstand, um einen neuen zu speichern.",
-    "defaultName": "Spielstand {{slot}}"
+    "defaultName": "Spielstand {{slot}}",
+    "auto": "AUTOMATISCH",
+    "autoHint": "Nach jeder Runde wird automatisch gespeichert. Ein neues Spiel ersetzt diesen Stand; sichere ihn vorher in einem eigenen Slot."
   },
   "payroll": {
     "title": "Gehälter {{quarter}}",

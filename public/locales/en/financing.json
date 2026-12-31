@@ -45,6 +45,12 @@
       "progress": "{{paid}}/{{total}} payments · ${{outstanding}} outstanding",
       "rate": "Payment: ${{amount}}",
       "defaults": "{{count}}/3 defaults"
+    },
+    "refusals": {
+      "quarters": "At least 2 quarters with revenue required",
+      "reputation": "Reputation too low (at least 30)",
+      "debt": "Existing debt too high",
+      "revenue": "No revenue on record"
     }
   },
   "vc": {

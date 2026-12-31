@@ -45,6 +45,12 @@
       "progress": "{{paid}}/{{total}} Raten · ${{outstanding}} offen",
       "rate": "Rate: ${{amount}}",
       "defaults": "{{count}}/3 Ausfälle"
+    },
+    "refusals": {
+      "quarters": "Mindestens 2 Quartale mit Umsatz nötig",
+      "reputation": "Ruf zu niedrig (mindestens 30)",
+      "debt": "Bestehende Schulden zu hoch",
+      "revenue": "Kein Umsatz nachgewiesen"
     }
   },
   "vc": {

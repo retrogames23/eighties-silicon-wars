@@ -101,7 +101,6 @@ export interface CustomChip {
   type: 'cpu' | 'gpu' | 'sound' | 'case';
   performance: number;
   cost: number;
-  description: string;
   developedYear: number;
   developedQuarter: number;
   exclusiveToPlayer: boolean;
@@ -208,7 +207,6 @@ export class GameMechanics {
       type: chipType,
       performance: customPerformance,
       cost: customCost,
-      description: `${this.generateCustomChipDescription(chipType, year)} - ${Math.round(((customPerformance/customCost) / (marketEquivalent.performance/marketEquivalent.cost) - 1) * 100)}% besseres Preis/Leistung`,
       developedYear: year,
       developedQuarter: quarter,
       exclusiveToPlayer: true
@@ -256,17 +254,6 @@ export class GameMechanics {
     const free = names.filter(n => !taken.includes(n));
     const pool = free.length > 0 ? free : names;
     return pool[Math.floor(rand() * pool.length)];
-  }
-
-  static generateCustomChipDescription(type: string, year: number): string {
-    const descriptions = {
-      cpu: `Proprietärer ${year} Prozessor mit optimierter Architektur`,
-      gpu: `Exklusiver Grafikchip mit erweiterten ${year} Features`,
-      sound: `Custom Audio-Chip mit proprietären ${year} Sound-Algorithmen`, 
-      case: `Maßgeschneidertes ${year} Gehäuse-Design mit optimierter Kühlung`
-    };
-    
-    return descriptions[type as keyof typeof descriptions] || 'Custom Hardware-Komponente';
   }
 
   /**

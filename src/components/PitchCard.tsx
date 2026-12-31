@@ -18,6 +18,7 @@ import type { GameState } from "@/lib/game/NewGame";
 import { ACTIVE_STAKE, accepted, equityGivenAway, investorOf } from "@/lib/game/Shareholders";
 import { LoanService } from "@/services/LoanService";
 import { VcPitchService, type CompanySnapshot } from "@/services/VcPitchService";
+import { isDailyLimit } from "@/services/AdvisorChatService";
 import type { VcRound } from "@/types/financing";
 import { sfx } from "@/lib/sfx";
 import { vcById } from "@/lib/vcCharacters";
@@ -96,7 +97,8 @@ export const PitchCard = ({ gameState, onChange }: Props) => {
     } catch (e) {
       // Das Gespräch läuft über den Server und braucht ein Konto.
       const guest = (e as { context?: { status?: number } })?.context?.status === 401;
-      toast({ title, description: t(guest ? "vc.toast.guest" : "vc.toast.withoutTalk"), variant: guest ? undefined : "destructive" });
+      const reason = guest ? "guest" : (await isDailyLimit(e)) ? "dailyLimit" : "withoutTalk";
+      toast({ title, description: t(`vc.toast.${reason}`), variant: guest ? undefined : "destructive" });
       console.warn("[vc-pitch]", e);
     } finally {
       setBusy(false);

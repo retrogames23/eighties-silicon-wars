@@ -473,6 +473,8 @@
     "thinking": "thinking…",
     "inputPlaceholder": "Question for {{label}}…",
     "unreachableTitle": "Advisor unreachable",
+    "unreachable": "Please try again in a moment.",
+    "dailyLimit": "You have already asked the advisors a lot of questions today. They will be back for you tomorrow.",
     "loginRequiredTitle": "Sign-in required",
     "loginRequiredDescription": "Sign in to speak with the advisors.",
     "openAction": "Advisors",

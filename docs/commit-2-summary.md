@@ -1,5 +1,7 @@
 # Commit 2 Summary: Economy Namespace Migration
 
+> **Historical document.** Describes the i18n migration of October 2025 and is no longer maintained. Files, numbers and commands may no longer exist. Current state: [docs/README.md](README.md).
+
 ## Overview
 Successfully migrated economy-related hardcoded German strings to i18n system using the `economy` namespace.
 

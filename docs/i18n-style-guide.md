@@ -77,9 +77,9 @@ Each glossary contains:
 - **Compound nouns**: One word (`Grafikkarte`, not `Grafik Karte`)
 
 ### Formality
-- **UI text**: Use Sie-Form (formal you)
-  - ✅ "Speichern Sie Ihr Spiel"
-  - ❌ "Speichere dein Spiel"
+- **UI text**: Use du-Form (informal you), as the game does throughout
+  - ✅ "Speichere dein Spiel"
+  - ❌ "Speichern Sie Ihr Spiel"
 - **News/Events**: Neutral, third-person
   - ✅ "Der Markt zeigt starkes Wachstum"
   - ❌ "Ihr Markt wächst stark"
@@ -173,7 +173,7 @@ Each glossary contains:
 **German:**
 - Decimal: `,` (comma) → `3,5 GHz`
 - Thousands: `.` (period) → `1.000 MB`
-- Currency: `1.234,56 €`
+- Currency: `1.234,56 $` (the game always uses US dollars)
 - Percentages: `45,5 %` (space before %)
 
 **English:**
@@ -190,7 +190,7 @@ Each glossary contains:
 
 Run glossary validation:
 ```bash
-npm run i18n:glossary
+node scripts/i18n-glossary-validator.js
 ```
 
 This checks:
@@ -221,7 +221,7 @@ Before submitting translations:
 2. **If new**, add to both `glossary.de.json` and `glossary.en.json`
 3. **Categorize properly** - Which category does it belong to?
 4. **Document usage** - Add to style guide if needed
-5. **Validate** - Run `npm run i18n:glossary`
+5. **Validate** - Run `node scripts/i18n-glossary-validator.js`
 
 ### Updating Translations
 
@@ -334,8 +334,8 @@ Before submitting translations:
    - ✅ Pick one and use consistently
 
 3. **Wrong formality**
-   - ❌ "Du kannst speichern" in UI
-   - ✅ "Sie können speichern"
+   - ❌ "Sie können speichern" in UI
+   - ✅ "Du kannst speichern"
 
 4. **Capitalization errors**
    - ❌ "computer" in German
@@ -367,16 +367,16 @@ Before submitting translations:
 
 ```bash
 # Validate glossary compliance
-npm run i18n:glossary
+node scripts/i18n-glossary-validator.js
 
 # Check translation coverage
-npm run i18n:coverage
+node scripts/i18n-coverage.js
 
 # Detect German text in EN
-npm run i18n:lint
+node scripts/i18n-lint.js
 
 # Run all i18n checks
-npm run i18n:check
+node scripts/i18n-coverage.js && node scripts/i18n-lint.js
 ```
 
 ---
@@ -433,6 +433,6 @@ When in doubt:
 
 ---
 
-**Version:** 1.0.0  
-**Last Updated:** 2025-10-03  
+**Version:** 1.1.0  
+**Last Updated:** 2026-12-31  
 **Status:** ✅ Active

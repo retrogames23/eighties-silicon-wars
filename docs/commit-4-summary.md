@@ -1,5 +1,7 @@
 # Commit 4: I18N Migration - News & Reports Namespaces
 
+> **Historical document.** Describes the i18n migration of October 2025 and is no longer maintained. Files, numbers and commands may no longer exist. Current state: [docs/README.md](README.md).
+
 ## Overview
 Successfully migrated hardcoded German strings from `Newspaper.tsx` and `QuarterResults.tsx` components to the new `news` and `reports` namespaces.
 

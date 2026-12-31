@@ -1,6 +1,8 @@
 // Advisor chat — LLM-backed conversations with three in-game personas:
 // market researcher, head of development, shareholder representative.
 // The advisor sees the current game state and replies in character (German).
+import { admit, MAX_TOKENS } from '../_shared/aiAccess.ts';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -38,23 +40,8 @@ const SYSTEM_PROMPTS_EN: Record<Advisor, string> = {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
-  // Require authenticated caller (prevents AI credit abuse)
-  const authHeader = req.headers.get('Authorization');
-  if (!authHeader?.startsWith('Bearer ')) {
-    return new Response(JSON.stringify({ error: 'unauthorized' }), {
-      status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-  {
-    const { createClient } = await import('npm:@supabase/supabase-js@2');
-    const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!);
-    const { data: { user }, error } = await sb.auth.getUser(authHeader.replace('Bearer ', ''));
-    if (error || !user) {
-      return new Response(JSON.stringify({ error: 'unauthorized' }), {
-        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-  }
+  const { body: input, denied } = await admit(req, 'advisor', corsHeaders);
+  if (denied) return denied;
 
   try {
     const apiKey = Deno.env.get('OPENROUTER_API_KEY');
@@ -65,7 +52,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const body = (await req.json()) as Body;
+    const body = input as Body;
     const lang: 'de' | 'en' = body?.language === 'en' ? 'en' : 'de';
     const prompts = lang === 'en' ? SYSTEM_PROMPTS_EN : SYSTEM_PROMPTS_DE;
     if (!body?.advisor || !prompts[body.advisor]) {
@@ -96,10 +83,14 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         model: 'openai/gpt-6-luna',
+        max_tokens: MAX_TOKENS,
         stream: true,
         messages: [
           { role: 'system', content: system },
-          ...body.messages.slice(-12),
+          // Nur Gesprächsrollen: Eigene Systemanweisungen darf niemand mitschicken.
+          ...body.messages.slice(-12).map(m => ({
+            role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content ?? '').slice(0, 2000),
+          })),
         ],
       }),
     });

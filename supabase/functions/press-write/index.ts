@@ -2,6 +2,7 @@
 // Turns a structured event into an era-appropriate German newspaper article.
 
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { admit, MAX_TOKENS } from '../_shared/aiAccess.ts';
 
 const OPENROUTER_API_KEY = Deno.env.get("OPENROUTER_API_KEY")!;
 
@@ -38,25 +39,11 @@ const RESPONSE_SCHEMA = {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  const authHeader = req.headers.get('Authorization');
-  if (!authHeader?.startsWith('Bearer ')) {
-    return new Response(JSON.stringify({ error: 'unauthorized' }), {
-      status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-  {
-    const { createClient } = await import('npm:@supabase/supabase-js@2');
-    const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!);
-    const { data: { user }, error } = await sb.auth.getUser(authHeader.replace('Bearer ', ''));
-    if (error || !user) {
-      return new Response(JSON.stringify({ error: 'unauthorized' }), {
-        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-  }
+  const { body: input, denied } = await admit(req, 'news', corsHeaders);
+  if (denied) return denied;
 
   try {
-    const body = await req.json();
+    const body = input;
     const year = Number(body?.year);
     const quarter = Number(body?.quarter);
     const event = body?.event as { category?: string; headline?: string; body?: string; magnitude?: number; affected_segments?: string[]; effect_kind?: string } | undefined;
@@ -85,6 +72,7 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         model: "google/gemini-3.1-flash-lite",
+        max_tokens: MAX_TOKENS,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: userPrompt }

@@ -13,6 +13,7 @@ import { X, MessageCircle, Loader2, Send, Lightbulb, ArrowRight } from 'lucide-r
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency } from '@/lib/formatters';
 import { supabase } from '@/integrations/supabase/client';
+import { askAdvisor, isDailyLimit } from '@/services/AdvisorChatService';
 import type { StaffAggregate } from '@/services/StaffService';
 import advisorImg from '@/assets/advisor-dilbert.webp';
 import {
@@ -327,8 +328,8 @@ export const AdvisorCompanion = ({
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.access_token) {
       toast({
-        title: 'Login erforderlich',
-        description: 'Bitte melde dich an, um den Berater zu fragen.',
+        title: t('ui:advisor.loginRequiredTitle'),
+        description: t('ui:advisor.loginRequiredDescription'),
         variant: 'destructive',
       });
       return;
@@ -350,16 +351,17 @@ export const AdvisorCompanion = ({
     };
 
     try {
-      const { data, error } = await supabase.functions.invoke('advisor-chat', {
-        body: { advisor: 'consultant_80s', messages: next, gameContext, language },
-        headers: { Authorization: `Bearer ${session.access_token}` },
+      await askAdvisor({
+        advisor: 'consultant_80s', messages: next, gameContext, language,
+        onText: content => setChatMessages([...next, { role: 'assistant', content }]),
       });
-      if (error) throw error;
-      const reply = (data as { reply?: string })?.reply ?? '…';
-      setChatMessages([...next, { role: 'assistant', content: reply }]);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      toast({ title: 'Berater nicht erreichbar', description: msg, variant: 'destructive' });
+      console.warn('[advisor]', e);
+      toast({
+        title: t('ui:advisor.unreachableTitle'),
+        description: t((await isDailyLimit(e)) ? 'ui:advisor.dailyLimit' : 'ui:advisor.unreachable'),
+        variant: 'destructive',
+      });
       setChatMessages(chatMessages);
       setDraft(text);
     } finally {

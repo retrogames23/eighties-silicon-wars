@@ -473,6 +473,8 @@
     "thinking": "denkt nach…",
     "inputPlaceholder": "Frage an {{label}}…",
     "unreachableTitle": "Berater nicht erreichbar",
+    "unreachable": "Bitte versuche es gleich noch einmal.",
+    "dailyLimit": "Du hast den Beratern heute schon sehr viele Fragen gestellt. Morgen sind sie wieder für dich da.",
     "loginRequiredTitle": "Anmeldung erforderlich",
     "loginRequiredDescription": "Melde dich an, um mit den Beratern zu sprechen.",
     "openAction": "Berater",

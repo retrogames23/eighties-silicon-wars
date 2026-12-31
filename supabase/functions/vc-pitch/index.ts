@@ -5,6 +5,8 @@
 // LLM-Aufrufe gehen über das Lovable AI Gateway. Strukturierte Outputs via
 // response_format: json_schema, damit der Client zuverlässig parsen kann.
 
+import { admit, MAX_TOKENS } from '../_shared/aiAccess.ts';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -60,6 +62,7 @@ async function callGateway(apiKey: string, system: string, userPrompt: string, s
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
       model: 'google/gemini-3.1-flash-lite',
+      max_tokens: MAX_TOKENS,
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: userPrompt },
@@ -117,23 +120,8 @@ const multiplierOf = (points: unknown): number => {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
-  const authHeader = req.headers.get('Authorization');
-  if (!authHeader?.startsWith('Bearer ')) {
-    return new Response(JSON.stringify({ error: 'unauthorized' }), {
-      status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-  // Auth-Validierung
-  {
-    const { createClient } = await import('npm:@supabase/supabase-js@2');
-    const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!);
-    const { data: { user }, error } = await sb.auth.getUser(authHeader.replace('Bearer ', ''));
-    if (error || !user) {
-      return new Response(JSON.stringify({ error: 'unauthorized' }), {
-        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-  }
+  const { body: input, denied } = await admit(req, 'pitch', corsHeaders);
+  if (denied) return denied;
 
   try {
     const apiKey = Deno.env.get('OPENROUTER_API_KEY');
@@ -143,7 +131,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const body = (await req.json()) as Body;
+    const body = input as Body;
     const lang: 'de' | 'en' = body?.language === 'en' ? 'en' : 'de';
 
     if (!body?.action || (body.action !== 'questions' && body.action !== 'evaluate')) {

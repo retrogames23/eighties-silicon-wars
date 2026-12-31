@@ -185,7 +185,6 @@
     "title: isEn ? \"🆘 Emergency loan granted\" : \"🆘 Notkredit gewährt\",",
     ": \"Die Bank greift einmalig ein. Beim nächsten Bankrott ist das Spiel vorbei.\",",
     "description: `${model.name} ist jetzt verfügbar und geht in den Verkauf!`",
-    ": `${Math.round(payroll).toLocaleString(\"de-DE\")} $ Gehälter für ${staffAgg.headcount} Mitarbeitende verbucht.`,",
     "const advisorAlt = advisorIsEn ? 'Open advisors' : 'Berater öffnen';",
     ": `Liquidität reicht nur noch ~${runwayMonths.toFixed(1)} Monate. Ein Gespräch mit den Aktionärinnen wäre klug.`,",
     ": 'K.J. Jordan empfiehlt einen Strategie-Check in der Entwicklung.',",

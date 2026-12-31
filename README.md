@@ -60,7 +60,7 @@ Seven rival companies live in the save game with their own cash, products, brand
 - Two locales: `de` (fallback) and `en`, organized by namespace under `public/locales/`.
 - Language priority: URL parameter > LocalStorage > Browser.
 - Tooling under `scripts/` for coverage, linting, glossary validation, and pseudo-locale layout testing.
-- CI check via `.github/workflows/i18n-check.yml`. It covers translations only; tests, types and the build are not checked in CI yet.
+- CI check via `.github/workflows/i18n-check.yml`. Tests, types, build and balance run in `.github/workflows/tests.yml`.
 
 ## Project Structure
 
@@ -92,19 +92,20 @@ docs/                  Style guide, technical status, historical reports (see do
 Requires Node.js 20 or newer. The tests also need [Bun](https://bun.sh).
 
 ```bash
-npm install --no-package-lock
+npm ci
 npm run dev            # dev server on http://localhost:8080
 npm run build          # production build into dist/
 ```
 
-The published site is built from `bun.lockb`. That file points partly to a package server run by Lovable, so `bun install` may fail elsewhere. `package-lock.json` is out of date and `npm ci` fails. The command above ignores both and installs the newest versions that `package.json` allows.
+The published site is built from `bun.lockb`. That file points partly to a package server run by Lovable, so `bun install` may fail elsewhere. `package-lock.json` serves local work and CI and may contain newer versions.
 
 ## Tests
 
 ```bash
 bun test                                   # everything, takes several minutes
 bun test tests/balance/market.test.ts      # a single file
-npx tsc --noEmit -p tsconfig.app.json      # type check
+npm run test:rules                         # everything except complete games, under a minute
+npm run typecheck                          # type check
 bun scripts/sim/playBots.ts                # overview of all automatic players
 ```
 
@@ -128,7 +129,9 @@ The project runs on **Lovable Cloud** (managed Supabase). Database changes and e
 - `OPENROUTER_API_KEY` — text generation (advisor, investors, news)
 - `LOVABLE_API_KEY` — account emails
 
-Both are server-side secrets and never belong in the repository. The committed `.env` holds only the public project address and the public client key.
+Every AI function goes through `supabase/functions/_shared/aiAccess.ts`: login, request size and a daily limit per account and purpose (`take_ai_call` in the database: 300 news, 60 advisor, 40 investor calls). Beyond the limit the game continues without AI.
+
+Both keys are server-side secrets and never belong in the repository. The committed `.env` holds only the public project address and the public client key.
 
 ## Conventions
 

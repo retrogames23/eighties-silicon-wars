@@ -4,6 +4,7 @@
 // die Antwort enthält nur Text und ändert keine Zahl.
 
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { admit, MAX_TOKENS } from '../_shared/aiAccess.ts';
 
 const OPENROUTER_API_KEY = Deno.env.get("OPENROUTER_API_KEY")!;
 
@@ -44,25 +45,11 @@ const text = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").s
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  const authHeader = req.headers.get('Authorization');
-  if (!authHeader?.startsWith('Bearer ')) {
-    return new Response(JSON.stringify({ error: 'unauthorized' }), {
-      status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-  {
-    const { createClient } = await import('npm:@supabase/supabase-js@2');
-    const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!);
-    const { data: { user }, error } = await sb.auth.getUser(authHeader.replace('Bearer ', ''));
-    if (error || !user) {
-      return new Response(JSON.stringify({ error: 'unauthorized' }), {
-        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-  }
+  const { body: input, denied } = await admit(req, 'news', corsHeaders);
+  if (denied) return denied;
 
   try {
-    const body = await req.json();
+    const body = input;
     const moves: Record<string, unknown>[] = Array.isArray(body?.moves) ? body.moves.slice(0, MAX_MOVES) : [];
     if (moves.length === 0) {
       return new Response(JSON.stringify({ error: "moves[] required" }), {
@@ -84,6 +71,7 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         model: "google/gemini-3.1-flash-lite",
+        max_tokens: MAX_TOKENS,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: userPrompt },

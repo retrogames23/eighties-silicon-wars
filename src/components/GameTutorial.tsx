@@ -24,7 +24,7 @@ export const GameTutorial = ({ onClose }: GameTutorialProps) => {
   const { t } = useTranslation(['tutorial']);
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 pt-12">
       <Card className="retro-border bg-card/95 backdrop-blur-sm max-w-4xl w-full max-h-[80vh] overflow-y-auto">
         <CardHeader className="pb-4">
           <div className="flex justify-between items-center">

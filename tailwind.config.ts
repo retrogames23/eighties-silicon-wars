@@ -13,6 +13,8 @@ export default {
       },
     },
     extend: {
+			// Platz für die Musikleiste oben (MusicToggle)
+			minHeight: { screen: 'calc(100vh - 2.5rem)' },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

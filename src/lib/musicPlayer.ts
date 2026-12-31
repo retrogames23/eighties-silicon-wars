@@ -169,7 +169,7 @@ const start = async (): Promise<void> => {
     unlocked = true;
   }
   const ok = await played;
-  await Promise.race([running.catch(() => undefined), new Promise(r => setTimeout(r, 400))]);
+  await Promise.race([running.catch(() => undefined), new Promise(r => setTimeout(r, 1500))]);
   if (!wanted) return;
   if (ok && ctx.state === 'running') {
     publish({ playing: true });
@@ -213,7 +213,8 @@ export const toggleMusic = () => {
   stopWaiting();
   wanted = !state.playing;
   saveWanted(wanted);
-  if (wanted) { void start(); return; }
+  // Sofort anzeigen; schlägt der Start fehl, nimmt start() es zurück.
+  if (wanted) { publish({ playing: true }); void start(); return; }
   decks.forEach(d => fade(d, 0, SWITCH_S, true));
   publish({ playing: false });
 };

@@ -85,7 +85,7 @@ export const Newspaper = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl max-h-[95vh] overflow-y-auto bg-white text-black border-8 border-black">
+      <DialogContent className="max-w-6xl max-h-[calc(100dvh-3.5rem)] overflow-y-auto bg-white text-black border-8 border-black">
         {/* Newspaper Header */}
         <div className="border-b-4 border-black pb-4 mb-6">
           <div className="text-center">

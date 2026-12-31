@@ -297,10 +297,10 @@ const Index = () => {
     if (payroll > 0 && staffAgg.headcount > 0) {
       const isEn = (typeof navigator !== 'undefined' && localStorage.getItem('i18nextLng')?.startsWith('en')) ?? false;
       toast({
-        title: `💼 Payroll Q${gameState.quarter}/${gameState.year}`,
+        title: `💼 ${isEn ? 'Payroll' : 'Gehälter'} Q${gameState.quarter} ${gameState.year}`,
         description: isEn
           ? `$${Math.round(payroll).toLocaleString('en-US')} in salaries booked for ${staffAgg.headcount} employees.`
-          : `${Math.round(payroll).toLocaleString("de-DE")} $ Gehälter für ${staffAgg.headcount} Mitarbeitende verbucht.`,
+          : `$${Math.round(payroll).toLocaleString("de-DE")} Gehälter für ${staffAgg.headcount} Mitarbeitende verbucht.`,
       });
     }
 

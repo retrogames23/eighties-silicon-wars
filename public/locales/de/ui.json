@@ -1,4 +1,8 @@
 {
+  "notFound": {
+    "text": "Diese Seite gibt es nicht.",
+    "home": "Zurück zum Spiel"
+  },
   "caseSelection": {
     "title": "Case Auswahl",
     "description": "Wählen Sie ein Gehäuse für: {{modelName}}",

@@ -70,12 +70,12 @@ src/
 ├── pages/             Route entry points (Index, Auth, ResetPassword)
 ├── lib/
 │   ├── game/          Core mechanics: Market, Production, RivalTurn, Forecast, CompanyValue, …
+│   │   └── turn/      One quarter in eight steps, called in order by GameMechanics.ts
 │   ├── i18n.ts        i18next configuration
 │   ├── musicPlayer.ts  Music playback
 │   └── formatters.ts  Money and number formats
 ├── services/          StaffService, RivalPressService, LoanService, VcPitchService, …
-├── hooks/             useForecast, use-toast, use-mobile
-├── contexts/          LanguageContext
+├── hooks/             Turn (useQuarterTurn), decisions (useCompanyActions), loading, login, forecast, …
 ├── integrations/      Auto-generated Supabase client and types
 └── types/             Shared TypeScript definitions
 

@@ -9,7 +9,7 @@
 // Anteil und mehr Vertrauen, verfehlt größerer Anteil und weniger.
 // ============================================================================
 
-import type { Competitor } from "@/lib/game/GameMechanics";
+import type { Competitor } from "@/lib/game/types";
 import type { VcRound } from "@/types/financing";
 import { newId } from "@/lib/game/Playthrough";
 import { playerValue } from "@/lib/game/CompanyValue";

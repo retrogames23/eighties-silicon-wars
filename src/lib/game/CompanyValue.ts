@@ -9,7 +9,7 @@
 // schon in der Kasse.
 // ============================================================================
 
-import type { Competitor } from "@/lib/game/GameMechanics";
+import type { Competitor } from "@/lib/game/types";
 import { PLAYER_ID } from "@/lib/game/Market";
 import { clearanceValue } from "@/lib/game/Production";
 import { equityGivenAway } from "@/lib/game/Shareholders";

@@ -3,7 +3,7 @@
 // Einzige Quelle für die Marktseite und den Marktkasten der Zeitung.
 // ============================================================================
 
-import type { Competitor } from "@/lib/game/GameMechanics";
+import type { Competitor } from "@/lib/game/types";
 import { MARKET_SEGMENTS, PLAYER_ID, type MarketInput, type MarketResult, type MarketSegment } from "@/lib/game/Market";
 
 export interface SoldDevice {

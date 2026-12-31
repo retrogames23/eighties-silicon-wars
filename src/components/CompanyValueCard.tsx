@@ -3,7 +3,7 @@
 import { Card } from "@/components/ui/card";
 import { Trophy } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { Competitor } from "@/lib/game";
+import type { Competitor } from "@/lib/game/types";
 import { useReportText } from "@/components/YearReportView";
 import { goalLead, yearGoal } from "@/lib/game/Chronicle";
 import { playerValue, PROFIT_MULTIPLE, valueRanking } from "@/lib/game/CompanyValue";

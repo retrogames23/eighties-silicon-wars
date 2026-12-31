@@ -45,7 +45,7 @@ import {
   Loader2
 } from "lucide-react";
 
-import { type Competitor } from "@/lib/game";
+import { type Competitor } from "@/lib/game/types";
 
 import type { ComputerModel } from '@/types/ComputerModel';
 import type { Loan, VcRound } from '@/types/financing';

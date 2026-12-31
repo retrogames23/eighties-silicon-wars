@@ -12,7 +12,7 @@
 // ============================================================================
 
 import { EconomyModel } from "@/components/EconomyModel";
-import type { Competitor, QuarterTurnResult } from "@/lib/game/GameMechanics";
+import type { Competitor, QuarterTurnResult } from "@/lib/game/types";
 import {
   customerFlow, MARKET_SEGMENTS, PLAYER_ID, resolveMarket, withoutStockLimits,
   type CustomerFlow, type MarketDevice, type MarketFirm, type MarketInput, type MarketSegment,

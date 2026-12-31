@@ -6,7 +6,7 @@
 // ============================================================================
 
 import type { TFunction } from "i18next";
-import type { Competitor } from "@/lib/game/GameMechanics";
+import type { Competitor } from "@/lib/game/types";
 import { newId, type PressArticle } from "@/lib/game/Playthrough";
 import { PLAYER_ID } from "@/lib/game/Market";
 import type { RivalMove, RivalMoveKind } from "@/lib/game/RivalTurn";

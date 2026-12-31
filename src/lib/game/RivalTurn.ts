@@ -11,7 +11,7 @@
 // gleicher Spielstand, gleiche Entscheidung. Jede Entscheidung nennt ihren Grund.
 // ============================================================================
 
-import type { Competitor, CompetitorModel } from "@/lib/game/GameMechanics";
+import type { Competitor, CompetitorModel } from "@/lib/game/types";
 import { quarterIndex, type DifficultyProfile } from "@/lib/game/Difficulty";
 import {
   averagePartPerformance, characterOf, designRival, inflationAt, MAX_RIVAL_MODELS, MODEL_LIFETIME_Q,

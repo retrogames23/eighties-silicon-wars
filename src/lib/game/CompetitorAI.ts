@@ -6,7 +6,7 @@
 // steht in RivalTurn.ts; was sie verkauft, entscheidet allein Market.ts.
 // ============================================================================
 
-import type { Competitor, CompetitorModel } from "@/lib/game/GameMechanics";
+import type { Competitor, CompetitorModel } from "@/lib/game/types";
 import type { DifficultyProfile } from "@/lib/game/Difficulty";
 import { quarterIndex } from "@/lib/game/Difficulty";
 import { DISRUPTIONS, SEG_LEADER } from "@/lib/game/LateGame";

@@ -26,7 +26,7 @@ export default function ResetPassword() {
       setIsRecoveryMode(true);
       // Set the session from the URL token so updateUser works
       const refreshToken = hashParams.get('refresh_token') || '';
-      supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+      void supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
     }
   }, []);
 

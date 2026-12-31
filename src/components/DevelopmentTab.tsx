@@ -37,7 +37,6 @@ export const DevelopmentTab = ({ gameState, onOperations, models, onDevelopNewMo
   // Use ModelStatusGuard to exclude development models from statistics
   const totalRevenue = ModelStatusGuard.calculateTotalRevenue(models);
   const totalUnitsSold = ModelStatusGuard.calculateTotalUnitsSold(models);
-  const totalDevelopmentCosts = models.reduce((sum, model) => sum + model.developmentCost, 0);
 
   const getStatusColor = (status: string) => {
     switch (status) {

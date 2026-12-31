@@ -1,13 +1,11 @@
-import React, { memo } from 'react';
+import { memo } from 'react';
 import { Card } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { DollarSign, TrendingUp, TrendingDown, Calculator, Landmark, PieChart } from "lucide-react";
 import { formatCurrency } from "@/lib/formatters";
 import { equityGivenAway } from '@/lib/game/Shareholders';
 import { LoanService } from '@/services/LoanService';
 import type { Loan, VcRound } from '@/types/financing';
 import { useTranslation } from 'react-i18next';
-import { useEconomyTranslation } from '@/utils/i18nHelpers';
 
 interface CompanyAccountProps {
   gameState: {
@@ -35,7 +33,6 @@ interface CompanyAccountProps {
 
 export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
   const { t } = useTranslation(['ui', 'common']);
-  const { formatRevenue, formatProfit } = useEconomyTranslation();
 
   // Engine-Werte sind die Source of Truth (siehe GameMechanics.processQuarter)
   const totalIncome = Math.max(0, Math.round(gameState.company.monthlyIncome ?? 0));

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -46,10 +46,6 @@ export const AdvisorChat = ({ isOpen, onClose, gameContext }: AdvisorChatProps) 
 
   const messages = threads[activeAdvisor];
   const activeLabel = t(`advisor.tabs.${activeAdvisor}`);
-  const intro = useMemo(
-    () => t(`advisor.intros.${activeAdvisor}`),
-    [activeAdvisor, t],
-  );
   // Tell the edge function which language the persona should reply in.
   const language = (i18n.language || 'de').toLowerCase().startsWith('en') ? 'en' : 'de';
 
@@ -154,7 +150,7 @@ export const AdvisorChat = ({ isOpen, onClose, gameContext }: AdvisorChatProps) 
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                send();
+                void send();
               }
             }}
             disabled={sending}

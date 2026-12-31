@@ -1,15 +1,13 @@
-import React, { memo, useCallback, useMemo } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
-import { useRenderTracking } from "@/lib/dev-tools";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useTranslation } from 'react-i18next';
 import {
   Cpu,
   Users,
-  DollarSign,
   Lightbulb,
   Megaphone,
   HeartHandshake,
@@ -22,8 +20,7 @@ import type { StaffAggregate } from "@/services/StaffService";
 import {
   type Budget,
   type BudgetArea,
-  summarize,
-  AREA_TO_ROLE,
+  summarize
 } from "@/lib/game/BudgetRules";
 
 interface CompanyManagementProps {
@@ -59,7 +56,6 @@ export const CompanyManagement = memo<CompanyManagementProps>(({
 }) => {
   const isMobile = useIsMobile();
   const { t } = useTranslation(['economy', 'common']);
-  useRenderTracking('CompanyManagement');
 
   const summary = useMemo(() =>
     summarize(budget, agg, { cash, lastQuarterRevenue, hasActiveModels }),

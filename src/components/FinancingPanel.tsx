@@ -1,17 +1,14 @@
 // Financing panel: bank loan & VC pitch in one tab. Fully i18n via "financing" namespace.
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { sfx } from "@/lib/sfx";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Landmark, TrendingUp, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { Landmark, TrendingUp, AlertCircle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import {
   calculateLoanOffer,

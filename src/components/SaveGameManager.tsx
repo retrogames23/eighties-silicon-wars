@@ -67,12 +67,13 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
 
   // Check if Supabase is properly configured
   const supabaseReady = !!supabase;
-  console.log('[SaveGameManager] supabaseReady', supabaseReady);
 
   useEffect(() => {
     if (isOpen && supabaseReady) {
-      loadSaves();
+      void loadSaves();
     }
+    // Nur beim Öffnen laden, nicht bei jedem Zeichnen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, supabaseReady]);
 
   const loadSaves = async () => {
@@ -134,7 +135,7 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
       if (error) throw error;
       
       toast.success(t('toast:saveGame.saved'));
-      loadSaves();
+      void loadSaves();
       setSaveName('');
       setSelectedSlot(null);
     } catch (error) {
@@ -172,7 +173,7 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
       if (error) throw error;
       
       toast.success(t('toast:saveGame.deleted'));
-      loadSaves();
+      void loadSaves();
     } catch (error) {
       console.error('Fehler beim Löschen:', error);
       toast.error(t('toast:saveGame.deleteError'));

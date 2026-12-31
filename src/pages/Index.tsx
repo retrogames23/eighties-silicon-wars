@@ -1,21 +1,17 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
-import { User, Session } from '@supabase/supabase-js';
+import { useState, useEffect, useMemo } from 'react';
+import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { generateSeedSalt, registerLoad, SAVE_SCUM_REPUTATION_PENALTY, SAVE_SCUM_THRESHOLD } from '@/lib/game/AntiExploit';
 import { ComputerModel } from '@/types/ComputerModel';
 import { GameIntro } from "@/components/GameIntro";
-import { LanguageSelection } from "@/components/LanguageSelection";
 import { CompanySetup, CompanySetupData } from "@/components/CompanySetup";
 import { GameDashboard } from "@/components/GameDashboard";
 import { ComputerDevelopment } from "@/components/ComputerDevelopment";
 import { QuarterResults } from "@/components/QuarterResults";
 import { GameEnd } from "@/components/GameEnd";
-import { HardwareAnnouncement } from "@/components/HardwareAnnouncement";
 import { Newspaper } from "@/components/Newspaper";
 import { AdvisorChat } from "@/components/AdvisorChat";
 import { AdvisorCompanion } from "@/components/AdvisorCompanion";
-import { Button } from "@/components/ui/button";
-import { MessagesSquare } from "lucide-react";
 import { SaveGameManager } from "@/components/SaveGameManager";
 import { type GameEndCondition, GameMechanics } from "@/lib/game";
 import { createNewGame, type GameState } from "@/lib/game/NewGame";
@@ -28,7 +24,7 @@ import { forecastQuarter } from "@/lib/game/Forecast";
 import { analyzeSales } from "@/lib/game/SalesAnalysis";
 import { withPrice } from "@/lib/game/ModelFactory";
 import { clearStock, discontinue, withProduction } from "@/lib/game/Production";
-import { playerValue, valueRanking } from "@/lib/game/CompanyValue";
+import { valueRanking } from "@/lib/game/CompanyValue";
 import { PLAYER_ID } from "@/lib/game/Market";
 import { RivalPressService } from "@/services/RivalPressService";
 import i18n, { formatters } from "@/lib/i18n";
@@ -46,16 +42,6 @@ import { upcomingThreats } from "@/lib/game/LateGame";
 import { cancelProject, playerProjectFirm, startProject, type MegaProjectId } from "@/lib/game/Projects";
 import { getDifficultyFromGameState } from "@/lib/game/Difficulty";
 import { sfx } from "@/lib/sfx";
-
-interface Company {
-  id: string;
-  name: string;
-  description: string;
-  startingCash: number;
-  speciality: string;
-  icon: React.ReactNode;
-}
-
 type GameScreen = 'intro' | 'company-setup' | 'dashboard' | 'development' | 'quarter-results' | 'game-end';
 
 const Index = () => {
@@ -67,25 +53,15 @@ const Index = () => {
   const [checklistOpen, setChecklistOpen] = useState(false);
   const [focusTab, setFocusTab] = useState<string | null>(null);
   
-  // Debug logging
-  console.log("Index component is rendering");
-  console.log("useLanguage hook result:", { t: typeof t });
-  
   const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
   const [currentScreen, setCurrentScreen] = useState<GameScreen>('intro');
   const [quarterResults, setQuarterResults] = useState<any>(null);
   const [gameEndCondition, setGameEndCondition] = useState<GameEndCondition | null>(null);
   const [showSaveManager, setShowSaveManager] = useState(false);
   
   // Hardware announcement state
-  const [hardwareAnnouncement, setHardwareAnnouncement] = useState<{
-    isOpen: boolean;
-    newHardware: any[];
-  }>({ isOpen: false, newHardware: [] });
   
   // Track announced hardware to avoid duplicates
-  const [announcedHardware, setAnnouncedHardware] = useState<string[]>([]);
   
   // Newspaper state
   const [newspaper, setNewspaper] = useState<{
@@ -119,8 +95,6 @@ const Index = () => {
     setChecklistOpen(false);
     setAnnualMeeting(null);
     setNewspaper({ isOpen: false, quarter: 1, year: 1983, newsEvents: [], marketData: null });
-    setHardwareAnnouncement({ isOpen: false, newHardware: [] });
-    setAnnouncedHardware([]);
   };
 
   const handleCompanySetup = (setup: CompanySetupData) => {
@@ -211,22 +185,10 @@ const Index = () => {
   };
 
   const executeNextTurn = async () => {
-    // Check for new hardware before processing turn
-    const previousResearchBudget = gameState.budget.research;
-    
     const forecast = await forecastQuarter(gameState);
 
     // Verarbeite das Quartal mit der neuen GameMechanics Logik (async)
     const result = await GameMechanics.processQuarterTurn(gameState, gameState.competitors);
-    
-    // Check for newly unlocked hardware
-    const newHardware = GameMechanics.checkForNewHardware(
-      previousResearchBudget,
-      result.updatedGameState.budget.research,
-      gameState.year,
-      gameState.quarter,
-      announcedHardware
-    );
     
     // Spielstand von nach dem Ende geladen: direkt zur Schlusswertung.
     const gameEnded = !!result.gameEndCondition?.isGameEnded;
@@ -379,13 +341,6 @@ const Index = () => {
     });
     
     // Show hardware announcement if there's new hardware
-    if (newHardware.length > 0) {
-      setHardwareAnnouncement({
-        isOpen: true,
-        newHardware: newHardware
-      });
-      setAnnouncedHardware(prev => [...prev, ...newHardware.map(hw => hw.name)]);
-    }
     
     setCurrentScreen('quarter-results');
   };
@@ -569,7 +524,6 @@ const Index = () => {
   useEffect(() => {
     // Use ModelRevisionManager to migrate existing models on first load
     if (gameState.models.length > 0 && !gameState.models[0].revision) {
-      console.log('🔄 Migrating existing models to revision system...');
       const migrateModels = async () => {
         const { ModelRevisionManager } = await import('@/types/ComputerModel');
         setGameState(prev => ({
@@ -577,21 +531,7 @@ const Index = () => {
           models: ModelRevisionManager.migrateExistingModels(prev.models)
         }));
       };
-      migrateModels();
-    }
-
-    // Sync with SaveGameManager if authenticated
-    if (user && gameState.company) {
-      try {
-        const autoSave = async () => {
-          const { SaveGameManager } = await import('@/components/SaveGameManager');
-          // Note: SaveGameManager doesn't have autoSave method, skipping for now
-          console.log('Auto-save functionality needs implementation');
-        };
-        autoSave();
-      } catch (error) {
-        console.log('Auto-save failed:', error);
-      }
+      void migrateModels();
     }
   }, [gameState, user]);
 
@@ -600,14 +540,12 @@ const Index = () => {
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        setSession(session);
         setUser(session?.user ?? null);
       }
     );
 
     // Check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
+    void supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
     });
 
@@ -703,13 +641,6 @@ const Index = () => {
       {isProcessingTurn && <div className="fixed inset-0 z-[60] cursor-wait" aria-hidden="true" />}
       
       {/* Hardware Announcement Dialog */}
-      <HardwareAnnouncement
-        isOpen={hardwareAnnouncement.isOpen}
-        onClose={() => setHardwareAnnouncement({ isOpen: false, newHardware: [] })}
-        newHardware={hardwareAnnouncement.newHardware}
-        currentYear={gameState.year}
-        currentQuarter={gameState.quarter}
-      />
       
       {/* Newspaper Dialog */}
       <Newspaper

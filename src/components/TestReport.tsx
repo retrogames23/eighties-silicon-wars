@@ -10,7 +10,6 @@ import {
   Cpu, 
   Star, 
   TrendingUp, 
-  TrendingDown, 
   Award,
   AlertTriangle,
   CheckCircle,

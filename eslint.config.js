@@ -8,19 +8,11 @@ import prettier from "eslint-config-prettier";
 export default tseslint.config(
   { ignores: ["dist", "coverage", "*.config.*"] },
   {
-    extends: [
-      js.configs.recommended, 
-      ...tseslint.configs.recommendedTypeChecked,
-      prettier
-    ],
+    extends: [js.configs.recommended, ...tseslint.configs.recommended, prettier],
     files: ["**/*.{ts,tsx}"],
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
     },
     plugins: {
       "react-hooks": reactHooks,
@@ -28,25 +20,36 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
-      
-      // Gentle TypeScript rules (baseline)
-      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
-      "@typescript-eslint/no-explicit-any": "warn",
-      "@typescript-eslint/prefer-const": "error",
-      
-      // Code quality (gentle start)
-      "no-console": ["warn", { allow: ["warn", "error", "info"] }],
-      "prefer-const": "error",
-      "no-var": "error",
-      
-      // React specific
       "react-hooks/exhaustive-deps": "warn",
-      
-      // Performance hints
-      "no-unused-expressions": "warn",
-      "no-unreachable": "error",
+      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrors: "none", ignoreRestSiblings: true },
+      ],
+      "@typescript-eslint/no-explicit-any": "warn",
+      "no-console": ["warn", { allow: ["warn", "error", "info"] }],
     },
+  },
+  {
+    // Regeln mit Typwissen. Die no-unsafe-Regeln folgen erst, wenn "strict" an ist:
+    // Vorher melden sie rund 800 Stellen, die fast alle auf dieselben any-Typen zurückgehen.
+    files: ["src/**/*.{ts,tsx}"],
+    languageOptions: {
+      parserOptions: {
+        project: ["./tsconfig.app.json"],
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/no-misused-promises": ["error", { checksVoidReturn: { attributes: false } }],
+      "@typescript-eslint/await-thenable": "error",
+    },
+  },
+  {
+    // Serverfunktionen und Skripte melden ihren Verlauf über die Konsole.
+    files: ["supabase/functions/**", "scripts/**", "tests/**"],
+    rules: { "no-console": "off", "react-refresh/only-export-components": "off" },
   },
   {
     // Sim-Pfad: keine Math.random — nutze quarterRng/mulberry32 aus src/lib/game/rng.ts.
@@ -54,8 +57,6 @@ export default tseslint.config(
     // Hart erzwungen nur für die Kerndateien; restlicher Code soll schrittweise migrieren (TODO).
     files: [
       "src/components/EconomyModel.ts",
-      "src/components/PriceDecayManager.ts",
-      "src/components/ObsolescenceManager.ts",
       "src/lib/game/ParadigmEvents.ts",
       "src/lib/game/WorldDirector.ts",
     ],

@@ -189,7 +189,7 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {gameState.customChips?.map((chip: any, index: number) => (
+                  {gameState.customChips?.map((chip: any) => (
                     <div key={chip.id} className="p-3 border rounded-lg">
                       <div className="flex justify-between items-start mb-2">
                         <h4 className="font-semibold text-purple-400">{chip.name}</h4>

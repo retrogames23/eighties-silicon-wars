@@ -10,17 +10,6 @@
 // ============================================================================
 
 import type { AiWorldEvent, AppliedEffect, EventCategory, Segment } from "@/services/LivingWorldService";
-
-export interface WorldDirector {
-  /** Liefert Events für (year, quarter). Best-effort, leeres Array bei Fehler. */
-  generate(params: {
-    userId: string;
-    year: number;
-    quarter: number;
-    recentHeadlines?: string[];
-  }): Promise<AiWorldEvent[]>;
-}
-
 // ============================================================================
 // Hartes Effekt-Korsett — NICHT im LLM-Prompt, sondern im Code erzwungen.
 // ============================================================================

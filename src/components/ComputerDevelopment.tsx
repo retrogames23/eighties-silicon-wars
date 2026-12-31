@@ -1,36 +1,15 @@
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { 
   ArrowLeft,
-  Cpu,
-  HardDrive,
-  MemoryStick,
-  Volume2,
-  Monitor,
-  Disc,
-  Zap,
-  Package,
-  Gamepad2,
-  Briefcase,
-  ChevronRight,
-  ChevronLeft,
-  DollarSign,
-  Lock
 } from "lucide-react";
 import { TestReport } from "./TestReport";
 import { EnhancedTestReportGenerator } from "./EnhancedTestReportGenerator";
-import { GameMechanics } from "@/lib/game";
 import { averagePerformance, buildModel, draftDevelopmentCost, draftSpec, draftUnitCost } from '@/lib/game/ModelFactory';
 import { recommendPrice, usualBuyers } from '@/lib/game/Market';
 import { EconomyModel } from '@/components/EconomyModel';
 import { newId } from '@/lib/game/Playthrough';
 import { HardwareManager, type HardwareComponent } from "@/utils/HardwareManager";
-import { PriceRecommendationManager } from "@/services/PriceRecommendationManager";
 import { TestScoringMatrix } from "@/services/TestScoringMatrix";
 import { useTranslation } from 'react-i18next';
 import { Workbench } from './development/Workbench';
@@ -109,18 +88,11 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   // Je Entwurf eine eigene ID — sonst teilen sich zwei Geräte desselben Quartals
   // Verkäufe, Preisempfehlung und Einstellung.
   const [modelId] = useState(() => newId('model'));
-  const existingRecommendation = PriceRecommendationManager.getPriceRecommendation(modelId);
-  
-  let suggestedPrice: number;
-  if (existingRecommendation && !existingRecommendation.adopted) {
-    suggestedPrice = existingRecommendation.recommendedPrice;
-  } else {
-    suggestedPrice = totalCost > 0
-      ? recommendPrice(
-          { ...draftSpec(selectedComponents), releaseYear: currentYear, releaseQuarter: currentQuarter, ...joined },
-          EconomyModel.costPerSale(unitCost, currentYear), currentYear, currentQuarter)
-      : 0;
-  }
+  let suggestedPrice = totalCost > 0
+    ? recommendPrice(
+        { ...draftSpec(selectedComponents), releaseYear: currentYear, releaseQuarter: currentQuarter, ...joined },
+        EconomyModel.costPerSale(unitCost, currentYear), currentYear, currentQuarter)
+    : 0;
 
   const minPrice = Math.round(totalCost * 1.1);
   const maxPrice = Math.round(totalCost * 4.0);
@@ -214,23 +186,7 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   const finalizeModel = () => {
     if (!developedModel) return;
 
-    // Prüfe ob Preisempfehlung adoptiert werden soll
-    const recommendation = PriceRecommendationManager.getPriceRecommendation(modelId);
-    let finalPrice = sellingPrice;
-    
-    if (recommendation && !recommendation.adopted && sellingPrice === recommendation.recommendedPrice) {
-      // User hat Empfehlung übernommen - markiere als adoptiert
-      PriceRecommendationManager.adoptPriceRecommendation(modelId);
-      finalPrice = recommendation.recommendedPrice;
-    }
-
-    const finalModel = {
-      ...developedModel,
-      price: finalPrice,
-      id: modelId
-    };
-
-    onModelComplete(finalModel);
+    onModelComplete({ ...developedModel, price: sellingPrice, id: modelId });
   };
 
   const canProceedToCase = selectedComponents.some(c => c.type === 'cpu') && 
@@ -239,30 +195,6 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   const canProceedToName = canProceedToCase && selectedCase;
   const canProceedToPricing = canProceedToName && modelName.trim();
   const canFinish = canProceedToPricing && sellingPrice > 0 && developmentCost <= cash;
-
-  const getComponentIcon = (type: HardwareComponent['type']) => {
-    switch (type) {
-      case 'cpu': return Cpu;
-      case 'gpu': return Monitor;
-      case 'memory': return MemoryStick;
-      case 'sound': return Volume2;
-      case 'storage': return HardDrive;
-      case 'display': return Monitor;
-      default: return Zap;
-    }
-  };
-
-  const getTypeColor = (type: HardwareComponent['type']) => {
-    switch (type) {
-      case 'cpu': return 'bg-red-500/20 text-red-300 border-red-500/30';
-      case 'gpu': return 'bg-blue-500/20 text-blue-300 border-blue-500/30';
-      case 'memory': return 'bg-green-500/20 text-green-300 border-green-500/30';
-      case 'sound': return 'bg-purple-500/20 text-purple-300 border-purple-500/30';
-      case 'storage': return 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30';
-      case 'display': return 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30';
-      default: return 'bg-gray-500/20 text-gray-300 border-gray-500/30';
-    }
-  };
 
   return (
     <div className="min-h-screen bg-gradient-crt p-4 md:p-6">

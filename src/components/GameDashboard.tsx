@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect } from "react";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ForecastCard } from "@/components/ForecastCard";
@@ -27,7 +26,6 @@ import { playerProjectFirm, type MegaProjectId, type MegaProjects } from "@/lib/
 import { getDifficultyFromGameState } from "@/lib/game/Difficulty";
 import { GameTutorial } from "@/components/GameTutorial";
 import { UserProfile } from "@/components/UserProfile";
-import { useRenderTracking } from "@/lib/dev-tools";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSwipeable } from "react-swipeable";
 import { useTranslation } from "react-i18next";
@@ -114,6 +112,9 @@ interface GameDashboardProps {
   onCancelMegaProject?: (id: MegaProjectId) => void;
 }
 
+// Reihenfolge der Reiter für das Wischen am Handy
+const tabs = ["account", "development", "market", "management", "financing", "headquarters"];
+
 export const GameDashboard = ({ 
   gameState, 
   onNextTurn, 
@@ -142,16 +143,12 @@ export const GameDashboard = ({
   const isMobile = useIsMobile();
   
   // Development-only render tracking
-  useRenderTracking('GameDashboard');
 
   // Externe Tab-Anforderung (Berater-Checkliste)
   useEffect(() => {
     if (focusTab) setActiveTab(focusTab);
   }, [focusTab]);
 
-  // Tab navigation for swipe gestures
-  const tabs = ["account", "development", "market", "management", "financing", "headquarters"];
-  
   const navigateToTab = useCallback((direction: 'left' | 'right') => {
     const currentIndex = tabs.indexOf(activeTab);
     if (direction === 'left' && currentIndex > 0) {
@@ -220,7 +217,7 @@ export const GameDashboard = ({
             
             {/* Desktop Header Actions */}
             {!isMobile && (
-              <div className="flex gap-4 mr-16">
+              <div className="flex flex-wrap justify-end gap-4">
                 <Button 
                   variant="outline"
                   onClick={() => setShowTutorial(true)}

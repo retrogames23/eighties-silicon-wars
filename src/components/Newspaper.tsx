@@ -1,16 +1,12 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { 
   Newspaper as NewspaperIcon, 
   TrendingUp, 
   Globe, 
   Monitor, 
-  Users,
-  Calendar,
-  DollarSign
+  Users
 } from "lucide-react";
 import type { MarketReport } from "@/lib/game/MarketReport";
 import { NewsEvent } from "@/data/NewsEvents";
@@ -81,7 +77,6 @@ export const Newspaper = ({
   const mainNews = newsEvents.slice(0, 1);
   const sideNews = newsEvents.slice(1, 4);
   const techNews = newsEvents.filter(event => event.category === 'tech');
-  const marketNews = newsEvents.filter(event => event.category === 'market');
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -166,7 +161,7 @@ export const Newspaper = ({
                 <h3 className="text-xl font-bold font-serif border-b-2 border-black pb-1">
                   {t('sideNews.title')}
                 </h3>
-                {sideNews.map((event, index) => {
+                {sideNews.map((event) => {
                   const IconComponent = getCategoryIcon(event.category);
                   return (
                     <div key={event.id} className="border-b border-gray-300 pb-3">
@@ -197,7 +192,7 @@ export const Newspaper = ({
               {t('techSection.title')}
             </h3>
             <div className="grid md:grid-cols-2 gap-6">
-              {techNews.map((event, index) => (
+              {techNews.map((event) => (
                 <div key={event.id} className="border-2 border-black p-4">
                   <h4 className="font-bold text-lg mb-2 font-serif">
                     {event.headline.startsWith('news:') ? t(event.headline) : event.headline}

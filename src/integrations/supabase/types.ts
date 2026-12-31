@@ -168,6 +168,28 @@ export type Database = {
           },
         ]
       }
+      ai_usage: {
+        Row: {
+          calls: number
+          day: string
+          kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          calls?: number
+          day: string
+          kind: string
+          user_id: string
+        }
+        Update: {
+          calls?: number
+          day?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_world_events: {
         Row: {
           affected_segments: string[]
@@ -793,7 +815,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      take_ai_call: { Args: { _kind: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

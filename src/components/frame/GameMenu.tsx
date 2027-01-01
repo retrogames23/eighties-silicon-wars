@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { HelpCircle, Home, Menu, Save } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { GameTutorial } from "@/components/GameTutorial";
+import { GameHelp } from "@/components/GameHelp";
 import { TrackPicker } from "@/components/frame/MusicControls";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
@@ -14,12 +14,14 @@ import type { DifficultyId } from "@/lib/game/Difficulty";
 interface Props {
   user: User | null;
   difficulty?: DifficultyId;
+  /** Siehe GameHelp. */
+  onShowGuide?: () => void;
   onOpenSaves: () => void;
   onLeave: () => void;
 }
 
 /** Alles, was man nicht in jeder Runde braucht. */
-export const GameMenu = ({ user, difficulty, onOpenSaves, onLeave }: Props) => {
+export const GameMenu = ({ user, difficulty, onShowGuide, onOpenSaves, onLeave }: Props) => {
   const { t } = useTranslation(["ui", "common", "company"]);
   const [open, setOpen] = useState(false);
   const [help, setHelp] = useState(false);
@@ -56,7 +58,7 @@ export const GameMenu = ({ user, difficulty, onOpenSaves, onLeave }: Props) => {
           )}
         </PopoverContent>
       </Popover>
-      <GameTutorial open={help} onClose={() => setHelp(false)} />
+      <GameHelp open={help} onClose={() => setHelp(false)} onShowGuide={onShowGuide && (() => { setHelp(false); onShowGuide(); })} />
     </>
   );
 };

@@ -16,7 +16,7 @@ You play the founder and CEO of a young computer manufacturer. Each quarter you:
 - **Finance growth** — take bank loans or sell shares to investors who set yearly goals. A talk with them can move the price slightly.
 - **Become the most valuable company** — at the end of 1992 the highest company value wins: cash minus debt, plus the clearance value of your stock, plus five times last year's profit, times the share you still own (`src/lib/game/CompanyValue.ts`). Prices can be changed every quarter.
 - **See why** — a forecast with a range before every round, and afterwards an exact breakdown of what changed your sales and which rivals your customers went to.
-- **Get advice** — an in-game advisor flags low utilization, missing roles, budget waste, and when the competition is pulling away.
+- **Get advice** — your desk lists what needs deciding, each with a suggestion you can accept or change. In the first year, hints introduce one step at a time. Four advisors answer questions when you ask them (needs a login).
 
 Three difficulty levels change starting capital, credit, crises and how well the rivals plan. They never add hidden multipliers for the player.
 
@@ -43,7 +43,7 @@ All firms sell in one shared market (`src/lib/game/Market.ts`): in each segment,
 `Forecast.ts` plays the real quarter with bad, average and good luck. `SalesAnalysis.ts` splits every change in sales into its causes, and `Chronicle.ts` records the annual reports and the end-of-game review.
 
 ### Budgets & Staff
-Effective budget throughput scales with the total skill points per role (`BudgetRules.ts`). Spending in an area with no staff is gated; spending above team capacity is capped. The advisor surfaces concrete hire recommendations (for example how much more budget one additional engineer would make effective).
+Effective budget throughput scales with the total skill points per role (`BudgetRules.ts`). Spending in an area with no staff is gated; spending above team capacity is capped. The desk suggests concrete people to hire.
 
 ### Financing
 - **Bank loans:** fixed instalments with interest and a term. The operating credit only prepays production and is repaid in the same quarter.

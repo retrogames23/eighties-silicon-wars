@@ -1,18 +1,10 @@
 {
   "title": "Quartalsresultate",
   "subtitle": "Zusammenfassung der Geschäftstätigkeit der letzten 3 Monate",
-  "models": {
-    "title": "Verkaufte Computer-Modelle",
-    "unitsLabel": "Einheiten",
-    "noSales": "Keine Verkäufe - Du hast noch keine Computer-Modelle veröffentlicht",
-    "production": "{{produced}} gebaut, {{stock}} im Lager.",
-    "soldOut": "Ausverkauft: {{units}} Käufer gingen leer aus."
-  },
   "financial": {
     "revenue": {
       "title": "Einnahmen",
       "total": "Gesamtumsatz",
-      "unitsSold": "Verkaufte Einheiten",
       "licenses": "Lizenzeinnahmen"
     },
     "expenses": {
@@ -36,21 +28,12 @@
       "partsShortfall": "Nicht gebrauchte Vertragsteile",
       "creditInterest": "Zinsen Betriebskredit",
       "storage": "Lagerkosten"
-    },
-    "netProfit": "Nettogewinn"
+    }
   },
   "market": {
-    "marketShare": "Marktanteil",
     "reputation": "Reputation"
   },
-  "marketEvent": {
-    "title": "Marktereignis"
-  },
-  "competitors": {
-    "title": "Konkurrenz-Aktivitäten"
-  },
   "continue": "Weiter zu",
-  "toFinalResults": "Zur Schlusswertung",
   "quarterly": {
     "title": "Quartalsbericht",
     "subtitle": "Detaillierte Gewinn- & Verlustrechnung",
@@ -98,11 +81,6 @@
     }
   },
   "whyPanel": {
-    "title": "Warum ist das passiert?",
-    "subtitle": "Aktive Welt-Ereignisse, die dieses Quartal Bauteilkosten und Nachfrage in deinen Zielgruppen verändern.",
-    "upcomingTitle": "Neu gemeldet",
-    "upcomingSubtitle": "Diese Ereignisse wirken erst ab dem nächsten Quartal.",
-    "meta": "Stärke {{magnitude}}/5 · noch {{remaining}} Q",
     "price": "Bauteilkosten {{value}}",
     "demand": "Nachfrage {{value}}"
   },
@@ -173,8 +151,8 @@
     "noEdge": "im direkten Vergleich nicht besser",
     "rivalsSoldOutMore": "Von ausverkauften Rivalen kamen mehr Käufer zu dir als im Vorquartal: {{firms}}.",
     "rivalsSoldOutLess": "Von ausverkauften Rivalen kamen weniger Käufer zu dir als im Vorquartal.",
-    "soldOutLess": "Es gingen weniger K\u00e4ufer leer aus als im Vorquartal.",
-    "soldOutMore": "Es gingen mehr K\u00e4ufer leer aus als im Vorquartal.",
+    "soldOutLess": "Es gingen weniger Käufer leer aus als im Vorquartal.",
+    "soldOutMore": "Es gingen mehr Käufer leer aus als im Vorquartal.",
     "stockUp": "Dein Lagerwert stieg um {{amount}} auf {{value}}. Das zählt für den Firmenwert zum Gewinn.",
     "stockDown": "Dein Lagerwert sank um {{amount}} auf {{value}}. Das mindert für den Firmenwert den Gewinn.",
     "clearance": "Restposten haben vorher {{amount}} eingebracht. Das Geld war schon in der Kasse.",
@@ -236,7 +214,6 @@
     "summary": "Platz {{rank}} · Firmenwert {{value}} · Gewinn {{profit}}"
   },
   "review": {
-    "title": "Rückblick",
     "since": "Dieser Spielstand wird erst seit Q{{quarter}}/{{year}} aufgezeichnet. Was davor war, fehlt hier.",
     "decisions": "Was deine Partie geprägt hat",
     "items": {
@@ -277,8 +254,6 @@
     },
     "leadTitle": "Dein Vorsprung vor {{firm}}",
     "gapTitle": "Warum {{firm}} mehr wert ist",
-    "you": "Du",
-    "difference": "Unterschied",
     "parts": {
       "cash": "Kasse minus Schulden",
       "stock": "Lager",
@@ -286,20 +261,15 @@
       "investors": "Anteil der Investoren"
     },
     "years": "Jahr für Jahr",
-    "columns": {
-      "year": "Jahr",
-      "revenue": "Umsatz",
-      "profit": "Gewinn",
-      "value": "Firmenwert",
-      "rank": "Platz",
-      "goal": "Jahresziel"
-    },
     "goalMet": "✓ {{firm}} überholt",
     "goalMissed": "✗ {{firm}} nicht überholt",
     "goalMet_defend": "✓ {{firm}} abgewehrt",
     "goalMissed_defend": "✗ {{firm}} zog vorbei",
     "turningPoint": "Wendepunkt {{year}}: von Platz {{from}} auf Platz {{to}}.",
     "turningCause": "Bei den Verkäufen wirkte in dieselbe Richtung am stärksten: {{cause}}.",
-    "nextTime": "Fürs nächste Mal:"
+    "nextTime": "Fürs nächste Mal:",
+    "compared": "du {{own}}, {{firm}} {{other}}",
+    "year": "{{year}}, Platz {{rank}}",
+    "profit": "Gewinn {{amount}}"
   }
 }

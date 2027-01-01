@@ -13,49 +13,12 @@
     "newGame": "Neues Spiel"
   },
   "end": {
-    "title": "SPIELENDE",
-    "playAgain": "Nochmal spielen",
-    "subtitle": "10 Jahre Computer Evolution",
-    "rank": "Platz",
-    "marketShare": "Marktanteil",
     "result": {
-      "win": "🏆 Gewonnen! Mit einem Firmenwert von {{value}} führst du das wertvollste Unternehmen der Heimcomputer-Ära.",
-      "podium": "🥈 Starke Leistung! Platz {{rank}} mit einem Firmenwert von {{value}}.",
-      "other": "📊 Platz {{rank}} mit einem Firmenwert von {{value}}. Die Heimcomputer-Ära ist vorbei, aber du hast Erfahrungen gesammelt.",
-      "bankrupt": "💸 Bankrott im Quartal {{quarter}}/{{year}}. Das Konto liegt unter der Grenze von {{limit}}."
-    },
-    "performance": {
-      "title": "Deine Leistung",
-      "finalRank": "Endrang:",
-      "finalMarketShare": "Marktanteil:",
-      "totalRevenue": "Gesamtumsatz:",
-      "customChips": "Custom Chips:",
-      "chipsDeveloped": "entwickelt",
-      "computerModels": "Computer-Modelle:",
-      "models": "Modelle",
-      "cashBalance": "Kassenstand:"
-    },
-    "rankings": {
-      "title": "Finale Rangliste"
-    },
-    "customChips": {
-      "title": "Deine Custom Hardware",
-      "chips": "Chips",
-      "performance": "Performance:",
-      "developed": "Entwickelt:"
-    },
-    "context": {
-      "title": "Historischer Kontext",
-      "description": "Die Heimcomputer-Ära (1983-1992) war eine Zeit enormer Innovation. Du hast miterlebt, wie aus 8-bit Systemen mit wenigen KB RAM leistungsstarke 32-bit Computer mit MB an Speicher wurden. Ab 1993 dominieren IBM-kompatible PCs und Spielkonsolen wie SNES den Markt. Die Ära der experimentellen Heimcomputer ist vorbei - aber deine Firma hat Geschichte geschrieben!"
+      "win": "Gewonnen! Mit {{value}} führst du die wertvollste Computerfirma.",
+      "podium": "Starke Leistung: Platz {{rank}} mit einem Firmenwert von {{value}}.",
+      "other": "Platz {{rank}} mit einem Firmenwert von {{value}}.",
+      "bankrupt": "Pleite im {{quarter}}. Quartal {{year}}. Das Konto lag unter der Grenze von {{limit}}."
     }
-  },
-  "turnSummary": {
-    "title": "Quartalsübersicht",
-    "subtitle": "Ergebnisse der letzten 3 Monate",
-    "revenue": "Umsatz:",
-    "marketShare": "Marktanteil:",
-    "reputation": "Reputation:",
-    "competitorUpdates": "Konkurrenz-Updates:"
   },
   "footer": {
     "buyMeCoffee": "Buy me a coffee",

@@ -1,0 +1,291 @@
+{
+  "progress": "Schritt {{at}} von {{of}}",
+  "steps": {
+    "result": "Ergebnis",
+    "reason": "Gründe",
+    "market": "Markt und Zeitung",
+    "meeting": "Hauptversammlung {{year}}"
+  },
+  "next": {
+    "reason": "Woran lag es?",
+    "market": "Was tat sich am Markt?",
+    "meeting": "Zur Hauptversammlung"
+  },
+  "back": "Einen Schritt zurück",
+  "skip": "Zum Schreibtisch",
+  "toEnd": "Zur Schlusswertung",
+  "continue": "Weiter mit {{quarter}}",
+  "result": {
+    "profit": "So viel kam herein",
+    "loss": "So viel floss ab",
+    "better": "{{amount}} besser als im Vorquartal.",
+    "worse": "{{amount}} schlechter als im Vorquartal.",
+    "cash": "In der Kasse sind jetzt {{amount}}.",
+    "sold": "Verkauft",
+    "units": "{{units}} Stück",
+    "price": "zu {{price}}",
+    "missed": "{{units}} Käufer gingen leer aus",
+    "stock": "{{units}} noch auf Lager",
+    "nothing": "Es ist noch kein Gerät im Handel.",
+    "bill": "Rechnung ansehen",
+    "cashBefore": "Kasse zu Beginn",
+    "cashAfter": "Kasse am Ende"
+  },
+  "notes": {
+    "emergencyLoan": "Die Bank hat dich mit einem Notkredit gerettet. Beim nächsten Mal ist das Spiel vorbei.",
+    "loanCalled": "Du hast drei Raten in Folge verpasst. Die Bank hat die ganze Restschuld eingezogen.",
+    "cashLow_one": "Bei diesem Tempo reicht das Geld nur noch für ein Quartal.",
+    "cashLow_other": "Bei diesem Tempo reicht das Geld nur noch für {{count}} Quartale.",
+    "overtaken": "{{name}} ist jetzt mehr wert als deine Firma.",
+    "released": "{{name}} ist fertig und kommt in den Handel.",
+    "chip": "Deine Forschung hat einen Chip fertig: {{name}}. {{text}}."
+  },
+  "reason": {
+    "title": "So viele Geräte hast du verkauft",
+    "more": "{{units}} mehr als im Vorquartal.",
+    "fewer": "{{units}} weniger als im Vorquartal.",
+    "same": "Genauso viele wie im Vorquartal.",
+    "expected": "Erwartet waren {{from}} bis {{to}}.",
+    "all": "Alle Gründe und Zielgruppen"
+  },
+  "causes": {
+    "season": {
+      "up": "Die Jahreszeit brachte mehr Käufer",
+      "down": "In dieser Jahreszeit kaufen weniger Leute"
+    },
+    "economy": {
+      "up": "Die Wirtschaftslage half",
+      "down": "Die Wirtschaftslage bremste"
+    },
+    "aging": {
+      "up": "Deine Technik steht im Vergleich besser da",
+      "down": "Deine Geräte sind älter geworden"
+    },
+    "lineup": {
+      "up": "Dein neues Gerät zog Käufer an",
+      "down": "Du hast weniger Geräte im Angebot"
+    },
+    "price": {
+      "up": "Deine neuen Preise zogen Käufer an",
+      "down": "Deine neuen Preise kosteten Käufer"
+    },
+    "awareness": {
+      "up": "Mehr Leute kennen deine Firma",
+      "down": "Weniger Leute kennen deine Firma"
+    },
+    "reputation": {
+      "up": "Dein Ruf ist besser geworden",
+      "down": "Dein Ruf hat gelitten"
+    },
+    "family": {
+      "up": "Mehr Stammkunden kauften wieder",
+      "down": "Weniger Stammkunden kauften wieder"
+    },
+    "projects": {
+      "up": "Deine Großprojekte halfen",
+      "down": "Deine Großprojekte halfen weniger"
+    },
+    "luck": {
+      "up": "Du hattest Glück",
+      "down": "Du hattest Pech"
+    },
+    "rival": {
+      "up": "{{firm}} war schwächer",
+      "down": "{{firm}} nahm dir Käufer ab"
+    },
+    "soldOut": {
+      "up": "Weniger Käufer gingen bei dir leer aus",
+      "down": "Mehr Käufer gingen bei dir leer aus"
+    },
+    "rivalsSoldOut": {
+      "up": "Rivalen waren ausverkauft, das brachte dir Käufer",
+      "down": "Weniger Käufer kamen von ausverkauften Rivalen"
+    }
+  },
+  "gap": {
+    "title": "Hier ist am meisten zu holen",
+    "missed": "{{units}} wollten bei dir kaufen, aber deine Geräte waren ausverkauft. Baue mehr.",
+    "unaware": "{{units}} mögliche Käufer kennen deine Firma nicht. Werbung ändert das.",
+    "elsewhere": "{{units}} kennen dich, haben aber woanders gekauft. Vergleiche Preis und Technik.",
+    "nothing": "{{units}} kennen dich, haben aber nichts gekauft. Oft ist der Preis zu hoch oder die Technik zu schwach."
+  },
+  "events": {
+    "active": "Das wirkte mit",
+    "upcoming": "Wirkt ab dem nächsten Quartal",
+    "none": "Ohne Folgen für deine Geschäfte",
+    "lasts_one": "noch ein Quartal",
+    "lasts_other": "noch {{count}} Quartale"
+  },
+  "market": {
+    "title": "Wo du jetzt stehst",
+    "rank": "Platz nach Firmenwert",
+    "rankOf": "{{rank}} von {{of}}",
+    "share": "Marktanteil",
+    "reputation": "Ruf",
+    "writing": "Die Redaktion schreibt noch …",
+    "top": "Meistverkauft",
+    "total": "Alle zusammen verkauften für {{value}}.",
+    "growth": "({{value}} zum Vorquartal)"
+  },
+  "guide": {
+    "label": "Erstes Jahr, Quartal {{quarter}}",
+    "progress": "{{done}} von {{total}} Schritten erledigt",
+    "hide": "Hinweise ausblenden",
+    "engineer": {
+      "title": "Stelle jemanden für die Entwicklung ein",
+      "text": "Mit Fachkraft und Budget werden Geräte schneller fertig."
+    },
+    "marketer": {
+      "title": "Stelle jemanden fürs Marketing ein",
+      "text": "Ohne diese Fachkraft verpufft deine Werbung."
+    },
+    "device": {
+      "title": "Entwirf dein erstes Gerät",
+      "text": "Am schnellsten geht es mit einem Schnellbau. Bis das Gerät im Laden steht, dauert es ein bis zwei Quartale."
+    },
+    "ads": {
+      "title": "Bezahle Werbung",
+      "text": "Nur wer deine Firma kennt, kann bei dir kaufen."
+    },
+    "price": {
+      "title": "Prüfe Preis und Menge deines Geräts",
+      "text": "Ein niedriger Preis bringt Käufer, ein hoher bringt mehr je Stück. Gebaut wird vor dem Verkauf."
+    },
+    "reasons": {
+      "title": "Sieh nach, warum so viele gekauft haben",
+      "text": "Dort steht, was Käufer brachte und wohin die anderen gingen."
+    },
+    "support": {
+      "title": "Stelle jemanden für den Support ein",
+      "text": "Verkaufte Geräte gehen auch kaputt. Guter Support schützt deinen Ruf."
+    },
+    "christmas": {
+      "title": "Plane das Weihnachtsgeschäft",
+      "text": "Jetzt kaufen die meisten Leute. Baue genug, sonst gehen sie woandershin."
+    },
+    "value": {
+      "title": "Sieh dir deinen Firmenwert an",
+      "text": "Ende 1992 gewinnt die wertvollste Firma. Hier siehst du, woraus sich der Wert ergibt."
+    },
+    "finish": {
+      "q1": {
+        "title": "Beende die Runde",
+        "text": "Mit „Nächste Runde“ vergeht ein Quartal. Danach siehst du, was es gebracht hat."
+      },
+      "q2": {
+        "title": "Beende die Runde",
+        "text": "Der Bericht danach zeigt zuerst das Ergebnis, dann die Gründe."
+      },
+      "q3": {
+        "title": "Beende die Runde",
+        "text": "Als Nächstes kommt Weihnachten, das stärkste Quartal des Jahres."
+      },
+      "q4": {
+        "title": "Beende dein erstes Jahr",
+        "text": "Nach dieser Runde folgt die Hauptversammlung. Ab dann führst du die Firma allein."
+      }
+    }
+  },
+  "ready": {
+    "blocked": "Das fehlt noch",
+    "warning": "Bevor es weitergeht",
+    "proceed": "Trotzdem beenden",
+    "noStaff": {
+      "title": "Niemand ist eingestellt",
+      "text": "Ohne Fachkräfte verpufft jedes Budget."
+    },
+    "noModel": {
+      "title": "Kein Gerät ist in Arbeit",
+      "text": "Ohne Gerät gibt es auch im nächsten Quartal nichts zu verkaufen."
+    },
+    "cashTight": {
+      "title": "Das Geld reicht nicht für die Ausgaben",
+      "text": "Senke Budgets oder besorge Geld."
+    }
+  },
+  "advisor": {
+    "title": "Berater fragen",
+    "who": "Wen möchtest du fragen?",
+    "placeholder": "Deine Frage",
+    "send": "Frage senden",
+    "thinking": "denkt nach …",
+    "guest": "Norm Klemmler und drei Fachleute beantworten Fragen zu deiner Firma. Dafür brauchst du ein Konto. Deine Partie läuft nach dem Anmelden weiter.",
+    "tabs": {
+      "consultant_80s": "Strategie",
+      "market_researcher": "Markt",
+      "head_of_development": "Entwicklung",
+      "shareholder": "Aktionäre"
+    },
+    "intros": {
+      "consultant_80s": "Norm Klemmler, Strategieberater, MBA '82. Schieß los, Boss!",
+      "market_researcher": "Dr. Helga Brandt, Marktforschung. Was möchtest du wissen?",
+      "head_of_development": "K.J. Jordan, Entwicklung. Was steht an?",
+      "shareholder": "Margarete Vogel, Aktionärssprecherin. Reden wir Klartext."
+    }
+  },
+  "end": {
+    "label": "Deine Partie ist zu Ende",
+    "revenue": "Umsatz in allen Jahren",
+    "devices": "Geräte entwickelt",
+    "ranking": "Rangliste nach Firmenwert",
+    "share": "{{value}} Marktanteil",
+    "chips_one": "Dein eigener Chip",
+    "chips_other": "Deine {{count}} eigenen Chips",
+    "history": "Und was geschah wirklich?",
+    "historyText": "Aus kleinen Heimcomputern wurden bis 1992 schnelle Rechner mit viel Speicher. Danach beherrschten IBM-kompatible PCs und Spielkonsolen den Markt. Die Zeit der vielen eigenen Heimcomputer war vorbei.",
+    "again": "Neue Partie"
+  },
+  "help": {
+    "title": "So geht das Spiel",
+    "goal": "Du führst eine Computerfirma von 1983 bis 1992. Am Ende gewinnt die Firma mit dem höchsten Wert.",
+    "round": {
+      "desk": "Auf dem Schreibtisch steht, was ansteht. Du nimmst einen Vorschlag an oder entscheidest anders. Bis zum Ende der Runde kannst du fast alles zurücknehmen.",
+      "turn": "„Nächste Runde“ lässt ein Quartal vergehen. Daneben steht, wie viel Geld danach etwa da ist.",
+      "report": "Der Bericht zeigt das Ergebnis, die Gründe und den Markt. Nach jedem Jahr folgt die Hauptversammlung."
+    },
+    "showGuide": "Hinweise fürs erste Jahr einblenden",
+    "lookUp": "Zum Nachschlagen",
+    "topics": {
+      "buyers": {
+        "title": "Wer was kauft",
+        "text": "Gamer wollen gute Grafik, guten Sound und einen niedrigen Preis. Büros wollen einen schnellen Prozessor, viel Speicher und ein Laufwerk und zahlen dafür mehr. Jeder Käufer vergleicht alle Geräte am Markt oder kauft gar nichts."
+      },
+      "budgets": {
+        "title": "Budgets und Team",
+        "text": "Marketing macht dich bekannt, Entwicklung macht Geräte schneller fertig, Forschung kann eigene Chips bringen, Support senkt Garantiekosten und schützt den Ruf. Jedes Budget wirkt nur so weit, wie das Können im Team reicht."
+      },
+      "production": {
+        "title": "Produktion und Lager",
+        "text": "Du baust und bezahlst Geräte vor dem Verkauf. Baust du zu wenig, kaufen die Leute woanders. Baust du zu viel, kostet das Lager Geld. Ohne eigene Eingabe gilt die Empfehlung."
+      },
+      "capacity": {
+        "title": "Fertigung",
+        "text": "Der Auftragsfertiger hat nur so viele Plätze, wie du ein Quartal vorher reservierst. Reserviere mehr, bevor ein neues Gerät oder Weihnachten kommt. Bei großen Stückzahlen lohnt sich eine eigene Montage."
+      },
+      "supply": {
+        "title": "Bauteile",
+        "text": "Der Tagespreis der Teile schwankt. Vor einem Engpass wirst du ein Quartal vorher gewarnt. Ein Liefervertrag sichert Preis und Menge für ein Jahr."
+      },
+      "family": {
+        "title": "Produktfamilien",
+        "text": "Ein Nachfolger kostet weniger Entwicklung, und Besitzer deiner Geräte kaufen ihn eher. Nach einigen Jahren bremst die alte Technik. Dann lohnt sich ein Neuanfang."
+      },
+      "projects": {
+        "title": "Großprojekte",
+        "text": "Ab 1985 kannst du ein Händlernetz aufbauen, später auch ein Betriebssystem, eine Chipfabrik und eigene Prozessoren. Eine Schätzung zeigt, ob sich das bis 1992 noch lohnt."
+      },
+      "credit": {
+        "title": "Kredite",
+        "text": "Die Bank leiht dir Geld, sobald du zwei Quartale Umsatz hattest. Verpasste Raten kosten Strafzins und Ruf. Nach drei verpassten Raten in Folge zieht sie die ganze Restschuld ein."
+      },
+      "investors": {
+        "title": "Investoren",
+        "text": "Investoren geben Geld und helfen dir, bekommen dafür Anteile und setzen dir jedes Jahr ein Ziel. Verkaufte Anteile senken deinen Firmenwert am Ende. Du kannst sie zurückkaufen."
+      },
+      "rivals": {
+        "title": "Konkurrenz",
+        "text": "Sieben Firmen mit eigener Kasse kämpfen um dieselben Käufer. Unter „Markt“ steht, was sie tun und warum. Auf Normal und Schwer beginnt ein starker Rivale einen Preiskrieg, wenn dein Marktanteil 35 % erreicht."
+      }
+    }
+  }
+}

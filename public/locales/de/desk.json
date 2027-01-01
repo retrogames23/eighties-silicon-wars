@@ -176,6 +176,10 @@
         "detail_one": "Im nächsten Quartal {{segment}}.",
         "detail_other": "In {{count}} Quartalen {{segment}}."
       }
+    },
+    "morale": {
+      "title": "Die Stimmung im Team ist schlecht",
+      "detail": "Sie liegt bei {{morale}} von 100. Sie steigt wieder, sobald die Gehälter gedeckt sind."
     }
   },
   "done": {
@@ -310,5 +314,6 @@
     "buyBackCost": "Kostet {{cost}}, {{premium}} % über Wert.",
     "buyBackButton": "Für {{cost}} zurückkaufen",
     "creditNone": "Die Bank streckt zurzeit nichts vor"
-  }
+  },
+  "askAdvisor": "Berater fragen"
 }

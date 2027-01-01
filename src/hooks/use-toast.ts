@@ -174,4 +174,7 @@ function useToast() {
   };
 }
 
-export { useToast, toast };
+/** Räumt ab, was noch zu sehen ist: Zu einer abgeschlossenen Runde gibt es nichts mehr zurückzunehmen. */
+const dismissToasts = () => dispatch({ type: "DISMISS_TOAST" });
+
+export { useToast, toast, dismissToasts };

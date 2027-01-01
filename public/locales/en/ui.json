@@ -319,7 +319,6 @@
     }
   },
   "competitors": {
-    "title": "Competitors",
     "market": "Share",
     "reputation": "Rep",
     "performance": "Perf",
@@ -414,26 +413,9 @@
     "salary": "{{amount}} per quarter"
   },
   "advisor": {
-    "buttonLabel": "Advisors",
-    "title": "Speak with advisors",
-    "thinking": "thinking…",
-    "inputPlaceholder": "Question for {{label}}…",
     "unreachableTitle": "Advisor unreachable",
     "unreachable": "Please try again in a moment.",
-    "dailyLimit": "You have already asked the advisors a lot of questions today. They will be back for you tomorrow.",
-    "loginRequiredTitle": "Sign-in required",
-    "loginRequiredDescription": "Sign in to speak with the advisors.",
-    "openAction": "Advisors",
-    "tabs": {
-      "market_researcher": "Market Research",
-      "head_of_development": "Development",
-      "shareholder": "Shareholders"
-    },
-    "intros": {
-      "market_researcher": "Dr. Helga Brandt, market research. What would you like to know?",
-      "head_of_development": "K.J. Jordan, development. What's on the agenda?",
-      "shareholder": "Margarete Vogel, shareholder spokesperson. Let's talk straight."
-    }
+    "dailyLimit": "You have already asked the advisors a lot of questions today. They will be back for you tomorrow."
   },
   "saveGameManager": {
     "title": "SAVE GAME MANAGER",
@@ -483,8 +465,7 @@
     "trust": "Trust is now {{trust}} of 100.",
     "newGoals": "Goals for {{year}}",
     "alone": "The company is all yours. Nobody interferes, and nobody helps.",
-    "aloneFirst": "The company is all yours, and none is worth more.",
-    "close": "Start new financial year"
+    "aloneFirst": "The company is all yours, and none is worth more."
   },
   "value": {
     "title": "Company value",

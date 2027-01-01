@@ -1,111 +1,70 @@
-// Rückblick am Spielende: Verlauf, prägende Entscheidungen in Dollar und der Abstand zur anderen Firma.
+// Rückblick am Spielende: prägende Entscheidungen in Dollar, der Abstand zur anderen Firma und der Verlauf.
 
-import { History } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Row, Section, Why } from "@/components/desk/List";
 import { firmName, useReportText } from "@/components/YearReportView";
+import { formatCompactCurrency } from "@/lib/formatters";
 import { reviewGame } from "@/lib/game/Chronicle";
 import type { GameState } from "@/lib/game/NewGame";
+
+const signed = (n: number) => <span className={n < 0 ? "text-destructive" : "text-primary"}>{n > 0 ? "+" : ""}{formatCompactCurrency(n)}</span>;
 
 export const GameReview = ({ gameState, won }: { gameState: GameState; won: boolean }) => {
   const { t, money, count, cause } = useReportText();
   const { items, rival, turningPoint, since } = reviewGame(gameState);
   const reports = gameState.chronicle?.reports ?? [];
-  const plus = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${money(Math.abs(n))}`;
-  const tone = (n: number) => n >= 0 ? "text-green-400" : "text-red-400";
   const mistake = items.find(i => i.amount < 0);
 
   return (
-    <Card className="border bg-card mb-8">
-      <CardHeader>
-        <CardTitle className="text-xl text-foreground flex items-center gap-2"><History className="w-6 h-6" />{t("review.title")}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-8 text-sm">
-        {since && (since.year > 1983 || since.quarter > 1) && (
-          <p className="text-muted-foreground">{t("review.since", { quarter: since.quarter, year: since.year })}</p>
-        )}
+    <>
+      {mistake && (
+        <p className="rounded-lg border border-amber/40 bg-amber/10 p-3 text-sm">
+          <span className="font-semibold">{t("review.nextTime")}</span> {t(`review.items.${mistake.kind}.advice`)}
+        </p>
+      )}
 
-        {items.length > 0 && (
-          <section className="space-y-3">
-            <h3 className="font-semibold text-foreground">{t("review.decisions")}</h3>
-            {items.map(i => (
-              <div key={i.kind} data-review={i.kind} className="flex justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="font-semibold">{t(`review.items.${i.kind}.title`, { name: i.name })}</div>
-                  <p className="text-muted-foreground">
-                    {t(`review.items.${i.kind}.text`, { units: count(i.units ?? 0), got: money(i.got ?? 0), paid: money(i.paid ?? 0) })}
-                  </p>
-                </div>
-                <span className={`whitespace-nowrap ${tone(i.amount)}`}>{plus(i.amount)}</span>
-              </div>
-            ))}
-          </section>
-        )}
+      {items.length > 0 && (
+        <Section title={t("review.decisions")}>
+          {items.map(i => (
+            <Row
+              key={i.kind} title={t(`review.items.${i.kind}.title`, { name: i.name })} value={signed(i.amount)}
+              detail={t(`review.items.${i.kind}.text`, { units: count(i.units ?? 0), got: money(i.got ?? 0), paid: money(i.paid ?? 0) })}
+            />
+          ))}
+        </Section>
+      )}
 
+      <div className="text-sm">
         {rival && (
-          <section className="space-y-1">
-            <h3 className="font-semibold text-foreground">{t(won ? "review.leadTitle" : "review.gapTitle", { firm: firmName(rival.id) })}</h3>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs sm:text-sm">
-                <thead>
-                  <tr className="text-muted-foreground text-right">
-                    <th /><th className="font-normal px-1 sm:px-2">{gameState.company.name || t("review.you")}</th>
-                    <th className="font-normal px-1 sm:px-2">{firmName(rival.id)}</th><th className="font-normal">{t("review.difference")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rival.parts.map(p => (
-                    <tr key={p.part} className="text-right">
-                      <th className="text-left font-normal font-sans text-muted-foreground">{t(`review.parts.${p.part}`)}</th>
-                      <td className="px-1 sm:px-2">{money(p.own)}</td><td className="px-1 sm:px-2">{money(p.other)}</td>
-                      <td className={tone(p.own - p.other)}>{plus(p.own - p.other)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <Why title={t(won ? "review.leadTitle" : "review.gapTitle", { firm: firmName(rival.id) })}>
+            <ul className="divide-y rounded-lg border bg-card text-foreground">
+              {rival.parts.map(p => (
+                <Row key={p.part} title={t(`review.parts.${p.part}`)} value={signed(p.own - p.other)}
+                  detail={t("review.compared", { own: formatCompactCurrency(p.own), firm: firmName(rival.id), other: formatCompactCurrency(p.other) })} />
+              ))}
+            </ul>
+          </Why>
         )}
-
         {reports.length > 0 && (
-          <section className="space-y-2">
-            <h3 className="font-semibold text-foreground">{t("review.years")}</h3>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs sm:text-sm">
-                <thead>
-                  <tr className="text-muted-foreground text-right">
-                    {(["year", "revenue", "profit", "value", "rank"] as const).map(k => <th key={k} className="font-normal px-1 sm:px-2 first:text-left first:px-0">{t(`review.columns.${k}`)}</th>)}
-                    <th className="font-normal text-left pl-2 sm:pl-4">{t("review.columns.goal")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {reports.map(r => (
-                    <tr key={r.year} className="text-right">
-                      <td className="text-left">{r.year}</td><td className="px-1 sm:px-2">{money(r.revenue)}</td>
-                      <td className={`px-1 sm:px-2 ${r.profit < 0 ? "text-red-400" : ""}`}>{money(r.profit)}</td>
-                      <td className="px-1 sm:px-2">{money(r.value)}</td><td className="px-1 sm:px-2">{r.rank}</td>
-                      <td className={`text-left font-sans pl-2 sm:pl-4 whitespace-nowrap ${r.goal?.met ? "text-green-400" : "text-muted-foreground"}`}>
-                        {r.goal && t(r.goal.met ? "review.goalMet" : "review.goalMissed", { firm: firmName(r.goal.rival), context: r.goal.defend ? "defend" : undefined })}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          <Why title={t("review.years")}>
+            {since && (since.year > 1983 || since.quarter > 1) && <p>{t("review.since", { quarter: since.quarter, year: since.year })}</p>}
             {turningPoint && (
               <p>
                 {t("review.turningPoint", { year: turningPoint.year, from: turningPoint.from, to: turningPoint.to })}
                 {turningPoint.cause && ` ${t("review.turningCause", { cause: cause(turningPoint.cause) })}`}
               </p>
             )}
-          </section>
+            <ul className="divide-y rounded-lg border bg-card text-foreground">
+              {reports.map(r => (
+                <Row
+                  key={r.year} title={t("review.year", { year: r.year, rank: r.rank })} value={formatCompactCurrency(r.value)}
+                  note={t("review.profit", { amount: formatCompactCurrency(r.profit) })}
+                  detail={r.goal && t(r.goal.met ? "review.goalMet" : "review.goalMissed", { firm: firmName(r.goal.rival), context: r.goal.defend ? "defend" : undefined })}
+                />
+              ))}
+            </ul>
+          </Why>
         )}
-
-        {mistake && (
-          <p className="rounded-md border border-neon-cyan/40 p-3">
-            <span className="font-semibold">{t("review.nextTime")}</span> {t(`review.items.${mistake.kind}.advice`)}
-          </p>
-        )}
-      </CardContent>
-    </Card>
+      </div>
+    </>
   );
 };

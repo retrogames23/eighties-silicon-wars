@@ -39,7 +39,7 @@ export const PartTile = ({
       onBlur={onHoverEnd}
       className={`relative w-full min-h-[44px] text-left p-3 rounded-lg border transition-all
         ${!available
-          ? 'border-border/40 bg-muted/10 opacity-70 cursor-not-allowed'
+          ? 'border-border/40 bg-muted/10 opacity-80 cursor-not-allowed'
           : selected
             ? 'border-neon-green bg-neon-green/10 shadow-[0_0_12px_hsl(var(--neon-green)/0.25)]'
             : 'border-terminal-green/30 bg-card/10 hover:border-terminal-green/60 hover:bg-card/30'}

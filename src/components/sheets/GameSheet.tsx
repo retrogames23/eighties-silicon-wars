@@ -1,4 +1,5 @@
 import type { Target } from "@/lib/game/Desk";
+import { AdvisorSheet } from "@/components/sheets/AdvisorSheet";
 import { AreaSheet } from "@/components/sheets/AreaSheet";
 import { DeviceSheet } from "@/components/sheets/DeviceSheet";
 import { AccountSheet, ForecastSheet, HeadquartersSheet, ProjectsSheet, ReportsSheet, ValueSheet } from "@/components/sheets/FirmSheets";
@@ -30,5 +31,6 @@ export const GameSheet = ({ target }: { target: SheetTarget }) => {
     case "reports": return <ReportsSheet />;
     case "headquarters": return <HeadquartersSheet />;
     case "forecast": return <ForecastSheet />;
+    case "advisor": return <AdvisorSheet />;
   }
 };

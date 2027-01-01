@@ -1,8 +1,9 @@
 // Der Schreibtisch: was ansteht. Ein Tipp auf den Knopf nimmt den Vorschlag an, einer auf die Zeile zeigt die Einzelheiten.
 
 import { useState } from "react";
-import { Check, Undo2 } from "lucide-react";
+import { Check, ChevronRight, Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import advisorImg from "@/assets/advisor-dilbert.webp";
 import { Row } from "@/components/desk/List";
 import { Button } from "@/components/ui/button";
 import { useGame } from "@/hooks/useGame";
@@ -91,6 +92,13 @@ export const DeskList = ({ heading = "h2" }: { heading?: "h2" | "h3" }) => {
         {items.length > SHOWN && !all && (
           <li><button type="button" className="min-h-[44px] w-full text-sm text-muted-foreground hover:bg-muted/50" onClick={() => setAll(true)}>{t("showMore", { count: items.length - SHOWN })}</button></li>
         )}
+        <li>
+          <button type="button" className="flex min-h-[52px] w-full items-center gap-3 px-3 py-1.5 text-left hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" onClick={() => open({ kind: "advisor" })}>
+            <img src={advisorImg} alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-full bg-muted object-cover object-top" />
+            <span className="min-w-0 flex-1 text-sm">{t("askAdvisor")}</span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+          </button>
+        </li>
       </ul>
     </section>
   );

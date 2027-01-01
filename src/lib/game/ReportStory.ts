@@ -1,0 +1,69 @@
+// ============================================================================
+// ReportStory — was der Quartalsbericht erzählt: Ereignisse, der wichtigste Grund und
+// die größte Lücke. Hier wird nur ausgewählt; gerechnet haben Runde und SalesAnalysis.
+// ============================================================================
+
+import type { YearEvent, Chronicle } from "@/lib/game/Chronicle";
+import { valueRanking } from "@/lib/game/CompanyValue";
+import { MARKET_SEGMENTS, PLAYER_ID } from "@/lib/game/Market";
+import type { GameState } from "@/lib/game/NewGame";
+import type { SalesAnalysis } from "@/lib/game/SalesAnalysis";
+import type { CustomChip, QuarterTurnResult } from "@/lib/game/types";
+
+export type TurnNote =
+  | { kind: "emergencyLoan" | "loanCalled"; tone: "bad" }
+  | { kind: "overtaken"; tone: "bad"; name: string }
+  | { kind: "cashLow"; tone: "bad"; count: number }
+  | { kind: "released"; tone: "good"; name: string }
+  | { kind: "chip"; tone: "good"; chip: CustomChip }
+  | { kind: "event"; tone: "good" | "info"; event: YearEvent };
+
+/** Ereignisse aus der Chronik, die man sonst erst im Jahresbericht läse. */
+const NEWS: YearEvent["kind"][] = ["projectDone", "line", "rivalGone"];
+
+/** Was in der Runde geschah, das Dringende zuerst. */
+export function turnNotes(before: GameState, result: QuarterTurnResult, chronicle?: Chronicle): TurnNote[] {
+  const after = result.updatedGameState as GameState;
+  const notes: TurnNote[] = [];
+  if (result.quarterResults.emergencyLoanGranted) notes.push({ kind: "emergencyLoan", tone: "bad" });
+  if ((result.quarterResults.loanInfo?.called ?? 0) > 0) notes.push({ kind: "loanCalled", tone: "bad" });
+
+  // Nur melden, wenn es beim jetzigen Tempo wirklich eng wird.
+  const flow: number = result.quarterResults.netCashFlow ?? 0, cash = after.company.cash;
+  if (flow < 0 && cash > 0 && cash < -flow * 2) notes.push({ kind: "cashLow", tone: "bad", count: Math.max(1, Math.ceil(cash / -flow)) });
+
+  for (const m of after.models) {
+    if (m.status === "released" && before.models.find(o => o.id === m.id)?.status === "development") {
+      notes.push({ kind: "released", tone: "good", name: m.displayName || m.name });
+    }
+  }
+  if (result.newCustomChip) notes.push({ kind: "chip", tone: "good", chip: result.newCustomChip });
+  const events = chronicle?.open?.year === before.year ? chronicle.open.events : chronicle?.reports.find(r => r.year === before.year)?.events ?? [];
+  for (const event of events) {
+    if (event.quarter === before.quarter && NEWS.includes(event.kind)) notes.push({ kind: "event", tone: event.kind === "rivalGone" ? "info" : "good", event });
+  }
+
+  // Nur wenn die Führung gerade verloren ging, nicht jedes Quartal erneut.
+  const top = valueRanking(after, result.updatedCompetitors)[0];
+  if (valueRanking(before, before.competitors)[0].id === PLAYER_ID && top.id !== PLAYER_ID) notes.push({ kind: "overtaken", tone: "bad", name: top.name });
+  return [...notes.filter(n => n.tone === "bad"), ...notes.filter(n => n.tone !== "bad")];
+}
+
+export type Gap = { kind: "missed" | "unaware" | "elsewhere" | "nothing"; units: number };
+
+/** Woran die meisten Käufe scheiterten, in den Zielgruppen, die überhaupt bei uns kaufen. */
+export function biggestGap(analysis: SalesAnalysis): Gap | null {
+  const all = MARKET_SEGMENTS.map(s => analysis.segments[s]).filter(s => s.buyers > 0);
+  const ours = all.filter(s => s.own + s.missed > 0);
+  const sum = (count: (s: (typeof all)[number]) => number) => (ours.length > 0 ? ours : all).reduce((n, s) => n + count(s), 0);
+  const missed = sum(s => s.missed);
+  // Wer schon kaufen wollte, ist am leichtesten zu gewinnen.
+  if (missed > 0 && missed >= analysis.after * 0.1) return { kind: "missed", units: missed };
+  const gaps: Gap[] = [
+    { kind: "unaware", units: sum(s => s.unaware) },
+    { kind: "elsewhere", units: sum(s => s.buyers - s.own - s.unaware - s.nothing) },
+    { kind: "nothing", units: sum(s => s.nothing) },
+  ];
+  const top = gaps.sort((a, b) => b.units - a.units)[0];
+  return top.units > 0 ? top : null;
+}

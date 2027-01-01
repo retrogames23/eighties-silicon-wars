@@ -83,6 +83,8 @@ export interface GameState extends PlaythroughData {
   salesAnalysis?: SalesAnalysis;
   /** Jahresberichte, Jahresziel und Summen für den Rückblick (siehe Chronicle.ts). */
   chronicle?: Chronicle;
+  /** Geführtes erstes Jahr: was sich der Spieler schon angesehen hat (siehe Guide.ts). */
+  guideSeen?: string[];
 }
 
 export function createNewGame(

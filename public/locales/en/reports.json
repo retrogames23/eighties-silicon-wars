@@ -1,18 +1,10 @@
 {
   "title": "Quarterly Results",
   "subtitle": "Summary of business activities over the last 3 months",
-  "models": {
-    "title": "Computer Models Sold",
-    "unitsLabel": "units",
-    "noSales": "No sales - You haven't published any computer models yet",
-    "production": "{{produced}} built, {{stock}} in stock.",
-    "soldOut": "Sold out: {{units}} buyers left empty-handed."
-  },
   "financial": {
     "revenue": {
       "title": "Revenue",
       "total": "Total revenue",
-      "unitsSold": "Units sold",
       "licenses": "Licence income"
     },
     "expenses": {
@@ -36,21 +28,12 @@
       "partsShortfall": "Unused contract parts",
       "creditInterest": "Operating credit interest",
       "storage": "Storage"
-    },
-    "netProfit": "Net profit"
+    }
   },
   "market": {
-    "marketShare": "Market share",
     "reputation": "Reputation"
   },
-  "marketEvent": {
-    "title": "Market Event"
-  },
-  "competitors": {
-    "title": "Competitor Activities"
-  },
   "continue": "Continue to",
-  "toFinalResults": "See final results",
   "quarterly": {
     "title": "Quarterly Report",
     "subtitle": "Detailed Profit & Loss Statement",
@@ -98,11 +81,6 @@
     }
   },
   "whyPanel": {
-    "title": "Why did this happen?",
-    "subtitle": "Active world events changing component costs and demand in your target groups this quarter.",
-    "upcomingTitle": "Just announced",
-    "upcomingSubtitle": "These events only take effect from next quarter.",
-    "meta": "Strength {{magnitude}}/5 · {{remaining}} Q left",
     "price": "Component costs {{value}}",
     "demand": "Demand {{value}}"
   },
@@ -236,7 +214,6 @@
     "summary": "Rank {{rank}} · company value {{value}} · profit {{profit}}"
   },
   "review": {
-    "title": "Looking back",
     "since": "This save has only been recorded since Q{{quarter}}/{{year}}. Anything earlier is missing here.",
     "decisions": "What shaped your game",
     "items": {
@@ -277,8 +254,6 @@
     },
     "leadTitle": "Your lead over {{firm}}",
     "gapTitle": "Why {{firm}} is worth more",
-    "you": "You",
-    "difference": "Difference",
     "parts": {
       "cash": "Cash minus debt",
       "stock": "Stock",
@@ -286,20 +261,15 @@
       "investors": "Investors' share"
     },
     "years": "Year by year",
-    "columns": {
-      "year": "Year",
-      "revenue": "Revenue",
-      "profit": "Profit",
-      "value": "Company value",
-      "rank": "Rank",
-      "goal": "Goal"
-    },
     "goalMet": "✓ overtook {{firm}}",
     "goalMissed": "✗ did not overtake {{firm}}",
     "goalMet_defend": "✓ held off {{firm}}",
     "goalMissed_defend": "✗ {{firm}} moved ahead",
     "turningPoint": "Turning point {{year}}: from rank {{from}} to rank {{to}}.",
     "turningCause": "The strongest influence on sales in the same direction: {{cause}}.",
-    "nextTime": "Next time:"
+    "nextTime": "Next time:",
+    "compared": "you {{own}}, {{firm}} {{other}}",
+    "year": "{{year}}, rank {{rank}}",
+    "profit": "profit {{amount}}"
   }
 }

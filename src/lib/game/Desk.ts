@@ -32,7 +32,7 @@ export type Target =
   | { kind: "device" | "rival" | "investor"; id: string }
   | { kind: "area"; area: BudgetArea }
   | { kind: "segment"; segment: "gamer" | "business" | "workstation" }
-  | { kind: "capacity" | "supply" | "families" | "credit" | "loan" | "pitch" | "projects" | "sales" | "value" | "account" | "reports" | "headquarters" | "forecast" }
+  | { kind: "capacity" | "supply" | "families" | "credit" | "loan" | "pitch" | "projects" | "sales" | "value" | "account" | "reports" | "headquarters" | "forecast" | "advisor" }
   | { kind: "tab"; tab: "development" | "market" | "management" | "financing" }
   | { kind: "workshop"; family?: string };
 
@@ -67,6 +67,8 @@ const LOAN_TERM = 12;
 /** Ein altes Gerät, das weniger als diesen Anteil des neuesten umsetzt, macht nur noch Arbeit. */
 const RETIRE_AFTER = 6;
 const RETIRE_SHARE = 0.25;
+/** Darunter wirkt das Team spürbar schwächer. */
+const LOW_MORALE = 40;
 
 export const nameOf = (m: ComputerModel) => m.displayName || m.name;
 const selling = (g: GameState) => g.models.filter(m => m.status === "released");
@@ -188,6 +190,10 @@ export function deskItems(g: GameState, f: Forecast | null, gains: PriceGains = 
       params: { area: areaOf(role), role, name: best.name, skill: best.skill, salary: best.salary_per_quarter },
       accept: { label: { key: `hire:${best.id}`, text: "hire", params: { name: best.name } }, change: s => hire(s, best) },
     });
+  }
+
+  if (agg.headcount > 0 && agg.averageMorale < LOW_MORALE) {
+    items.push({ id: "morale", text: "morale", tone: "info", params: { morale: Math.round(agg.averageMorale) }, target: { kind: "tab", tab: "management" } });
   }
 
   if (released.length === 0 && !developing) {

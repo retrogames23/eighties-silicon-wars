@@ -2,6 +2,7 @@ import { createContext, use } from "react";
 import type { Change } from "@/hooks/useTimeline";
 import type { DecisionLabel } from "@/lib/game/Decisions";
 import type { DeskItem, Target } from "@/lib/game/Desk";
+import type { GuideStep } from "@/lib/game/Guide";
 import type { Forecast } from "@/lib/game/Forecast";
 import type { GameState } from "@/lib/game/NewGame";
 
@@ -13,6 +14,9 @@ export interface Game {
   items: DeskItem[];
   /** Die letzte Entscheidung dieses Quartals, solange sie sich zurücknehmen lässt. */
   last: DecisionLabel | null;
+  /** Nächster Schritt im geführten ersten Jahr. */
+  guide: GuideStep | null;
+  hideGuide: () => void;
   decide: (label: DecisionLabel, change: Change, notice?: string | true) => void;
   undo: () => void;
   /** Endgültig, ohne Weg zurück. */

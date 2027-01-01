@@ -9,25 +9,34 @@ import { TeamPage } from "@/components/areas/TeamPage";
 import { SidePanel } from "@/components/desk/SidePanel";
 import { TurnBar } from "@/components/frame/TurnBar";
 import { GameSheet, type SheetTarget } from "@/components/sheets/GameSheet";
+import { ReadinessSheet } from "@/components/sheets/ReadinessSheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useBackLayer } from "@/hooks/useBackLayer";
 import { useForecast } from "@/hooks/useForecast";
 import { GameContext } from "@/hooks/useGame";
 import type { useTimeline } from "@/hooks/useTimeline";
 import { openDecisions, type Target } from "@/lib/game/Desk";
+import { guideStep, withSeen } from "@/lib/game/Guide";
+import type { ReadinessIssue } from "@/lib/game/TurnReadiness";
 
 interface GameDashboardProps {
   timeline: ReturnType<typeof useTimeline>;
   /** Das Quartal wird gerade abgerechnet. */
   busy: boolean;
+  /** Die Redaktion schreibt noch; so lange wartet die nächste Runde. */
+  writing: boolean;
+  /** Was die Runde aufhält. */
+  issues: ReadinessIssue[];
+  onDismissIssues: () => void;
+  onProceedAnyway: () => void;
+  guided: boolean;
+  onHideGuide: () => void;
   onNextTurn: () => void;
   /** Mit Familie: Nachfolger entwickeln. */
   onOpenWorkshop: (family?: string) => void;
   /** Der offene Bereich. Er liegt außen, damit er den Besuch in der Werkstatt übersteht. */
   tab: DashboardTab;
   onTabChange: (tab: DashboardTab) => void;
-  /** Hier hängt sich der Berater ein. */
-  advisorSlot: (element: HTMLDivElement | null) => void;
 }
 
 export type DashboardTab = "account" | "development" | "market" | "management" | "financing";
@@ -44,13 +53,16 @@ const TABS: { id: DashboardTab; label: string; icon: LucideIcon; page: () => Rea
  * Die Firma: fünf kurze Seiten, auf denen man sieht, und Blätter, auf denen man entscheidet.
  * Navigation und Rundenknopf liegen am Handy unten, sonst links; ab 1280 Pixeln steht rechts die Aussicht.
  */
-export const GameDashboard = ({ timeline, busy, onNextTurn, onOpenWorkshop, tab, onTabChange, advisorSlot }: GameDashboardProps) => {
+export const GameDashboard = ({
+  timeline, busy, writing, issues, onDismissIssues, onProceedAnyway, guided, onHideGuide, onNextTurn, onOpenWorkshop, tab, onTabChange,
+}: GameDashboardProps) => {
   const { t } = useTranslation(["ui", "desk"]);
   const { gameState: game, last, decide, undo, commit, amend } = timeline;
   const { forecast, items } = useForecast(game);
   const [sheet, setSheet] = useState<SheetTarget | null>(null);
-  const close = () => setSheet(null);
-  useBackLayer(sheet !== null, close);
+  const asking = issues.length > 0;
+  const close = () => { setSheet(null); if (asking) onDismissIssues(); };
+  useBackLayer(sheet !== null || asking, close);
 
   // Auch ein Tipp auf den offenen Bereich führt nach oben.
   const openTab = (next: DashboardTab) => {
@@ -59,6 +71,7 @@ export const GameDashboard = ({ timeline, busy, onNextTurn, onOpenWorkshop, tab,
     window.scrollTo(0, 0);
   };
   const open = (target: Target) => {
+    amend(g => withSeen(g, target));
     if (target.kind === "tab") openTab(target.tab);
     else if (target.kind === "workshop") onOpenWorkshop(target.family);
     else setSheet(target);
@@ -68,11 +81,11 @@ export const GameDashboard = ({ timeline, busy, onNextTurn, onOpenWorkshop, tab,
   const onKey = (e: KeyboardEvent) => {
     const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
     // Über allem, was nicht dieses Blatt ist, gehören die Tasten jemand anderem.
-    if (busy || typing || (!sheet && document.querySelector('[role="dialog"], [role="alertdialog"]'))) return;
+    if (busy || typing || (!sheet && !asking && document.querySelector('[role="dialog"], [role="alertdialog"]'))) return;
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" && last) {
       e.preventDefault();
       undo();
-    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && !sheet && TABS[Number(e.key) - 1]) openTab(TABS[Number(e.key) - 1].id);
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && !sheet && !asking && TABS[Number(e.key) - 1]) openTab(TABS[Number(e.key) - 1].id);
   };
   const keys = useRef(onKey);
   useEffect(() => { keys.current = onKey; });
@@ -85,7 +98,7 @@ export const GameDashboard = ({ timeline, busy, onNextTurn, onOpenWorkshop, tab,
   const waiting = openDecisions(items);
 
   return (
-    <GameContext value={{ game, forecast, items, last, decide, undo, commit, amend, open, close }}>
+    <GameContext value={{ game, forecast, items, last, guide: guided ? guideStep(game) : null, hideGuide: onHideGuide, decide, undo, commit, amend, open, close }}>
       <Tabs
         value={tab} onValueChange={value => openTab(value as DashboardTab)}
         className="md:grid md:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_23rem]"
@@ -111,7 +124,7 @@ export const GameDashboard = ({ timeline, busy, onNextTurn, onOpenWorkshop, tab,
               </TabsTrigger>
             ))}
           </TabsList>
-          <TurnBar forecast={forecast} busy={busy} onNextTurn={onNextTurn} onDetails={() => open({ kind: "forecast" })} advisorSlot={advisorSlot} />
+          <TurnBar forecast={forecast} busy={busy || writing} onNextTurn={onNextTurn} onDetails={() => open({ kind: "forecast" })} />
         </aside>
 
         {/* Während der Abrechnung steht der Stand fest; eine Entscheidung ginge verloren. */}
@@ -123,7 +136,7 @@ export const GameDashboard = ({ timeline, busy, onNextTurn, onOpenWorkshop, tab,
           <SidePanel withDesk={tab !== "account"} />
         </aside>
       </Tabs>
-      {sheet && <GameSheet target={sheet} />}
+      {asking ? <ReadinessSheet issues={issues} onProceed={onProceedAnyway} /> : sheet && <GameSheet target={sheet} />}
     </GameContext>
   );
 };

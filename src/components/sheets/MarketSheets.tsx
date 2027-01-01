@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Facts, Part } from "@/components/desk/List";
 import { Sheet } from "@/components/desk/Sheet";
-import { SalesAnalysisDetails } from "@/components/SalesAnalysisCard";
+import { SalesAnalysisDetails } from "@/components/SalesAnalysisDetails";
 import { useGame } from "@/hooks/useGame";
 import { formatCompactCurrency, formatCurrency, formatPercent } from "@/lib/formatters";
 import { rivalValue } from "@/lib/game/CompanyValue";
@@ -90,5 +90,5 @@ export const SegmentSheet = ({ segment }: { segment: MarketSegment }) => {
 export const SalesSheet = () => {
   const { t } = useTranslation("reports");
   const analysis = useGame().game.salesAnalysis;
-  return analysis ? <Sheet title={t("analysis.title")}><SalesAnalysisDetails analysis={analysis} stacked /></Sheet> : null;
+  return analysis ? <Sheet title={t("analysis.title")}><SalesAnalysisDetails analysis={analysis} /></Sheet> : null;
 };

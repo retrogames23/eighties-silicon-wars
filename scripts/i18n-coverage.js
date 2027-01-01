@@ -14,7 +14,7 @@ const __dirname = path.dirname(__filename);
 
 const LOCALES_DIR = path.join(__dirname, '../public/locales');
 const LANGUAGES = ['de', 'en'];
-const NAMESPACES = ['common', 'ui', 'economy', 'toast', 'news', 'hardware', 'reports', 'game', 'tutorial', 'company', 'desk'];
+const NAMESPACES = ['common', 'ui', 'economy', 'toast', 'news', 'hardware', 'reports', 'game', 'company', 'desk', 'story'];
 
 let hasErrors = false;
 let totalKeys = 0;

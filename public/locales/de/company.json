@@ -1,9 +1,8 @@
 {
-  "title": "Gründe dein Computer-Imperium",
-  "subtitle": "Wähle einen Namen und ein Logo für deine Firma",
+  "title": "Deine Firma",
   "nameLabel": "Firmenname",
-  "namePlaceholder": "z.B. TechnoVision Systems",
-  "logoLabel": "Firmenlogo",
+  "namePlaceholder": "TechnoVision",
+  "logoLabel": "Logo",
   "submit": "Firma gründen",
   "logo": {
     "corporate": "Konzern",
@@ -13,54 +12,18 @@
   },
   "difficulty": {
     "label": "Schwierigkeitsgrad",
-    "startingCash": "Startkapital",
-    "rivals": {
-      "label": "Konkurrenz",
-      "easy": "solide, führt keine Preiskriege",
-      "normal": "stark und wohlhabend, führt Preiskriege",
-      "hard": "sehr stark und reich, plant gründlich, reagiert jedes Quartal"
-    },
-    "bankruptcy": "Bei Bankrott",
-    "bankruptcyLoan": "einmaliger Notkredit",
-    "bankruptcyOver": "Game Over",
+    "startingCash": "{{amount}} Startkapital",
     "easy": {
       "label": "Leicht",
-      "tagline": "Viel Startkapital, milde Krisen und Rivalen ohne Preiskriege. Gut zum Lernen."
+      "tagline": "Viel Geld, keine Preiskriege. Gut zum Lernen."
     },
     "normal": {
       "label": "Normal",
-      "tagline": "Klassische Marktwirtschaft mit echter Konkurrenz. Im ersten Jahr ist das Geld knapp."
+      "tagline": "Knappes Geld und starke Rivalen mit Preiskriegen."
     },
     "hard": {
       "label": "Schwer",
-      "tagline": "Wenig Kapital, sehr starke Rivalen und häufige Krisen. Im Notfall helfen nur Investoren oder ein teurer Notkredit."
-    }
-  },
-  "selection": {
-    "title": "COMPUTER WARS",
-    "subtitle": "Die 80er Heimcomputer Revolution",
-    "prompt": "Wähle deine Firma und erobere den Markt",
-    "selectButton": "Firma auswählen",
-    "startingCapital": "Startkapital:",
-    "speciality": "Spezialisierung:",
-    "systemOnline": ">>> SYSTEM ONLINE - BEREIT FÜR EINGABE <<<",
-    "copyright": "COMPUTER_WARS.EXE v1.0 - (C) 1985 RetroSoft Industries",
-    "companies": {
-      "commodore": {
-        "name": "Commodore",
-        "description": "Pionier der Heimcomputer mit dem legendären C64",
-        "speciality": "8-Bit Consumer Markets"
-      },
-      "atari": {
-        "name": "Atari",
-        "description": "Von Arcade-Spielen zu Heimcomputern",
-        "speciality": "Gaming & Graphics"
-      },
-      "custom": {
-        "name": "Eigene Firma",
-        "description": "Starte deine eigene Computer-Revolution",
-        "speciality": "Innovation & Risiko"
-      }
+      "tagline": "Wenig Geld, sehr starke Rivalen, viele Krisen."
     }
   },
   "replaces": "Deine laufende Partie mit {{name}} endet, sobald du eine neue Firma gründest."

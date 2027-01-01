@@ -1,5 +1,6 @@
 import { Building2, BookOpen, Factory, ReceiptText, Trophy } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { GuideCard } from "@/components/desk/GuideCard";
 import { DeskList } from "@/components/desk/DeskList";
 import { Row, Section } from "@/components/desk/List";
 import { useReportText } from "@/components/YearReportView";
@@ -30,6 +31,7 @@ export const FirmPage = () => {
 
   return (
     <>
+      <GuideCard />
       <DeskList />
       <Section title={t("desk:firm.title")}>
         <Row

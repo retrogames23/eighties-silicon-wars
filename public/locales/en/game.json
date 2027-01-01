@@ -13,49 +13,12 @@
     "newGame": "New game"
   },
   "end": {
-    "title": "GAME OVER",
-    "playAgain": "Play Again",
-    "subtitle": "10 years of Computer Evolution",
-    "rank": "Rank",
-    "marketShare": "Market Share",
     "result": {
-      "win": "🏆 You win! At {{value}} you run the most valuable company of the home computer era.",
-      "podium": "🥈 Strong performance! Rank {{rank}} with a company value of {{value}}.",
-      "other": "📊 Rank {{rank}} with a company value of {{value}}. The home computer era is over, but you gained experience.",
-      "bankrupt": "💸 Bankrupt in quarter {{quarter}}/{{year}}. Your account is below the limit of {{limit}}."
-    },
-    "performance": {
-      "title": "Your Performance",
-      "finalRank": "Final Rank:",
-      "finalMarketShare": "Market Share:",
-      "totalRevenue": "Total Revenue:",
-      "customChips": "Custom Chips:",
-      "chipsDeveloped": "developed",
-      "computerModels": "Computer Models:",
-      "models": "models",
-      "cashBalance": "Cash Balance:"
-    },
-    "rankings": {
-      "title": "Final Rankings"
-    },
-    "customChips": {
-      "title": "Your Custom Hardware",
-      "chips": "Chips",
-      "performance": "Performance:",
-      "developed": "Developed:"
-    },
-    "context": {
-      "title": "Historical Context",
-      "description": "The home computer era (1983-1992) was a time of tremendous innovation. You witnessed the evolution from 8-bit systems with just KB of RAM to powerful 32-bit computers with MB of memory. From 1993 onwards, IBM-compatible PCs and gaming consoles like SNES dominated the market. The era of experimental home computers is over - but your company made history!"
+      "win": "You win! At {{value}} you run the most valuable computer company.",
+      "podium": "Strong performance: rank {{rank}} with a company value of {{value}}.",
+      "other": "Rank {{rank}} with a company value of {{value}}.",
+      "bankrupt": "Bankrupt in quarter {{quarter}} of {{year}}. Your account was below the limit of {{limit}}."
     }
-  },
-  "turnSummary": {
-    "title": "Quarter Overview",
-    "subtitle": "Results of the last 3 months",
-    "revenue": "Revenue:",
-    "marketShare": "Market Share:",
-    "reputation": "Reputation:",
-    "competitorUpdates": "Competitor Updates:"
   },
   "footer": {
     "buyMeCoffee": "Buy me a coffee",

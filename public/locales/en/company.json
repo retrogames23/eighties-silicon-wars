@@ -1,9 +1,8 @@
 {
-  "title": "Found Your Computer Empire",
-  "subtitle": "Choose a name and logo for your company",
+  "title": "Your company",
   "nameLabel": "Company Name",
-  "namePlaceholder": "e.g. TechnoVision Systems",
-  "logoLabel": "Company Logo",
+  "namePlaceholder": "TechnoVision",
+  "logoLabel": "Logo",
   "submit": "Start Company",
   "logo": {
     "corporate": "Corporate",
@@ -13,54 +12,18 @@
   },
   "difficulty": {
     "label": "Difficulty",
-    "startingCash": "Starting cash",
-    "rivals": {
-      "label": "Competition",
-      "easy": "solid, starts no price wars",
-      "normal": "strong and wealthy, starts price wars",
-      "hard": "very strong and rich, plans thoroughly, reacts every quarter"
-    },
-    "bankruptcy": "On bankruptcy",
-    "bankruptcyLoan": "one-time emergency loan",
-    "bankruptcyOver": "Game Over",
+    "startingCash": "{{amount}} to start",
     "easy": {
       "label": "Easy",
-      "tagline": "Plenty of starting capital, mild crises and rivals without price wars. Good for learning."
+      "tagline": "Plenty of money, no price wars. Good for learning."
     },
     "normal": {
       "label": "Normal",
-      "tagline": "Classic market economy with real competition. Money is tight in the first year."
+      "tagline": "Tight money and strong rivals who start price wars."
     },
     "hard": {
       "label": "Hard",
-      "tagline": "Little capital, very strong rivals and frequent crises. In an emergency, only investors or an expensive emergency loan can help."
-    }
-  },
-  "selection": {
-    "title": "COMPUTER WARS",
-    "subtitle": "The 80s Home Computer Revolution",
-    "prompt": "Choose your company and conquer the market",
-    "selectButton": "Select Company",
-    "startingCapital": "Starting Capital:",
-    "speciality": "Speciality:",
-    "systemOnline": ">>> SYSTEM ONLINE - READY FOR INPUT <<<",
-    "copyright": "COMPUTER_WARS.EXE v1.0 - (C) 1985 RetroSoft Industries",
-    "companies": {
-      "commodore": {
-        "name": "Commodore",
-        "description": "Pioneer of home computers with the legendary C64",
-        "speciality": "8-Bit Consumer Markets"
-      },
-      "atari": {
-        "name": "Atari",
-        "description": "From arcade games to home computers",
-        "speciality": "Gaming & Graphics"
-      },
-      "custom": {
-        "name": "Custom Company",
-        "description": "Start your own computer revolution",
-        "speciality": "Innovation & Risk"
-      }
+      "tagline": "Little money, very strong rivals, many crises."
     }
   },
   "replaces": "Your current game with {{name}} ends as soon as you found a new company."

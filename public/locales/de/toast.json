@@ -32,32 +32,13 @@
     "autosaveErrorTitle": "Automatisches Speichern fehlgeschlagen",
     "autosaveErrorDesc": "Speichere von Hand über „Spiel speichern“, damit nichts verloren geht."
   },
-  "loan": {
-    "calledTitle": "🏦 Kredit fällig gestellt",
-    "calledDesc": "Drei Raten in Folge verpasst: Die Bank hat die gesamte Restschuld eingezogen.",
-    "emergencyTitle": "🆘 Notkredit gewährt",
-    "emergencyDesc": "Die Bank greift einmalig ein. Beim nächsten Bankrott ist das Spiel vorbei."
-  },
   "turn": {
     "failedTitle": "Runde konnte nicht abgeschlossen werden",
     "failedDescription": "Bitte versuche es erneut."
   },
   "model": {
     "startedDesc_one": "{{name}} wird entwickelt. Das dauert ein Quartal.",
-    "startedDesc_other": "{{name}} wird entwickelt. Das dauert {{count}} Quartale.",
-    "releasedTitle": "🚀 Computer fertiggestellt",
-    "releasedDesc": "{{name}} geht jetzt in den Verkauf."
-  },
-  "chip": {
-    "title": "🎉 Eigener Chip entwickelt"
-  },
-  "advisor": {
-    "label": "Berater",
-    "open": "Berater öffnen",
-    "cashTitle": "💸 Margarete Vogel klopft an",
-    "cashDesc": "Das Geld reicht nur noch für etwa {{months}} Monate. Sprich mit den Aktionären.",
-    "overtakenTitle": "📈 {{name}} zieht vorbei",
-    "overtakenDesc": "K.J. Jordan rät, die Strategie in der Entwicklung zu prüfen."
+    "startedDesc_other": "{{name}} wird entwickelt. Das dauert {{count}} Quartale."
   },
   "reload": {
     "penaltyTitle": "Quartal zu oft geladen",

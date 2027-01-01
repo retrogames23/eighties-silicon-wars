@@ -13,6 +13,8 @@ interface Props {
   decides?: boolean;
   /** Ein Tipp daneben schließt nicht: Hier ginge Getipptes verloren. */
   keep?: boolean;
+  /** Eigene Fußzeile, etwa ein Eingabefeld. */
+  footer?: ReactNode;
   children: ReactNode;
 }
 
@@ -23,7 +25,7 @@ const DecisionFooter = () => {
   return (
     <div className="flex items-center gap-2">
       <div className="min-w-0 flex-1 px-1"><Outlook forecast={forecast} /></div>
-      <Button variant="ghost" size="icon" className="h-12 md:h-11 w-12 md:h-11 md:w-11" disabled={!last} onClick={undo} aria-label={t("undo")} title={t("undo")}>
+      <Button variant="ghost" size="icon" className="h-12 w-12 md:h-11 md:w-11" disabled={!last} onClick={undo} aria-label={t("undo")} title={t("undo")}>
         <Undo2 className="!size-5" />
       </Button>
       <Button className="h-12 md:h-11 px-5 text-base font-semibold" onClick={close}>{t("ready")}</Button>
@@ -35,7 +37,7 @@ const DecisionFooter = () => {
 const PULL_TO_CLOSE = 90;
 
 /** Ein Blatt: am Handy von unten, auf größeren Bildschirmen rechts. Die Seite dahinter bleibt, wie sie ist. */
-export const Sheet = ({ title, hint, decides = false, keep = false, children }: Props) => {
+export const Sheet = ({ title, hint, decides = false, keep = false, footer, children }: Props) => {
   const { t } = useTranslation("common");
   const { close } = useGame();
   const [pull, setPull] = useState(0);
@@ -76,7 +78,7 @@ export const Sheet = ({ title, hint, decides = false, keep = false, children }: 
             </div>
           </div>
           <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 pb-5 pt-1 text-sm">{children}</div>
-          {decides && <div className="shrink-0 border-t px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2"><DecisionFooter /></div>}
+          {(decides || footer) && <div className="shrink-0 border-t px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2">{footer ?? <DecisionFooter />}</div>}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

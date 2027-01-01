@@ -1,45 +1,32 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AnnualMeeting } from "@/components/AnnualMeeting";
 import { CompanyStatus } from "@/components/frame/CompanyStatus";
 import { GameMenu } from "@/components/frame/GameMenu";
 import { TopBar } from "@/components/frame/TopBar";
 import { CompanySetup, type CompanySetupData } from "@/components/CompanySetup";
 import { ComputerDevelopment, type Draft } from "@/components/ComputerDevelopment";
-import { DashboardAdvisor } from "@/components/DashboardAdvisor";
 import { GameDashboard, type DashboardTab } from "@/components/GameDashboard";
 import { GameEnd } from "@/components/GameEnd";
 import { GameIntro } from "@/components/GameIntro";
-import { Newspaper } from "@/components/Newspaper";
-import { QuarterResults } from "@/components/QuarterResults";
+import { QuarterReport } from "@/components/report/QuarterReport";
 import { SaveGameManager } from "@/components/SaveGameManager";
-import type { NewsEvent } from "@/data/NewsEvents";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { useBackLayer } from "@/hooks/useBackLayer";
+import { useGuide } from "@/hooks/useGuide";
 import { useLoadGame } from "@/hooks/useLoadGame";
 import { useLocalGame } from "@/hooks/useLocalGame";
-import { useQuarterTurn, type PlayedQuarter } from "@/hooks/useQuarterTurn";
+import { useQuarterTurn } from "@/hooks/useQuarterTurn";
 import { useTimeline } from "@/hooks/useTimeline";
 import { withModel } from "@/lib/game/Desk";
-import type { GoalResult } from "@/lib/game/Investors";
-import type { MarketReport } from "@/lib/game/MarketReport";
+import { guideStep } from "@/lib/game/Guide";
 import { createNewGame, type GameState } from "@/lib/game/NewGame";
 import type { GameEndCondition } from "@/lib/game/types";
-import { LivingWorldService } from "@/services/LivingWorldService";
 import { readLocalGame, writeLocalGame } from "@/services/LocalGame";
-import { mergePress } from "@/services/QuarterNews";
 import { StaffService } from "@/services/StaffService";
 import type { ComputerModel } from "@/types/ComputerModel";
 import { HardwareManager } from "@/utils/HardwareManager";
 
 type GameScreen = "intro" | "company-setup" | "dashboard" | "development" | "quarter-results" | "game-end";
-
-interface Paper {
-  quarter: number;
-  year: number;
-  newsEvents: NewsEvent[];
-  marketData: MarketReport | null;
-}
 
 /** Hält die laufende Partie und entscheidet, welcher Bildschirm zu sehen ist. */
 const Index = () => {
@@ -48,15 +35,11 @@ const Index = () => {
   const timeline = useTimeline(createNewGame);
   const { gameState } = timeline;
   const [screen, setScreen] = useState<GameScreen>("intro");
-  const [played, setPlayed] = useState<PlayedQuarter | null>(null);
   const [gameEnd, setGameEnd] = useState<GameEndCondition | null>(null);
-  const [paper, setPaper] = useState<Paper | null>(null);
-  const [annualMeeting, setAnnualMeeting] = useState<{ year: number; results: GoalResult[] } | null>(null);
   const [showSaveManager, setShowSaveManager] = useState(false);
-  const [advisorOpen, setAdvisorOpen] = useState(false);
+  const guide = useGuide();
   const [tab, setTab] = useState<DashboardTab>("account");
   const [startFamily, setStartFamily] = useState<string | undefined>();
-  const [advisorSlot, setAdvisorSlot] = useState<HTMLDivElement | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   /** Der Entwurf des letzten Auftrags: Wer den zurücknimmt, findet ihn in der Werkstatt wieder. */
   const [ordered, setOrdered] = useState<{ id: string; draft: Draft | null } | null>(null);
@@ -74,22 +57,17 @@ const Index = () => {
   useEffect(() => { void window.scrollTo(0, 0); }, [screen]);
 
   const turn = useQuarterTurn({
-    gameState, user, staff, commit: timeline.commit,
-    openAdvisor: () => setAdvisorOpen(true),
-    onPlayed: (quarter, end) => {
+    gameState, user, staff, commit: timeline.commit, amend: timeline.amend,
+    onPlayed: (report, end) => {
       if (end) setGameEnd(end);
-      if (quarter) setPlayed(quarter);
       setTab("account");
-      setScreen(quarter ? "quarter-results" : "game-end");
+      setScreen(report ? "quarter-results" : "game-end");
     },
   });
 
   /** Beginnt eine andere Partie: Alles außerhalb des Spielstands gehört noch zur vorigen. */
   const openGame = (state: GameState, next: GameScreen) => {
     setGameEnd(null);
-    setPlayed(null);
-    setPaper(null);
-    setAnnualMeeting(null);
     turn.reset();
     setTab("account");
     setDraft(null);
@@ -121,35 +99,9 @@ const Index = () => {
     setScreen("dashboard");
   };
 
-  /** Fehlende Artikel lassen angemeldete Spieler jetzt schreiben; ohne sie erscheint die Zeitung trotzdem. */
-  const openNewspaper = async ({ year, quarter, newsEvents, marketData }: PlayedQuarter) => {
-    let news = newsEvents;
-    const known = gameState.pressArticles ?? [];
-    try {
-      const written = user
-        ? await LivingWorldService.writeMissingPress(gameState.worldEvents ?? [], known, year, quarter)
-        : [];
-      if (written.length > 0) {
-        timeline.amend(prev => ({ ...prev, pressArticles: [...(prev.pressArticles ?? []), ...written] }));
-      }
-      news = mergePress(newsEvents, [...written, ...known], year, quarter);
-    } catch (e) {
-      console.warn("Failed to fetch AI press articles", e);
-    }
-    setPaper({ quarter, year, newsEvents: news, marketData });
-  };
-
-  const handleContinueFromResults = async () => {
-    if (gameEnd) {
-      setPlayed(null);
-      setScreen("game-end");
-      return;
-    }
-    if (played?.newsEvents && played.marketData) await openNewspaper(played);
-    // Jahreshauptversammlung am Jahresende.
-    if (played?.quarter === 4) setAnnualMeeting({ year: played.year, results: played.results.investorGoals ?? [] });
-    setScreen("dashboard");
-    setPlayed(null);
+  const closeReport = () => {
+    setScreen(gameEnd ? "game-end" : "dashboard");
+    turn.closeReport();
   };
 
   /** Zur Startseite. Sie liest den Stand aus dem Browser, also muss der letzte Handgriff schon dort stehen. */
@@ -164,11 +116,8 @@ const Index = () => {
   useBackLayer(playing, leaveGame);
   useBackLayer(playing && tab !== "account", () => setTab("account"));
   useBackLayer(screen === "development", () => setScreen("dashboard"));
-  useBackLayer(screen === "quarter-results", () => void handleContinueFromResults());
-  useBackLayer(paper !== null, () => setPaper(null));
-  useBackLayer(annualMeeting !== null, () => setAnnualMeeting(null));
+  useBackLayer(screen === "quarter-results", closeReport);
   useBackLayer(showSaveManager, () => setShowSaveManager(false));
-  useBackLayer(advisorOpen, () => setAdvisorOpen(false));
 
   const renderScreen = () => {
     switch (screen) {
@@ -197,7 +146,12 @@ const Index = () => {
           <GameDashboard
             timeline={timeline}
             busy={turn.isProcessing}
-            advisorSlot={setAdvisorSlot}
+            writing={turn.writing}
+            issues={turn.issues}
+            onDismissIssues={turn.dismissIssues}
+            onProceedAnyway={() => void turn.proceedAnyway()}
+            guided={guide.shown}
+            onHideGuide={() => guide.show(false)}
             onNextTurn={() => void turn.start()}
             onOpenWorkshop={handleDevelopNewModel}
             tab={tab}
@@ -223,17 +177,8 @@ const Index = () => {
         );
 
       case "quarter-results":
-        return played && (
-          <QuarterResults
-            quarter={played.quarter}
-            year={played.year}
-            results={played.results}
-            aiEvents={played.activeEvents}
-            upcomingEvents={played.upcomingEvents}
-            forecast={played.forecast}
-            isFinal={!!gameEnd}
-            onContinue={handleContinueFromResults}
-          />
+        return turn.played && (
+          <QuarterReport played={turn.played} gameState={gameState} writing={turn.writing} isFinal={!!gameEnd} onDone={closeReport} />
         );
 
       case "game-end":
@@ -253,21 +198,15 @@ const Index = () => {
       <TopBar>
         {playing && <CompanyStatus gameState={gameState} />}
         {screen === "dashboard" && (
-          <GameMenu user={user} difficulty={gameState.difficulty} onOpenSaves={() => setShowSaveManager(true)} onLeave={leaveGame} />
+          <GameMenu
+            user={user} difficulty={gameState.difficulty} onOpenSaves={() => setShowSaveManager(true)} onLeave={leaveGame}
+            onShowGuide={!guide.shown && guideStep(gameState) ? () => { guide.show(true); setTab("account"); } : undefined}
+          />
         )}
       </TopBar>
       {renderScreen()}
       {/* Während der Berechnung nichts verändern lassen — es ginge beim Übernehmen verloren. */}
       {turn.isProcessing && <div className="fixed inset-0 z-[60] cursor-wait" aria-hidden="true" />}
-
-      <Newspaper
-        isOpen={paper !== null}
-        onClose={() => setPaper(null)}
-        quarter={paper?.quarter ?? 1}
-        year={paper?.year ?? 1983}
-        newsEvents={paper?.newsEvents ?? []}
-        marketData={paper?.marketData ?? null}
-      />
 
       <SaveGameManager
         gameState={gameState}
@@ -276,24 +215,6 @@ const Index = () => {
         onClose={() => setShowSaveManager(false)}
         user={user}
       />
-
-      {annualMeeting && (
-        <AnnualMeeting onClose={() => setAnnualMeeting(null)} year={annualMeeting.year} results={annualMeeting.results} gameState={gameState} />
-      )}
-
-      {screen === "dashboard" && (
-        <DashboardAdvisor
-          slot={advisorSlot}
-          gameState={gameState}
-          staff={staff}
-          issues={turn.issues}
-          onCloseChecklist={turn.reset}
-          onProceedAnyway={turn.proceedAnyway}
-          onNavigateTab={setTab}
-          chatOpen={advisorOpen}
-          onCloseChat={() => setAdvisorOpen(false)}
-        />
-      )}
     </>
   );
 };

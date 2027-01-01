@@ -319,7 +319,6 @@
     }
   },
   "competitors": {
-    "title": "Konkurrenz",
     "market": "Markt",
     "reputation": "Ruf",
     "performance": "Leistung",
@@ -414,26 +413,9 @@
     "salary": "{{amount}} je Quartal"
   },
   "advisor": {
-    "buttonLabel": "Berater",
-    "title": "Berater sprechen",
-    "thinking": "denkt nach…",
-    "inputPlaceholder": "Frage an {{label}}…",
     "unreachableTitle": "Berater nicht erreichbar",
     "unreachable": "Bitte versuche es gleich noch einmal.",
-    "dailyLimit": "Du hast den Beratern heute schon sehr viele Fragen gestellt. Morgen sind sie wieder für dich da.",
-    "loginRequiredTitle": "Anmeldung erforderlich",
-    "loginRequiredDescription": "Melde dich an, um mit den Beratern zu sprechen.",
-    "openAction": "Berater",
-    "tabs": {
-      "market_researcher": "Marktforschung",
-      "head_of_development": "Entwicklung",
-      "shareholder": "Aktionäre"
-    },
-    "intros": {
-      "market_researcher": "Dr. Helga Brandt, Marktforschung. Was möchtest du wissen?",
-      "head_of_development": "K.J. Jordan, Entwicklung. Was steht an?",
-      "shareholder": "Margarete Vogel, Aktionärssprecherin. Reden wir Klartext."
-    }
+    "dailyLimit": "Du hast den Beratern heute schon sehr viele Fragen gestellt. Morgen sind sie wieder für dich da."
   },
   "saveGameManager": {
     "title": "SPIELSTAND VERWALTUNG",
@@ -483,8 +465,7 @@
     "trust": "Vertrauen jetzt {{trust}} von 100.",
     "newGoals": "Ziele für {{year}}",
     "alone": "Die Firma gehört dir allein. Niemand redet dir hinein, und niemand hilft dir.",
-    "aloneFirst": "Die Firma gehört dir allein, und keine ist mehr wert.",
-    "close": "Neues Geschäftsjahr beginnen"
+    "aloneFirst": "Die Firma gehört dir allein, und keine ist mehr wert."
   },
   "value": {
     "title": "Firmenwert",

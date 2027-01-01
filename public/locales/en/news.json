@@ -1,10 +1,4 @@
 {
-  "categories": {
-    "market": "Market",
-    "tech": "Technology",
-    "competitor": "Competition",
-    "world": "World News"
-  },
   "headlines": {
     "marketGrowth": "Computer market sees exceptional growth in current quarter",
     "priceWar": "Price war between manufacturers leads to cheaper home computers",
@@ -50,36 +44,20 @@
   "title": "COMPUTER GAZETTE",
   "issue": "Issue",
   "price": "Price: $0.50",
-  "tagline": "The leading newspaper for computer technology and electronics",
-  "byline": "By the editorial team",
   "marketImpact": {
     "title": "MARKET IMPACT",
     "growth": "Market growth",
     "pricePressure": "Price pressure"
   },
-  "marketOverview": {
-    "title": "MARKET OVERVIEW",
-    "totalMarket": "Total market",
-    "growth": "Growth",
-    "topComputers": "TOP COMPUTERS"
-  },
-  "sideNews": {
-    "title": "MORE NEWS"
-  },
   "techSection": {
-    "title": "TECHNOLOGY SECTION",
     "impact": "Impact",
     "growth": "Growth",
     "pricePressure": "Price pressure"
   },
-  "footer": {
-    "info": "Computer Gazette • Founded 1983 • \"Innovation through Information\"",
-    "close": "Close newspaper"
-  },
   "months": {
     "january": "January",
     "april": "April",
-    "july": "July", 
+    "july": "July",
     "october": "October"
   },
   "static": {

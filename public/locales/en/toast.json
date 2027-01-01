@@ -32,32 +32,13 @@
     "autosaveErrorTitle": "Autosave failed",
     "autosaveErrorDesc": "Save by hand with \"Save Game\" so nothing gets lost."
   },
-  "loan": {
-    "calledTitle": "🏦 Loan called in",
-    "calledDesc": "Three missed payments in a row: the bank has collected the entire remaining debt.",
-    "emergencyTitle": "🆘 Emergency loan granted",
-    "emergencyDesc": "The bank steps in once. The next bankruptcy ends the game."
-  },
   "turn": {
     "failedTitle": "Could not finish the quarter",
     "failedDescription": "Please try again."
   },
   "model": {
     "startedDesc_one": "{{name}} is in development. It takes one quarter.",
-    "startedDesc_other": "{{name}} is in development. It takes {{count}} quarters.",
-    "releasedTitle": "🚀 Computer finished",
-    "releasedDesc": "{{name}} is now on sale."
-  },
-  "chip": {
-    "title": "🎉 Own chip developed"
-  },
-  "advisor": {
-    "label": "Advisors",
-    "open": "Open advisors",
-    "cashTitle": "💸 Margarete Vogel is knocking",
-    "cashDesc": "Your cash lasts only about {{months}} more months. Talk to the shareholders.",
-    "overtakenTitle": "📈 {{name}} is pulling ahead",
-    "overtakenDesc": "K.J. Jordan suggests reviewing your development strategy."
+    "startedDesc_other": "{{name}} is in development. It takes {{count}} quarters."
   },
   "reload": {
     "penaltyTitle": "Quarter loaded too often",

@@ -1,0 +1,291 @@
+{
+  "progress": "Step {{at}} of {{of}}",
+  "steps": {
+    "result": "Result",
+    "reason": "Reasons",
+    "market": "Market and newspaper",
+    "meeting": "Annual meeting {{year}}"
+  },
+  "next": {
+    "reason": "What caused it?",
+    "market": "What happened in the market?",
+    "meeting": "To the annual meeting"
+  },
+  "back": "One step back",
+  "skip": "To the desk",
+  "toEnd": "To the final score",
+  "continue": "On to {{quarter}}",
+  "result": {
+    "profit": "This much came in",
+    "loss": "This much went out",
+    "better": "{{amount}} better than last quarter.",
+    "worse": "{{amount}} worse than last quarter.",
+    "cash": "You now have {{amount}} in cash.",
+    "sold": "Sold",
+    "units": "{{units}} units",
+    "price": "at {{price}}",
+    "missed": "{{units}} buyers left empty-handed",
+    "stock": "{{units}} still in stock",
+    "nothing": "You have no computer on sale yet.",
+    "bill": "See the full bill",
+    "cashBefore": "Cash at the start",
+    "cashAfter": "Cash at the end"
+  },
+  "notes": {
+    "emergencyLoan": "The bank saved you with an emergency loan. Next time the game is over.",
+    "loanCalled": "You missed three payments in a row. The bank collected the entire remaining debt.",
+    "cashLow_one": "At this rate your cash lasts only one more quarter.",
+    "cashLow_other": "At this rate your cash lasts only {{count}} more quarters.",
+    "overtaken": "{{name}} is now worth more than your company.",
+    "released": "{{name}} is finished and goes on sale.",
+    "chip": "Your researchers finished a chip: {{name}}. {{text}}."
+  },
+  "reason": {
+    "title": "This is how many computers you sold",
+    "more": "{{units}} more than last quarter.",
+    "fewer": "{{units}} fewer than last quarter.",
+    "same": "The same as last quarter.",
+    "expected": "The forecast was {{from}} to {{to}}.",
+    "all": "All reasons and target groups"
+  },
+  "causes": {
+    "season": {
+      "up": "The season brought more buyers",
+      "down": "Fewer people buy at this time of year"
+    },
+    "economy": {
+      "up": "The economy helped",
+      "down": "The economy held you back"
+    },
+    "aging": {
+      "up": "Your technology compares better now",
+      "down": "Your computers have aged"
+    },
+    "lineup": {
+      "up": "Your new computer attracted buyers",
+      "down": "You have fewer computers on offer"
+    },
+    "price": {
+      "up": "Your new prices attracted buyers",
+      "down": "Your new prices cost you buyers"
+    },
+    "awareness": {
+      "up": "More people know your company",
+      "down": "Fewer people know your company"
+    },
+    "reputation": {
+      "up": "Your reputation improved",
+      "down": "Your reputation suffered"
+    },
+    "family": {
+      "up": "More loyal customers bought again",
+      "down": "Fewer loyal customers bought again"
+    },
+    "projects": {
+      "up": "Your big projects helped",
+      "down": "Your big projects helped less"
+    },
+    "luck": {
+      "up": "You were lucky",
+      "down": "You were unlucky"
+    },
+    "rival": {
+      "up": "{{firm}} was weaker",
+      "down": "{{firm}} took buyers from you"
+    },
+    "soldOut": {
+      "up": "Fewer buyers left you empty-handed",
+      "down": "More buyers left you empty-handed"
+    },
+    "rivalsSoldOut": {
+      "up": "Rivals were sold out, which sent buyers to you",
+      "down": "Fewer buyers came from sold-out rivals"
+    }
+  },
+  "gap": {
+    "title": "This is where you can gain most",
+    "missed": "{{units}} wanted to buy from you, but you were sold out. Build more.",
+    "unaware": "{{units}} possible buyers do not know your company. Advertising changes that.",
+    "elsewhere": "{{units}} know you but bought elsewhere. Compare price and technology.",
+    "nothing": "{{units}} know you but bought nothing. Often the price is too high or the technology too weak."
+  },
+  "events": {
+    "active": "This played a part",
+    "upcoming": "Takes effect next quarter",
+    "none": "No effect on your business",
+    "lasts_one": "one more quarter",
+    "lasts_other": "{{count}} more quarters"
+  },
+  "market": {
+    "title": "Where you stand now",
+    "rank": "Rank by company value",
+    "rankOf": "{{rank}} of {{of}}",
+    "share": "Market share",
+    "reputation": "Reputation",
+    "writing": "The editors are still writing …",
+    "top": "Best sellers",
+    "total": "All companies together sold {{value}} worth.",
+    "growth": "({{value}} on last quarter)"
+  },
+  "guide": {
+    "label": "First year, quarter {{quarter}}",
+    "progress": "{{done}} of {{total}} steps done",
+    "hide": "Hide the hints",
+    "engineer": {
+      "title": "Hire someone for development",
+      "text": "With a specialist and a budget, computers are finished sooner."
+    },
+    "marketer": {
+      "title": "Hire someone for marketing",
+      "text": "Without this specialist your advertising is wasted."
+    },
+    "device": {
+      "title": "Design your first computer",
+      "text": "A quick build is the fastest way. It takes one or two quarters until the computer is in the shops."
+    },
+    "ads": {
+      "title": "Pay for advertising",
+      "text": "Only people who know your company can buy from you."
+    },
+    "price": {
+      "title": "Check the price and quantity of your computer",
+      "text": "A low price brings buyers, a high one earns more per unit. You build before you sell."
+    },
+    "reasons": {
+      "title": "See why this many people bought",
+      "text": "It shows what brought buyers and where the others went."
+    },
+    "support": {
+      "title": "Hire someone for support",
+      "text": "Computers you sold can break. Good support protects your reputation."
+    },
+    "christmas": {
+      "title": "Plan for Christmas",
+      "text": "Most people buy now. Build enough, or they will go elsewhere."
+    },
+    "value": {
+      "title": "Look at your company value",
+      "text": "At the end of 1992 the most valuable company wins. Here you see what the value is made of."
+    },
+    "finish": {
+      "q1": {
+        "title": "End the round",
+        "text": "“Next Turn” lets a quarter pass. Then you see what it brought."
+      },
+      "q2": {
+        "title": "End the round",
+        "text": "The report then shows the result first and the reasons second."
+      },
+      "q3": {
+        "title": "End the round",
+        "text": "Christmas comes next, the strongest quarter of the year."
+      },
+      "q4": {
+        "title": "End your first year",
+        "text": "The annual meeting follows this round. From then on you run the company on your own."
+      }
+    }
+  },
+  "ready": {
+    "blocked": "Something is missing",
+    "warning": "Before you go on",
+    "proceed": "End the round anyway",
+    "noStaff": {
+      "title": "Nobody is hired",
+      "text": "Without specialists every budget is wasted."
+    },
+    "noModel": {
+      "title": "No computer is in the works",
+      "text": "Without one there will be nothing to sell next quarter either."
+    },
+    "cashTight": {
+      "title": "Your cash does not cover the spending",
+      "text": "Lower the budgets or raise money."
+    }
+  },
+  "advisor": {
+    "title": "Ask an advisor",
+    "who": "Who do you want to ask?",
+    "placeholder": "Your question",
+    "send": "Send question",
+    "thinking": "is thinking …",
+    "guest": "Norm Klemmler and three experts answer questions about your company. You need an account for this. Your game continues after you sign in.",
+    "tabs": {
+      "consultant_80s": "Strategy",
+      "market_researcher": "Market",
+      "head_of_development": "Development",
+      "shareholder": "Shareholders"
+    },
+    "intros": {
+      "consultant_80s": "Norm Klemmler, strategy consultant, MBA '82. Fire away, boss!",
+      "market_researcher": "Dr. Helga Brandt, market research. What would you like to know?",
+      "head_of_development": "K.J. Jordan, development. What's on the agenda?",
+      "shareholder": "Margarete Vogel, shareholder spokesperson. Let's talk straight."
+    }
+  },
+  "end": {
+    "label": "Your game is over",
+    "revenue": "Revenue in all years",
+    "devices": "Computers developed",
+    "ranking": "Ranking by company value",
+    "share": "{{value}} market share",
+    "chips_one": "Your own chip",
+    "chips_other": "Your {{count}} own chips",
+    "history": "And what really happened?",
+    "historyText": "By 1992 small home computers had become fast machines with lots of memory. After that, IBM-compatible PCs and games consoles ruled the market. The age of many different home computers was over.",
+    "again": "New game"
+  },
+  "help": {
+    "title": "How the game works",
+    "goal": "You run a computer company from 1983 to 1992. At the end the most valuable company wins.",
+    "round": {
+      "desk": "Your desk shows what needs a decision. Accept a suggestion or decide differently. Until the round ends you can undo almost everything.",
+      "turn": "“Next Turn” lets a quarter pass. Next to it you see roughly how much money you will have afterwards.",
+      "report": "The report shows the result, the reasons and the market. An annual meeting follows every year."
+    },
+    "showGuide": "Show the first-year hints",
+    "lookUp": "Look it up",
+    "topics": {
+      "buyers": {
+        "title": "Who buys what",
+        "text": "Gamers want good graphics, good sound and a low price. Offices want a fast processor, lots of memory and a drive, and pay more for it. Every buyer compares all computers on the market or buys nothing."
+      },
+      "budgets": {
+        "title": "Budgets and team",
+        "text": "Marketing makes you known, development finishes computers sooner, research can bring your own chips, support lowers warranty costs and protects your reputation. Each budget works only as far as your team's skill reaches."
+      },
+      "production": {
+        "title": "Production and stock",
+        "text": "You build and pay for computers before you sell them. Build too few and people buy elsewhere. Build too many and storage costs money. If you enter nothing, the recommendation applies."
+      },
+      "capacity": {
+        "title": "Manufacturing",
+        "text": "The contract manufacturer only has the places you reserve one quarter ahead. Reserve more before a new computer or Christmas. At large numbers your own assembly line pays off."
+      },
+      "supply": {
+        "title": "Parts",
+        "text": "The daily price of parts goes up and down. You are warned one quarter before a shortage. A supply contract fixes price and quantity for a year."
+      },
+      "family": {
+        "title": "Product families",
+        "text": "A successor costs less to develop, and owners of your computers are more likely to buy it. After a few years the old technology holds you back. Then a fresh start pays off."
+      },
+      "projects": {
+        "title": "Big projects",
+        "text": "From 1985 you can build a dealer network, later also an operating system, a chip factory and your own processors. An estimate shows whether it still pays off by 1992."
+      },
+      "credit": {
+        "title": "Loans",
+        "text": "The bank lends you money once you have had two quarters of revenue. Missed payments cost penalty interest and reputation. After three in a row it collects the entire remaining debt."
+      },
+      "investors": {
+        "title": "Investors",
+        "text": "Investors give money and help you, get a stake in return and set you a goal every year. Stakes you sold lower your company value at the end. You can buy them back."
+      },
+      "rivals": {
+        "title": "Competition",
+        "text": "Seven companies with their own cash compete for the same buyers. “Market” shows what they do and why. On Normal and Hard a strong rival starts a price war when your market share reaches 35%."
+      }
+    }
+  }
+}

@@ -67,6 +67,9 @@ export const Workbench = (props: WorkbenchProps) => {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      {/* Zuerst der kürzeste Weg zu einem fertigen Gerät. */}
+      <div className="lg:col-span-12"><QuickBuildPresets onApply={props.onApplyPreset} /></div>
+
       {/* Live machine — sticky on mobile so it stays visible while picking parts */}
       <Card className="border bg-card order-1 lg:order-2 lg:col-span-4">
         <CardHeader className="pb-2">
@@ -147,7 +150,6 @@ export const Workbench = (props: WorkbenchProps) => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <QuickBuildPresets onApply={props.onApplyPreset} />
           <PartsShelf
             components={props.components}
             cases={props.cases}

@@ -1,13 +1,10 @@
-import { formatCurrency } from "@/lib/formatters";
 import { useState } from "react";
-import { Card } from "@/components/ui/card";
+import { Building2, Check, ChevronLeft, Cpu, Monitor, Zap } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Building2, Zap, Cpu, Monitor, ChevronRight, Sprout, Briefcase, Skull } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
-import { useTranslation } from "react-i18next";
-import { DIFFICULTY_PROFILES, DEFAULT_DIFFICULTY, type DifficultyId } from "@/lib/game/Difficulty";
+import { formatCurrency } from "@/lib/formatters";
+import { DEFAULT_DIFFICULTY, DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
 
 interface CompanySetupProps {
   onSetupComplete: (setup: CompanySetupData) => void;
@@ -22,173 +19,72 @@ export interface CompanySetupData {
   difficulty: DifficultyId;
 }
 
+const LOGOS = [
+  { id: "cpu", icon: Cpu, name: "cpu" },
+  { id: "monitor", icon: Monitor, name: "computer" },
+  { id: "building", icon: Building2, name: "corporate" },
+  { id: "zap", icon: Zap, name: "innovation" },
+];
+const LEVELS: DifficultyId[] = ["easy", "normal", "hard"];
+
+/** Name, Logo, Schwierigkeit: alles auf einer Bildschirmseite, und nichts davon ist Pflicht. */
 export const CompanySetup = ({ onSetupComplete, onBack, runningCompany }: CompanySetupProps) => {
-  const { toast } = useToast();
-  const { t } = useTranslation(['company', 'toast', 'common']);
-  const [companyName, setCompanyName] = useState("");
-  const [selectedLogo, setSelectedLogo] = useState("cpu");
+  const { t } = useTranslation(["company", "common"]);
+  const [name, setName] = useState("");
+  const [logo, setLogo] = useState(LOGOS[0].id);
   const [difficulty, setDifficulty] = useState<DifficultyId>(DEFAULT_DIFFICULTY);
 
-  const logos = [
-    { id: 'building', icon: Building2, name: t('company:logo.corporate') },
-    { id: 'cpu', icon: Cpu, name: t('company:logo.cpu') },
-    { id: 'monitor', icon: Monitor, name: t('company:logo.computer') },
-    { id: 'zap', icon: Zap, name: t('company:logo.innovation') },
-  ];
-
-  const difficultyCards: Array<{ id: DifficultyId; icon: typeof Sprout; accent: string }> = [
-    { id: 'easy',   icon: Sprout,    accent: 'text-neon-green'  },
-    { id: 'normal', icon: Briefcase, accent: 'text-neon-cyan'   },
-    { id: 'hard',   icon: Skull,     accent: 'text-destructive' },
-  ];
-
-  const handleSubmit = () => {
-    if (companyName.trim()) {
-      onSetupComplete({
-        name: companyName.trim(),
-        logo: selectedLogo,
-        difficulty,
-      });
-    } else {
-      toast({
-        title: t('common:error'),
-        description: t('toast:auth.missingFields'),
-        variant: "destructive"
-      });
-    }
-  };
-
   return (
-    <div className="min-h-screen p-6 flex items-center justify-center">
-      <div>
-                <Card className="border bg-card/80 p-8 max-w-3xl w-full">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
-              {t('company:title')}
-            </h1>
-            <p className="text-neon-cyan">
-              {t('company:subtitle')}
-            </p>
-            {runningCompany && (
-              <p className="mt-4 rounded-md border border-amber/40 bg-amber/10 p-3 text-sm text-amber">
-                {t('company:replaces', { name: runningCompany })}
-              </p>
-            )}
-          </div>
+    <form
+      className="mx-auto flex min-h-screen w-full max-w-lg flex-col justify-center gap-5 p-4"
+      onSubmit={e => {
+        e.preventDefault();
+        onSetupComplete({ name: name.trim() || t("company:namePlaceholder"), logo, difficulty });
+      }}
+    >
+      <h1 className="text-2xl font-semibold">{t("company:title")}</h1>
+      {runningCompany && <p className="rounded-md border border-amber/40 bg-amber/10 p-3 text-sm text-amber">{t("company:replaces", { name: runningCompany })}</p>}
 
-          <div className="space-y-8">
-            <div>
-              <Label htmlFor="company-name" className="text-lg font-semibold text-primary mb-4 block">
-                {t('company:nameLabel')}
-              </Label>
-              <Input
-                id="company-name"
-                value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
-                placeholder={t('company:namePlaceholder')}
-                className="text-lg p-4 border bg-background/50"
-              />
-            </div>
-
-            <div>
-              <Label className="text-lg font-semibold text-primary mb-4 block">
-                {t('company:logoLabel')}
-              </Label>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {logos.map((logo) => {
-                  const IconComponent = logo.icon;
-                  return (
-                    <Card
-                      key={logo.id}
-                      role="button"
-                      tabIndex={0}
-                      aria-pressed={selectedLogo === logo.id}
-                      aria-label={logo.name}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedLogo(logo.id); } }}
-                      className={`border p-6 cursor-pointer transition-all hover:bg-card/70 ${
-                        selectedLogo === logo.id
-                          ? 'bg-primary/20 border-neon-green shadow-lg'
-                          : 'bg-card'
-                      }`}
-                      onClick={() => setSelectedLogo(logo.id)}
-                    >
-                      <div className="text-center">
-                        <IconComponent
-                          className={`w-12 h-12 mx-auto ${
-                            selectedLogo === logo.id ? 'text-neon-green' : 'text-muted-foreground'
-                          }`}
-                          aria-hidden="true"
-                        />
-                      </div>
-                    </Card>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div>
-              <Label className="text-lg font-semibold text-primary mb-4 block">
-                {t('company:difficulty.label')}
-              </Label>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {difficultyCards.map(({ id, icon: Icon, accent }) => {
-                  const profile = DIFFICULTY_PROFILES[id];
-                  const selected = difficulty === id;
-                  return (
-                    <Card
-                      key={id}
-                      role="button"
-                      tabIndex={0}
-                      aria-pressed={selected}
-                      onClick={() => setDifficulty(id)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDifficulty(id); } }}
-                      className={`border p-5 cursor-pointer transition-all hover:bg-card/70 ${
-                        selected ? 'bg-primary/20 border-neon-green shadow-lg' : 'bg-card'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 mb-3">
-                        <Icon className={`w-8 h-8 ${selected ? 'text-neon-green' : accent}`} />
-                        <div className="font-bold text-lg">
-                          {t(`company:difficulty.${id}.label`)}
-                        </div>
-                      </div>
-                      <p className="text-sm text-muted-foreground mb-3">
-                        {t(`company:difficulty.${id}.tagline`)}
-                      </p>
-                      <ul className="text-xs space-y-1 text-muted-foreground">
-                        <li>{t('company:difficulty.startingCash')}: {formatCurrency(profile.startingCash)}</li>
-                        <li>
-                          {t('company:difficulty.rivals.label')}:{' '}
-                          {t(`company:difficulty.rivals.${id}`)}
-                        </li>
-                        <li>
-                          {t('company:difficulty.bankruptcy')}:{' '}
-                          {profile.bankruptcyMode === 'emergency_loan_then_game_over'
-                            ? t('company:difficulty.bankruptcyLoan')
-                            : t('company:difficulty.bankruptcyOver')}
-                        </li>
-                      </ul>
-                    </Card>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex flex-col-reverse justify-center gap-3 pt-6 sm:flex-row">
-              <Button variant="outline" size="lg" className="min-h-[48px]" onClick={onBack}>{t('common:back')}</Button>
-              <Button
-                onClick={handleSubmit}
-                disabled={!companyName.trim()}
-                className="px-8 py-4 text-lg"
-                size="lg"
-              >
-                <ChevronRight className="w-5 h-5 mr-2" />
-                {t('company:submit')}
-              </Button>
-            </div>
-          </div>
-        </Card>
+      <div className="space-y-2">
+        <label htmlFor="company-name" className="font-semibold">{t("company:nameLabel")}</label>
+        <Input id="company-name" value={name} maxLength={40} autoComplete="organization" enterKeyHint="done" onChange={e => setName(e.target.value)} placeholder={t("company:namePlaceholder")} className="h-12 text-base" />
       </div>
-    </div>
+
+      <fieldset>
+        <legend className="mb-2 font-semibold">{t("company:logoLabel")}</legend>
+        <div className="grid grid-cols-4 gap-2">
+          {LOGOS.map(({ id, icon: Icon, name: label }) => (
+            <label key={id} className="flex h-14 cursor-pointer items-center justify-center rounded-lg border bg-card text-muted-foreground hover:bg-muted/50 has-[:checked]:border-primary has-[:checked]:bg-primary/15 has-[:checked]:text-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+              <input type="radio" name="logo" value={id} checked={logo === id} onChange={() => setLogo(id)} className="sr-only" aria-label={t(`company:logo.${label}`)} />
+              <Icon className="h-7 w-7" aria-hidden />
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="mb-2 font-semibold">{t("company:difficulty.label")}</legend>
+        <div className="divide-y overflow-hidden rounded-lg border bg-card">
+          {LEVELS.map(id => (
+            <label key={id} className="flex min-h-[56px] cursor-pointer items-center gap-3 px-3 py-2 hover:bg-muted/50 has-[:checked]:bg-primary/15 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-ring">
+              <input type="radio" name="difficulty" value={id} checked={difficulty === id} onChange={() => setDifficulty(id)} className="sr-only" />
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span className="font-semibold">{t(`company:difficulty.${id}.label`)}</span>
+                  <span className="text-sm">{t("company:difficulty.startingCash", { amount: formatCurrency(DIFFICULTY_PROFILES[id].startingCash) })}</span>
+                </span>
+                <span className="block text-sm text-muted-foreground">{t(`company:difficulty.${id}.tagline`)}</span>
+              </span>
+              <Check className={`h-5 w-5 shrink-0 text-primary ${difficulty === id ? "" : "invisible"}`} aria-hidden />
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="flex gap-2">
+        <Button type="button" variant="outline" size="icon" className="h-12 w-12 shrink-0 md:h-12 md:w-12" onClick={onBack} aria-label={t("common:back")}><ChevronLeft className="!size-5" /></Button>
+        <Button type="submit" className="h-12 flex-1 text-base font-semibold md:h-12">{t("company:submit")}</Button>
+      </div>
+    </form>
   );
 };

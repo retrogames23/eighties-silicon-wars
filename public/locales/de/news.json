@@ -1,10 +1,4 @@
 {
-  "categories": {
-    "market": "Markt",
-    "tech": "Technologie",
-    "competitor": "Konkurrenz",
-    "world": "Weltnachrichten"
-  },
   "headlines": {
     "marketGrowth": "Computermarkt verzeichnet außergewöhnliches Wachstum im aktuellen Quartal",
     "priceWar": "Preiskampf zwischen Herstellern führt zu günstigeren Heimcomputern",
@@ -50,35 +44,19 @@
   "title": "COMPUTER GAZETTE",
   "issue": "Ausgabe",
   "price": "Preis: $0.50",
-  "tagline": "Die führende Zeitung für Computertechnologie und Elektronik",
-  "byline": "Von der Redaktion",
   "marketImpact": {
     "title": "MARKTAUSWIRKUNG",
     "growth": "Marktwachstum",
     "pricePressure": "Preisdruck"
   },
-  "marketOverview": {
-    "title": "MARKT-ÜBERBLICK",
-    "totalMarket": "Gesamtmarkt",
-    "growth": "Wachstum",
-    "topComputers": "TOP COMPUTER"
-  },
-  "sideNews": {
-    "title": "WEITERE MELDUNGEN"
-  },
   "techSection": {
-    "title": "TECHNOLOGIE-SEKTION",
     "impact": "Auswirkung",
     "growth": "Wachstum",
     "pricePressure": "Preisdruck"
   },
-  "footer": {
-    "info": "Computer Gazette • Gegründet 1983 • \"Innovation durch Information\"",
-    "close": "Zeitung schließen"
-  },
   "months": {
     "january": "Januar",
-    "april": "April", 
+    "april": "April",
     "july": "Juli",
     "october": "Oktober"
   },

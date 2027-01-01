@@ -176,6 +176,10 @@
         "detail_one": "In one quarter {{segment}}.",
         "detail_other": "In {{count}} quarters {{segment}}."
       }
+    },
+    "morale": {
+      "title": "The team's mood is low",
+      "detail": "It is at {{morale}} of 100. It rises again once salaries are covered."
     }
   },
   "done": {
@@ -310,5 +314,6 @@
     "buyBackCost": "Costs {{cost}}, {{premium}} % above value.",
     "buyBackButton": "Buy back for {{cost}}",
     "creditNone": "The bank advances nothing right now"
-  }
+  },
+  "askAdvisor": "Ask an advisor"
 }

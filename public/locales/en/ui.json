@@ -216,6 +216,8 @@
       "artworkEmpty": "Pick a case to see your computer",
       "insideAlt": "Inside view of the {{name}} case",
       "noDisplay": "No display",
+      "builtInScreen": "Simple screen built into the case",
+      "television": "No monitor, connects to a TV",
       "caseDesign": "Design",
       "caseQuality": "Build quality",
       "caseHint": "Gamers care about design, offices and professionals about build quality. {{ordinary}} is ordinary, more sells better."

@@ -34,7 +34,7 @@ export const GameIntro = ({ onComplete, user, localGame, onContinueGame, onOpenL
 
         <div className="mt-auto grid gap-2.5 lg:mt-4">
           {localGame && (
-            <Button onClick={onContinueGame} className="h-auto min-h-[56px] w-full flex-col gap-0 py-2 shadow-[0_0_18px_hsl(33_100%_58%/0.4)]">
+            <Button onClick={onContinueGame} className="h-auto min-h-[56px] md:h-auto w-full flex-col gap-0 py-2 shadow-[0_0_18px_hsl(33_100%_58%/0.4)]">
               <span className="text-lg">{t('game:intro.continueGame')}</span>
               <span className="max-w-full truncate text-xs">{localGame.company.name}, {formatters.quarter(localGame.quarter, localGame.year)}</span>
             </Button>

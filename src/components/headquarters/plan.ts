@@ -94,7 +94,7 @@ export const ROOMS: Record<RoomKind, RoomPlan> = {
   development: {
     image: byEra("entwicklung"), covers: { ...DOOR, tischD: { y: 2.45 }, r_tischD: { y: 2.45, all: true } }, stop: [1.9, AISLE],
     places: [
-      { at: [0, 0], body: [3.52, 1.5], who: ["b"], job: "code", does: [["tipp", 14, 30]], guest: [2.8, 2.05], facing: 50 },
+      { at: [0, 0], body: [3.74, 1.75], who: ["b"], job: "code", does: [["tipp", 14, 30]], guest: [2.8, 2.05], facing: 50 },
       { ...desk(1.75, 2.45, ["d"], false, "code"), guest: [2.8, 2.55] },
     ],
   },
@@ -214,7 +214,7 @@ export function sceneOf(h: Headquarters, assets: Assets): Scene {
 function garageScene(h: Headquarters, assets: Assets): Scene {
   const big = h.stage === "workshop", people = h.workforce;
   const seats: Seat[] = [{ id: "a", wing: 0, person: "a", look: 0, room: null, at: [0, 0], body: [-2.5, 1.85], who: ["a"], job: "bench", does: [["loet", 20, 40]] }];
-  if (big) seats.push({ id: "b", wing: 0, person: "b", look: 0, room: null, at: [0, 0], body: [3.52, 1.5], who: ["b"], job: "code", does: [["tipp", 14, 30]], guest: [2.8, 2.05], facing: 50 });
+  if (big) seats.push({ id: "b", wing: 0, person: "b", look: 0, room: null, at: [0, 0], body: [3.74, 1.75], who: ["b"], job: "code", does: [["tipp", 14, 30]], guest: [2.8, 2.05], facing: 50 });
   if (big && people > 3) seats.push({ id: "d", wing: 0, person: "d", look: 0, room: null, at: [0, 0], body: [1.75, 3.14], who: ["d"], job: "office", does: [["tipp180", 14, 30]], guest: [2.8, 2.55], facing: 270 });
   const covers: Record<string, Cover> = { tuer: { x: 0, all: true }, tischD: { y: 2.45 }, bank: { y: 1.3 } };
   return {

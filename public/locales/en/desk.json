@@ -175,6 +175,16 @@
     "morale": {
       "title": "The team's mood is low",
       "detail": "It is at {{morale}} of 100. It rises again once salaries are covered."
+    },
+    "order": {
+      "title": "Big order: {{client}}",
+      "detail": "{{units}} units at {{price}} each. Accept, ask for more or decline?",
+      "button": "View"
+    },
+    "orderShort": {
+      "title": "Big order at risk: {{client}}",
+      "detail": "{{units}} units are missing. That costs a {{cost}} penalty and reputation.",
+      "button": "View"
     }
   },
   "done": {
@@ -198,7 +208,12 @@
     "supplyOff": "Supply contract withdrawn",
     "project": "Major project started",
     "cancelProject": "Major project withdrawn",
-    "buyBack": "Shares bought back"
+    "buyBack": "Shares bought back",
+    "order": {
+      "accept": "Big order accepted: {{client}}",
+      "more": "Asked for more: {{client}}",
+      "decline": "Big order declined: {{client}}"
+    }
   },
   "firm": {
     "title": "Company",
@@ -217,7 +232,15 @@
     "profit": "Profit",
     "ranking": "Ranking",
     "calculation": "How it adds up",
-    "loss": "Loss"
+    "loss": "Loss",
+    "order": "Big order",
+    "orderAnswer": {
+      "open": "waiting for your answer",
+      "accept": "accepted",
+      "more": "you're asking for more",
+      "decline": "declined"
+    },
+    "orderDue": "delivered this quarter"
   },
   "devices": {
     "new": "Design a new computer",
@@ -310,5 +333,92 @@
     "buyBackButton": "Buy back for {{cost}}",
     "creditNone": "The bank advances nothing right now"
   },
-  "askAdvisor": "Ask an advisor"
+  "askAdvisor": "Ask an advisor",
+  "order": {
+    "clients": {
+      "school": {
+        "name": "School district",
+        "title": "A school district needs computers",
+        "text": "For the new computer rooms. They have to be sturdy, not fast."
+      },
+      "store": {
+        "name": "Department store chain",
+        "title": "A department store chain gets in touch",
+        "text": "They want an exclusive computer on their shelves and are pushing for a low price."
+      },
+      "agency": {
+        "name": "Government agency",
+        "title": "A government agency invites bids",
+        "text": "Hundreds of typing pools are going electronic."
+      },
+      "bank": {
+        "name": "Bank",
+        "title": "A bank is equipping its branches",
+        "text": "Every branch is getting new computers, solid and with a screen."
+      },
+      "university": {
+        "name": "University",
+        "title": "A university is renewing its computer center",
+        "text": "Students and departments need powerful workplaces."
+      },
+      "studio": {
+        "name": "Film studio",
+        "title": "A film studio wants graphics computers",
+        "text": "For animation and effects, technology comes first."
+      }
+    },
+    "units": "Quantity",
+    "price": "Price per unit",
+    "delivery": "Delivery",
+    "value": "Order value",
+    "pieces": "{{units}} units",
+    "needs": {
+      "title": "They require",
+      "appeal": "Technology: at least {{points}} points {{segment}}",
+      "display": "A monitor or built-in screen",
+      "sturdy": "A case with quality {{quality}} or better"
+    },
+    "answer": "Your answer",
+    "accept": "Accept",
+    "more": "Ask for more",
+    "decline": "Decline",
+    "acceptText": "{{price}} per unit, firmly agreed.",
+    "moreText": "{{percent}}% more. {{chance}}% chance, otherwise the order goes to {{name}}.",
+    "moreTextAlone": "{{percent}}% more. {{chance}}% chance, otherwise the order is gone.",
+    "declineText": "Then {{name}} delivers and earns about {{amount}}.",
+    "declineTextAlone": "No rival can deliver. Without an answer, the request counts as declined.",
+    "gain": "Profit about {{amount}}",
+    "loss": "Loss about {{amount}}",
+    "penaltyOnly": "Penalty about {{amount}}",
+    "short": "Your money or production won't stretch: {{units}} units would be missing, costing about {{penalty}} in penalties.",
+    "crowded": "The order comes first. You would be about {{units}} units short on the market.",
+    "parts": "Parts will cost more next quarter and may run short. A supply contract protects you.",
+    "devices": "Your computers",
+    "supplier": "You would deliver {{name}}, your cheapest computer that fits.",
+    "noSupplier": "None of your computers fits. You need one by the delivery date or you pay a penalty.",
+    "fits": "fits, {{points}} points",
+    "gaps": {
+      "appeal": "only {{points}} points",
+      "display": "no screen",
+      "sturdy": "case not sturdy enough",
+      "late": "not ready in time"
+    },
+    "special": "A frugal computer built just for this would earn about {{amount}}, before its development cost.",
+    "build": "Design a computer that fits",
+    "why": {
+      "first": "A big order is built before anything else, starting with your stock. It needs slots and parts like any other computer.",
+      "penalty": "You pay {{percent}}% of the price for every missing unit. A full delivery earns {{kept}} points of reputation with these buyers, a failed one costs up to {{broken}}.",
+      "chance": "Customers pay more to a company with a good reputation, an upmarket brand and better technology than required. If a rival could deliver, your chances drop."
+    },
+    "dueHint": "This order is delivered this quarter.",
+    "dueNone": "No computer on sale fits. After this turn you pay a {{penalty}} penalty.",
+    "dueShort": "{{name}}: enough for {{delivered}} of {{units}} units. You pay a {{penalty}} penalty for the rest.",
+    "dueFull": "{{name}} covers the whole order. Profit about {{profit}}.",
+    "dueFull_loss": "{{name}} covers the whole order, but at a loss of about {{profit}}.",
+    "fromDevice": "{{units}} of these go to: {{client}}.",
+    "draftFits": "Fits the big order ({{client}}): {{points}} points.",
+    "draftLacks": "Not right for the big order yet ({{client}}, {{points}} points required): {{list}}.",
+    "promised": "This computer is promised to a big order ({{client}}). If you discontinue it, another one that fits is delivered, or you pay a penalty.",
+    "partsNow": "Parts are short right now. Whatever the order needs will be missing from your other computers on the market."
+  }
 }

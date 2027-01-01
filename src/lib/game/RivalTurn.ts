@@ -12,7 +12,7 @@
 // ============================================================================
 
 import type { Competitor, CompetitorModel } from "@/lib/game/types";
-import { quarterIndex, type DifficultyProfile } from "@/lib/game/Difficulty";
+import { nextQuarter, quarterIndex, type DifficultyProfile } from "@/lib/game/Difficulty";
 import {
   averagePartPerformance, characterOf, designRival, inflationAt, MAX_RIVAL_MODELS, MODEL_LIFETIME_Q,
   partsOnSale, releaseCadence, rivalMaterial, toDevice, type RivalCharacter, type RivalDesign,
@@ -24,7 +24,7 @@ import {
 } from "@/lib/game/Market";
 import { clearanceValue, planProduction, recommendQuantity, settleStock, stockOf, stockValue, unitCostAt } from "@/lib/game/Production";
 import {
-  advanceCapacity, affordableUnits, capacityCosts, capacityUnits, LINE, lineCost, linePayback, lineUnits, newCapacity, recommendBooking,
+  advanceCapacity, affordableUnits, capacityCosts, capacityUnits, LINE, lineCost, linePayback, lineUnits, slotFee, newCapacity, recommendBooking,
 } from "@/lib/game/Capacity";
 import {
   advanceContract, averageIndex, canSign, contractAdvice, expectedIndex, offerIndex, partsAvailable, recommendContract, shortfallCost, type PartsMarket,
@@ -109,9 +109,6 @@ export interface RivalTurnInput {
   /** Verkäufe je Firma, neuestes Quartal zuletzt (für die Garantiekosten). */
   unitHistory: Record<string, number[]>;
 }
-
-const nextQuarter = (year: number, quarter: number) =>
-  quarter === 4 ? { year: year + 1, quarter: 1 } : { year, quarter: quarter + 1 };
 
 const segmentUnitsOf = (market: MarketResult, id: string): Record<MarketSegment, number> => {
   const out = { gamer: 0, business: 0, workstation: 0 };
@@ -210,6 +207,13 @@ function settle(r: Competitor, input: RivalTurnInput): Competitor {
     return { ...rest, unitsSold, stock: settled.left, stockCost: settled.stockCost, soldOut: settled.left === 0 };
   });
   production += shortfallCost(r.supply, built);
+  // Ein Großauftrag, den der Spieler nicht bekam: gebaut vom Auftragsfertiger.
+  const order = r.bigOrder;
+  if (order) {
+    revenue += order.units * order.price;
+    // Die Verwaltung zählt unten mit dem Umsatz.
+    production += order.units * (order.cost * (1 - EconomyModel.ADMIN_SHARE) + slotFee(year));
+  }
   const stockChange = stockValue(models) - stockValue(r.models);
   const units = models.reduce((s, m) => s + m.unitsSold, 0);
   const base = overheadOf(c, r, year, revenue);
@@ -229,7 +233,7 @@ function settle(r: Competitor, input: RivalTurnInput): Competitor {
     overhead: Math.round(overhead), projects: projectCosts, development: 0, clearance: 0, stockChange, profit: Math.round(profit),
   };
   const next = {
-    ...r, models, cash, books, projects: projects.next,
+    ...r, models, cash, books, projects: projects.next, bigOrder: undefined,
     revenueHistory: [...(r.revenueHistory ?? []), books.revenue].slice(-4),
     // Die Reservierung vom letzten Quartal gilt jetzt.
     capacity: advanceCapacity(capacity, r.capacityPlan ?? capacity.contract),

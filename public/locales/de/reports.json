@@ -27,7 +27,8 @@
       "capacity": "Fertigungsplätze und Montage",
       "partsShortfall": "Nicht gebrauchte Vertragsteile",
       "creditInterest": "Zinsen Betriebskredit",
-      "storage": "Lagerkosten"
+      "storage": "Lagerkosten",
+      "orderPenalty": "Vertragsstrafe Großauftrag"
     }
   },
   "market": {

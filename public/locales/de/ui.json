@@ -104,14 +104,16 @@
       "capacity": "Fertigungsplätze und Montage",
       "partsShortfall": "Nicht gebrauchte Vertragsteile",
       "creditInterest": "Zinsen Betriebskredit",
-      "storage": "Lagerkosten"
+      "storage": "Lagerkosten",
+      "orderPenalty": "Vertragsstrafe Großauftrag"
     },
     "income": {
       "computerSales": "Computer-Verkäufe",
       "gameSoftwareLicenses": "Spiele-Software-Lizenzen",
       "officeSoftwareLicenses": "Büro-Software-Lizenzen",
       "b2cSupport": "B2C-Support",
-      "b2bSupport": "B2B-Support"
+      "b2bSupport": "B2B-Support",
+      "bigOrders": "Großaufträge"
     }
   },
   "auth": {

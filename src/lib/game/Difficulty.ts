@@ -147,7 +147,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     aiReleaseCadenceQuarters: 5,
     rivalPlanning: "careful",
     aiAggression: 1.0,
-    rivalCapital: 1.3,
+    rivalCapital: 2.6,
     crisisMagnitudeMultiplier: 1.4,
     crisisCalendar: CRISES_NORMAL,
   },
@@ -168,13 +168,16 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     aiReleaseCadenceQuarters: 4,
     rivalPlanning: "thorough",
     aiAggression: 1.2,
-    rivalCapital: 3.42,
+    rivalCapital: 3.9,
     crisisMagnitudeMultiplier: 1.5,
     crisisCalendar: CRISES_HARD,
   },
 };
 
 /** Quartals-Index seit Q1/1983 (0-basiert). */
+export const nextQuarter = (year: number, quarter: number) =>
+  quarter === 4 ? { year: year + 1, quarter: 1 } : { year, quarter: quarter + 1 };
+
 export function quarterIndex(year: number, quarter: number): number {
   return (year - 1983) * 4 + (quarter - 1);
 }

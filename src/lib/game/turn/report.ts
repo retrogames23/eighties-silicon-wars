@@ -14,10 +14,10 @@ export function reportQuarter(gameState: TurnState, turn: Turn, next: Next) {
   } = turn.setup;
   const {
     totalRevenue, totalUnitsSold, modelResults, newBrandAwareness, capacity, creditTerms,
-    production, market, productionCosts,
+    production, market, productionCosts, bigOrder,
   } = turn.sales;
   const {
-    capacityCost, creditUse, recommendedBooking, booking, ordered, built, listMaterial, shortfall,
+    marketNext, capacityCost, creditUse, recommendedBooking, booking, ordered, built, listMaterial, shortfall,
     supplyOffer, signed,
   } = turn.plan;
   const {
@@ -29,7 +29,7 @@ export function reportQuarter(gameState: TurnState, turn: Turn, next: Next) {
     newSegmentReputation,
   } = turn.standing;
   const { outstandingDebt, triggeredBankruptcy, emergencyLoanGranted } = turn.solvency;
-  const { meeting } = next;
+  const { meeting, orderOutcome } = next;
 
   return {
     totalRevenue,
@@ -37,6 +37,8 @@ export function reportQuarter(gameState: TurnState, turn: Turn, next: Next) {
     totalGrossProfit,
     totalUnitsSold,
     modelResults,
+    /** Gelieferter Großauftrag, und wie die Anfrage dieses Quartals ausging. */
+    bigOrder, orderOutcome,
     profitMargin: totalRevenue > 0 ? (totalProfit / totalRevenue) * 100 : 0,
     expenses: { ...quarterlyExpenses, loanPayments: loanCashOut },
     licenseIncome: megaFx.licenseIncome,
@@ -53,6 +55,7 @@ export function reportQuarter(gameState: TurnState, turn: Turn, next: Next) {
       now: capacity, units: CapacityRules.capacityUnits(capacity), ordered,
       used: built, cost: capacityCost,
       /** Fürs nächste Quartal. */
+      next: { ...marketNext, funds: Math.max(0, company.cash + netCashFlow + (gameState.operatingCredit ? creditTerms.limit : 0)) },
       booking, recommended: recommendedBooking, limit: CapacityRules.bookingLimit(capacity),
       payback: CapacityRules.linePayback(
         capacity, unitHistory, listMaterial * production.partsIndex, gameState.year,

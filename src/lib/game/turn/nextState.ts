@@ -1,4 +1,5 @@
 // Schritt 7: Spielstand nach dem Quartal, samt Entscheidungen der Rivalen und Hauptversammlung.
+import { advanceOrders } from "@/lib/game/BigOrders";
 import * as CapacityRules from "@/lib/game/Capacity";
 import { advanceOwners, familyOf } from "@/lib/game/Family";
 import { annualMeeting, type GoalResult } from "@/lib/game/Investors";
@@ -17,7 +18,7 @@ export function nextState(gameState: TurnState, turn: Turn) {
   } = turn.setup;
   const {
     totalRevenue, relevantModels, newBrandAwareness, competitors, capacity, firms, marketInput,
-    market,
+    market, bigOrder,
   } = turn.sales;
   const { booking, signed } = turn.plan;
   const {
@@ -30,11 +31,12 @@ export function nextState(gameState: TurnState, turn: Turn) {
 
   // 8c. Rivalen rechnen ab und entscheiden fürs nächste Quartal.
   const priceWars = [...prevPriceWars, ...(newPriceWar ? [newPriceWar] : [])].slice(-6);
+  const { bigOrders, outcome, rivalOrder } = advanceOrders({ ...gameState, competitors }, unitHistory);
   const nextCompetitors = runRivalTurn({
     rivals: competitors, firms, market, profile: diff, year: gameState.year, quarter: gameState.quarter,
     parts, demand: marketInput.demand, priceWars, priceWarDampen: megaFx.priceWarDampen,
     unitHistory: rivalUnitHistory,
-  });
+  }).map(c => c.id === rivalOrder?.rival && c.status !== "bankrupt" ? { ...c, bigOrder: { units: rivalOrder.units, price: rivalOrder.price, cost: rivalOrder.cost } } : c);
 
   // 8d. Nachvollziehbarkeit: Marktbericht und Markt dieses Quartals (Auswertung: SalesAnalysis.ts).
   const marketReport = reportMarket(marketInput, market, { ...company, id: Market.PLAYER_ID }, competitors, relevantModels, gameState.marketReports);
@@ -63,6 +65,7 @@ export function nextState(gameState: TurnState, turn: Turn) {
     capacityPlan: undefined,
     supply: Supply.advanceContract(gameState.supply, signed),
     supplyPlan: undefined,
+    bigOrders,
     marketReports: [...(gameState.marketReports ?? []), marketReport].slice(-4),
     marketSnapshot,
     lastSupportCoverage: scale.supportCoverage,
@@ -84,6 +87,7 @@ export function nextState(gameState: TurnState, turn: Turn) {
       monthlyExpenses: Math.round((totalExpensesForReporting + loanCashOut) / 3),
       quarterlyProfit: totalProfit,
       quarterlyRevenue: totalRevenue,
+      orderIncome: bigOrder?.revenue ?? 0,
       lastQuarterExpenses: { ...quarterlyExpenses, loanPayments: loanCashOut },
       lastQuarterCostOfSales: Math.round(quarterlyExpenses.productCosts - stockChange),
       lastQuarterNetCashFlow: netCashFlow,
@@ -99,7 +103,7 @@ export function nextState(gameState: TurnState, turn: Turn) {
     meeting = held.results;
   }
 
-  return { nextCompetitors, updatedGameState, marketReport, meeting };
+  return { nextCompetitors, updatedGameState, marketReport, meeting, orderOutcome: outcome };
 }
 
 export type Next = ReturnType<typeof nextState>;

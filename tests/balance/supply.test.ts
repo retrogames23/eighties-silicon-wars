@@ -160,12 +160,12 @@ describe("In der echten Runde", () => {
     for (const level of ["normal", "easy"] as const) {
       const reasons = new Set<string>();
       let held = 0;
-      await playGame({ name: "beobachter", play: (g: Any, t) => {
+      await playGame({ name: "beobachter", play: async (g: Any, t) => {
         for (const c of (g.competitors ?? []) as Competitor[]) {
           for (const m of c.moves ?? []) if (m.kind === "supply_deal") reasons.add(m.reason);
           if (c.supply) { held++; expect(c.supply.units).toBeLessThanOrEqual(1e5); expect(c.supply.units).toBeGreaterThanOrEqual(MIN_CONTRACT); }
         }
-        SENSIBLE_BOTS[1].play(g, t);
+        await SENSIBLE_BOTS[1].play(g, t);
       } }, level, "vertrag");
       expect(held).toBeGreaterThan(10);
       expect(reasons.has("shortage_ahead")).toBe(true);

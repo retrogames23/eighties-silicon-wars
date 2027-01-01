@@ -1,4 +1,5 @@
 // Gemeinsame Typen der Spiellogik.
+import type { RivalOrder } from "@/lib/game/BigOrders";
 import type { Capacity } from "@/lib/game/Capacity";
 import type { RankedCompany } from "@/lib/game/CompanyValue";
 import type { Owners } from "@/lib/game/Family";
@@ -45,6 +46,8 @@ export interface Competitor {
   owners?: Owners;
   /** Großprojekte (siehe Projects.ts). */
   projects?: MegaProjects;
+  /** Großauftrag, den die Firma in diesem Quartal liefert (siehe BigOrders.ts). */
+  bigOrder?: RivalOrder;
   /** Modellnummer des neuesten Geräts. */
   generation?: number;
   /** Anteile aller Firmen in der Hauptzielgruppe im letzten Quartal (0..1). */

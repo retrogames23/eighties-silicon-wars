@@ -102,7 +102,7 @@ describe("Hauptversammlung", () => {
   it("wird im echten vierten Quartal abgerechnet und nur dort", async () => {
     let g = invest(newGame("normal", "treffen"), "charles", 20);
     for (let q = 1; q <= 8; q++) {
-      SENSIBLE_BOTS[2].play(g, q - 1);
+      await SENSIBLE_BOTS[2].play(g, q - 1);
       const r: any = await GameMechanics.processQuarterTurn(g);
       expect(r.quarterResults.investorGoals.length).toBe(q === 8 ? 1 : 0);
       g = next(g, r);

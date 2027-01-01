@@ -1,5 +1,6 @@
 // Schritt 5: Marktanteil, Ruf und Preiskriege.
 import { clampReputationDelta } from "@/lib/game/AntiExploit";
+import { REPUTATION } from "@/lib/game/BigOrders";
 import * as LateGame from "@/lib/game/LateGame";
 import * as Market from "@/lib/game/Market";
 import { quarterShares, trailingShares } from "@/lib/game/MarketShare";
@@ -15,7 +16,7 @@ const EVERYDAY_REPUTATION = 70;
 export function updateStanding(gameState: TurnState, setup: Setup, sales: Sales, accounts: Accounts) {
   const { company } = gameState;
   const { diff, prevUnitHistory, prevRivalHistory, prevPriceWars, prevSegmentReputation } = setup;
-  const { modelResults, segmentUnits, relevantModels, competitors, market } = sales;
+  const { modelResults, segmentUnits, relevantModels, competitors, market, bigOrder } = sales;
   const { rivalUnitHistory, unitHistory, scale, loanRun } = accounts;
 
   // 8. Marktanteil und Reputation Updates (inkl. Kredit-Default-Schaden).
@@ -58,7 +59,10 @@ export function updateStanding(gameState: TurnState, setup: Setup, sales: Sales,
     // Fokus-Bonus (bis +4), sonst Drift Richtung globaler Reputation.
     const gain = share * 4 * (cappedRepDelta >= 0 ? 1 : 0.3);
     const drift = (newReputation - prev) * 0.15;
-    newSegmentReputation[seg] = Math.max(0, Math.min(100, prev + gain + drift - (share === 0 ? 0.5 : 0)));
+    // Ein Großauftrag spricht sich in der Zielgruppe herum.
+    const order = bigOrder?.segment !== seg ? 0
+      : bigOrder.delivered >= bigOrder.units ? REPUTATION.kept : REPUTATION.broken * (1 - bigOrder.delivered / bigOrder.units);
+    newSegmentReputation[seg] = Math.max(0, Math.min(100, prev + gain + drift + order - (share === 0 ? 0.5 : 0)));
   }
 
   return {

@@ -1,3 +1,4 @@
+import type { OrderTerms } from "@/lib/game/BigOrders";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { 
@@ -56,13 +57,15 @@ interface ComputerDevelopmentProps {
   market: MarketView;
   /** Preise, Absatz und Gewinn je Preisziel für einen Entwurf. */
   offersOn: (device: MarketDevice & { id: string }) => Record<PriceGoal, GoalPrice>;
+  /** Anfrage eines Großkunden, für die der Entwurf taugen könnte. */
+  order?: OrderTerms;
   /** Markenbild der Firma. */
   brandImage?: number;
   /** Kontostand — die Entwicklung wird beim Start vollständig bezahlt. */
   cash: number;
 }
 
-export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, currentQuarter, customChips, cash, models, owners, startFamily, draft: saved, onDraft, market, offersOn, brandImage }: ComputerDevelopmentProps) => {
+export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, currentQuarter, customChips, cash, models, owners, startFamily, draft: saved, onDraft, market, offersOn, order, brandImage }: ComputerDevelopmentProps) => {
   const { t } = useTranslation(['hardware', 'common']);
   const computerCases = getComputerCases(t, currentYear, currentQuarter);
   
@@ -232,6 +235,7 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
               priceGoal={priceGoal}
               onGoal={setPriceGoal}
               image={brandImage}
+              order={order}
               minPrice={minPrice}
               maxPrice={maxPrice}
               totalCost={totalCost}

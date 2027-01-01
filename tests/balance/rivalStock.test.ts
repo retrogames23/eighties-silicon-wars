@@ -80,12 +80,12 @@ describe("Rivalen mit Lager", () => {
 
   it("planen im normalen Spielverlauf weder ständig zu knapp noch auf Halde", async () => {
     let quarters = 0, soldOut = 0, stock = 0, units = 0;
-    await playGame({ name: "beobachter", play: (g: Any, t: Any) => {
+    await playGame({ name: "beobachter", play: async (g: Any, t: Any) => {
       for (const f of (g.competitors ?? []) as Competitor[]) if (f.books && f.status !== "bankrupt") {
         quarters++; soldOut += Number(!!f.models[0].soldOut); units += f.books.units;
         stock += f.models.reduce((s, m) => s + (m.stock ?? 0), 0);
       }
-      SENSIBLE_BOTS[1].play(g, t);
+      await SENSIBLE_BOTS[1].play(g, t);
     } }, "normal", "planung");
     expect(soldOut).toBeGreaterThan(0);
     expect(soldOut / quarters).toBeLessThan(0.4);

@@ -8,6 +8,7 @@
 // ============================================================================
 
 import { AREA_TO_ROLE, recommendHiring, summarize, type BudgetArea } from "@/lib/game/BudgetRules";
+import { promisedFor } from "@/lib/game/BigOrders";
 import { canOrderLine, LINE, orderLine, lineCost } from "@/lib/game/Capacity";
 import type { DecisionLabel } from "@/lib/game/Decisions";
 import { getDifficultyFromGameState, quarterIndex } from "@/lib/game/Difficulty";
@@ -32,7 +33,7 @@ export type Target =
   | { kind: "device" | "rival" | "investor"; id: string }
   | { kind: "area"; area: BudgetArea }
   | { kind: "segment"; segment: "gamer" | "business" | "workstation" }
-  | { kind: "capacity" | "supply" | "families" | "credit" | "loan" | "pitch" | "projects" | "sales" | "value" | "account" | "reports" | "headquarters" | "forecast" | "advisor" }
+  | { kind: "capacity" | "supply" | "families" | "credit" | "loan" | "pitch" | "projects" | "sales" | "value" | "account" | "reports" | "headquarters" | "order" | "forecast" | "advisor" }
   | { kind: "tab"; tab: "development" | "market" | "management" | "financing" }
   | { kind: "workshop"; family?: string };
 
@@ -193,6 +194,15 @@ export function deskItems(g: GameState, f: Forecast | null, gains: PriceGains = 
     items.push({ id: "design", text: "design", tone: "urgent", params: {}, target: { kind: "workshop" } });
   }
 
+  // Großkunden
+  const offer = g.bigOrders?.offer, lacking = f?.bigOrder && f.bigOrder.units - f.bigOrder.delivered;
+  if (offer && !offer.answer) {
+    items.push({ id: "order", text: "order", tone: "normal", params: { client: offer.client, units: offer.units, price: offer.price }, target: { kind: "order" } });
+  }
+  if (lacking) {
+    items.push({ id: "orderShort", text: "orderShort", tone: "urgent", params: { client: f.bigOrder!.client, units: lacking, cost: f.bigOrder!.penalty }, target: { kind: "order" } });
+  }
+
   // Geld
   const limited = f?.production.limitedBy ?? null;
   if (f && limited === "cash" && !g.operatingCredit && f.production.credit.limit > 0) {
@@ -237,7 +247,7 @@ export function deskItems(g: GameState, f: Forecast | null, gains: PriceGains = 
       });
     }
     const leading = f?.models.find(p => p.id === newest?.id);
-    if (newest && leading && m !== newest && ageOf(m) >= RETIRE_AFTER && ageOf(newest) >= 1
+    if (newest && leading && m !== newest && !promisedFor(g, m.id) && ageOf(m) >= RETIRE_AFTER && ageOf(newest) >= 1
       && plan.units.expected * m.price < RETIRE_SHARE * leading.units.expected * newest.price) {
       items.push({
         id: `retire:${m.id}`, text: "retire", tone: "normal", params: { name: nameOf(m), sold: Math.round(plan.units.expected) }, target: { kind: "device", id: m.id },

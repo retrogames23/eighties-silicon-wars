@@ -1,5 +1,6 @@
 // Schritt 3: Kapazität und Teile fürs nächste Quartal, mit Empfehlungen.
 import { EconomyModel } from "@/components/EconomyModel";
+import { orderAhead, supplierOf } from "@/lib/game/BigOrders";
 import * as CapacityRules from "@/lib/game/Capacity";
 import { toMarketFirms } from "@/lib/game/CompetitorAI";
 import * as Market from "@/lib/game/Market";
@@ -34,9 +35,16 @@ export function planNextQuarter(gameState: TurnState, setup: Setup, sales: Sales
   // Erwartete Einnahmen mit mittlerem Zufall: Die Empfehlung verrät den echten nicht.
   const expectedRevenue = relevantModels.reduce((s, m) => s + m.price * Math.min(
     ownUnits(expected, m.id), Production.stockOf(m) + production.units.get(m.id)!), 0);
-  const nextDemand = Object.values(nextUnits).reduce((s, n) => s + n, 0);
-  const nextMaterial = nextModels.reduce((s, m) => s + nextUnits[m.id]
-    * EconomyModel.calculateBOMCostsWithDecay(m, nextAt.year, nextAt.quarter, bomMultiplier), 0) / Math.max(1, nextDemand);
+  // Ein Großauftrag fürs nächste Quartal braucht ebenfalls Plätze.
+  const ahead = orderAhead(gameState.bigOrders), supplier = ahead && supplierOf(nextModels, ahead);
+  const lineup = () => {
+    const units = Object.values(nextUnits).reduce((s, n) => s + n, 0);
+    return { units, material: nextModels.reduce((s, m) => s + nextUnits[m.id]
+      * EconomyModel.calculateBOMCostsWithDecay(m, nextAt.year, nextAt.quarter, bomMultiplier), 0) / Math.max(1, units) };
+  };
+  const marketNext = lineup();
+  if (supplier) nextUnits[supplier.id] += ahead.units;
+  const { units: nextDemand, material: nextMaterial } = lineup();
   const recommendedBooking = CapacityRules.recommendBooking(capacity, nextDemand, CapacityRules.affordableUnits(
     company.cash + (gameState.operatingCredit ? creditTerms.limit : 0) + expectedRevenue, nextMaterial));
   const booking = gameState.capacityPlan === undefined ? recommendedBooking : CapacityRules.clampBooking(capacity, gameState.capacityPlan);
@@ -52,7 +60,7 @@ export function planNextQuarter(gameState: TurnState, setup: Setup, sales: Sales
     : null;
 
   return {
-    capacityCost, creditUse, recommendedBooking, booking, ordered, built, listMaterial, shortfall,
+    marketNext, capacityCost, creditUse, recommendedBooking, booking, ordered, built, listMaterial, shortfall,
     supplyOffer, signed,
   };
 }

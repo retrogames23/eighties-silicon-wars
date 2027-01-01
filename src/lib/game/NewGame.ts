@@ -2,6 +2,7 @@
 
 import type { SupplyContract } from "@/lib/game/Supply";
 import type { Capacity } from "@/lib/game/Capacity";
+import type { BigOrders } from "@/lib/game/BigOrders";
 import type { Owners } from "@/lib/game/Family";
 import type { Competitor, CustomChip } from "@/lib/game/types";
 import type { ComputerModel } from "@/types/ComputerModel";
@@ -38,6 +39,8 @@ export interface GameState extends PlaythroughData {
     hardwareIncome?: number;
     /** Ausgaben des letzten Quartals nach Posten. */
     lastQuarterExpenses?: Record<string, number>;
+    /** Davon aus Großaufträgen (Teil von quarterlyRevenue). */
+    orderIncome?: number;
     additionalRevenue?: {
       softwareLicenses: { games: number; office: number };
       supportService: { b2c: number; b2b: number };
@@ -81,6 +84,8 @@ export interface GameState extends PlaythroughData {
   /** Laufender Liefervertrag und Menge eines neuen, der nächstes Quartal beginnt. */
   supply?: SupplyContract;
   supplyPlan?: number;
+  /** Anfrage und laufender Auftrag eines Großkunden. */
+  bigOrders?: BigOrders;
   /** Marktberichte der letzten vier Quartale, neuester zuletzt. */
   marketReports?: MarketReport[];
   /** Markt des letzten Quartals und warum sich die Verkäufe geändert haben. */

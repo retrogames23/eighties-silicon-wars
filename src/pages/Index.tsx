@@ -177,6 +177,7 @@ const Index = () => {
             market={market!}
             offersOn={offersOn}
             brandImage={gameState.company.brandImage}
+            order={gameState.bigOrders?.offer}
             models={gameState.models}
             owners={gameState.owners}
             startFamily={startFamily}

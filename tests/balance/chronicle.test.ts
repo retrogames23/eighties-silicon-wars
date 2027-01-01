@@ -84,7 +84,7 @@ describe("Jahresberichte", () => {
     const { game } = await play(TECH_LEADER, "hard", "gleich", 10);
     let g = newGame("hard", "gleich");
     for (let t = 0; t < 10; t++) {
-      TECH_LEADER.play(g, t);
+      await TECH_LEADER.play(g, t);
       const r = await GameMechanics.processQuarterTurn(g);
       g = { ...r.updatedGameState, competitors: r.updatedCompetitors, quarter: g.quarter % 4 + 1, year: g.year + (g.quarter === 4 ? 1 : 0) };
     }

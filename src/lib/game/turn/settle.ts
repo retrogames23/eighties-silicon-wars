@@ -22,7 +22,7 @@ export function settleAccounts(gameState: TurnState, setup: Setup, sales: Sales,
   } = setup;
   const {
     totalRevenue, totalProductCosts, totalUnitsSold, salesByModelId, competitors, market,
-    storageCosts,
+    storageCosts, bigOrder,
   } = sales;
   const { capacityCost, creditUse, shortfall } = plan;
 
@@ -40,6 +40,7 @@ export function settleAccounts(gameState: TurnState, setup: Setup, sales: Sales,
   const modelsAfterSales = modelsWithObsolescence.map(model => {
     const sales = salesByModelId.get(model.id);
     if (!sales) return model;
+    const order = sales.ordered;
 
     return {
       ...model,
@@ -47,9 +48,9 @@ export function settleAccounts(gameState: TurnState, setup: Setup, sales: Sales,
       stockCost: sales.stockCost,
       // Eine eigene Menge gilt für ein Quartal, danach wieder die Empfehlung.
       productionPlan: undefined,
-      unitsSold: (model.unitsSold || 0) + sales.unitsSold,
-      lifetimeRevenue: (model.lifetimeRevenue || 0) + sales.revenue,
-      lifetimeProfit: (model.lifetimeProfit || 0) + sales.profit,
+      unitsSold: (model.unitsSold || 0) + sales.unitsSold + (order?.delivered ?? 0),
+      lifetimeRevenue: (model.lifetimeRevenue || 0) + sales.revenue + (order?.revenue ?? 0),
+      lifetimeProfit: (model.lifetimeProfit || 0) + sales.profit + (order?.profit ?? 0),
       lastQuarterUnitsSold: sales.unitsSold,
       lastQuarterPrice: model.price,
       lastQuarterRevenue: sales.revenue,
@@ -103,6 +104,7 @@ export function settleAccounts(gameState: TurnState, setup: Setup, sales: Sales,
     capacity: capacityCost.total,
     creditInterest: creditUse.interest,
     partsShortfall: shortfall,
+    orderPenalty: bigOrder?.penalty ?? 0,
     overdraftInterest: Math.round(Math.max(0, -company.cash) * OVERDRAFT_RATE_PER_QUARTER),
   };
   const totalPeriodExpenses = Object.values(quarterlyExpenses).reduce((sum, exp) => sum + exp, 0) - quarterlyExpenses.productCosts - megaFx.licenseIncome;

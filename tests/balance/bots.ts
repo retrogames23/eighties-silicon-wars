@@ -22,6 +22,7 @@ import { quickBuild, type PresetKind } from "@/lib/game/QuickBuild";
 import { recommendBudget, type Budget } from "@/lib/game/BudgetRules";
 import { LoanService } from "@/services/LoanService";
 import { calculateLoanOffer } from "@/types/financing";
+import { answerOrder, nextQuarterOf, orderGaps, orderOutlook, supplierOf, type OrderAnswer } from "@/lib/game/BigOrders";
 import { StaffService, type StaffRole } from "@/services/StaffService";
 import { HardwareManager, type HardwareComponent } from "@/utils/HardwareManager";
 
@@ -90,9 +91,11 @@ export function staffUp(g: Game, roles: StaffRole[], perRole = 1): void {
 
 /** Nimmt Geräte vom Markt, die älter als `quarters` sind (wie "Einstellen" in der Oberfläche). */
 export function retireOld(g: Game, quarters: number): void {
-  const now = g.year * 4 + g.quarter;
+  const now = g.year * 4 + g.quarter, due = g.bigOrders?.due;
+  // Womit ein Großauftrag geliefert wird, bleibt bis dahin im Programm.
+  const promised = due && supplierOf(g.models.filter((m: any) => m.status === "released"), due);
   for (const m of g.models) {
-    if (m.status === "released" && now - (m.releaseYear * 4 + m.releaseQuarter) > quarters) Object.assign(g, discontinue(g, m.id));
+    if (m !== promised && m.status === "released" && now - (m.releaseYear * 4 + m.releaseQuarter) > quarters) Object.assign(g, discontinue(g, m.id));
   }
 }
 
@@ -185,6 +188,39 @@ export function signSupply(g: Game): void {
   if (canSign(g.supply) && contractAdvice(partsOf(g)) && units > 0) g.supplyPlan = units;
 }
 
+/**
+ * Beantwortet die Anfrage eines Großkunden wie jemand, der das Blatt dazu liest: Was bleibt übrig,
+ * was fehlt dafür am Markt, und lohnt sich ein eigenes, sparsames Gerät dafür?
+ */
+export async function weighOrder(g: Game): Promise<void> {
+  // Ein Gerät nur für den Auftrag nimmt den eigenen am Markt Käufer weg: Nach der Lieferung ist Schluss.
+  for (const m of g.models) if (m.onlyFor && !g.bigOrders?.due && m.status === "released") Object.assign(g, discontinue(g, m.id));
+  const offer = g.bigOrders?.offer;
+  if (!offer) return;
+  const next = nextQuarterOf((await GameMechanics.processQuarterTurn(answerOrder(g, undefined), undefined, { luck: () => 1 })).quarterResults);
+  const look = () => orderOutlook(g, offer, next);
+  const usual = Math.max(0, g.company.quarterlyRevenue ?? 0) * 0.35 / Math.max(1, g.unitHistory?.at(-1) ?? 1);
+  const worth = (gain: number | null, l: ReturnType<typeof look>) => gain === null ? -Infinity : gain - l.crowded * usual - l.short * offer.price * 2;
+  const now = look(), today = worth(now.gain, now);
+  const drafts = [40, 60, 90, 130, 180, 250, 350, 500].map(cap => [...allround(g, cap), offer.display ? best(g, "display", Math.max(cap, 120)) : undefined].filter((c): c is HardwareComponent => !!c));
+  const housing = offer.sturdy ? solidCase(g) : CASE;
+  const fits = drafts.filter(d => orderGaps({ ...draftSpec(d), case: housing } as any, offer).length === 0)
+    .map(d => ({ d, cost: draftUnitCost(d, housing.price, g.year, g.quarter) })).sort((a, b) => a.cost - b.cost)[0];
+  if (fits) {
+    const before = { models: g.models, company: g.company };
+    if (design(g, fits.d, c => c * 5, null, housing)) {
+      const model = g.models.at(-1);
+      // Vorn einsortiert: Der Takt der eigenen Neuheiten richtet sich nach dem letzten Gerät.
+      g.models = [{ ...model, onlyFor: true }, ...before.models];
+      const then = look();
+      if (worth(then.gain, then) - model.developmentCost * 1.2 <= Math.max(0, today)) Object.assign(g, before);
+    }
+  }
+  const l = look(), sure = worth(l.gain, l), more = l.chance * worth(l.gainMore, l);
+  Object.assign(g, answerOrder(g, Math.max(sure, more) <= 0 ? "decline" : more > sure ? "more" : "accept"));
+}
+const always = (answer: OrderAnswer) => (g: Game): void => { Object.assign(g, answerOrder(g, answer)); };
+
 /** Setzt den Preis aller Geräte jedes Quartal neu. */
 const reprice = (g: Game, price: (guide: { breakEven: number; recommended: number }) => number, jumps = false): void => {
   for (const m of g.models) {
@@ -210,6 +246,8 @@ interface Plan {
   jumps?: boolean;
   /** Ohne Angabe der Rat des Spiels. */
   family?: keyof typeof FAMILY_CHOICES;
+  /** Antwort auf Großaufträge; ohne Angabe wird jeder durchgerechnet. */
+  orders?: (g: Game) => void | Promise<void>;
   /** Letztes Wort nach allen anderen Entscheidungen. */
   finally?: (g: Game) => void | Promise<void>;
 }
@@ -238,7 +276,7 @@ const bestFor = (segments: MarketSegment[]) => (g: Game): (HardwareComponent | u
 };
 
 /** Führt eine Firma nach Plan: Team, regelmäßig neue Geräte, empfohlene Budgets. */
-const firm = ({ cap, every, parts = allround, price, goal = "profit", housing = () => CASE, jumps, family = "advice", finally: last }: Plan): Bot["play"] => (g, turn) => {
+const firm = ({ cap, every, parts = allround, price, goal = "profit", housing = () => CASE, jumps, family = "advice", orders = weighOrder, finally: last }: Plan): Bot["play"] => async (g, turn) => {
   // Das Team wächst erst, wenn die Kasse es trägt.
   staffUp(g, ALL, g.company.cash > 1_000_000 ? 2 : 1);
   // Reicht das Geld nicht, wird im nächsten Quartal wieder gefragt.
@@ -250,7 +288,7 @@ const firm = ({ cap, every, parts = allround, price, goal = "profit", housing = 
   if (price) reprice(g, guide => price(guide, turn), jumps);
   else {
     const priceGoal = typeof goal === "function" ? goal(g) : goal;
-    Object.assign(g, followGoals({ ...g, models: g.models.map((m: any) => ({ ...m, priceGoal })) }));
+    Object.assign(g, followGoals({ ...g, models: g.models.map((m: any) => m.onlyFor ? m : { ...m, priceGoal }) }));
   }
   borrowForProduction(g);
   buildLines(g);
@@ -258,6 +296,7 @@ const firm = ({ cap, every, parts = allround, price, goal = "profit", housing = 
   // Kommt nächstes Quartal ein neues Gerät, sind heute mehr Plätze zu reservieren.
   if (age === every - 1) bookForLaunch(g);
   g.budget = recommended(g);
+  await orders(g);
   return last?.(g);
 };
 
@@ -348,6 +387,11 @@ export const DEGENERATE_BOTS: Bot[] = [
 
 export const TECH_LEADER: Bot = { name: "Technikführer: beste Teile, jährlich neu", play: firm(TOP) };
 
+
+/** Spielt nach Muster: immer die besten Teile und die Empfehlung, Anfragen bleiben liegen. */
+export const PATTERN: Bot = { name: "Muster: beste Teile, keine Großaufträge", play: firm({ ...TOP, orders: () => {} }) };
+/** Nimmt jeden Großauftrag ungeprüft an. */
+export const YES_TO_ALL: Bot = { name: "Nimmt jeden Großauftrag an", play: firm({ ...TOP, orders: always("accept") }) };
 
 /** Firmen bezahlen Rechenleistung, Speicher und einen guten Monitor. */
 export const OFFICE: Bot = {

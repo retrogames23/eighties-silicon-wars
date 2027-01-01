@@ -6,15 +6,19 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { IntroFooter } from "./IntroFooter";
 import { UserProfile } from "./UserProfile";
 import { User } from "@supabase/supabase-js";
+import type { GameState } from "@/lib/game/NewGame";
+import { formatters } from "@/lib/i18n";
 
 interface GameIntroProps {
   onComplete: () => void;
   user: User | null;
+  /** Die laufende Partie in diesem Browser. */
+  localGame: GameState | null;
   onContinueGame?: () => void;
   onOpenLoadManager?: () => void;
 }
 
-export const GameIntro = ({ onComplete, user, onContinueGame, onOpenLoadManager }: GameIntroProps) => {
+export const GameIntro = ({ onComplete, user, localGame, onContinueGame, onOpenLoadManager }: GameIntroProps) => {
   const { t } = useTranslation(['game']);
 
   return (
@@ -53,33 +57,48 @@ export const GameIntro = ({ onComplete, user, onContinueGame, onOpenLoadManager 
 
                 {/* Terminal + Start-Button */}
                 <div className="space-y-4">
-                  <div className="p-4 bg-black/80 rounded border border-primary/30 font-mono text-xs lg:text-sm">
-                    <div className="text-terminal-green">
-                      {t('game:intro.prompt')}
+                  {!localGame && (
+                    <div className="p-4 bg-black/80 rounded border border-primary/30 font-mono text-xs lg:text-sm">
+                      <div className="text-terminal-green">
+                        {t('game:intro.prompt')}
+                      </div>
+                      <div className="text-terminal-green opacity-75 animate-pulse">
+                        _
+                      </div>
                     </div>
-                    <div className="text-terminal-green opacity-75 animate-pulse">
-                      _
-                    </div>
-                  </div>
+                  )}
 
+                  {localGame && (
+                    <Button
+                      onClick={onContinueGame}
+                      className="glow-button h-auto min-h-[56px] w-full flex-col gap-0 bg-primary py-2 font-mono text-primary-foreground hover:bg-primary/80"
+                    >
+                      <span className="text-base">{t('game:intro.continueGame')}</span>
+                      <span className="max-w-full truncate text-xs opacity-80">
+                        {localGame.company.name}, {formatters.quarter(localGame.quarter, localGame.year)}
+                      </span>
+                    </Button>
+                  )}
                   <Button
                     onClick={onComplete}
-                    className="glow-button w-full bg-primary hover:bg-primary/80 text-primary-foreground font-mono lg:text-base lg:py-6"
-                    variant="default"
+                    className={localGame ? "min-h-[44px] w-full font-mono" : "glow-button min-h-[48px] w-full bg-primary hover:bg-primary/80 text-primary-foreground font-mono lg:text-base lg:py-6"}
+                    variant={localGame ? "outline" : "default"}
                   >
-                    <ChevronRight className="w-4 h-4 mr-2" />
-                    {t('game:intro.button')}
+                    {!localGame && <ChevronRight className="w-4 h-4 mr-2" />}
+                    {t(localGame ? 'game:intro.newGame' : 'game:intro.button')}
                   </Button>
 
                   {user && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <Button
-                        onClick={onContinueGame}
-                        variant="outline"
-                        className="w-full font-mono"
-                      >
-                        {t('game:intro.continueGame')}
-                      </Button>
+                    <div className={localGame ? "grid gap-2" : "grid grid-cols-1 sm:grid-cols-2 gap-2"}>
+                      {!localGame && (
+                        <Button
+                          onClick={onContinueGame}
+                          variant="outline"
+                          className="w-full font-mono"
+                        >
+                          {t('game:intro.continueGame')}
+                        </Button>
+                      )}
                       <Button
                         onClick={onOpenLoadManager}
                         variant="outline"

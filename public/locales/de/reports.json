@@ -122,11 +122,11 @@
     "noDevice": "In diesem Quartal ist kein Gerät im Verkauf.",
     "production": "Produktion vorab: {{cost}}.",
     "supply": "Lieferanten teilen zu",
-    "shortageAhead": "Engpass angekündigt: Bauteile kosten nächstes Quartal etwa {{rise}} % mehr und werden knapp. Ein Liefervertrag unter „Entwicklung“ schützt.",
+    "shortageAhead": "Engpass angekündigt: Bauteile kosten nächstes Quartal etwa {{rise}} % mehr und werden knapp. Ein Liefervertrag unter „Geräte“ schützt.",
     "limitedBy": {
-      "cash": "Dein Geld reicht nicht für die geplante Produktion. Näheres unter „Entwicklung“.",
-      "parts": "Im Engpass gibt es nicht genug Teile für die geplante Produktion. Näheres unter „Entwicklung“.",
-      "capacity": "Die Fertigung hat zu wenig Plätze für die geplante Produktion. Näheres unter „Entwicklung“."
+      "cash": "Dein Geld reicht nicht für die geplante Produktion. Näheres unter „Geräte“.",
+      "parts": "Im Engpass gibt es nicht genug Teile für die geplante Produktion. Näheres unter „Geräte“.",
+      "capacity": "Die Fertigung hat zu wenig Plätze für die geplante Produktion. Näheres unter „Geräte“."
     }
   },
   "analysis": {

@@ -1,5 +1,6 @@
 // Bauteile: Tagespreis, laufender Liefervertrag und Angebot fürs nächste Jahr.
 
+import { formatCurrency, formatSignedPercent } from "@/lib/formatters";
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -24,11 +25,11 @@ export const SupplyPanel = ({ plan, onChange }: Props) => {
   useEffect(() => setDraft(String(suggested)), [suggested]);
 
   const count = (n: number) => Math.round(n).toLocaleString(i18n.language);
-  const money = (n: number) => `$${count(n)}`;
+  const money = formatCurrency;
   /** Preis gegenüber Liste, z. B. „+4 % gegenüber Liste“. */
   const versusList = (index: number) => {
     const p = Math.round((index - 1) * 100);
-    return p === 0 ? t("supply.list") : t("supply.versusList", { value: `${p > 0 ? "+" : "−"}${Math.abs(p)} %` });
+    return p === 0 ? t("supply.list") : t("supply.versusList", { value: formatSignedPercent(index - 1) });
   };
   const units = parseQuantity(draft);
   const valid = units !== null && units >= MIN_CONTRACT && units <= plan.limit;
@@ -62,8 +63,8 @@ export const SupplyPanel = ({ plan, onChange }: Props) => {
             <div className="flex flex-wrap items-center gap-2">
               <label htmlFor="supply-units">{t("supply.units")}</label>
               <Input
-                id="supply-units" type="number" min={MIN_CONTRACT} max={plan.limit} step={1} value={draft}
-                onChange={e => setDraft(e.target.value)} className="w-28 h-9 font-mono"
+                id="supply-units" type="number" inputMode="numeric" min={MIN_CONTRACT} max={plan.limit} step={1} value={draft}
+                onChange={e => setDraft(e.target.value)} className="h-11 w-28 font-mono md:h-9"
               />
               <Button type="submit" size="sm" variant="outline" disabled={!valid || units === plan.signed}>{t("supply.sign")}</Button>
               {plan.recommended > 0 && (

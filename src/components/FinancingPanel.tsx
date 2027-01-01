@@ -1,10 +1,12 @@
 // Financing panel: bank loan & VC pitch in one tab. Fully i18n via "financing" namespace.
+import { formatCurrency, formatPercent } from "@/lib/formatters";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { ConfirmButton } from "@/components/ConfirmButton";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -18,6 +20,7 @@ import {
 import { LoanService } from "@/services/LoanService";
 import type { GameState } from "@/lib/game/NewGame";
 import { equityGivenAway } from "@/lib/game/Shareholders";
+import { formatters } from "@/lib/i18n";
 import { InvestorsCard } from "@/components/InvestorsCard";
 import { PitchCard } from "@/components/PitchCard";
 
@@ -26,6 +29,9 @@ interface FinancingPanelProps {
   onLoanTaken: (loan: Loan) => void;
   onChange: (update: (g: GameState) => GameState) => void;
 }
+
+/** 0,085 → „8,5“. Das Prozentzeichen steht im Text. */
+const rate = (annual: number) => formatters.number(Math.round(annual * 1000) / 10);
 
 export function FinancingPanel({ gameState, onLoanTaken, onChange }: FinancingPanelProps) {
   const { t } = useTranslation('financing');
@@ -42,19 +48,19 @@ export function FinancingPanel({ gameState, onLoanTaken, onChange }: FinancingPa
         <Card className="retro-border">
           <CardContent className="pt-6">
             <div className="text-xs text-muted-foreground">{t('stats.outstandingDebt')}</div>
-            <div className="text-2xl font-bold">${Math.round(outstandingDebt).toLocaleString()}</div>
+            <div className="text-2xl font-bold">{formatCurrency(outstandingDebt)}</div>
           </CardContent>
         </Card>
         <Card className="retro-border">
           <CardContent className="pt-6">
             <div className="text-xs text-muted-foreground">{t('stats.equityGiven')}</div>
-            <div className="text-2xl font-bold">{sold.toFixed(1)} %</div>
+            <div className="text-2xl font-bold">{formatPercent(sold)}</div>
           </CardContent>
         </Card>
         <Card className="retro-border">
           <CardContent className="pt-6">
             <div className="text-xs text-muted-foreground">{t('stats.founderRemaining')}</div>
-            <div className="text-2xl font-bold">{(100 - sold).toFixed(1)} %</div>
+            <div className="text-2xl font-bold">{formatPercent(100 - sold)}</div>
           </CardContent>
         </Card>
       </div>
@@ -121,8 +127,8 @@ function BankLoanCard({
     toast({
       title: t('loan.toast.takenTitle'),
       description: t('loan.toast.takenDesc', {
-        amount: amount.toLocaleString(),
-        rate: (offer.annualRate * 100).toFixed(1),
+        amount: formatCurrency(amount),
+        rate: rate(offer.annualRate),
       }),
     });
   };
@@ -138,11 +144,11 @@ function BankLoanCard({
         <CardContent className="space-y-3 text-sm">
           <div className="grid grid-cols-2 gap-3">
             <div>{t('loan.rateLabel', { reputation: Math.round(reputation) })}</div>
-            <div className="font-semibold">{t('loan.ratePa', { rate: (offer.annualRate * 100).toFixed(1) })}</div>
+            <div className="font-semibold">{t('loan.ratePa', { rate: rate(offer.annualRate) })}</div>
             <div>{t('loan.avgQuarterlyRevenue')}</div>
-            <div className="font-semibold">${offer.avgQuarterlyRevenue.toLocaleString()}</div>
+            <div className="font-semibold">{formatCurrency(offer.avgQuarterlyRevenue)}</div>
             <div>{t('loan.maxPrincipal')}</div>
-            <div className="font-semibold">${offer.maxPrincipal.toLocaleString()}</div>
+            <div className="font-semibold">{formatCurrency(offer.maxPrincipal)}</div>
           </div>
           {!offer.eligible && (
             <div className="flex items-start gap-2 p-3 bg-destructive/10 rounded text-destructive text-xs">
@@ -156,8 +162,9 @@ function BankLoanCard({
               <Separator className="my-2" />
               <div className="space-y-3">
                 <div>
-                  <Label className="text-xs">{t('loan.amount', { amount: amount.toLocaleString() })}</Label>
+                  <Label id="loan-amount" className="text-sm">{t('loan.amount', { amount: formatCurrency(amount) })}</Label>
                   <Slider
+                    aria-labelledby="loan-amount" valueText={formatCurrency(amount)}
                     min={50_000} max={offer.maxPrincipal} step={10_000}
                     value={[amount]} onValueChange={(v) => setAmount(v[0])}
                   />
@@ -176,15 +183,21 @@ function BankLoanCard({
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs p-3 bg-muted/30 rounded">
                   <div>{t('loan.quarterlyPayment')}</div>
-                  <div className="font-mono">${Math.round(quarterlyPayment).toLocaleString()}</div>
+                  <div className="font-mono">{formatCurrency(quarterlyPayment)}</div>
                   <div>{t('loan.totalPayback')}</div>
-                  <div className="font-mono">${Math.round(totalPayback).toLocaleString()}</div>
+                  <div className="font-mono">{formatCurrency(totalPayback)}</div>
                   <div>{t('loan.totalInterest')}</div>
-                  <div className="font-mono">${Math.round(totalInterest).toLocaleString()}</div>
+                  <div className="font-mono">{formatCurrency(totalInterest)}</div>
                 </div>
-                <Button onClick={apply} disabled={amount < 50_000} className="w-full">
-                  {t('loan.take')}
-                </Button>
+                <ConfirmButton
+                  disabled={amount < 50_000} className="min-h-[44px] w-full"
+                  question={t('loan.question', { amount: formatCurrency(amount) })}
+                  consequence={t('loan.consequence', {
+                    count: term, payment: formatCurrency(quarterlyPayment), interest: formatCurrency(totalInterest),
+                  })}
+                  action={t('loan.take')}
+                  onConfirm={apply}
+                >{t('loan.take')}</ConfirmButton>
               </div>
             </>
           )}
@@ -202,20 +215,20 @@ function BankLoanCard({
                 <div>
                   <div className="font-semibold">
                     {t('loan.active.summary', {
-                      principal: Math.round(Number(l.principal)).toLocaleString(),
-                      rate: (Number(l.annual_interest_rate) * 100).toFixed(1),
+                      principal: formatCurrency(Number(l.principal)),
+                      rate: rate(Number(l.annual_interest_rate)),
                     })}
                   </div>
                   <div className="text-muted-foreground">
                     {t('loan.active.progress', {
                       paid: l.quarters_paid,
                       total: l.quarters_total,
-                      outstanding: Math.round(Number(l.outstanding_balance)).toLocaleString(),
+                      outstanding: formatCurrency(Number(l.outstanding_balance)),
                     })}
                   </div>
                 </div>
                 <div className="text-right">
-                  <div>{t('loan.active.rate', { amount: Math.round(Number(l.quarterly_payment)).toLocaleString() })}</div>
+                  <div>{t('loan.active.rate', { amount: formatCurrency(Number(l.quarterly_payment)) })}</div>
                   {l.consecutive_defaults > 0 && (
                     <Badge variant="destructive" className="text-xs">
                       {t('loan.active.defaults', { count: l.consecutive_defaults })}

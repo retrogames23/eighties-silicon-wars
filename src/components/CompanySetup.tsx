@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/formatters";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,9 @@ import { DIFFICULTY_PROFILES, DEFAULT_DIFFICULTY, type DifficultyId } from "@/li
 
 interface CompanySetupProps {
   onSetupComplete: (setup: CompanySetupData) => void;
+  onBack: () => void;
+  /** Die Partie in diesem Browser, die beim Gründen ersetzt wird. */
+  runningCompany?: string;
 }
 
 export interface CompanySetupData {
@@ -18,7 +22,7 @@ export interface CompanySetupData {
   difficulty: DifficultyId;
 }
 
-export const CompanySetup = ({ onSetupComplete }: CompanySetupProps) => {
+export const CompanySetup = ({ onSetupComplete, onBack, runningCompany }: CompanySetupProps) => {
   const { toast } = useToast();
   const { t } = useTranslation(['company', 'toast', 'common']);
   const [companyName, setCompanyName] = useState("");
@@ -61,12 +65,17 @@ export const CompanySetup = ({ onSetupComplete }: CompanySetupProps) => {
 
         <Card className="retro-border bg-card/80 backdrop-blur-sm p-8 max-w-3xl w-full">
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold neon-text text-neon-green mb-4">
+            <h1 className="text-3xl sm:text-4xl font-bold neon-text text-neon-green mb-4">
               {t('company:title')}
             </h1>
             <p className="text-neon-cyan font-mono">
               {t('company:subtitle')}
             </p>
+            {runningCompany && (
+              <p className="mt-4 rounded-md border border-amber/40 bg-amber/10 p-3 text-sm text-amber">
+                {t('company:replaces', { name: runningCompany })}
+              </p>
+            )}
           </div>
 
           <div className="space-y-8">
@@ -93,6 +102,11 @@ export const CompanySetup = ({ onSetupComplete }: CompanySetupProps) => {
                   return (
                     <Card
                       key={logo.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={selectedLogo === logo.id}
+                      aria-label={logo.name}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedLogo(logo.id); } }}
                       className={`retro-border p-6 cursor-pointer transition-all hover:bg-card/70 ${
                         selectedLogo === logo.id
                           ? 'bg-primary/20 border-neon-green shadow-lg'
@@ -105,7 +119,7 @@ export const CompanySetup = ({ onSetupComplete }: CompanySetupProps) => {
                           className={`w-12 h-12 mx-auto ${
                             selectedLogo === logo.id ? 'text-neon-green' : 'text-muted-foreground'
                           }`}
-                          aria-label={logo.name}
+                          aria-hidden="true"
                         />
                       </div>
                     </Card>
@@ -129,7 +143,7 @@ export const CompanySetup = ({ onSetupComplete }: CompanySetupProps) => {
                       tabIndex={0}
                       aria-pressed={selected}
                       onClick={() => setDifficulty(id)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setDifficulty(id); }}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDifficulty(id); } }}
                       className={`retro-border p-5 cursor-pointer transition-all hover:bg-card/70 ${
                         selected ? 'bg-primary/20 border-neon-green shadow-lg' : 'bg-card/50'
                       }`}
@@ -144,7 +158,7 @@ export const CompanySetup = ({ onSetupComplete }: CompanySetupProps) => {
                         {t(`company:difficulty.${id}.tagline`)}
                       </p>
                       <ul className="text-xs space-y-1 font-mono text-muted-foreground">
-                        <li>{t('company:difficulty.startingCash')}: ${profile.startingCash.toLocaleString('en-US')}</li>
+                        <li>{t('company:difficulty.startingCash')}: {formatCurrency(profile.startingCash)}</li>
                         <li>
                           {t('company:difficulty.rivals.label')}:{' '}
                           {t(`company:difficulty.rivals.${id}`)}
@@ -162,7 +176,8 @@ export const CompanySetup = ({ onSetupComplete }: CompanySetupProps) => {
               </div>
             </div>
 
-            <div className="text-center pt-6">
+            <div className="flex flex-col-reverse justify-center gap-3 pt-6 sm:flex-row">
+              <Button variant="outline" size="lg" className="min-h-[48px]" onClick={onBack}>{t('common:back')}</Button>
               <Button
                 onClick={handleSubmit}
                 disabled={!companyName.trim()}

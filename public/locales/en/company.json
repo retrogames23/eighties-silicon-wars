@@ -62,5 +62,6 @@
         "speciality": "Innovation & Risk"
       }
     }
-  }
+  },
+  "replaces": "Your current game with {{name}} ends as soon as you found a new company."
 }

@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Card } from "@/components/ui/card";
 import { DollarSign, TrendingUp, TrendingDown, Calculator, Landmark, PieChart } from "lucide-react";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCurrency, formatPercent } from "@/lib/formatters";
 import { equityGivenAway } from '@/lib/game/Shareholders';
 import { LoanService } from '@/services/LoanService';
 import type { Loan, VcRound } from '@/types/financing';
@@ -164,11 +164,11 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
             <div>
               <p className="text-sm text-muted-foreground">{t('financing:stats.founderRemaining')}</p>
               <p className="text-xl font-bold text-neon-magenta neon-text font-mono">
-                {(100 - equityGiven).toFixed(1)}%
+                {formatPercent(100 - equityGiven)}
               </p>
               {equityGiven > 0 && (
                 <p className="text-[10px] text-muted-foreground">
-                  {t('financing:stats.equityGiven')}: {equityGiven.toFixed(1)} %
+                  {t('financing:stats.equityGiven')}: {formatPercent(equityGiven)}
                 </p>
               )}
             </div>
@@ -222,7 +222,7 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
                   <p className="text-sm text-muted-foreground">{item.category}</p>
                 </div>
                 <p className="font-mono text-red-400 font-semibold">
-                  -{formatCurrency(item.amount)}
+                  {formatCurrency(-item.amount)}
                 </p>
               </div>
             ))}
@@ -230,7 +230,7 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
               <div className="flex justify-between items-center font-bold">
                 <span className="text-primary">{t('ui:account.labels.total')}</span>
                 <span className="font-mono text-red-400">
-                  -{formatCurrency(totalExpenses)}
+                  {formatCurrency(-totalExpenses)}
                 </span>
               </div>
             </div>

@@ -1,5 +1,7 @@
 // Fertigung: Auslastung in diesem Quartal, Plätze fürs nächste, eigene Montagelinien.
 
+import { ConfirmButton } from "@/components/ConfirmButton";
+import { formatCurrency } from "@/lib/formatters";
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -27,7 +29,7 @@ export const CapacityPanel = ({ gameState, plan, onChange }: Props) => {
   useEffect(() => setDraft(String(plan.booking)), [plan.booking]);
 
   const count = (n: number) => Math.round(n).toLocaleString(i18n.language);
-  const money = (n: number) => `$${count(n)}`;
+  const money = formatCurrency;
   const slots = parseQuantity(draft);
   const valid = slots !== null && slots >= FREE_SLOTS && slots <= plan.limit;
   const { now, cost } = plan;
@@ -61,8 +63,8 @@ export const CapacityPanel = ({ gameState, plan, onChange }: Props) => {
         <div className="flex flex-wrap items-center gap-2">
           <label htmlFor="capacity-booking">{t("capacity.next")}</label>
           <Input
-            id="capacity-booking" type="number" min={FREE_SLOTS} max={plan.limit} step={1} value={draft}
-            onChange={e => setDraft(e.target.value)} className="w-28 h-9 font-mono"
+            id="capacity-booking" type="number" inputMode="numeric" min={FREE_SLOTS} max={plan.limit} step={1} value={draft}
+            onChange={e => setDraft(e.target.value)} className="h-11 w-28 font-mono md:h-9"
           />
           <Button type="submit" size="sm" variant="outline" disabled={!valid || slots === plan.booking}>{t("capacity.book")}</Button>
           <Button type="button" size="sm" variant="ghost" disabled={automatic} onClick={() => onChange(g => withBooking(g, null))}>
@@ -98,7 +100,13 @@ export const CapacityPanel = ({ gameState, plan, onChange }: Props) => {
             <Button type="button" size="sm" variant="ghost" onClick={() => onChange(cancelLine)}>{t("capacity.cancel")}</Button>
           )}
           {now.lines > 0 && (
-            <Button type="button" size="sm" variant="ghost" className="text-red-400" onClick={() => onChange(closeLine)}>{t("capacity.close")}</Button>
+            <ConfirmButton
+              type="button" size="sm" variant="ghost" className="text-red-400" destructive
+              question={t("capacity.closeQuestion")}
+              consequence={t("capacity.closeConsequence", { units: count(LINE.units), cost: money(lineCost(year)) })}
+              action={t("capacity.closeAction")}
+              onConfirm={() => onChange(closeLine)}
+            >{t("capacity.close")}</ConfirmButton>
           )}
         </div>
       </div>

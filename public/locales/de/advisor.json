@@ -15,19 +15,19 @@
     "tour": {
       "welcome": "Hi! Schön, dass du da bist. Ich begleite dich am Anfang ein bisschen. Klingt das gut?",
       "personnel": "Ohne Team passiert nichts. Stell als erstes mindestens eine/n Entwickler:in (Engineer) ein.",
-      "hardwareDev": "Jetzt zum Kerngeschäft: Im Tab „Entwicklung\" baust du deine Computer-Modelle. Wähle CPU, RAM und Gehäuse. Wer kauft, entscheiden Technik und Preis. Bessere Teile kosten mehr — einmalig in der Entwicklung und bei jedem verkauften Gerät.",
+      "hardwareDev": "Jetzt zum Kerngeschäft: Im Reiter „Geräte“ baust du deine Computer-Modelle. Wähle CPU, RAM und Gehäuse. Wer kauft, entscheiden Technik und Preis. Bessere Teile kosten mehr — einmalig in der Entwicklung und bei jedem verkauften Gerät.",
       "marketing": "Gute Modelle verkaufen sich nur, wenn man sie kennt. Für den Anfang schlage ich {{amount}} Marketing-Budget vor.",
       "development": "Aktive Entwicklungen werden mit Budget schneller. Probier {{amount}} pro Quartal — so kommen deine Modelle früher auf den Markt.",
       "research": "Forschung zahlt sich langfristig aus. {{amount}} sind ein guter Startwert. Mit der Zeit entstehen daraus eigene Chips: mehr Leistung fürs Geld.",
       "supportBudget": "Vergiss den Support nicht! Jedes verkaufte Gerät kann ein Garantiefall werden. Ein Support-Profi plus Budget hält diese Kosten klein und schützt deinen Ruf.",
       "moreRoles": "Du brauchst nicht nur Engineers. Marketing-, Forschungs- und Support-Budget wirken jeweils nur mit passenden Leuten. Je mehr Können im Team, desto mehr Budget wirkt voll.",
-      "competition": "Im Tab „Markt\" siehst du deine Konkurrenten und ihre Modelle. Beobachte Preise, Specs und Marktanteile. Wer wachsen will, muss wissen, wo die Lücke im Markt ist — schlechtes Preis-Leistungs-Verhältnis der Konkurrenz ist deine Chance.",
+      "competition": "Im Reiter „Markt“ siehst du deine Konkurrenten und ihre Modelle. Beobachte Preise, Specs und Marktanteile. Wer wachsen will, muss wissen, wo die Lücke im Markt ist — schlechtes Preis-Leistungs-Verhältnis der Konkurrenz ist deine Chance.",
       "quarterAdvance": "Wenn du fertig bist, beende das Quartal oben rechts. Dann werden Verkäufe simuliert, Gehälter gezahlt, Forschung läuft weiter — und du siehst den Quartalsbericht.",
       "financingIntro": "Last but not least: drei Wege, wie du dein Wachstum finanzierst — wähl klug, denn jeder hat seinen Preis.",
       "financingBootstrap": "1) Bootstrap: Aus dem Cashflow wachsen. Sicher, aber langsam. Klassische Mid-Tech-Strategie.",
       "financingLoan": "2) Bankkredit: Geld gegen Zinsen (je nach Jahr und Ruf 8–14 %). Die Bank leiht nur, wenn du mindestens zwei Quartale Umsatz vorweisen kannst.",
       "financingVc": "3) VC-Pitch: Großes Geld gegen Anteile. Du nennst Bewertung und Anteil, KI-gesteuerte Investoren stellen dir Fragen — wie viel du bekommst, hängt von deinen Antworten ab. Höchstens drei Runden pro Partie.",
-      "wrapUp": "Das war's für den Anfang. Spezielle Tipps tauchen automatisch im „Tipps\"-Tab auf, wenn die Situation es verlangt. Und ich bin immer im Chat für dich da. Viel Erfolg!"
+      "wrapUp": "Das war's für den Anfang. Spezielle Tipps tauchen automatisch unter „Tipps“ auf, wenn die Situation es verlangt. Und ich bin immer im Chat für dich da. Viel Erfolg!"
     },
     "tips": {
       "needRole": "Du gibst {{amount}} für {{area}} aus, hast aber keine/n {{role}} im Team. Das Geld verpufft — stell jemanden ein, sonst war's nix.",
@@ -55,11 +55,11 @@
       "fixNow": "Erledige ich",
       "proceedAnyway": "Trotzdem beenden",
       "tabs": {
-        "account": "Budgets",
-        "development": "Entwicklung",
+        "budgets": "Budgets",
+        "development": "Geräte",
         "market": "Markt",
-        "management": "Personal",
-        "financing": "Finanzierung"
+        "management": "Team",
+        "financing": "Geld"
       },
       "issues": {
         "noStaff": "Du hast niemanden eingestellt. Ohne Team verpufft jedes Budget, und deine Entwicklung läuft nur mit halbem Tempo. Stelle mindestens eine Ingenieurin oder einen Ingenieur ein.",
@@ -87,6 +87,7 @@
         },
         "lowSupportCoverage": "Unser Support deckt nur {{pct}} % der verkauften Rechner ab. Garantiefälle werden teuer und die Reputation leidet — erhöhe das Support-Budget."
       }
-    }
+    },
+    "next": "Weiter"
   }
 }

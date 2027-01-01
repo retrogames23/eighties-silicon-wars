@@ -1,5 +1,6 @@
 // Verkaufspreis eines Geräts, jedes Quartal änderbar — mit Kosten und Empfehlung.
 
+import { formatCurrency } from "@/lib/formatters";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,14 +20,14 @@ interface Props {
 }
 
 export const PriceEditor = ({ model, year, quarter, costFactor, onChange }: Props) => {
-  const { t, i18n } = useTranslation("ui");
+  const { t } = useTranslation("ui");
   const [draft, setDraft] = useState(String(model.price));
   useEffect(() => setDraft(String(model.price)), [model.price]);
 
   const { breakEven, recommended } = priceGuide(model, year, quarter, costFactor);
   const price = parsePrice(draft);
   const anger = price === null ? 0 : Math.round(priceHikeAnger(model.lastQuarterPrice, price));
-  const money = (n: number) => `$${Math.round(n).toLocaleString(i18n.language)}`;
+  const money = formatCurrency;
   const id = `price-${model.id}`;
 
   return (
@@ -36,7 +37,7 @@ export const PriceEditor = ({ model, year, quarter, costFactor, onChange }: Prop
     >
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor={id} className="text-muted-foreground">{t("price.label")}</label>
-        <Input id={id} type="number" min={1} step={1} value={draft} onChange={e => setDraft(e.target.value)} className="w-28 h-9 font-mono" />
+        <Input id={id} type="number" inputMode="numeric" min={1} step={1} value={draft} onChange={e => setDraft(e.target.value)} className="h-11 w-28 font-mono md:h-9" />
         <Button type="submit" size="sm" variant="outline" disabled={price === null || price === model.price}>{t("price.apply")}</Button>
         <Button type="button" size="sm" variant="ghost" disabled={recommended === model.price} onClick={() => onChange(recommended)}>
           {t("price.recommended", { price: money(recommended) })}

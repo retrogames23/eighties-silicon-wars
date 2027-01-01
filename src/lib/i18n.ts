@@ -76,7 +76,7 @@ void i18n
       loadPath: '/locales/{{lng}}/{{ns}}.json',
       // Cache-Busting: verhindert, dass veraltete Übersetzungen aus dem
       // HTTP-Cache geladen werden, wenn JSON-Dateien aktualisiert wurden.
-      queryStringParams: { v: import.meta.env.DEV ? String(Date.now()) : '20261231e' },
+      queryStringParams: { v: import.meta.env.DEV ? String(Date.now()) : '20270101a' },
 
       // Lazy loading configuration
       allowMultiLoading: false,
@@ -111,20 +111,6 @@ void i18n
 
 // Helper functions for locale-specific formatting
 export const formatters = {
-  currency: (amount: number, locale: string = i18n.language) => {
-    return new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: 'USD'
-    }).format(amount);
-  },
-  
-  percentage: (value: number, locale: string = i18n.language) => {
-    return new Intl.NumberFormat(locale, {
-      style: 'percent',
-      minimumFractionDigits: 1
-    }).format(value / 100);
-  },
-  
   number: (value: number, locale: string = i18n.language) => {
     return new Intl.NumberFormat(locale).format(value);
   },

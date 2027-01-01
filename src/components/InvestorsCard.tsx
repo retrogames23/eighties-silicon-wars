@@ -1,8 +1,9 @@
 // Investoren der Firma: Anteil, Beitrag, Vertrauen, Jahresziel und Rückkauf.
 
+import { ConfirmButton } from "@/components/ConfirmButton";
+import { formatCurrency } from "@/lib/formatters";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
@@ -22,9 +23,8 @@ interface Props {
 /** Zielwert in seiner Einheit. */
 export const useGoalValue = () => {
   const { t, i18n } = useTranslation("financing");
-  // Das Minus steht vor dem Dollarzeichen: −$165.921, nicht $-165.921.
-  return (kind: GoalKind, n: number) => (n < 0 ? "−" : "") + t(`investors.value.${kind}`, {
-    n: Math.abs(n).toLocaleString(i18n.language, { maximumFractionDigits: kind === "share" ? 1 : 0 }),
+  return (kind: GoalKind, n: number) => t(`investors.value.${kind}`, {
+    n: kind === "profit" ? formatCurrency(n) : n.toLocaleString(i18n.language, { maximumFractionDigits: kind === "share" ? 1 : 0 }),
   });
 };
 
@@ -99,11 +99,17 @@ const Investor = ({ round, gameState, onChange }: Props & { round: VcRound }) =>
         )}
         {onChange && (
           <div className="space-y-2 rounded-md bg-muted/20 p-3">
-            <div id={`buyback-${round.id}`}>{t("investors.buyback", { points: percent(points), cost: cost.toLocaleString(i18n.language), premium: Math.round((buybackPremium(round) - 1) * 100) })}</div>
+            <div id={`buyback-${round.id}`}>{t("investors.buyback", { points: percent(points), cost: formatCurrency(cost), premium: Math.round((buybackPremium(round) - 1) * 100) })}</div>
             {stake > 1 && <Slider aria-labelledby={`buyback-${round.id}`} min={1} max={Math.ceil(stake)} step={1} value={[Math.ceil(points)]} onValueChange={v => setWanted(v[0])} />}
-            <Button size="sm" variant="outline" className="min-h-[44px]" disabled={cost > gameState.company.cash} onClick={() => onChange(g => buyBack(g, round.id, points))}>
+            <ConfirmButton
+              size="sm" variant="outline" className="min-h-[44px]" disabled={cost > gameState.company.cash}
+              question={t("investors.question", { points: percent(points), cost: formatCurrency(cost) })}
+              consequence={t("investors.consequence", { name: vc.name, left: percent(stake - points) })}
+              action={t("investors.buy")}
+              onConfirm={() => onChange(g => buyBack(g, round.id, points))}
+            >
               {t(cost > gameState.company.cash ? "investors.tooExpensive" : "investors.buy")}
-            </Button>
+            </ConfirmButton>
             {stake - points < ACTIVE_STAKE && stake >= ACTIVE_STAKE && <p className="text-yellow-300">{t("investors.losesHelp", { min: ACTIVE_STAKE })}</p>}
           </div>
         )}

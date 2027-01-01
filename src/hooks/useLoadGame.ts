@@ -7,10 +7,11 @@ import type { GameState } from "@/lib/game/NewGame";
 import { isLegacySave, withUniqueModelIds } from "@/lib/game/Playthrough";
 import { formatters } from "@/lib/i18n";
 import { importLegacyPlaythrough } from "@/services/LegacyAccountImport";
+import type { LocalGame } from "@/services/LocalGame";
 import { latestGame } from "@/services/SaveGames";
 
 /** Spielstände laden: ein bestimmter oder der neueste. */
-export function useLoadGame(user: User | null, onLoaded: (state: GameState) => void) {
+export function useLoadGame(user: User | null, localGame: LocalGame | null, onLoaded: (state: GameState) => void) {
   const { t } = useTranslation(["toast", "game"]);
 
   const loadGame = async (saved: GameState) => {
@@ -34,11 +35,19 @@ export function useLoadGame(user: User | null, onLoaded: (state: GameState) => v
     }
   };
 
-  /** „Weiterspielen“ auf der Startseite. */
+  /**
+   * „Weiterspielen“ auf der Startseite: der neuere Stand aus Browser und Konto. Der Stand im Browser
+   * ist immer der letzte, zählt also nicht als erneutes Laden desselben Quartals.
+   */
   const continueGame = async () => {
     try {
-      const saved = user && await latestGame(user.id);
-      if (saved) await loadGame(saved);
+      const saved = user && await latestGame(user.id).catch((err: unknown) => {
+        if (!localGame) throw err;
+        console.warn("[ContinueGame] account not reachable, using this browser", err);
+        return null;
+      });
+      if (localGame && (!saved || localGame.savedAt >= saved.savedAt)) onLoaded(localGame.state);
+      else if (saved) await loadGame(saved.state);
       else toast({ title: t("game:intro.noSavedGames"), variant: "destructive" });
     } catch (err) {
       console.error("[ContinueGame] failed:", err);

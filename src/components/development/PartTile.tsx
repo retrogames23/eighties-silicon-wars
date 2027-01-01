@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/formatters";
 import { useTranslation } from 'react-i18next';
 import { Lock, Check } from 'lucide-react';
 import { slotColor, type SlotType } from './partTokens';
@@ -52,7 +53,7 @@ export const PartTile = ({
             <span className="block text-[11px] text-muted-foreground line-clamp-2">{description}</span>
           )}
         </div>
-        <span className="shrink-0 text-xs font-mono text-amber">${cost.toLocaleString()}</span>
+        <span className="shrink-0 text-xs font-mono text-amber">{formatCurrency(cost)}</span>
       </div>
 
       <div className="flex items-center gap-1 mt-2">

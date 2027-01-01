@@ -59,7 +59,8 @@
     "effects": "Effects",
     "marketingDescription": "Advertising, PR and brand building",
     "developmentDescription": "Hardware and software development",
-    "researchDescription": "Basic research and innovation"
+    "researchDescription": "Basic research and innovation",
+    "sliderLabel": "{{area}}: budget per quarter"
   },
   "market": {
     "marketAnalysis": "Market analysis",

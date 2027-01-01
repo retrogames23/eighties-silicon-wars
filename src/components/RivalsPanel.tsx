@@ -3,6 +3,7 @@
  * Entscheidungen samt Grund. Alles kommt aus `gameState.competitors`.
  */
 
+import { formatCompactCurrency, formatCurrency, formatPercent } from "@/lib/formatters";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Users } from 'lucide-react';
@@ -30,9 +31,7 @@ export const RivalsPanel = ({ rivals }: { rivals: Competitor[] }) => {
   const { t, i18n } = useTranslation();
   if (rivals.length === 0) return null;
 
-  const millions = (n: number) => new Intl.NumberFormat(i18n.language, {
-    style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1,
-  }).format(n);
+  const millions = formatCompactCurrency;
   const ranked = [...rivals].sort((a, b) =>
     Number(a.status === 'bankrupt') - Number(b.status === 'bankrupt') || b.marketShare - a.marketShare);
 
@@ -47,17 +46,17 @@ export const RivalsPanel = ({ rivals }: { rivals: Competitor[] }) => {
       <CardContent className="space-y-3">
         {ranked.map(f => (
           <div key={f.id} className={`border rounded-md p-3 space-y-2 bg-muted/20 ${f.status === 'bankrupt' ? 'opacity-60' : ''}`}>
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                <div className="font-semibold text-sm truncate">{f.name}</div>
+                <div className="font-semibold text-sm">{f.name}</div>
                 <div className="text-xs text-muted-foreground">{t(`ui:competitors.characters.${f.id}`, { defaultValue: '' })}</div>
                 {f.segment && (
                   <div className="text-xs text-muted-foreground">{t(`ui:competitors.segments.${f.segment}`)}</div>
                 )}
               </div>
               {f.status !== 'bankrupt' && (
-                <div className="text-right text-xs whitespace-nowrap">
-                  <div>{t('ui:competitors.market')}: <span className="font-mono">{f.marketShare.toFixed(1)}%</span></div>
+                <div className="grid grid-cols-2 gap-x-3 text-xs sm:block sm:whitespace-nowrap sm:text-right">
+                  <div>{t('ui:competitors.market')}: <span className="font-mono">{formatPercent(f.marketShare)}</span></div>
                   <div>{t('ui:competitors.reputation')}: <span className="font-mono">{Math.round(f.reputation)}</span></div>
                   {f.cash !== undefined && (
                     <div>{t('ui:competitors.value')}: <span className="font-mono text-neon-cyan">{millions(rivalValue(f))}</span></div>
@@ -101,13 +100,13 @@ export const RivalsPanel = ({ rivals }: { rivals: Competitor[] }) => {
             })}
             {f.models.map(m => (
               <div key={m.name} className="flex flex-wrap items-center justify-between gap-x-2 text-xs">
-                <span className="truncate font-mono">{m.name}</span>
-                <span className="flex items-center gap-2 whitespace-nowrap text-muted-foreground">
+                <span className="min-w-0 break-words font-mono">{m.name}</span>
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
                   <span>{t('ui:competitors.units', { units: m.unitsSold.toLocaleString(i18n.language) })}</span>
                   {m.soldOut
                     ? <span className="text-yellow-300">{t('ui:competitors.soldOut')}</span>
                     : (m.stock ?? 0) > 0 && <span>{t('ui:competitors.stock', { units: m.stock!.toLocaleString(i18n.language) })}</span>}
-                  <span className="font-mono">${m.price.toLocaleString(i18n.language)}</span>
+                  <span className="font-mono">{formatCurrency(m.price)}</span>
                   <Badge variant="outline" className="text-[10px]">{t('ui:competitors.performance')} {m.performance}</Badge>
                   <span>Q{m.releaseQuarter}/{m.releaseYear}</span>
                 </span>

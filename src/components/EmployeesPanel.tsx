@@ -1,7 +1,8 @@
 // Team-Panel auf dem Management-Tab: Kennzahlen, aktuelles Team und
 // Bewerber-Pool (deterministisch pro Quartal). Das Team liegt im Spielstand.
 
-import { useMemo } from "react";
+import { formatCurrency, formatPercent } from "@/lib/formatters";
+import { useMemo, type ReactNode } from "react";
 import {
   StaffService,
   type StaffMember,
@@ -9,7 +10,7 @@ import {
 } from "@/services/StaffService";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { ConfirmButton } from "@/components/ConfirmButton";
 import { AREA_TO_ROLE, capForArea, type BudgetArea } from "@/lib/game/BudgetRules";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
@@ -33,9 +34,7 @@ const ROLE_ICON: Record<StaffMember["role"], typeof Wrench> = {
 };
 
 export default function EmployeesPanel({ year, quarter, cash, team, seedKey, onTeamChange }: Props) {
-  const { t, i18n } = useTranslation();
-  const localeTag = i18n.language?.startsWith("en") ? "en-US" : "de-DE";
-  const fmt = (n: number) => n.toLocaleString(localeTag);
+  const { t } = useTranslation();
 
   const { toast } = useToast();
 
@@ -69,7 +68,7 @@ export default function EmployeesPanel({ year, quarter, cash, team, seedKey, onT
     if (cash < c.salary_per_quarter) {
       toast({
         title: t("ui:employees.toasts.notEnoughCash"),
-        description: t("ui:employees.toasts.tooExpensiveDesc", { name: c.name, salary: fmt(c.salary_per_quarter) }),
+        description: t("ui:employees.toasts.tooExpensiveDesc", { name: c.name, salary: formatCurrency(c.salary_per_quarter) }),
         variant: "destructive",
       });
       return;
@@ -81,7 +80,7 @@ export default function EmployeesPanel({ year, quarter, cash, team, seedKey, onT
       description: t("ui:employees.toasts.hiredDesc", {
         role: roleLabel(hired.role),
         skill: hired.skill,
-        salary: fmt(hired.salary_per_quarter),
+        salary: formatCurrency(hired.salary_per_quarter),
       }),
     });
   };
@@ -101,15 +100,15 @@ export default function EmployeesPanel({ year, quarter, cash, team, seedKey, onT
           </CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono">
-          <Stat label={t("ui:employees.salariesPerQ")} value={`${fmt(agg.totalSalary)} $`} />
-          <Stat label={t("ui:employees.moraleAvg")} value={`${agg.averageMorale}%`} />
+          <Stat label={t("ui:employees.salariesPerQ")} value={formatCurrency(agg.totalSalary)} />
+          <Stat label={t("ui:employees.moraleAvg")} value={formatPercent(agg.averageMorale)} />
           {(Object.keys(AREA_TO_ROLE) as BudgetArea[]).map(area => {
             const Icon = ROLE_ICON[AREA_TO_ROLE[area]];
             return (
               <Stat
                 key={area}
                 label={t("ui:employees.budgetCapacity", { area: t(`economy:budget.${area}`) })}
-                value={`${fmt(capForArea(area, agg))} $`}
+                value={formatCurrency(capForArea(area, agg))}
                 icon={<Icon className="h-3 w-3" />}
               />
             );
@@ -127,37 +126,20 @@ export default function EmployeesPanel({ year, quarter, cash, team, seedKey, onT
           {team.length === 0 && (
             <p className="text-xs text-muted-foreground font-mono">{t("ui:employees.emptyTeam")}</p>
           )}
-          {team.map(s => {
-            const Icon = ROLE_ICON[s.role];
-            return (
-              <div key={s.id} className="flex items-center justify-between rounded-md border border-border/60 bg-background/40 p-2">
-                <div className="flex items-center gap-3 min-w-0">
-                  <Icon className="h-4 w-4 text-primary shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-sm font-mono truncate">{s.name}</div>
-                    <div className="text-[10px] text-muted-foreground font-mono truncate">
-                      {roleLabel(s.role)} · {specialtyLabel(s.specialty)} · {t("ui:employees.since")} Q{s.hired_quarter}/{s.hired_year}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <Badge variant="secondary" className="text-[10px] font-mono">{t("ui:employees.skill")} {s.skill}</Badge>
-                  <Badge variant="outline" className="text-[10px] font-mono">{t("ui:employees.morale")} {s.morale}</Badge>
-                  <span className="text-xs font-mono text-muted-foreground hidden sm:inline">
-                    {fmt(s.salary_per_quarter)} {t("ui:employees.perQ")}
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    
-                    onClick={() => handleFire(s)}
-                  >
-                    {t("ui:employees.fire")}
-                  </Button>
-                </div>
-              </div>
-            );
-          })}
+          {team.map(s => (
+            <Person
+              key={s.id} person={s}
+              details={[roleLabel(s.role), specialtyLabel(s.specialty), `${t("ui:employees.since")} Q${s.hired_quarter}/${s.hired_year}`]}
+            >
+              <ConfirmButton
+                variant="outline" className="min-h-[44px] px-3" destructive
+                question={t("ui:employees.fireQuestion", { name: s.name })}
+                consequence={t("ui:employees.fireConsequence", { salary: formatCurrency(s.salary_per_quarter), skill: s.skill })}
+                action={t("ui:employees.fire")}
+                onConfirm={() => handleFire(s)}
+              >{t("ui:employees.fire")}</ConfirmButton>
+            </Person>
+          ))}
         </CardContent>
       </Card>
 
@@ -184,39 +166,46 @@ export default function EmployeesPanel({ year, quarter, cash, team, seedKey, onT
           {candidates.length === 0 && (
             <p className="text-xs text-muted-foreground font-mono">{t("ui:employees.noCandidates")}</p>
           )}
-          {candidates.map((c) => {
-            const Icon = ROLE_ICON[c.role];
+          {candidates.map(c => {
             const tooExpensive = cash < c.salary_per_quarter;
             return (
-              <div key={c.id} className="flex items-center justify-between rounded-md border border-border/60 bg-background/30 p-2">
-                <div className="flex items-center gap-3 min-w-0">
-                  <Icon className="h-4 w-4 text-accent shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-sm font-mono truncate">{c.name}</div>
-                    <div className="text-[10px] text-muted-foreground font-mono truncate">
-                      {roleLabel(c.role)} · {specialtyLabel(c.specialty)}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <Badge variant="secondary" className="text-[10px] font-mono">{t("ui:employees.skill")} {c.skill}</Badge>
-                  <span className="text-xs font-mono text-muted-foreground hidden sm:inline">
-                    {fmt(c.salary_per_quarter)} {t("ui:employees.perQ")}
-                  </span>
-                  <Button
-                    size="sm"
-                    variant={tooExpensive ? "outline" : "default"}
-                    disabled={tooExpensive}
-                    onClick={() => handleHire(c)}
-                  >
-                    {tooExpensive ? t("ui:employees.tooExpensive") : t("ui:employees.hire")}
-                  </Button>
-                </div>
-              </div>
+              <Person key={c.id} person={c} details={[roleLabel(c.role), specialtyLabel(c.specialty)]}>
+                <Button
+                  variant={tooExpensive ? "outline" : "default"} className="min-h-[44px] px-3"
+                  disabled={tooExpensive}
+                  onClick={() => handleHire(c)}
+                >{tooExpensive ? t("ui:employees.tooExpensive") : t("ui:employees.hire")}</Button>
+              </Person>
             );
           })}
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+/** Eine Zeile im Team oder unter den Bewerbungen. Am Handy stehen Werte und Knopf unter dem Namen. */
+function Person({ person, details, children }: { person: StaffMember | Candidate; details: string[]; children: ReactNode }) {
+  const { t } = useTranslation();
+  const Icon = ROLE_ICON[person.role];
+  return (
+    <div className="flex flex-col gap-2 rounded-md border border-border/60 bg-background/40 p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 items-start gap-3">
+        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+        <div className="min-w-0">
+          <div className="font-mono text-sm">{person.name}</div>
+          <div className="text-xs text-muted-foreground">{details.join(" · ")}</div>
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-3 sm:shrink-0">
+        <div className="text-sm leading-snug sm:text-right">
+          <div className="font-mono text-[13px]">{t("ui:employees.salary", { amount: formatCurrency(person.salary_per_quarter) })}</div>
+          <div className="text-xs text-muted-foreground">
+            {t("ui:employees.skill")} {person.skill}{"morale" in person && ` · ${t("ui:employees.morale")} ${person.morale}`}
+          </div>
+        </div>
+        {children}
+      </div>
     </div>
   );
 }

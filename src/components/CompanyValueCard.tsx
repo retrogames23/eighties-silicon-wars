@@ -1,5 +1,6 @@
 // Firmenwert mit Rechenweg und Rangliste — das Spielziel auf einen Blick.
 
+import { formatCompactCurrency, formatPercent } from "@/lib/formatters";
 import { Card } from "@/components/ui/card";
 import { Trophy } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -15,11 +16,9 @@ interface Props {
 }
 
 export const CompanyValueCard = ({ gameState, competitors }: Props) => {
-  const { t, i18n } = useTranslation(["ui", "reports"]);
+  const { t } = useTranslation(["ui", "reports"]);
   const { goal: goalText } = useReportText();
-  const money = (n: number) => new Intl.NumberFormat(i18n.language, {
-    style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1,
-  }).format(n);
+  const money = formatCompactCurrency;
   const value = playerValue(gameState);
   const ranking = valueRanking(gameState, competitors);
   const rank = ranking.findIndex(r => r.id === PLAYER_ID) + 1;
@@ -32,7 +31,7 @@ export const CompanyValueCard = ({ gameState, competitors }: Props) => {
     [t("value.debt"), value.debt > 0 ? `−${money(value.debt)}` : money(0)],
     ...(value.stock > 0 ? [[t("value.stock"), money(value.stock)] as [string, string]] : []),
     [t("value.profit", { multiple: PROFIT_MULTIPLE, profit: money(value.yearProfit) }), money(value.profitValue)],
-    [t("value.ownShare"), `× ${Math.round(value.ownShare * 100)} %`],
+    [t("value.ownShare"), `× ${formatPercent(Math.round(value.ownShare * 100))}`],
   ];
 
   return (

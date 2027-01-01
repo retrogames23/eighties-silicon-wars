@@ -62,5 +62,6 @@
         "speciality": "Innovation & Risiko"
       }
     }
-  }
+  },
+  "replaces": "Deine laufende Partie mit {{name}} endet, sobald du eine neue Firma gründest."
 }

@@ -18,10 +18,10 @@ const buttonVariants = cva(
         mobile: "bg-primary text-primary-foreground hover:bg-primary/90 min-h-[44px] min-w-[44px] px-4 py-3 text-base",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
+        default: "h-11 px-4 py-2 md:h-10",
+        sm: "h-11 rounded-md px-3 md:h-9",
         lg: "h-11 rounded-md px-8",
-        icon: "h-10 w-10",
+        icon: "h-11 w-11 md:h-10 md:w-10",
         mobile: "h-12 px-6 py-3 text-base",
       },
     },

@@ -1,5 +1,6 @@
 // Warum sich die Verkäufe geändert haben und wohin die Käufer gegangen sind.
 
+import { formatCurrency } from "@/lib/formatters";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -79,7 +80,7 @@ export const SalesAnalysisCard = ({ analysis }: { analysis: SalesAnalysis }) => 
                   {f.lost.map(l => (
                     <div key={l.rival} className="text-xs text-muted-foreground border-t border-border/50 pt-1">
                       <span className="text-foreground">{t("analysis.lostTo", { firm: firmName(l.rival), units: count(l.units) })}</span>{" "}
-                      {t("analysis.lostDevice", { device: l.device, price: `$${count(l.price)}` })}
+                      {t("analysis.lostDevice", { device: l.device, price: formatCurrency(l.price) })}
                       {f.own > 0 && `: ${l.edges.length ? l.edges.map(e => t(`analysis.edges.${e}`)).join(", ") : t("analysis.noEdge")}`}
                     </div>
                   ))}

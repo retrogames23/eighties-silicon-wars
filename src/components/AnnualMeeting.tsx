@@ -1,5 +1,6 @@
 // Hauptversammlung nach dem vierten Quartal: Bilanz, abgerechnete Ziele der Investoren und neue Ziele.
 
+import { formatPercent } from "@/lib/formatters";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -20,9 +21,9 @@ interface Props {
 }
 
 export const AnnualMeeting = ({ onClose, year, results, gameState }: Props) => {
-  const { t, i18n } = useTranslation(["ui", "financing", "reports"]);
+  const { t } = useTranslation(["ui", "financing", "reports"]);
   const value = useGoalValue();
-  const percent = (n: number) => `${n.toLocaleString(i18n.language, { maximumFractionDigits: 1 })} %`;
+  const percent = formatPercent;
   const reports = gameState.chronicle?.reports ?? [];
   const index = reports.findIndex(r => r.year === year);
   const report = reports[index];

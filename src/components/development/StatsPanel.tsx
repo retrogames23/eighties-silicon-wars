@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/formatters";
 import { useTranslation } from 'react-i18next';
 import { ArrowUp, ArrowDown } from 'lucide-react';
 import type { HardwareComponent } from '@/utils/HardwareManager';
@@ -99,7 +100,7 @@ export const StatsPanel = ({
             {' '}{t('ui:development.workbench.stats.performance')} {delta.performance > 0 ? '+' : ''}{delta.performance}
           </span>
           <span className={delta.cost <= 0 ? 'text-neon-green' : 'text-amber'}>
-            {delta.cost > 0 ? '+' : ''}${delta.cost.toLocaleString()}
+            {delta.cost > 0 ? '+' : ''}{formatCurrency(delta.cost)}
           </span>
         </div>
       )}
@@ -108,13 +109,13 @@ export const StatsPanel = ({
       <div>
         <div className="flex justify-between text-xs mb-1">
           <span className="text-muted-foreground">{t('ui:development.workbench.stats.cost')}</span>
-          <span className="font-mono text-amber">${totalCost.toLocaleString()}</span>
+          <span className="font-mono text-amber">{formatCurrency(totalCost)}</span>
         </div>
         <div className="flex h-3 w-full rounded overflow-hidden bg-muted/20">
           {costParts.map(p => (
             <div
               key={p.slot}
-              title={`${p.name}: $${p.cost.toLocaleString()}`}
+              title={`${p.name}: ${formatCurrency(p.cost)}`}
               style={{
                 width: totalCost > 0 ? `${(p.cost / totalCost) * 100}%` : '0%',
                 backgroundColor: slotColor(p.slot, 0.85),
@@ -123,12 +124,12 @@ export const StatsPanel = ({
           ))}
         </div>
         <p className="text-[11px] text-muted-foreground mt-1">
-          {t('ui:development.workbench.stats.salesCost', { cost: `$${salesCost.toLocaleString()}` })}
+          {t('ui:development.workbench.stats.salesCost', { cost: formatCurrency(salesCost) })}
         </p>
         <div className="flex justify-between text-xs mt-2">
           <span className="text-muted-foreground">{t('ui:development.workbench.stats.developmentCost')}</span>
           <span className={`font-mono ${developmentCost > cash ? 'text-destructive' : 'text-amber'}`}>
-            ${developmentCost.toLocaleString()}
+            {formatCurrency(developmentCost)}
           </span>
         </div>
         {developmentCost > cash && (
@@ -140,7 +141,7 @@ export const StatsPanel = ({
       <div>
         <div className="flex justify-between text-xs mb-1">
           <span className="text-muted-foreground">{t('ui:development.workbench.stats.price')}</span>
-          <span className="font-mono text-neon-cyan">${sellingPrice.toLocaleString()}</span>
+          <span className="font-mono text-neon-cyan">{formatCurrency(sellingPrice)}</span>
         </div>
         <div className="relative h-3 w-full rounded overflow-hidden bg-muted/20">
           <div className="absolute inset-y-0 left-0 w-1/4" style={{ backgroundColor: 'hsl(var(--destructive) / 0.35)' }} />
@@ -152,14 +153,14 @@ export const StatsPanel = ({
           />
         </div>
         <div className="flex justify-between text-[11px] text-muted-foreground mt-1 font-mono">
-          <span>${minPrice.toLocaleString()}</span>
+          <span>{formatCurrency(minPrice)}</span>
           <span className="text-neon-green">
             {t('ui:development.workbench.stats.margin', { pct: margin })}
           </span>
-          <span>${maxPrice.toLocaleString()}</span>
+          <span>{formatCurrency(maxPrice)}</span>
         </div>
         <p className="text-[11px] text-muted-foreground mt-1">
-          {t('ui:development.workbench.stats.recommended', { price: `$${suggestedPrice.toLocaleString()}` })}
+          {t('ui:development.workbench.stats.recommended', { price: formatCurrency(suggestedPrice) })}
         </p>
       </div>
 

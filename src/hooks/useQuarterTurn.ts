@@ -79,7 +79,7 @@ export function useQuarterTurn({ gameState, setGameState, user, staff, openAdvis
       user ? LivingWorldService.generateQuarterEvents({ year, quarter, known: gameState.worldEvents ?? [] }) : [],
       RivalPressService.write(result.updatedCompetitors, t, i18n.language, !!user),
     ]);
-    noticeOutlook(t, gameState, result, staff.headcount, openAdvisor);
+    noticeOutlook(t, gameState, result, openAdvisor);
 
     const salesAnalysis = analyzeSales(gameState, result);
     const chronicle = recordQuarter(gameState, result, salesAnalysis);

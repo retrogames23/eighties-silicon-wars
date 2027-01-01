@@ -1,5 +1,7 @@
+import { formatCurrency } from "@/lib/formatters";
 import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
+import { ConfirmButton } from '@/components/ConfirmButton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -263,7 +265,7 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground font-mono">
                         <span>{tSgm('company')}: {(save.game_state as unknown as GameState).company?.name}</span>
                         <span>{tSgm('round')}: Q{(save.game_state as unknown as GameState).quarter}/{(save.game_state as unknown as GameState).year}</span>
-                        <span>{tSgm('money')}: ${(save.game_state as unknown as GameState).company?.cash?.toLocaleString()}</span>
+                        <span>{tSgm('money')}: {formatCurrency((save.game_state as unknown as GameState).company?.cash ?? 0)}</span>
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
                           {formatDate(save.updated_at)}
@@ -282,15 +284,20 @@ export const SaveGameManager = ({ gameState, onLoadGame, isOpen, onClose, user }
                         <Upload className="w-3 h-3 mr-1" />
                         {tSgm('load')}
                       </Button>
-                      <Button
+                      <ConfirmButton
                         size="sm"
                         variant="outline"
-                        onClick={() => deleteSave(save)}
                         disabled={loading}
                         className="font-mono text-destructive hover:text-destructive"
+                        aria-label={tSgm('deleteLabel', { name: save.save_name })}
+                        destructive
+                        question={tSgm('deleteQuestion', { name: save.save_name })}
+                        consequence={tSgm('deleteConsequence')}
+                        action={tSgm('deleteAction')}
+                        onConfirm={() => deleteSave(save)}
                       >
-                        <Trash2 className="w-3 h-3" />
-                      </Button>
+                        <Trash2 className="w-4 h-4" />
+                      </ConfirmButton>
                     </div>
                   </div>
                 </Card>

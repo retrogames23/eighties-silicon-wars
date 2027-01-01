@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/formatters";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -79,16 +80,8 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
     return <XCircle className="w-4 h-4 text-red-400" />;
   };
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('de-DE', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-    }).format(amount);
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-crt p-6">
+    <div className="min-h-screen bg-gradient-crt p-4 sm:p-6">
       <div className="crt-screen">
         <div className="scanline" />
         
@@ -96,11 +89,11 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
           {/* Header */}
           <Card className="retro-border bg-card/90 backdrop-blur-sm">
             <CardHeader className="text-center">
-              <CardTitle className="text-3xl font-bold neon-text text-neon-green">
+              <CardTitle className="text-2xl sm:text-3xl font-bold neon-text text-neon-green">
                 {t('reviews:testReport.magazinTitle')}
               </CardTitle>
               <p className="text-neon-cyan font-mono">{t('reviews:testReport.subtitle')}</p>
-              <div className="flex items-center justify-center gap-4 mt-4">
+              <div className="flex flex-wrap items-center justify-center gap-4 mt-4">
                 <Badge variant="outline" className="text-lg px-4 py-2">
                   {model.name}
                 </Badge>
@@ -114,7 +107,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
             </CardHeader>
           </Card>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 [&>*]:min-w-0">
             {/* Zielgruppen-Bewertungen */}
             <div className="space-y-6">
               {/* Gaming */}
@@ -145,7 +138,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                     <span>{t('reviews:testReport.priceValue')}:</span>
                     <span className={`font-mono ${testResult.categories.gaming.priceValue >= 80 ? 'text-green-400' : 
                       testResult.categories.gaming.priceValue >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>
-                      {testResult.categories.gaming.priceValue}/100
+                      {Math.round(testResult.categories.gaming.priceValue)}/100
                     </span>
                   </div>
                   
@@ -187,7 +180,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                     <span>{t('reviews:testReport.priceValue')}:</span>
                     <span className={`font-mono ${testResult.categories.business.priceValue >= 80 ? 'text-green-400' : 
                       testResult.categories.business.priceValue >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>
-                      {testResult.categories.business.priceValue}/100
+                      {Math.round(testResult.categories.business.priceValue)}/100
                     </span>
                   </div>
                   
@@ -229,7 +222,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                     <span>{t('reviews:testReport.priceValue')}:</span>
                     <span className={`font-mono ${testResult.categories.workstation.priceValue >= 80 ? 'text-green-400' : 
                       testResult.categories.workstation.priceValue >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>
-                      {testResult.categories.workstation.priceValue}/100
+                      {Math.round(testResult.categories.workstation.priceValue)}/100
                     </span>
                   </div>
                   
@@ -421,22 +414,22 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-lg text-center text-neon-cyan bg-card/50 p-6 rounded-lg font-medium">
+              <p className="text-lg text-center text-neon-cyan bg-card/50 p-4 sm:p-6 rounded-lg font-medium">
                 {translateText(testResult.finalVerdict)}
               </p>
               
-              <div className="flex justify-center gap-4 mt-6">
+              <div className="flex flex-col-reverse gap-3 mt-6 sm:flex-row sm:justify-center sm:gap-4">
                 <Button
                   onClick={onRevise}
                   variant="outline"
-                  className="text-lg px-8 py-3"
+                  className="h-auto min-h-[48px] whitespace-normal text-base sm:text-lg px-6 py-3"
                 >
                   <Cpu className="w-5 h-5 mr-2" />
                   {t('reviews:testReport.actionRevise')}
                 </Button>
                 <Button
                   onClick={onContinue}
-                  className="glow-button text-lg px-8 py-3"
+                  className="glow-button h-auto min-h-[48px] whitespace-normal text-base sm:text-lg px-6 py-3"
                 >
                   <TrendingUp className="w-5 h-5 mr-2" />
                   {t('reviews:testReport.actionPublish')}

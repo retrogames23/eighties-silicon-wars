@@ -59,7 +59,8 @@
     "effects": "Auswirkungen",
     "marketingDescription": "Werbung, PR und Markenaufbau",
     "developmentDescription": "Hardware- und Software-Entwicklung",
-    "researchDescription": "Grundlagenforschung und Innovation"
+    "researchDescription": "Grundlagenforschung und Innovation",
+    "sliderLabel": "{{area}}: Budget je Quartal"
   },
   "market": {
     "marketAnalysis": "Marktanalyse",

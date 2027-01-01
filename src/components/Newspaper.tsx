@@ -1,3 +1,4 @@
+import { formatCompactCurrency, formatPercent } from "@/lib/formatters";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +12,6 @@ import {
 import type { MarketReport } from "@/lib/game/MarketReport";
 import { NewsEvent } from "@/data/NewsEvents";
 import { useTranslation } from "react-i18next";
-import { formatters } from "@/lib/i18n";
 
 interface NewspaperProps {
   isOpen: boolean;
@@ -62,12 +62,8 @@ export const Newspaper = ({
 }: NewspaperProps) => {
   const { t, i18n } = useTranslation(['news', 'common']);
   
-  const formatCurrency = (amount: number) => formatters.currency(amount / 1000000) + 'M';
-  const formatUnits = (units: number) => {
-    if (units >= 1000000) return `${(units / 1000000).toFixed(1)}M`;
-    if (units >= 1000) return `${(units / 1000).toFixed(0)}k`;
-    return units.toString();
-  };
+  const formatUnits = (units: number) =>
+    new Intl.NumberFormat(i18n.language, { notation: 'compact', maximumFractionDigits: 1 }).format(units);
 
   const getMonthName = (quarter: number) => {
     const months = [t('months.january'), t('months.april'), t('months.july'), t('months.october')];
@@ -132,12 +128,12 @@ export const Newspaper = ({
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between border-b border-gray-300 pb-1">
                     <span className="font-semibold">{t('marketOverview.totalMarket')}:</span>
-                    <span className="font-mono">{formatCurrency(marketData.value)}</span>
+                    <span className="font-mono">{formatCompactCurrency(marketData.value)}</span>
                   </div>
                   <div className="flex justify-between border-b border-gray-300 pb-1">
                     <span className="font-semibold">{t('marketOverview.growth')}:</span>
                     <span className={`font-mono ${(marketData.growth ?? 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      {marketData.growth === null ? '–' : `${marketData.growth > 0 ? '+' : ''}${(marketData.growth * 100).toFixed(1)}%`}
+                      {marketData.growth === null ? '–' : `${marketData.growth > 0 ? '+' : ''}${formatPercent(marketData.growth * 100)}`}
                     </span>
                   </div>
                   <div className="mt-3">

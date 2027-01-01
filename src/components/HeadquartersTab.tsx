@@ -1,7 +1,7 @@
+import { formatCurrency } from "@/lib/formatters";
 import { Card } from "@/components/ui/card";
 import { useTranslation } from "react-i18next";
 import { Building2, Users, TrendingUp } from "lucide-react";
-import { formatters } from "@/lib/i18n";
 import { HeadquartersCanvas } from "@/components/headquarters/HeadquartersCanvas";
 
 interface HeadquartersTabProps {
@@ -77,7 +77,7 @@ export const HeadquartersTab = ({
                 {t("ui:headquarters.revenue")}
               </p>
               <p className="text-2xl font-bold text-neon-cyan">
-                {formatters.currency(revenue)}
+                {formatCurrency(revenue)}
               </p>
             </div>
           </div>

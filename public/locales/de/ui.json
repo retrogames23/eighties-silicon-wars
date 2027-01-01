@@ -49,16 +49,16 @@
   },
   "dashboard": {
     "nextTurn": "Nächste Runde",
-    "mobileNavHint": "← Wischen für Navigation →",
     "saveGame": "Spiel speichern",
     "tabs": {
-      "overview": "Übersicht",
-      "development": "Entwicklung",
+      "overview": "Firma",
+      "development": "Geräte",
       "market": "Markt",
-      "management": "Verwaltung",
-      "financing": "Finanzierung",
+      "management": "Team",
+      "financing": "Geld",
       "headquarters": "Zentrale"
-    }
+    },
+    "menu": "Menü"
   },
   "headquarters": {
     "title": "Unternehmenszentrale",
@@ -143,13 +143,13 @@
     "email": "E-Mail",
     "password": "Passwort",
     "emailPlaceholder": "ihre@email.de",
-    "passwordPlaceholder": "Ihr Passwort",
+    "passwordPlaceholder": "Dein Passwort",
     "passwordMinLength": "Mindestens 6 Zeichen",
     "signingIn": "Wird angemeldet...",
     "registering": "Wird registriert...",
     "backToGame": "Zurück zum Spiel",
     "redirecting": "Bereits angemeldet. Weiterleitung...",
-    "description": "Erstellen Sie ein Konto oder melden Sie sich an, um Ihre Spielstände zu speichern",
+    "description": "Lege ein Konto an oder melde dich an, um deine Spielstände zu speichern",
     "forgotPassword": "Passwort vergessen?",
     "resetPassword": "Passwort zurücksetzen",
     "sendResetLink": "Reset-Link senden",
@@ -196,7 +196,7 @@
     },
     "actions": {
       "developNewModel": "Neues Modell entwickeln",
-      "discontinue": "Einstellen",
+      "discontinue": "Vom Markt nehmen",
       "startDevelopment": "Entwicklung starten"
     },
     "steps": {
@@ -344,6 +344,11 @@
       "viewOutside": "Außenansicht",
       "viewInside": "Innenansicht",
       "noDisplay": "Kein Bildschirm"
+    },
+    "discontinue": {
+      "question": "{{name}} vom Markt nehmen?",
+      "consequence": "Das Gerät wird nicht mehr gebaut und verkauft. Das lässt sich nicht zurücknehmen.",
+      "consequenceStock": "Das Gerät wird nicht mehr gebaut und verkauft. Die {{units}} Stück im Lager werden sofort für {{amount}} verramscht. Das lässt sich nicht zurücknehmen."
     }
   },
   "competitors": {
@@ -432,7 +437,6 @@
     "skill": "Skill",
     "morale": "Moral",
     "since": "seit",
-    "perQ": "$/Q",
     "roles": {
       "engineer": "Entwicklerin",
       "marketer": "Marketing",
@@ -441,10 +445,10 @@
     },
     "toasts": {
       "notEnoughCash": "Nicht genug Cash",
-      "tooExpensiveDesc": "{{name}} verlangt {{salary}} $ / Quartal — zu teuer.",
+      "tooExpensiveDesc": "{{name}} verlangt {{salary}} je Quartal. Dafür reicht das Geld nicht.",
       "hireFailed": "Einstellung fehlgeschlagen",
       "hired": "{{name}} ist an Bord",
-      "hiredDesc": "{{role}} · Skill {{skill}} · {{salary}} $ / Q",
+      "hiredDesc": "{{role}} · Skill {{skill}} · {{salary}} je Quartal",
       "fireFailed": "Entlassung fehlgeschlagen",
       "fired": "{{name}} verlässt das Unternehmen"
     },
@@ -469,7 +473,10 @@
       "sound_synthesis": "Sound-Synthese",
       "memory_tech": "Speichertechnik",
       "networking": "Vernetzung"
-    }
+    },
+    "salary": "{{amount}} je Quartal",
+    "fireQuestion": "{{name}} entlassen?",
+    "fireConsequence": "Du sparst {{salary}} je Quartal und verlierst Skill {{skill}}. Das lässt sich nicht zurücknehmen."
   },
   "advisor": {
     "buttonLabel": "Berater",
@@ -488,7 +495,7 @@
       "shareholder": "Aktionäre"
     },
     "intros": {
-      "market_researcher": "Dr. Helga Brandt, Marktforschung. Was möchten Sie wissen?",
+      "market_researcher": "Dr. Helga Brandt, Marktforschung. Was möchtest du wissen?",
       "head_of_development": "K.J. Jordan, Entwicklung. Was steht an?",
       "shareholder": "Margarete Vogel, Aktionärssprecherin. Reden wir Klartext."
     }
@@ -498,7 +505,7 @@
     "notConfigured": "SUPABASE NICHT KONFIGURIERT",
     "notConfiguredDesc": "Bitte konfiguriere deine Supabase-Verbindung, um Spielstände zu speichern.",
     "loginRequired": "ANMELDUNG ERFORDERLICH",
-    "loginRequiredDesc": "Melde dich an, um Spielstände zu speichern und zu laden. Dann speichert das Spiel auch nach jeder Runde automatisch.",
+    "loginRequiredDesc": "Deine laufende Partie liegt automatisch in diesem Browser. Mit einem Konto kannst du mehrere Spielstände anlegen und auf jedem Gerät weiterspielen.",
     "signInNow": "Jetzt anmelden",
     "noAccountHint": "Noch kein Konto? Auf der Anmeldeseite kannst du dich registrieren.",
     "savedGames": "GESPEICHERTE SPIELSTÄNDE",
@@ -514,12 +521,11 @@
     "allSlotsFull": "Alle 5 Speicherplätze sind belegt. Lösche einen Spielstand, um einen neuen zu speichern.",
     "defaultName": "Spielstand {{slot}}",
     "auto": "AUTOMATISCH",
-    "autoHint": "Nach jeder Runde wird automatisch gespeichert. Ein neues Spiel ersetzt diesen Stand; sichere ihn vorher in einem eigenen Slot."
-  },
-  "payroll": {
-    "title": "Gehälter {{quarter}}",
-    "booked_one": "{{amount}} Gehälter für eine Person verbucht.",
-    "booked_other": "{{amount}} Gehälter für {{count}} Mitarbeitende verbucht."
+    "autoHint": "Nach jeder Runde wird automatisch gespeichert. Ein neues Spiel ersetzt diesen Stand; sichere ihn vorher in einem eigenen Slot.",
+    "deleteLabel": "{{name}} löschen",
+    "deleteQuestion": "Spielstand „{{name}}“ löschen?",
+    "deleteConsequence": "Der Spielstand ist danach endgültig weg.",
+    "deleteAction": "Löschen"
   },
   "music": {
     "on": "Musik und Töne einschalten",
@@ -590,7 +596,10 @@
     "tooExpensive": "Zu wenig Geld ({{cost}})",
     "refused": "Investoren lehnen ab",
     "cancel": "Auftrag zurücknehmen",
-    "close": "Linie ohne Erlös schließen"
+    "close": "Linie ohne Erlös schließen",
+    "closeQuestion": "Eine Montagelinie schließen?",
+    "closeConsequence": "Dir fehlen danach {{units}} Plätze je Quartal, und du bekommst nichts für die Linie. Eine neue kostet {{cost}}.",
+    "closeAction": "Linie schließen"
   },
   "family": {
     "title": "Produktfamilien",
@@ -651,13 +660,16 @@
     "automatic": "Die Menge folgt der Empfehlung.",
     "manual": "Deine Menge gilt nur für dieses Quartal.",
     "limitedBy": {
-      "cash": "Dein Geld reicht nur für {{units}} Geräte. Der Betriebskredit unter „Finanzierung“ streckt mehr vor.",
+      "cash": "Dein Geld reicht nur für {{units}} Geräte. Der Betriebskredit unter „Geld“ streckt mehr vor.",
       "parts": "Es gibt nur Teile für {{units}} Geräte. Ein Liefervertrag unter „Bauteile“ sichert dir ab dem nächsten Quartal mehr.",
       "capacity": "Die Plätze reichen nur für {{units}} Geräte. Reserviere unter „Fertigung“ mehr fürs nächste Quartal."
     },
     "missed": "Ausverkauft: {{units}} Käufer könnten leer ausgehen.",
     "left": "Übrig bleiben voraussichtlich {{units}} Geräte. Das Lager kostet je Quartal {{rate}} % seines Werts.",
     "stock": "Im Lager: {{units}}",
-    "clear": "Sofort verramschen für {{amount}}"
+    "clear": "Sofort verramschen für {{amount}}",
+    "clearQuestion": "{{units}} Geräte für {{amount}} verramschen?",
+    "clearConsequence": "Das Lager ist danach leer. Im normalen Verkauf bringt ein Gerät mehr, kostet bis dahin aber Lagergebühr.",
+    "clearAction": "Verramschen"
   }
 }

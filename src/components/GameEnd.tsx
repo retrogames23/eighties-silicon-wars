@@ -1,3 +1,4 @@
+import { formatCurrency, formatPercent } from "@/lib/formatters";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { chipText } from '@/utils/chipText';
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,6 @@ import { GameReview } from "@/components/GameReview";
 import { valueRanking } from "@/lib/game/CompanyValue";
 import { PLAYER_ID } from "@/lib/game/Market";
 import { useTranslation } from "react-i18next";
-import { formatters } from "@/lib/i18n";
 
 interface GameEndProps {
   gameEndCondition: GameEndCondition;
@@ -19,7 +19,6 @@ interface GameEndProps {
 
 export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }: GameEndProps) => {
   const { t } = useTranslation(['game', 'common', 'ui']);
-  const formatCurrency = (amount: number) => formatters.currency(Math.round(amount)).replace(/[.,]00(?=\D*$)/, '');
   
   const playerRank = gameEndCondition.finalResults?.playerRank || 0;
   const finalMarketShare = gameEndCondition.finalResults?.finalMarketShare || 0;
@@ -86,7 +85,7 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
                     {t('ui:value.title')}: {formatCurrency(companyValue)}
                   </Badge>
                   <Badge variant="outline" className="text-lg px-4 py-2">
-                    {finalMarketShare.toFixed(1)}% {t('game:end.marketShare')}
+                    {formatPercent(finalMarketShare)} {t('game:end.marketShare')}
                   </Badge>
                 </div>
               </div>
@@ -113,7 +112,7 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
                 <div className="flex justify-between items-center">
                   <span className="text-muted-foreground">{t('game:end.performance.finalMarketShare')}</span>
                   <span className="font-bold text-neon-cyan">
-                    {finalMarketShare.toFixed(1)}%
+                    {formatPercent(finalMarketShare)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
@@ -168,7 +167,7 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
                         </div>
                         <span className="font-mono text-right">
                           {company.bankrupt ? t('ui:value.bankrupt') : formatCurrency(company.value)}
-                          <span className="block text-xs text-muted-foreground">{company.marketShare.toFixed(1)}% {t('game:end.marketShare')}</span>
+                          <span className="block text-xs text-muted-foreground">{formatPercent(company.marketShare)} {t('game:end.marketShare')}</span>
                         </span>
                       </div>
                   ))}

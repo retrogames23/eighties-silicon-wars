@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { Loader2, TrendingUp, TrendingDown, Package, DollarSign, Users, Target } from "lucide-react";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCurrency, formatPercent } from "@/lib/formatters";
 import { useTranslation } from "react-i18next";
 import { formatters } from "@/lib/i18n";
 import { SalesAnalysisCard } from "@/components/SalesAnalysisCard";
@@ -277,7 +277,7 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
                     <TrendingDown className="w-4 h-4 text-red-400" />
                   ) : null}
                   <Badge variant="outline">
-                    {results.marketShare.toFixed(1)}% ({results.marketShareChange > 0 ? '+' : ''}{results.marketShareChange.toFixed(1)}%)
+                    {formatPercent(results.marketShare)} ({results.marketShareChange > 0 ? '+' : ''}{formatPercent(results.marketShareChange)})
                   </Badge>
                 </div>
               </div>

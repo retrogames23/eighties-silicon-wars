@@ -1,60 +1,45 @@
 {
   "stats": {
     "outstandingDebt": "Offene Schulden",
-    "equityGiven": "Anteile der Investoren",
     "founderRemaining": "Dein Anteil"
   },
   "tabs": {
-    "loan": "Bankkredit",
-    "vc": "Investoren"
+    "loan": "Bankkredit"
   },
   "operating": {
     "title": "Betriebskredit",
     "intro": "Fehlt zu Quartalsbeginn Geld für die Produktion, streckt die Bank es vor. Am Quartalsende geht der Betrag aus den Einnahmen zurück. Der Rahmen ist dein halber Quartalsumsatz plus das halbe Lager, abzüglich offener Kredite.",
-    "limit": "Rahmen:",
-    "rate": "Zins:",
-    "drawn": "In diesem Quartal gebraucht:",
+    "limit": "Rahmen",
+    "rate": "Zins",
+    "drawn": "In diesem Quartal gebraucht",
     "drawnValue": "{{amount}} (Zinsen {{interest}})",
     "start": "Betriebskredit vereinbaren",
     "stop": "Betriebskredit beenden"
   },
   "loan": {
-    "title": "Bankkonditionen Q{{quarter}}/{{year}}",
-    "rateLabel": "Leitzins (Reputation {{reputation}}):",
+    "rateLabel": "Leitzins (Reputation {{reputation}})",
     "ratePa": "{{rate}} % p.a.",
-    "avgQuarterlyRevenue": "Ø Quartalsumsatz:",
-    "maxPrincipal": "Maximaler Kreditrahmen:",
+    "avgQuarterlyRevenue": "Ø Quartalsumsatz",
+    "maxPrincipal": "Maximaler Kreditrahmen",
     "notEligible": "Nicht kreditwürdig: {{reason}}",
     "reasonFallback": "Bonität unzureichend",
-    "amount": "Kreditsumme: {{amount}}",
-    "term": "Laufzeit (Quartale)",
-    "termOption": "{{q}} Q",
-    "quarterlyPayment": "Quartalsrate:",
-    "totalPayback": "Gesamtrückzahlung:",
-    "totalInterest": "Zinsen gesamt:",
+    "term": "Laufzeit",
+    "termOption": "{{q}} Quartale",
+    "quarterlyPayment": "Quartalsrate",
+    "totalPayback": "Gesamtrückzahlung",
+    "totalInterest": "Zinsen gesamt",
     "take": "Kredit aufnehmen",
     "toast": {
-      "takenTitle": "Kredit aufgenommen",
       "takenDesc": "{{amount}} zu {{rate}} % p.a.",
       "errorTitle": "Fehler",
       "errorDesc": "Kredit konnte nicht angelegt werden."
-    },
-    "active": {
-      "title": "Aktive Kredite",
-      "summary": "{{principal}} @ {{rate}} %",
-      "progress": "{{paid}}/{{total}} Raten · {{outstanding}} offen",
-      "rate": "Rate: {{amount}}",
-      "defaults": "{{count}}/3 Ausfälle"
     },
     "refusals": {
       "quarters": "Mindestens 2 Quartale mit Umsatz nötig",
       "reputation": "Ruf zu niedrig (mindestens 30)",
       "debt": "Bestehende Schulden zu hoch",
       "revenue": "Kein Umsatz nachgewiesen"
-    },
-    "question": "Kredit über {{amount}} aufnehmen?",
-    "consequence_one": "Du zahlst {{payment}} in einem Quartal zurück, davon {{interest}} Zinsen.",
-    "consequence_other": "Du zahlst {{count}} Quartale lang je {{payment}} zurück. Die Zinsen betragen zusammen {{interest}}."
+    }
   },
   "vc": {
     "title": "Neuer Investor",
@@ -62,7 +47,7 @@
     "intro": "Das Spiel berechnet, was deine Firma wert ist. Ein erreichtes Jahresziel verkleinert den Anteil des Investors um {{change}} %, ein verfehltes vergrößert ihn um {{change}} %. Ab {{min}} % bringt er oder sie sich in die Firma ein.",
     "choose": "Mit wem willst du sprechen?",
     "wants": "Achtet auf: {{goal}}",
-    "share": "Anteil, den du verkaufst: {{pct}} %",
+    "share": "Anteil, den du verkaufst (%)",
     "price": {
       "value": "Firmenwert",
       "prospects": "Aussichten bis 1992",
@@ -136,13 +121,10 @@
       "veronica": "Beitrag: Handelskontakte machen deine Geräte {{pct}} % zugkräftiger.",
       "hiroshi": "Beitrag: Chiphersteller in Japan liefern Teile {{pct}} % billiger."
     },
-    "buyback": "Anteile zurückkaufen: {{points}} % der Firma für {{cost}} (Aufschlag {{premium}} %)",
-    "buy": "Zurückkaufen",
     "tooExpensive": "Zu wenig Geld",
     "losesHelp": "Unter {{min}} % endet der Beitrag dieses Investors.",
     "minorityApproved": "Investoren halten die Mehrheit. Zurzeit vertrauen sie dir und stimmen großen Ausgaben zu.",
     "minorityRefused": "Investoren halten die Mehrheit und verweigern neue Montagelinien und Großprojekte. Erreiche Jahresziele oder kaufe Anteile zurück.",
-    "question": "{{points}} % der Firma für {{cost}} zurückkaufen?",
     "consequence": "{{name}} hält danach noch {{left}} %."
   }
 }

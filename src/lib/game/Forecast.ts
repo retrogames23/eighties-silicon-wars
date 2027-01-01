@@ -105,3 +105,8 @@ export async function forecastQuarter(gameState: any): Promise<Forecast | null> 
     failure: failed === 0 ? "none" : failed === runs.length ? "certain" : "possible",
   };
 }
+
+/** Veränderung der Kasse bei mittlerem Zufall. Ein Sechstel der Rechenzeit einer ganzen Prognose. */
+export async function expectedCashFlow(gameState: any): Promise<number> {
+  return (await GameMechanics.processQuarterTurn(gameState, undefined, { luck: () => 1 })).quarterResults?.netCashFlow ?? 0;
+}

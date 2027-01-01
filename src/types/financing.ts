@@ -83,6 +83,9 @@ export function reputationSpread(reputation: number): number {
 }
 
 /** Berechnet Loan-Offer aus Firma + Historie. */
+/** Kleinster Kredit, den die Bank vergibt. */
+export const MIN_LOAN = 50_000;
+
 export function calculateLoanOffer(
   reputation: number,
   year: number,
@@ -106,7 +109,7 @@ export function calculateLoanOffer(
     maxPrincipal: reasons.length === 0 ? Math.round(maxPrincipalRaw) : 0,
     annualRate,
     quartersOptions: [8, 12, 16],
-    eligible: reasons.length === 0 && maxPrincipalRaw > 50_000,
+    eligible: reasons.length === 0 && maxPrincipalRaw > MIN_LOAN,
     reasons,
     avgQuarterlyRevenue: Math.round(avg),
   };

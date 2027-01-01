@@ -43,13 +43,10 @@
     "failedDescription": "Please try again."
   },
   "model": {
-    "startedTitle": "🔧 Development started",
     "startedDesc_one": "{{name}} is in development. It takes one quarter.",
     "startedDesc_other": "{{name}} is in development. It takes {{count}} quarters.",
     "releasedTitle": "🚀 Computer finished",
-    "releasedDesc": "{{name}} is now on sale.",
-    "discontinuedTitle": "Computer discontinued",
-    "discontinuedDesc": "{{name}} was taken off the market."
+    "releasedDesc": "{{name}} is now on sale."
   },
   "chip": {
     "title": "🎉 Own chip developed"

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { flushSync } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { AnnualMeeting } from "@/components/AnnualMeeting";
 import { CompanyStatus } from "@/components/frame/CompanyStatus";
 import { GameMenu } from "@/components/frame/GameMenu";
@@ -16,14 +16,14 @@ import { SaveGameManager } from "@/components/SaveGameManager";
 import type { NewsEvent } from "@/data/NewsEvents";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { useBackLayer } from "@/hooks/useBackLayer";
-import { useCompanyActions } from "@/hooks/useCompanyActions";
 import { useLoadGame } from "@/hooks/useLoadGame";
 import { useLocalGame } from "@/hooks/useLocalGame";
 import { useQuarterTurn, type PlayedQuarter } from "@/hooks/useQuarterTurn";
+import { useTimeline } from "@/hooks/useTimeline";
+import { withModel } from "@/lib/game/Desk";
 import type { GoalResult } from "@/lib/game/Investors";
 import type { MarketReport } from "@/lib/game/MarketReport";
 import { createNewGame, type GameState } from "@/lib/game/NewGame";
-import type { ReadinessTab } from "@/lib/game/TurnReadiness";
 import type { GameEndCondition } from "@/lib/game/types";
 import { LivingWorldService } from "@/services/LivingWorldService";
 import { readLocalGame, writeLocalGame } from "@/services/LocalGame";
@@ -43,8 +43,10 @@ interface Paper {
 
 /** Hält die laufende Partie und entscheidet, welcher Bildschirm zu sehen ist. */
 const Index = () => {
+  const { t } = useTranslation("toast");
   const user = useAuthUser();
-  const [gameState, setGameState] = useState<GameState>(() => createNewGame());
+  const timeline = useTimeline(createNewGame);
+  const { gameState } = timeline;
   const [screen, setScreen] = useState<GameScreen>("intro");
   const [played, setPlayed] = useState<PlayedQuarter | null>(null);
   const [gameEnd, setGameEnd] = useState<GameEndCondition | null>(null);
@@ -56,6 +58,8 @@ const Index = () => {
   const [startFamily, setStartFamily] = useState<string | undefined>();
   const [advisorSlot, setAdvisorSlot] = useState<HTMLDivElement | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
+  /** Der Entwurf des letzten Auftrags: Wer den zurücknimmt, findet ihn in der Werkstatt wieder. */
+  const [ordered, setOrdered] = useState<{ id: string; draft: Draft | null } | null>(null);
 
   const staff = useMemo(() => StaffService.aggregate(gameState.staff), [gameState.staff]);
   // Modelle speichern nur Bauteil-Namen; eigene Chips müssen darüber auffindbar sein.
@@ -69,9 +73,8 @@ const Index = () => {
   // Jeder Bildschirm beginnt oben; sonst übernimmt er die Scrollposition des vorigen.
   useEffect(() => { void window.scrollTo(0, 0); }, [screen]);
 
-  const actions = useCompanyActions(gameState, setGameState);
   const turn = useQuarterTurn({
-    gameState, setGameState, user, staff,
+    gameState, user, staff, commit: timeline.commit,
     openAdvisor: () => setAdvisorOpen(true),
     onPlayed: (quarter, end) => {
       if (end) setGameEnd(end);
@@ -90,7 +93,8 @@ const Index = () => {
     turn.reset();
     setTab("account");
     setDraft(null);
-    setGameState(state);
+    setOrdered(null);
+    timeline.open(state);
     setScreen(next);
     setShowSaveManager(false);
   };
@@ -102,21 +106,19 @@ const Index = () => {
 
   const handleDevelopNewModel = (family?: string) => {
     setStartFamily(family);
+    if (ordered && !gameState.models.some(m => m.id === ordered.id)) setDraft(ordered.draft);
+    setOrdered(null);
     setScreen("development");
   };
 
   const handleModelComplete = (model: ComputerModel) => {
-    actions.addModel(model);
+    timeline.decide(
+      { key: `model:${model.id}`, text: "model", params: { name: model.name } }, g => withModel(g, model),
+      t("model.startedDesc", { name: model.name, count: model.developmentTime }),
+    );
+    setOrdered({ id: model.id, draft });
     setDraft(null);
     setScreen("dashboard");
-  };
-
-  /** Sprung aus der Checkliste. Die Budgets stehen im Reiter „Team“ unter den Bewerbungen. */
-  const handleNavigateTab = (target: ReadinessTab) => {
-    flushSync(() => setTab(target === "budgets" ? "management" : target));
-    const budgets = target === "budgets" && document.getElementById("budgets");
-    if (budgets) budgets.scrollIntoView();
-    else window.scrollTo(0, 0);
   };
 
   /** Fehlende Artikel lassen angemeldete Spieler jetzt schreiben; ohne sie erscheint die Zeitung trotzdem. */
@@ -128,7 +130,7 @@ const Index = () => {
         ? await LivingWorldService.writeMissingPress(gameState.worldEvents ?? [], known, year, quarter)
         : [];
       if (written.length > 0) {
-        setGameState(prev => ({ ...prev, pressArticles: [...(prev.pressArticles ?? []), ...written] }));
+        timeline.amend(prev => ({ ...prev, pressArticles: [...(prev.pressArticles ?? []), ...written] }));
       }
       news = mergePress(newsEvents, [...written, ...known], year, quarter);
     } catch (e) {
@@ -193,24 +195,13 @@ const Index = () => {
       case "dashboard":
         return (
           <GameDashboard
-            gameState={gameState}
+            timeline={timeline}
+            busy={turn.isProcessing}
             advisorSlot={setAdvisorSlot}
-            onNextTurn={turn.start}
-            onBudgetChange={actions.setBudget}
-            onDevelopNewModel={handleDevelopNewModel}
-            onDiscontinueModel={actions.discontinueModel}
-            onPriceChange={actions.setPrice}
-            onProductionChange={actions.setProduction}
-            onClearStock={actions.clearStock}
-            onOperations={setGameState}
-            onStaffChange={actions.setStaff}
-            onLoanTaken={actions.takeLoan}
-            isProcessingTurn={turn.isProcessing}
+            onNextTurn={() => void turn.start()}
+            onOpenWorkshop={handleDevelopNewModel}
             tab={tab}
             onTabChange={setTab}
-            researchStaff={staff.byRole?.researcher ?? 0}
-            onStartMegaProject={actions.startMegaProject}
-            onCancelMegaProject={actions.cancelMegaProject}
           />
         );
 
@@ -295,11 +286,10 @@ const Index = () => {
           slot={advisorSlot}
           gameState={gameState}
           staff={staff}
-          readiness={turn.readiness}
-          checklistOpen={turn.checklistOpen}
-          onCloseChecklist={turn.closeChecklist}
+          issues={turn.issues}
+          onCloseChecklist={turn.reset}
           onProceedAnyway={turn.proceedAnyway}
-          onNavigateTab={handleNavigateTab}
+          onNavigateTab={setTab}
           chatOpen={advisorOpen}
           onCloseChat={() => setAdvisorOpen(false)}
         />

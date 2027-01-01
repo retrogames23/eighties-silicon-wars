@@ -1,18 +1,17 @@
-import { useState, type Dispatch, type SetStateAction } from "react";
+import { useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { useTranslation } from "react-i18next";
 import { noticeOutlook, noticeResults } from "@/hooks/turnNotices";
 import { toast } from "@/hooks/use-toast";
+import type { Change } from "@/hooks/useTimeline";
 import { GameMechanics } from "@/lib/game";
 import { advanceGame } from "@/lib/game/AdvanceGame";
 import { recordQuarter } from "@/lib/game/Chronicle";
-import { getDifficultyFromGameState } from "@/lib/game/Difficulty";
 import { forecastQuarter, type Forecast } from "@/lib/game/Forecast";
-import { upcomingThreats } from "@/lib/game/LateGame";
 import type { GameState } from "@/lib/game/NewGame";
 import type { PressArticle } from "@/lib/game/Playthrough";
 import { analyzeSales } from "@/lib/game/SalesAnalysis";
-import { evaluateTurnReadiness, type TurnReadinessResult } from "@/lib/game/TurnReadiness";
+import { evaluateTurnReadiness, type ReadinessIssue } from "@/lib/game/TurnReadiness";
 import type { GameEndCondition, QuarterTurnResult } from "@/lib/game/types";
 import { sfx } from "@/lib/sfx";
 import { LivingWorldService, type AiWorldEvent } from "@/services/LivingWorldService";
@@ -34,7 +33,8 @@ export interface PlayedQuarter {
 
 interface Options {
   gameState: GameState;
-  setGameState: Dispatch<SetStateAction<GameState>>;
+  /** Mit dem Rundenwechsel steht fest, was entschieden wurde. */
+  commit: (change: Change) => void;
   user: User | null;
   staff: StaffAggregate;
   openAdvisor: () => void;
@@ -43,11 +43,11 @@ interface Options {
 }
 
 /** Rundenwechsel: Bereitschaftsprüfung, Abrechnung, Meldungen, automatisches Speichern. */
-export function useQuarterTurn({ gameState, setGameState, user, staff, openAdvisor, onPlayed }: Options) {
+export function useQuarterTurn({ gameState, commit, user, staff, openAdvisor, onPlayed }: Options) {
   const { t, i18n } = useTranslation(["toast", "ui", "game"]);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [readiness, setReadiness] = useState<TurnReadinessResult | null>(null);
-  const [checklistOpen, setChecklistOpen] = useState(false);
+  /** Was die Runde aufhält; die Liste steht offen, solange sie nicht leer ist. */
+  const [issues, setIssues] = useState<ReadinessIssue[]>([]);
 
   /** Nach jeder Runde im eigenen Platz; das Spiel wartet nicht darauf. */
   const autosave = async (userId: string, state: GameState) => {
@@ -66,7 +66,7 @@ export function useQuarterTurn({ gameState, setGameState, user, staff, openAdvis
 
     // Spielstand von nach dem Ende geladen: direkt zur Schlusswertung.
     if (!result.quarterResults) {
-      setGameState(prev => ({ ...prev, competitors: result.updatedCompetitors }));
+      commit(prev => ({ ...prev, competitors: result.updatedCompetitors }));
       onPlayed(null, end);
       return;
     }
@@ -84,7 +84,7 @@ export function useQuarterTurn({ gameState, setGameState, user, staff, openAdvis
     const salesAnalysis = analyzeSales(gameState, result);
     const chronicle = recordQuarter(gameState, result, salesAnalysis);
     const next = advanceGame(gameState, result, { salesAnalysis, chronicle, events, press });
-    setGameState(next);
+    commit(() => next);
     if (user && !end) void autosave(user.id, next);
 
     onPlayed({
@@ -113,37 +113,21 @@ export function useQuarterTurn({ gameState, setGameState, user, staff, openAdvis
     }
   };
 
-  const reset = () => {
-    setReadiness(null);
-    setChecklistOpen(false);
-  };
+  const reset = () => setIssues([]);
 
-  /** Klick auf „Nächste Runde“: erst Bereitschaftsprüfung, dann Rundenwechsel. */
+  /** Klick auf „Nächste Runde“: erst prüfen, dann abrechnen. */
   const start = async () => {
     if (isProcessing) return;
-    const { budget } = gameState;
-    const checked = evaluateTurnReadiness({
-      year: gameState.year,
-      quarter: gameState.quarter,
-      budget,
-      models: gameState.models ?? [],
-      cash: gameState.company.cash,
-      quarterlyOutflow:
-        (budget.marketing ?? 0) + (budget.development ?? 0) + (budget.research ?? 0) + (budget.support ?? 0) + staff.totalSalary,
-      headcount: staff.headcount,
-      byRole: staff.byRole,
-      threats: upcomingThreats(
-        gameState.year, gameState.quarter, getDifficultyFromGameState(gameState).rivalsFightBack, gameState.priceWars ?? [],
-      ),
-      supportCoverage: gameState.lastSupportCoverage,
+    const { budget, company, models, year, quarter } = gameState;
+    const found = evaluateTurnReadiness({
+      year, quarter, models, cash: company.cash, headcount: staff.headcount,
+      outflow: budget.marketing + budget.development + budget.research + budget.support + staff.totalSalary,
     });
-    if (checked.hasIssues) {
+    setIssues(found);
+    if (found.length > 0) {
       sfx.warning();
-      setReadiness(checked);
-      setChecklistOpen(true);
       return;
     }
-    setReadiness(null);
     sfx.turn();
     await run();
   };
@@ -154,5 +138,5 @@ export function useQuarterTurn({ gameState, setGameState, user, staff, openAdvis
     await run();
   };
 
-  return { isProcessing, readiness, checklistOpen, start, proceedAnyway, closeChecklist: () => setChecklistOpen(false), reset };
+  return { isProcessing, issues, start, proceedAnyway, reset };
 }

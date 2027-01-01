@@ -63,18 +63,12 @@
     "sliderLabel": "{{area}}: Budget je Quartal"
   },
   "market": {
-    "marketAnalysis": "Marktanalyse",
     "currentMarketSituation": "Tatsächliche Verkäufe aller Firmen in {{quarter}}",
     "noData": "Nach dem ersten Quartal steht hier, was am Markt verkauft wurde.",
     "totalMarket": "Gesamtmarkt",
-    "estimatedMarketVolume": "{{units}} verkaufte Computer",
     "growth": "Wachstum",
-    "yearlyGrowth": "Umsatz gegenüber dem Vorjahresquartal",
-    "noGrowth": "Vergleich ab dem zweiten Jahr",
     "avgPrice": "Ø Preis",
-    "averagePrice": "Durchschnittlich bezahlter Preis",
     "segments": "Zielgruppen",
-    "segmentsDescription": "Wer kaufen wollte, was bezahlt wurde und wie viel davon bei dir landete",
     "buyers": "Kaufinteressierte",
     "sold": "Davon gekauft",
     "paid": "Ø bezahlter Preis",

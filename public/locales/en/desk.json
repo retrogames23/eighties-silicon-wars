@@ -1,0 +1,314 @@
+{
+  "title": "To decide",
+  "open_one": "One open decision",
+  "open_other": "{{count}} open decisions",
+  "open_zero": "Nothing open",
+  "last": "Last: {{what}}",
+  "undo": "Undo",
+  "ready": "Done",
+  "less": "less",
+  "more": "more",
+  "why": "Why?",
+  "nothing": "Everything decided. Ready for the next turn.",
+  "thinking": "Sorting the desk …",
+  "showMore_one": "One more item",
+  "showMore_other": "{{count}} more",
+  "recommended": "Recommended: {{value}}",
+  "roles": {
+    "engineer": "development",
+    "marketer": "marketing",
+    "support": "support",
+    "researcher": "research"
+  },
+  "segments": {
+    "gamer": "in the gaming market",
+    "business": "in the office market",
+    "workstation": "in the workstation market"
+  },
+  "items": {
+    "hireWasted": {
+      "title": "Hire {{name}}",
+      "detail": "Nobody works in {{role}}, so its budget is wasted. Skill {{skill}}, {{salary}} per quarter.",
+      "button": "Hire"
+    },
+    "hireFirst": {
+      "title": "Hire {{name}}",
+      "detail": "Your first person in {{role}}. Skill {{skill}}, {{salary}} per quarter.",
+      "button": "Hire"
+    },
+    "hireSupport": {
+      "title": "Hire {{name}}",
+      "detail": "Support cannot keep up with requests. Skill {{skill}}, {{salary}} per quarter.",
+      "button": "Hire"
+    },
+    "hireMore": {
+      "title": "Hire {{name}}",
+      "detail": "Reinforcement for {{role}}. Skill {{skill}}, {{salary}} per quarter.",
+      "button": "Hire"
+    },
+    "design": {
+      "title": "Design a computer",
+      "detail": "Without a computer there is nothing to sell.",
+      "button": "To the workshop"
+    },
+    "credit": {
+      "title": "Arrange an operating credit",
+      "detail": "There is not enough money for production. The bank advances up to {{limit}}.",
+      "button": "Arrange"
+    },
+    "cashCertain": {
+      "title": "The company will go bankrupt",
+      "detail": "Without fresh money or lower spending, it is over after this turn.",
+      "button": "Show"
+    },
+    "cashPossible": {
+      "title": "Money is getting tight",
+      "detail": "With bad luck the company is bankrupt after this turn.",
+      "button": "Show"
+    },
+    "loan": {
+      "title": "Borrow {{amount}}",
+      "detail": "Computers are paid for before they sell. {{count}} payments of {{payment}} each.",
+      "button": "Borrow"
+    },
+    "priceUp": {
+      "title": "Raise the price of {{name}}",
+      "detail": "{{advised}} instead of {{price}} brings about {{gain}} more per quarter.",
+      "button": "{{advised}}"
+    },
+    "priceDown": {
+      "title": "Lower the price of {{name}}",
+      "detail": "{{advised}} instead of {{price}} brings about {{gain}} more per quarter.",
+      "button": "{{advised}}"
+    },
+    "short": {
+      "cash": {
+        "title": "Not enough money for {{name}}",
+        "detail": "Enough for {{produced}} of {{wanted}} units."
+      },
+      "parts": {
+        "title": "Not enough parts for {{name}}",
+        "detail": "Enough for {{produced}} of {{wanted}} units."
+      },
+      "capacity": {
+        "title": "Not enough slots for {{name}}",
+        "detail": "The factory manages {{produced}} of {{wanted}} units."
+      }
+    },
+    "stock": {
+      "title": "{{name}} is piling up",
+      "detail": "{{stock}} units in stock, about {{sold}} will sell.",
+      "button": "Show"
+    },
+    "retire": {
+      "title": "Take {{name}} off the market",
+      "detail": "The old model sells only {{sold}} units and still causes work.",
+      "button": "Stop selling"
+    },
+    "budgetsUnknown": {
+      "title": "Pay for advertising",
+      "detail": "Without marketing nobody knows your computers. All budgets together: {{advised}} instead of {{spent}}.",
+      "button": "Adjust"
+    },
+    "budgetsUp": {
+      "title": "Raise budgets",
+      "detail": "{{advised}} instead of {{spent}} per quarter, mostly for {{area}}.",
+      "button": "Adjust"
+    },
+    "budgetsDown": {
+      "title": "Cut budgets",
+      "detail": "{{advised}} instead of {{spent}} per quarter, mostly in {{area}}.",
+      "button": "Adjust"
+    },
+    "budgetsShift": {
+      "title": "Shift budgets",
+      "detail": "The same amount, spread differently, mostly in {{area}}.",
+      "button": "Adjust"
+    },
+    "successor": {
+      "title": "Design a new computer",
+      "detail": "{{name}} has been on sale for {{count}} quarters and is getting old.",
+      "button": "To the workshop"
+    },
+    "supplyShortage": {
+      "title": "Sign a supply contract",
+      "detail": "A shortage is coming. The contract secures parts for {{units}} units per quarter.",
+      "button": "Sign"
+    },
+    "supplyCheap": {
+      "title": "Sign a supply contract",
+      "detail": "Parts are cheap right now. Fixed price for {{units}} units per quarter, for one year.",
+      "button": "Sign"
+    },
+    "line": {
+      "title": "Build an assembly line",
+      "detail": "Costs {{cost}} and pays for itself after about {{count}} quarters.",
+      "button": "Build"
+    },
+    "project": {
+      "title": "{{project}}",
+      "detail": "Major project for {{cost}}. Company value at the end of 1992: about {{gain}} more.",
+      "button": "Start"
+    },
+    "threat": {
+      "macintosh": {
+        "title": "Apple plans a computer with a mouse",
+        "detail_one": "In one quarter. Workstation customers will get pickier.",
+        "detail_other": "In {{count}} quarters. Workstation customers will get pickier."
+      },
+      "sixteenBit": {
+        "title": "The 16-bit wave is coming",
+        "detail_one": "In one quarter. 8-bit gaming computers lose their appeal.",
+        "detail_other": "In {{count}} quarters. 8-bit gaming computers lose their appeal."
+      },
+      "ps2vga": {
+        "title": "IBM prepares a new standard",
+        "detail_one": "In one quarter. The office market gets tighter.",
+        "detail_other": "In {{count}} quarters. The office market gets tighter."
+      },
+      "multimedia": {
+        "title": "The multimedia wave is coming",
+        "detail_one": "In one quarter. Gaming computers without good sound will struggle.",
+        "detail_other": "In {{count}} quarters. Gaming computers without good sound will struggle."
+      },
+      "priceWar": {
+        "title": "{{firm}} plans a price war",
+        "detail_one": "In one quarter {{segment}}.",
+        "detail_other": "In {{count}} quarters {{segment}}."
+      }
+    }
+  },
+  "done": {
+    "hire": "{{name}} hired",
+    "fire": "{{name}} dismissed",
+    "creditOn": "Operating credit arranged",
+    "creditOff": "Operating credit ended",
+    "loan": "Loan taken",
+    "price": "Price of {{name}}",
+    "quantity": "Production of {{name}}",
+    "clearStock": "Stock of {{name}} sold off",
+    "discontinue": "{{name}} taken off the market",
+    "model": "{{name}} handed to development",
+    "budgets": "Budgets adjusted",
+    "budget": "Budget changed",
+    "booking": "Slots reserved",
+    "line": "Assembly line ordered",
+    "cancelLine": "Assembly line cancelled",
+    "closeLine": "Assembly line closed",
+    "supply": "Supply contract signed",
+    "supplyOff": "Supply contract withdrawn",
+    "project": "Major project started",
+    "cancelProject": "Major project withdrawn",
+    "buyBack": "Shares bought back"
+  },
+  "firm": {
+    "title": "Company",
+    "rank": "Rank {{rank}} of {{of}}",
+    "lastQuarter": "Last quarter",
+    "lastQuarterDetail": "Income {{income}} · Expenses {{expenses}}",
+    "projects": "Major projects",
+    "projectsBuilding": "Under construction: {{name}}",
+    "projectsDone_one": "One level built",
+    "projectsDone_other": "{{count}} levels built",
+    "projectsNone": "Dealer network, operating system, chip factory, processor",
+    "reports": "Annual reports",
+    "reportsCount_one": "One business year",
+    "reportsCount_other": "{{count}} business years",
+    "headquarters": "Headquarters",
+    "profit": "Profit",
+    "ranking": "Ranking",
+    "calculation": "How it adds up",
+    "loss": "Loss"
+  },
+  "devices": {
+    "new": "Design a new computer",
+    "selling": "Your computers",
+    "none": "No computer yet",
+    "noneDetail": "Your first computer is made in the workshop.",
+    "expected": "Expected: {{units}} sold",
+    "building": "{{units}} built",
+    "development": "In development, {{pct}} done",
+    "old": "No longer on sale ({{count}})",
+    "oldDetail": "{{units}} sold",
+    "production": "Production",
+    "capacityDetail": "{{used}} of {{units}} slots used",
+    "lines_one": "one own line",
+    "lines_other": "{{count}} own lines",
+    "supplyDetail": "Spot price {{value}}",
+    "supplyContract": "Contract for {{units}} units per quarter",
+    "familiesDetail_one": "{{name}}",
+    "familiesDetail_other": "{{count}} families",
+    "price": "Retail price",
+    "quantity": "Production this quarter",
+    "effect": "Expected sales: {{units}}",
+    "margin": "Profit per unit: {{amount}}",
+    "stock": "In stock",
+    "pieces": "{{units}} units",
+    "specs": "Technology and results",
+    "profitSoFar": "Profit so far",
+    "successor": "Design a successor",
+    "nextQuarter": "Not on sale until next quarter. You can already set the price.",
+    "noneNow": "No device on sale right now"
+  },
+  "market": {
+    "segments": "Target groups",
+    "segmentDetail": "{{buyers}} interested, {{sold}} bought",
+    "yours": "{{units}} from you",
+    "analysis": "Why this many sales?",
+    "analysisDetail": "{{after}} units, before that {{before}}",
+    "rivals": "Competition",
+    "rivalGone": "No longer in the market",
+    "quiet": "No notable decisions",
+    "moves": "Latest decisions",
+    "devices": "Computers on sale"
+  },
+  "team": {
+    "people": "People",
+    "salaries": "Salaries per quarter",
+    "morale": "Morale",
+    "areas": "Areas",
+    "areasAside": "Budget per quarter",
+    "crew_zero": "Nobody there",
+    "crew_one": "{{count}} person",
+    "crew_other": "{{count}} people",
+    "applicants_zero": "no applications",
+    "applicants_one": "one application",
+    "applicants_other": "{{count}} applications",
+    "wasted": "Nobody there, the money is wasted",
+    "advised": "recommended {{value}}",
+    "budget": "Budget per quarter",
+    "total": "Budgets and salaries together: {{total}} per quarter",
+    "full": "Fully effective up to {{cap}}. More than that has less effect; hire more people first.",
+    "over": "Above {{cap}} the money has less effect.",
+    "crew": "Your team",
+    "jobs": "Applications",
+    "nobody": "Nobody there. Without a team the budget has no effect.",
+    "noJobs": "Nobody is applying this quarter. New applications arrive next quarter.",
+    "person": "Skill {{skill}} · {{salary}}",
+    "personMorale": "Skill {{skill}} · Morale {{morale}} · {{salary}}"
+  },
+  "money": {
+    "borrow": "Borrow money",
+    "investors": "Investors",
+    "creditOff": "Not arranged",
+    "creditOn": "Arranged",
+    "creditLimit": "up to {{limit}}",
+    "loanOffer": "{{rate}} % interest per year",
+    "loanMax": "up to {{max}}",
+    "running": "Loan of {{principal}}",
+    "runningDetail": "{{paid}} of {{total}} payments made",
+    "runningRate": "{{amount}} per quarter",
+    "left": "{{amount}} left",
+    "late_one": "One payment missed",
+    "late_other": "{{count}} payments missed",
+    "trust": "Trust {{trust}} of 100",
+    "newInvestor": "New investor",
+    "newInvestorDetail": "Sell shares for money",
+    "offerOpen": "An offer is on the table",
+    "amount": "Loan amount",
+    "buyBack": "Buy back shares (percentage points)",
+    "buyBackCost": "Costs {{cost}}, {{premium}} % above value.",
+    "buyBackButton": "Buy back for {{cost}}",
+    "creditNone": "The bank advances nothing right now"
+  }
+}

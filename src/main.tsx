@@ -16,12 +16,16 @@ const openMailLink = async () => {
   const params = new URLSearchParams(hash.slice(1));
   let target = '#/';
   if (params.has('error')) target = '#/auth?expired';
-  else if (params.get('type') === 'recovery' && params.has('access_token')) target = '#/reset-password?' + params.toString();
-  // Die Anmeldung erst aus der Adresse lesen lassen, dann die Adresse ändern.
-  else if (params.has('access_token')) await supabase.auth.getSession().catch(() => undefined);
+  else if (params.has('access_token')) {
+    // Supabase liest die Anmeldung aus der Adresse und leert sie danach; erst
+    // dann darf die Adresse geändert werden, sonst geht das Ziel verloren.
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) target = '#/auth?expired';
+    else if (params.get('type') === 'recovery') target = '#/reset-password?type=recovery';
+  }
   const url = new URL(window.location.href);
   url.hash = target;
   window.history.replaceState(null, '', url);
 };
 
-void openMailLink().finally(() => createRoot(document.getElementById("root")!).render(<App />));
+void openMailLink().catch(() => undefined).finally(() => createRoot(document.getElementById("root")!).render(<App />));

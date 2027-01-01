@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -19,21 +19,8 @@ export default function ResetPassword() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
-  const [isRecoveryMode] = useState(() => {
-    const params = recoveryParams();
-    return params.get('type') === 'recovery' && !!params.get('access_token');
-  });
-
-  useEffect(() => {
-    const hashParams = recoveryParams();
-    const type = hashParams.get('type');
-    const accessToken = hashParams.get('access_token');
-    if (type === 'recovery' && accessToken) {
-      // Set the session from the URL token so updateUser works
-      const refreshToken = hashParams.get('refresh_token') || '';
-      void supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
-    }
-  }, []);
+  // main.tsx öffnet die Seite so, wenn der Link aus der Mail gilt; angemeldet ist der Spieler dann schon.
+  const [isRecoveryMode] = useState(() => recoveryParams().get('type') === 'recovery');
 
   const handleSendReset = async (e: React.FormEvent) => {
     e.preventDefault();

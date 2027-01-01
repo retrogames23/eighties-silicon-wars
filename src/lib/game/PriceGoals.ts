@@ -57,7 +57,7 @@ export function goalPrices(breakEven: number, quote: Quote): Record<PriceGoal, G
 function partsFactor(g: GameState): number {
   const world = worldEventsToSimEffects(activeWorldEvents(g.worldEvents)).bomMultiplier;
   const spot = partsMarket(getDifficultyFromGameState(g), g.year, g.quarter, g.seedSalt, world).index;
-  return averageIndex(g.supply, spot, g.unitHistory?.at(-1) ?? 0) * projectBonus(g.megaProjects).parts * investorHelp(g.vcRounds).parts;
+  return averageIndex(g.supply, spot, g.unitHistory?.at(-1) ?? 0) * projectBonus(g.megaProjects).parts * investorHelp(g.vcRounds).parts * (1 - (g.pacts?.supplier?.discount ?? 0));
 }
 
 /** Zielpreise eines Geräts auf dem heutigen Markt. Nie teurer, als es die Kunden hinnehmen (PRICE_HIKE_TOLERANCE). */
@@ -71,6 +71,14 @@ export function goalOffers(g: GameState, device: MarketDevice & { id: string; la
   const highest = device.lastQuarterPrice ? Math.floor(device.lastQuarterPrice * (1 + PRICE_HIKE_TOLERANCE)) : Infinity;
   const goals = goalPrices(breakEven, quote);
   return Object.fromEntries(PRICE_GOALS.map(goal => [goal, goals[goal].price > highest ? quote(highest) : goals[goal]])) as Record<PriceGoal, GoalPrice>;
+}
+
+/** Was alle Geräte im Handel heute zusammen je Quartal einbringen. */
+export function lineupProfit(g: GameState, market: MarketView): number {
+  return g.models.filter(m => m.status === "released").reduce((sum, m) => {
+    const cost = EconomyModel.calculateBOMCostsWithDecay(m, g.year, g.quarter) * partsFactor(g);
+    return sum + market.expectedUnits(m as ComputerModel & MarketDevice, m.id) * (m.price - EconomyModel.breakEvenPrice(cost, g.year)) * (1 - EconomyModel.ADMIN_SHARE);
+  }, 0);
 }
 
 /** Zielpreise eines eigenen Geräts. Was noch in Entwicklung ist, gilt als heute erschienen. */

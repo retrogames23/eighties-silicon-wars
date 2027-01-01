@@ -7,6 +7,7 @@ import * as LateGame from "@/lib/game/LateGame";
 import type { RivalUnitHistory } from "@/lib/game/MarketShare";
 import { advanceDevelopment, obsolescence } from "@/lib/game/ModelDevelopment";
 import { activeWorldEvents as eventsInEffect } from "@/lib/game/Playthrough";
+import { knownChips, pactParts } from "@/lib/game/Pacts";
 import { advanceMegaProjects, projectFirm } from "@/lib/game/Projects";
 import { investorHelp } from "@/lib/game/Shareholders";
 import * as Supply from "@/lib/game/Supply";
@@ -25,7 +26,7 @@ export function prepareQuarter(gameState: TurnState) {
   const prevRivalHistory: RivalUnitHistory = gameState.rivalUnitHistory ?? {};
 
   // Eigene Chips für alle Bauteil-Abfragen dieser Partie bekannt machen.
-  HardwareManager.setCustomChips(gameState.customChips);
+  HardwareManager.setCustomChips(knownChips(gameState));
 
   // Wirksames Budget: Geld ohne passende Leute verpufft, über der Team-
   // Kapazität wirkt es nur noch gebremst. Bezahlt wird immer das volle Budget.
@@ -106,7 +107,7 @@ export function prepareQuarter(gameState: TurnState) {
   const megaFx = {
     ...megaRun.effects,
     pullMultiplier: megaRun.effects.pullMultiplier * help.pull,
-    bomMultiplier: megaRun.effects.bomMultiplier * help.parts,
+    bomMultiplier: megaRun.effects.bomMultiplier * help.parts * pactParts(gameState.pacts),
   };
   const bomMultiplier = parts.index * megaFx.bomMultiplier;
 

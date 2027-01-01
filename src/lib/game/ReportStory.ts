@@ -4,6 +4,7 @@
 // ============================================================================
 
 import type { OrderClient, OrderOutcome, OrderResult } from "@/lib/game/BigOrders";
+import { raisedFee, type PactOutcome } from "@/lib/game/Pacts";
 import type { YearEvent, Chronicle } from "@/lib/game/Chronicle";
 import { valueRanking } from "@/lib/game/CompanyValue";
 import { MARKET_SEGMENTS, PLAYER_ID } from "@/lib/game/Market";
@@ -18,6 +19,7 @@ export type TurnNote =
   | { kind: "released"; tone: "good"; name: string }
   | { kind: "chip"; tone: "good"; chip: CustomChip }
   | { kind: "order"; tone: "good" | "bad" | "info"; text: "kept" | "keptLoss" | "broken" | "won" | "wonMore" | "lost" | "lostRival" | "goneRival"; client: OrderClient; units: number; amount: number; rival?: string }
+  | { kind: "pact"; tone: "good" | "info"; text: "supplier" | "supplierEnd" | "licence" | "licenceLost" | "chip" | "taken"; maker?: string; firm?: string; chip?: string; amount?: number }
   | { kind: "event"; tone: "good" | "info"; event: YearEvent };
 
 /** Ereignisse aus der Chronik, die man sonst erst im Jahresbericht läse. */
@@ -51,6 +53,15 @@ export function turnNotes(before: GameState, result: QuarterTurnResult, chronicl
     const { client, units, price } = asked.terms, rival = result.updatedCompetitors.find(c => c.id === asked.rival)?.name;
     const text = asked.won ? asked.answer === "more" ? "wonMore" : "won" : asked.answer === "more" ? rival ? "lostRival" : "lost" : rival ? "goneRival" : null;
     if (text) notes.push({ kind: "order", client, units, rival, text, amount: units * price, tone: asked.won ? "good" : "info" });
+  }
+  const { pactOutcome: pact, pactEnded: ended } = result.quarterResults as { pactOutcome: PactOutcome | null; pactEnded: string | null };
+  if (ended) notes.push({ kind: "pact", tone: "info", text: "supplierEnd", maker: ended });
+  if (pact) {
+    const { terms } = pact, nameOf = (id: string) => result.updatedCompetitors.find(c => c.id === id)?.name;
+    if (terms.kind === "supplier") { if (pact.agreed) notes.push({ kind: "pact", tone: "good", text: "supplier", maker: terms.maker }); }
+    else if (pact.agreed) notes.push({ kind: "pact", tone: "good", text: terms.kind, firm: nameOf(terms.rival), chip: terms.chip.name, amount: terms.kind === "licence" ? pact.answer === "more" ? raisedFee(terms) : terms.fee : 0 });
+    else if (pact.taker) notes.push({ kind: "pact", tone: "info", text: "taken", firm: nameOf(pact.taker), chip: terms.chip.name });
+    else if (pact.answer === "more") notes.push({ kind: "pact", tone: "info", text: "licenceLost", firm: nameOf(terms.rival), chip: terms.chip.name });
   }
   if (result.newCustomChip) notes.push({ kind: "chip", tone: "good", chip: result.newCustomChip });
   const events = chronicle?.open?.year === before.year ? chronicle.open.events : chronicle?.reports.find(r => r.year === before.year)?.events ?? [];

@@ -11,6 +11,8 @@ interface PartTileProps {
   /** Ein Balken ohne Beschriftung oder mehrere mit Namen und Zahl (0..100). */
   ratings: { label?: string; value: number }[];
   available: boolean;
+  /** Warum das Teil gesperrt ist, obwohl es das schon gibt. */
+  locked?: string;
   availableYear?: number;
   availableQuarter?: number;
   selected: boolean;
@@ -24,7 +26,7 @@ const SEGMENTS = 5;
 
 /** Single clickable part card with a mini performance bar and cost chip. */
 export const PartTile = ({
-  slot, name, description, cost, ratings, available, availableYear, availableQuarter,
+  slot, name, description, cost, ratings, available, locked, availableYear, availableQuarter,
   selected, highlight, onPick, onHoverStart, onHoverEnd,
 }: PartTileProps) => {
   const { t } = useTranslation(['ui', 'hardware']);
@@ -77,7 +79,7 @@ export const PartTile = ({
       {!available && (
         <span className="absolute top-2 right-2 flex items-center gap-1 text-xs text-amber">
           <Lock className="w-3 h-3" />
-          {t('hardware:availability.availableAt', { year: availableYear, quarter: availableQuarter || 1 })}
+          {locked ?? t('hardware:availability.availableAt', { year: availableYear, quarter: availableQuarter || 1 })}
         </span>
       )}
     </button>

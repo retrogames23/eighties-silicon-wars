@@ -3,6 +3,8 @@ import { chipText } from '@/utils/chipText';
 import { partName } from '@/utils/partName';
 import { Cpu, Monitor, MemoryStick, Volume2, HardDrive, Package, Tv } from 'lucide-react';
 import type { HardwareComponent } from '@/utils/HardwareManager';
+import { formatCurrency } from '@/lib/formatters';
+import { characterOf } from '@/lib/game/CompetitorAI';
 import { ORDINARY_CASE } from '@/lib/game/Market';
 import { PartTile } from './PartTile';
 import { SLOT_ORDER, slotColor, type SlotType, type WorkbenchCase } from './partTokens';
@@ -73,10 +75,11 @@ export const PartsShelf = ({
             key={component.id}
             slot={activeSlot}
             name={partName(t, component.name)}
-            description={component.isCustomChip ? chipText(t, component) : t(component.description)}
+            description={component.from ? t(component.royalty ? 'ui:development.workbench.foreignChipRoyalty' : 'ui:development.workbench.foreignChip', { rival: characterOf(component.from)?.name, amount: formatCurrency(component.royalty ?? 0) }) : component.isCustomChip ? chipText(t, component) : t(component.description)}
             cost={component.cost}
             ratings={[{ value: component.performance }]}
             available={component.available}
+            locked={component.bound ? t('ui:development.workbench.bound') : undefined}
             availableYear={component.year}
             availableQuarter={component.quarter}
             selected={selected[activeSlot]?.id === component.id}

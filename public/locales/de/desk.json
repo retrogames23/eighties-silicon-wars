@@ -185,6 +185,23 @@
       "title": "Großauftrag in Gefahr: {{client}}",
       "detail": "{{units}} Geräte fehlen. Das kostet {{cost}} Strafe und Ruf.",
       "button": "Ansehen"
+    },
+    "pact": {
+      "supplier": {
+        "title": "Liefervertrag: {{maker}}",
+        "detail": "{{percent}} % Rabatt auf alle Teile, aber nur seine Prozessoren in neuen Geräten.",
+        "button": "Ansehen"
+      },
+      "licence": {
+        "title": "{{firm}} möchte deinen Chip",
+        "detail": "Geld für dich, bessere Geräte für den Rivalen.",
+        "button": "Ansehen"
+      },
+      "chip": {
+        "title": "{{firm}} bietet dir einen Chip an",
+        "detail": "{{chip}}, besser als alles am Markt. Zahlen oder ablehnen?",
+        "button": "Ansehen"
+      }
     }
   },
   "done": {
@@ -213,6 +230,12 @@
       "accept": "Großauftrag angenommen: {{client}}",
       "more": "Mehr verlangt: {{client}}",
       "decline": "Großauftrag abgelehnt: {{client}}"
+    },
+    "pact": {
+      "accept": "Abkommen angenommen: {{name}}",
+      "more": "Mehr verlangt: {{name}}",
+      "buy": "Chip gekauft: {{name}}",
+      "decline": "Angebot abgelehnt: {{name}}"
     }
   },
   "firm": {
@@ -240,7 +263,18 @@
       "more": "du verlangst mehr",
       "decline": "abgelehnt"
     },
-    "orderDue": "wird in diesem Quartal geliefert"
+    "orderDue": "wird in diesem Quartal geliefert",
+    "pact": {
+      "open": "wartet auf deine Antwort",
+      "accept": "angenommen",
+      "more": "du verlangst mehr",
+      "buy": "einmal bezahlt",
+      "decline": "abgelehnt"
+    },
+    "supplier_one": "{{maker}}, noch ein Quartal",
+    "supplier_other": "{{maker}}, noch {{count}} Quartale",
+    "chips_one": "Ein Chip eines Rivalen",
+    "chips_other": "{{count}} Chips von Rivalen"
   },
   "devices": {
     "new": "Neues Gerät entwerfen",
@@ -420,5 +454,92 @@
     "draftLacks": "Für den Großauftrag ({{client}}, {{points}} Punkte verlangt) fehlt noch etwas: {{list}}.",
     "promised": "Dieses Gerät ist für einen Großauftrag zugesagt ({{client}}). Nimmst du es vom Markt, liefert ein anderes passendes, sonst zahlst du Strafe.",
     "partsNow": "Teile sind gerade knapp. Was der Auftrag braucht, fehlt deinen anderen Geräten am Markt."
+  },
+  "pact": {
+    "title": "Abkommen",
+    "makers": {
+      "zilog": {
+        "name": "Zilog",
+        "text": "Zilog will mit seinem Z80 im Geschäft bleiben und macht dir einen Paketpreis auf alle Teile."
+      },
+      "motorola": {
+        "name": "Motorola",
+        "text": "Motorola sucht treue Kunden für den 68000 und macht dir einen Paketpreis auf alle Teile."
+      },
+      "amd": {
+        "name": "AMD",
+        "text": "AMD baut Intels Prozessoren bis zum 80286 in Lizenz. Für einen festen Abnehmer gibt es einen Paketpreis auf alle Teile."
+      }
+    },
+    "type": {
+      "gpu": "Grafikchip",
+      "sound": "Soundchip"
+    },
+    "discount": "Rabatt auf alle Teile",
+    "percent": "{{value}} %",
+    "onlyCpu": "Prozessor für neue Geräte, höchstens",
+    "term": "Laufzeit",
+    "termValue_one": "ein Quartal ab {{start}}",
+    "termValue_other": "{{count}} Quartale ab {{start}}",
+    "yourChip": "Dein Chip",
+    "fee": "Lizenzgebühr, einmalig",
+    "performance": "Leistung",
+    "performanceValue": "{{points}} (am Markt höchstens {{market}})",
+    "partPrice": "Preis je Stück",
+    "better": "etwa +{{amount}}",
+    "worse": "etwa −{{amount}}",
+    "estimate_one": "Geschätzt für ein Quartal auf dem heutigen Markt.",
+    "estimate_other": "Geschätzt für {{count}} Quartale auf dem heutigen Markt.",
+    "answers": {
+      "supplier": {
+        "accept": "Vertrag schließen",
+        "decline": "Frei bleiben"
+      },
+      "licence": {
+        "accept": "Lizenz verkaufen",
+        "more": "Mehr verlangen",
+        "decline": "Chip behalten"
+      },
+      "chip": {
+        "accept": "Abgabe je Gerät zahlen",
+        "buy": "Einmal zahlen",
+        "decline": "Ablehnen"
+      }
+    },
+    "supplier": {
+      "title": "{{name}} bietet dir einen Liefervertrag an",
+      "accept": "Du sparst etwa {{saving}} an Teilen. Neue Geräte verdienen aber etwa {{lag}} weniger als mit dem besten Prozessor.",
+      "accept_free": "Du sparst etwa {{saving}} an Teilen. Für dein neuestes Gerät ist sein Prozessor heute gut genug.",
+      "decline": "Du zahlst den normalen Preis und baust ein, was du willst.",
+      "bound": "Kommt in dieser Zeit ein besserer Prozessor heraus, musst du bis zum Ende des Vertrags warten."
+    },
+    "licence": {
+      "title": "{{name}} möchte deinen Chip",
+      "text": "{{name}} hat deinen Chip gesehen und will ihn in die eigenen Geräte einbauen.",
+      "accept": "{{fee}} für dich. Das nächste Gerät des Rivalen wird besser und kostet dich etwa {{harm}}.",
+      "accept_free": "{{fee}} für dich. Das nächste Gerät des Rivalen wird besser, nimmt dir heute aber kaum Kunden.",
+      "more": "{{percent}} % mehr: {{fee}}. Chance {{chance}} %, sonst wird nichts daraus.",
+      "decline": "Nur du baust ihn. {{rival}} geht leer aus."
+    },
+    "chip": {
+      "title": "{{name}} bietet dir einen Chip an",
+      "text": "Entwickelt wurde er für ein Gerät, das {{name}} nie gebaut hat. Jetzt soll er wenigstens Geld bringen.",
+      "accept": "{{amount}} für jedes Gerät, das du damit baust.",
+      "buy": "{{price}} im nächsten Quartal, danach nichts mehr.",
+      "decline": "Dann baut {{rival}} ihn ein.",
+      "declineAlone": "Dann bleibt er in der Schublade.",
+      "cash": "So viel Geld hast du gerade nicht in der Kasse. Einmal zahlen kann dich ins Minus bringen."
+    },
+    "why": {
+      "start": "Deine Antwort gilt ab {{start}}. Ohne Antwort ist das Angebot abgelehnt.",
+      "supplier": "Der Rabatt gilt für alle Teile in allen Geräten. Was schon im Handel oder in Entwicklung ist, darf jeden Prozessor behalten.",
+      "licence": "Das Geld liegt in der Kasse, zählt aber nicht als laufender Gewinn. Deinen Firmenwert hebt es deshalb nur um den Betrag selbst.",
+      "chance": "Je weiter dein Chip allen anderen voraus ist, desto eher zahlt ein Rivale mehr.",
+      "chip": "Die Abgabe steckt im Preis des Chips, auch in Kosten und Preisempfehlung. Lohnend ist die feste Summe für alle, die viele Geräte damit bauen."
+    },
+    "running_one": "{{maker}}: {{percent}} % Rabatt auf alle Teile, noch ein Quartal. Neue Geräte bekommen höchstens den {{cpu}}.",
+    "running_other": "{{maker}}: {{percent}} % Rabatt auf alle Teile, noch {{count}} Quartale. Neue Geräte bekommen höchstens den {{cpu}}.",
+    "chipRoyalty": "{{name}}, {{type}} von {{rival}}: {{amount}} Abgabe je Gerät.",
+    "chipPaid": "{{name}}, {{type}} von {{rival}}: bezahlt, ohne Abgabe."
   }
 }

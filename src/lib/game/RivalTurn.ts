@@ -14,7 +14,7 @@
 import type { Competitor, CompetitorModel } from "@/lib/game/types";
 import { nextQuarter, quarterIndex, type DifficultyProfile } from "@/lib/game/Difficulty";
 import {
-  averagePartPerformance, characterOf, designRival, inflationAt, MAX_RIVAL_MODELS, MODEL_LIFETIME_Q,
+  averagePartPerformance, characterOf, chipParts, designRival, inflationAt, MAX_RIVAL_MODELS, MODEL_LIFETIME_Q,
   partsOnSale, releaseCadence, rivalMaterial, toDevice, type RivalCharacter, type RivalDesign,
 } from "@/lib/game/CompetitorAI";
 import { addProfit } from "@/lib/game/CompanyValue";
@@ -34,10 +34,11 @@ import { draftDevelopmentCost } from "@/lib/game/ModelFactory";
 import { advanceMegaProjects, bestProject, projectBonus, projectFirm, startProject, type MegaProjectId } from "@/lib/game/Projects";
 import { advanceOwners, familyOf } from "@/lib/game/Family";
 import { EconomyModel } from "@/components/EconomyModel";
+import { HardwareManager } from "@/utils/HardwareManager";
 
 export type RivalMoveKind = "price_cut" | "price_hike" | "new_model" | "clearance_sale" | "new_line" | "new_project" | "supply_deal" | "marketing_push" | "layoffs" | "bankrupt";
 export type RivalMoveReason =
-  | "lost_customers" | "better_profit" | "more_demand" | "old_lineup" | "new_technology" | "copied" | "fresh_start"
+  | "lost_customers" | "better_profit" | "more_demand" | "old_lineup" | "new_technology" | "new_chip" | "copied" | "fresh_start"
   | "full_stock" | "cheaper_units" | "long_term" | "shortage_ahead" | "cheap_parts" | "unknown_brand" | "losses" | "out_of_money";
 
 export interface RivalMove {
@@ -68,6 +69,10 @@ export interface RivalBooks {
   /** Großprojekte: Raten und Betrieb abzüglich Lizenzen. */
   projects?: number;
   development: number;
+  /** Abgaben und einmalige Zahlungen aus Abkommen mit dem Spieler. */
+  deals?: number;
+  /** Der einmalige Teil davon. */
+  dealsOnce?: number;
   /** Erlös für Restbestände eingestellter Geräte. */
   clearance: number;
   /** Veränderung des Lagerwerts: zählt zum Gewinn, aber nicht zur Kasse. */
@@ -88,6 +93,8 @@ const PRODUCTION_RESERVE = 1.05;
 /** Ab diesem Vielfachen der erwarteten Verkäufe gilt ein Lager als zu voll. */
 const FULL_STOCK = 1.25;
 const CLEARANCE_DISCOUNTS = [0.1, 0.2, 0.3];
+/** So lange drängt ein fremder Chip auf ein neues Gerät (Quartale). */
+const CHIP_FRESH = 8;
 /** Eine eigene Linie baut, wer sie so schnell wieder verdient und so oft bezahlen könnte. */
 const LINE_PAYBACK_QUARTERS = 10;
 const LINE_CASH_MULTIPLE = 5;
@@ -173,7 +180,7 @@ export function runRivalTurn(input: RivalTurnInput): Competitor[] {
   // Alle entscheiden gleichzeitig: Keine Firma kennt die Pläne der anderen.
   return settled
     .map(r => survivors.has(r.id) ? decide(r, { ...input, firms }) : r)
-    .map(r => r.status === "bankrupt" ? r : { ...r, profitHistory: addProfit(r.profitHistory, r.books!.profit) });
+    .map(r => r.status === "bankrupt" ? r : { ...r, profitHistory: addProfit(r.profitHistory, r.books!.profit - (r.books!.dealsOnce ?? 0)) });
 }
 
 // ---------------------------------------------------------------------------
@@ -225,15 +232,15 @@ function settle(r: Competitor, input: RivalTurnInput): Competitor {
     + drawCredit(prepaid, r.cash ?? 0, creditRate(year, r.reputation)).interest;
   const capacityCost = capacityCosts(capacity, year).total;
   const overhead = base + scale.warrantyCost + scale.bureaucracyCost + scale.portfolioComplexityCost + interest;
-  const cashFlow = revenue - production - storage - capacityCost - r.marketingBudget - overhead - projectCosts;
+  const cashFlow = revenue - production - storage - capacityCost - r.marketingBudget - overhead - projectCosts + (r.deals ?? 0);
   const profit = cashFlow + stockChange;
   const cash = Math.round((r.cash ?? 0) + cashFlow);
   const books: RivalBooks = {
     units, revenue: Math.round(revenue), production: Math.round(production), storage: Math.round(storage), capacity: capacityCost, marketing: r.marketingBudget,
-    overhead: Math.round(overhead), projects: projectCosts, development: 0, clearance: 0, stockChange, profit: Math.round(profit),
+    overhead: Math.round(overhead), projects: projectCosts, deals: r.deals ?? 0, dealsOnce: r.dealsOnce ?? 0, development: 0, clearance: 0, stockChange, profit: Math.round(profit),
   };
   const next = {
-    ...r, models, cash, books, projects: projects.next, bigOrder: undefined,
+    ...r, models, cash, books, projects: projects.next, bigOrder: undefined, deals: undefined, dealsOnce: undefined,
     revenueHistory: [...(r.revenueHistory ?? []), books.revenue].slice(-4),
     // Die Reservierung vom letzten Quartal gilt jetzt.
     capacity: advanceCapacity(capacity, r.capacityPlan ?? capacity.contract),
@@ -342,10 +349,14 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
   const cadence = Math.max(2, Math.round(releaseCadence(c, profile) * (rich ? 0.7 : 1)));
   const freshCpu = partsOnSale(at.year, at.quarter).some(p => p.type === "cpu"
     && !partsOnSale(year, quarter).some(q => q.name === p.name));
-  const early = profile.rivalsFightBack && age >= Math.ceil(cadence * 0.6) && (loss.lost || freshCpu);
+  // Ein neuer Chip will genutzt sein: Dafür kommt das nächste Gerät früher.
+  const latest = r.chips?.at(-1);
+  const carries = (spec: CompetitorModel["spec"]) => !!latest && [spec?.gpu, spec?.sound].includes(HardwareManager.customChipDisplayName(latest));
+  const freshChip = !!latest && !carries(newest.spec) && !r.models.some(m => carries(m.spec)) && now - quarterIndex(latest.developedYear, latest.developedQuarter) < CHIP_FRESH;
+  const early = age >= Math.ceil(cadence * 0.6) && (freshChip || profile.rivalsFightBack && (loss.lost || freshCpu));
   if (age >= cadence || early) {
     const designs: (RivalDesign & { other?: string })[] =
-      plan.ambition(c).flatMap(a => plan.displays(c).map(d => designRival(c, profile, at.year, at.quarter, a, d)));
+      plan.ambition(c).flatMap(a => plan.displays(c).map(d => designRival(c, profile, at.year, at.quarter, a, d, r.chips)));
     if (c.copies) {
       const copy = bestSellerToCopy(r, input, at);
       if (copy) designs.push(copy);
@@ -383,6 +394,7 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
       say({
         kind: "new_model", model: model.name, to: model.price,
         ...(d.other ? { reason: "copied" as const, other: d.other }
+          : freshChip && carries(model.spec) ? { reason: "new_chip" as const }
           : loss.lost ? { reason: "lost_customers" as const, other: loss.to }
           : starts ? { reason: "fresh_start" as const }
           : freshCpu ? { reason: "new_technology" as const } : { reason: "old_lineup" as const }),
@@ -514,7 +526,7 @@ function bestSellerToCopy(
   if (!best || best.units === 0) return null;
   const { cpu, gpu, ram, sound, accessories = [] } = best.device;
   const names = [cpu, gpu, ram, sound, ...accessories].filter((n): n is string => !!n);
-  const onSale = partsOnSale(at.year, at.quarter);
+  const onSale = [...partsOnSale(at.year, at.quarter), ...chipParts(r.chips, at.year, at.quarter)];
   const components = names.map(n => onSale.find(p => p.name === n));
   if (components.some(p => !p)) return null;
   return {

@@ -117,7 +117,7 @@ describe("Rückblick", () => {
   }, 30_000);
 
   it("Ausverkauf, Zinsen, Lager und Projekte summieren die Quartale", async () => {
-    const { game, turns } = await play(withProjects(SENSIBLE_BOTS[1], 0.5), "normal", "summen");
+    const { game, turns } = await play(withProjects(SENSIBLE_BOTS[2], 0.5), "normal", "summen");
     const t = (game.chronicle as Chronicle).totals, q = turns.map(x => x.quarterResults);
     expect(t.storage).toBe(sum(q, x => x.expenses.storage));
     expect(t.projectCost).toBe(sum(q, x => x.expenses.megaProjects));

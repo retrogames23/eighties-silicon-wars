@@ -276,7 +276,7 @@ const PLANNING: Record<DifficultyProfile["rivalPlanning"], {
 }> = {
   careful: { ambition: c => c.ambition, displays: c => [c.withDisplay], prices: [0.85, 1, 1.25] },
   thorough: {
-    ambition: c => c.ambition, displays: c => c.withDisplay ? [true, false] : [false],
+    ambition: c => c.ambition, displays: c => [c.withDisplay],
     prices: [0.85, 1, 1.2, 1.45],
   },
 };

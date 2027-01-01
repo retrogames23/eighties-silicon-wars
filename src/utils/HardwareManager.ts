@@ -57,10 +57,10 @@ export class HardwareManager {
       { name: 'Kassettenlaufwerk', performance: 10, cost: 40, descriptionKey: 'cassetteDrive', year: 1983, quarter: 1 },
       { name: 'Diskettenlaufwerk 5.25"', performance: 35, cost: 150, descriptionKey: 'floppy525', year: 1983, quarter: 3 },
       { name: 'Diskettenlaufwerk 3.5"', performance: 50, cost: 120, descriptionKey: 'floppy35', year: 1985, quarter: 3 },
-      { name: 'Festplatte 5MB', performance: 60, cost: 1500, descriptionKey: 'hardDrive5mb', year: 1985, quarter: 2 },
-      { name: 'Festplatte 10MB', performance: 65, cost: 1200, descriptionKey: 'hardDrive10mb', year: 1986, quarter: 3 },
-      { name: 'Festplatte 20MB', performance: 70, cost: 1000, descriptionKey: 'hardDrive20mb', year: 1987, quarter: 2 },
-      { name: 'CD-ROM Drive', performance: 55, cost: 800, descriptionKey: 'cdRomDrive', year: 1986, quarter: 4 }
+      { name: 'Festplatte 5MB', performance: 60, cost: 550, descriptionKey: 'hardDrive5mb', year: 1985, quarter: 2 },
+      { name: 'Festplatte 10MB', performance: 72, cost: 500, descriptionKey: 'hardDrive10mb', year: 1986, quarter: 3 },
+      { name: 'Festplatte 20MB', performance: 85, cost: 450, descriptionKey: 'hardDrive20mb', year: 1987, quarter: 2 },
+      { name: 'CD-ROM Drive', performance: 55, cost: 600, descriptionKey: 'cdRomDrive', year: 1986, quarter: 4 }
     ],
     display: [
       { name: 'RF Modulator', performance: 15, cost: 25, descriptionKey: 'rfModulator', year: 1983, quarter: 1 },
@@ -170,6 +170,15 @@ export class HardwareManager {
     return this.findPart('sound', sound);
   }
 
+  /** Laufwerk oder Bildschirm nach Name. */
+  static getAccessory(name: string): { type: 'storage' | 'display'; performance: number; cost: number } | null {
+    for (const type of ['storage', 'display'] as const) {
+      const hit = this.BASE_COMPONENTS[type].find(c => c.name === name);
+      if (hit) return { type, performance: hit.performance, cost: hit.cost };
+    }
+    return null;
+  }
+
   /**
    * Berechnet Gesamtkosten eines Computer-Modells
    */
@@ -199,28 +208,8 @@ export class HardwareManager {
     const soundData = this.getComponentBySound(model.sound);
     totalCost += soundData?.cost || 5;
 
-    // Accessories (Storage/Display)
-    const accessoryCosts = {
-      'Kassettenlaufwerk': 40,
-      'Diskettenlaufwerk 5.25"': 150,
-      'Diskettenlaufwerk 3.5"': 120,
-      'Festplatte 5MB': 1500,
-      'Festplatte 10MB': 1200,
-      'Festplatte 20MB': 1000,
-      'CD-ROM Drive': 800,
-      'RF Modulator': 25,
-      'Composite Monitor': 200,
-      'RGB Monitor': 500,
-      'EGA Monitor': 600,
-      'VGA Monitor': 750,
-      'Multisync Monitor': 1200
-    };
-
-    if (model.accessories) {
-      model.accessories.forEach(accessory => {
-        totalCost += accessoryCosts[accessory as keyof typeof accessoryCosts] || 50;
-      });
-    }
+    // Laufwerke und Bildschirme
+    for (const name of model.accessories ?? []) totalCost += this.getAccessory(name)?.cost ?? 50;
 
     // Case
     totalCost += model.case?.price || 80;

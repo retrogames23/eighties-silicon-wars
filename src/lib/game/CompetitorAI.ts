@@ -77,7 +77,7 @@ export const RIVALS: RivalCharacter[] = [
     id: "ibm", name: "IBM", segment: "business", series: "PC",
     partBudget: 200, partBudgetPerYear: 140, ambition: [1, 1.3, 1.7], markup: 2.1, withDisplay: true,
     cadenceOffset: 3, cadence: 1, hungerForShare: 0, boldestCut: 0.08, copies: false, riskAppetite: 0.4,
-    adShare: 0.06, adMinimum: 350_000, overhead: 600_000, startCash: 40_000_000, reputation: 85, awareness: 0.92,
+    adShare: 0.06, adMinimum: 350_000, overhead: 800_000, startCash: 35_000_000, reputation: 80, awareness: 0.92,
   },
   {
     // Heimcomputer mit etwas mehr Technik.

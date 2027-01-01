@@ -201,8 +201,10 @@ interface Plan {
   finally?: (g: Game) => void | Promise<void>;
 }
 
-const allround = (g: Game, cap: number) =>
-  [best(g, "cpu", cap), best(g, "gpu", cap), best(g, "memory", cap), best(g, "sound", cap), best(g, "storage", Math.min(cap, 200))];
+/** Mehr kostet kein Diskettenlaufwerk. */
+const FLOPPY_COST = 200;
+const allround = (g: Game, cap: number, storageCap = cap) =>
+  [best(g, "cpu", cap), best(g, "gpu", cap), best(g, "memory", cap), best(g, "sound", cap), best(g, "storage", storageCap)];
 
 /**
  * Vergleicht Entwürfe wie in der Werkbank: Interesse der Zielgruppen mal Gewinn je
@@ -215,8 +217,8 @@ const bestFor = (segments: MarketSegment[]) => (g: Game): (HardwareComponent | u
     return (price - breakEven) * segments.reduce(
       (s, seg) => s + baseBuyers(seg, g.year, g.quarter) * soloInterest({ ...m, price }, seg, g.year, g.quarter), 0);
   };
-  const drafts = [60, 100, 160, 250, 400, 700].flatMap(cap => [false, true].map(display =>
-    [...allround(g, cap), display ? best(g, "display", cap) : undefined].filter((c): c is HardwareComponent => !!c)));
+  const drafts = [60, 100, 160, 250, 400, 700].flatMap(cap => [false, true].flatMap(display => [cap, Math.min(cap, FLOPPY_COST)].map(storageCap =>
+    [...allround(g, cap, storageCap), display ? best(g, "display", cap) : undefined].filter((c): c is HardwareComponent => !!c))));
   // Gleiche Entwürfe nur einmal bewerten.
   const distinct = [...new Map(drafts.map(d => [d.map(c => c.name).join("|"), d])).values()];
   return distinct.map(d => ({ d, value: value(d) })).sort((a, b) => b.value - a.value)[0].d;
@@ -243,11 +245,13 @@ const firm = ({ cap, every, parts = allround, price = r => r.recommended, jumps,
 };
 
 const rising = (start: number, perYear: number) => (g: Game) => start + (g.year - 1983) * perYear;
+/** Ab 1987 zählt auch für Konstruktion und Büro, was auf dem Schirm zu sehen ist: Wer dann Technik verkauft, liefert einen Monitor mit. */
+const withMonitor = (g: Game, cap: number) => [...allround(g, cap), g.year >= 1987 ? best(g, "display", cap) : undefined];
 /** Mittelklasse muss technisch mitwachsen: Wer sein Teilebudget kaum erhöht, fällt zurück. */
-const MID_RANGE: Plan = { cap: rising(150, 60), every: 4 };
+const MID_RANGE: Plan = { cap: rising(150, 90), every: 4, parts: withMonitor };
 
 /** Baut die teuersten Geräte. */
-const TOP: Plan = { cap: () => Infinity, every: 4 };
+const TOP: Plan = { cap: () => Infinity, every: 4, parts: withMonitor };
 
 const starter = (g: Game) => [best(g, "cpu"), best(g, "gpu"), best(g, "memory"), best(g, "sound"), best(g, "storage")];
 

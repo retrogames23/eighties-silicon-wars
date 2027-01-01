@@ -1,21 +1,4 @@
 {
-  "market": {
-    "ramShortage": {
-      "title": "RAM-Knappheit trifft Markt",
-      "description": "Globale RAM-Knappheit verursacht Preissteigerungen von bis zu {percentage}%",
-      "impact": "RAM-Preise gestiegen"
-    },
-    "priceWar": {
-      "title": "Preiskampf verschärft sich",
-      "description": "Große Hersteller betreiben aggressive Preispolitik, Marktpreise fallen um {percentage}%",
-      "impact": "Marktpreise gesunken"
-    },
-    "demandSurge": {
-      "title": "Rekordnachfrage",
-      "description": "Computermarkt verzeichnet beispielloses Wachstum von {percentage}%",
-      "impact": "Marktnachfrage gestiegen"
-    }
-  },
   "technology": {
     "breakthrough": {
       "title": "Technologie-Durchbruch",

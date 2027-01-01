@@ -5,7 +5,7 @@ import Backend from 'i18next-http-backend';
 
 // Define supported languages and namespaces
 const SUPPORTED_LANGUAGES = ['de', 'en'] as const;
-const NAMESPACES = ['common', 'ui', 'economy', 'toast', 'news', 'hardware', 'products', 'reviews', 'events', 'charts', 'game', 'company', 'advisor', 'financing', 'lategame'] as const;
+const NAMESPACES = ['common', 'ui', 'economy', 'toast', 'news', 'hardware', 'products', 'reviews', 'events', 'charts', 'game', 'company', 'advisor', 'financing', 'lategame', 'desk'] as const;
 
 export type SupportedLanguage = typeof SUPPORTED_LANGUAGES[number];
 
@@ -81,7 +81,7 @@ void i18n
       loadPath: '/locales/{{lng}}/{{ns}}.json',
       // Cache-Busting: verhindert, dass veraltete Übersetzungen aus dem
       // HTTP-Cache geladen werden, wenn JSON-Dateien aktualisiert wurden.
-      queryStringParams: { v: import.meta.env.DEV ? String(Date.now()) : '20270101b' },
+      queryStringParams: { v: import.meta.env.DEV ? String(Date.now()) : '20270101c' },
 
       // Lazy loading configuration
       allowMultiLoading: false,

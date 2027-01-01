@@ -31,6 +31,8 @@ export interface GameState extends PlaythroughData {
     outstandingDebt?: number;
     quarterlyRevenue?: number;
     hardwareIncome?: number;
+    /** Ausgaben des letzten Quartals nach Posten. */
+    lastQuarterExpenses?: Record<string, number>;
     additionalRevenue?: {
       softwareLicenses: { games: number; office: number };
       supportService: { b2c: number; b2b: number };

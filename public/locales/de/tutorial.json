@@ -21,6 +21,10 @@
   },
   "gameplay": {
     "title": "⚡ Spielablauf (1983-1992)",
+    "desk": {
+      "title": "Jedes Quartal am Schreibtisch beginnen",
+      "description": "Unter „Firma“ steht, was ansteht, mit einem Vorschlag. Der Knopf nimmt ihn an, die Zeile zeigt die Einzelheiten. Bis zum Ende des Quartals lässt sich fast alles zurücknehmen."
+    },
     "step1": {
       "title": "Hardware entwickeln",
       "description": "Wähle CPU, RAM, Grafik, Sound, Speicher und ein Gehäuse. Jede Entwicklung dauert 1–2 Quartale und kostet einmalig Geld — je leistungsfähiger das Gerät, desto mehr."
@@ -51,7 +55,7 @@
     },
     "projects": {
       "title": "Großprojekte abwägen",
-      "description": "Ab 1985 kannst du ein Händlernetz, später auch ein Betriebssystem, eine Chipfabrik und eigene Prozessoren aufbauen. Die Schätzung unter „Firma“ → „Projekte“ zeigt, ob sich das bis 1992 noch lohnt. Behalte genug Geld für Fertigung und neue Geräte."
+      "description": "Ab 1985 kannst du ein Händlernetz, später auch ein Betriebssystem, eine Chipfabrik und eigene Prozessoren aufbauen. Die Schätzung unter „Firma“ → „Großprojekte“ zeigt, ob sich das bis 1992 noch lohnt. Behalte genug Geld für Fertigung und neue Geräte."
     },
     "step4": {
       "title": "Finanzierung sichern",
@@ -145,7 +149,7 @@
   },
   "warning": {
     "title": "⚠️ Achtung!",
-    "description": "Du startest mit begrenztem Kapital und hast laufende Kosten (Gehälter, Miete, Budgets). Ohne profitable Verkäufe oder Finanzierung gehst du bankrott — beobachte deine Cash-Flow-Anzeige!"
+    "description": "Du startest mit begrenztem Kapital und hast laufende Kosten (Gehälter, Miete, Budgets). Ohne profitable Verkäufe oder Finanzierung gehst du bankrott — behalte „Kasse danach“ neben dem Rundenknopf im Blick!"
   },
   "competitors": {
     "title": "🏆 Deine Konkurrenz",

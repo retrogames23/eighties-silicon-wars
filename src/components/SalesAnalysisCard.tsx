@@ -12,7 +12,20 @@ import type { SalesAnalysis, SalesChange } from "@/lib/game/SalesAnalysis";
 
 const firmName = (id: string) => RIVALS.find(r => r.id === id)?.name ?? id;
 
+/** Die Karte im Quartalsbericht. */
 export const SalesAnalysisCard = ({ analysis }: { analysis: SalesAnalysis }) => {
+  const { t } = useTranslation("reports");
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="text-lg flex items-center gap-2"><Search className="w-5 h-5" />{t("analysis.title")}</CardTitle>
+      </CardHeader>
+      <CardContent><SalesAnalysisDetails analysis={analysis} /></CardContent>
+    </Card>
+  );
+};
+
+export const SalesAnalysisDetails = ({ analysis, stacked = false }: { analysis: SalesAnalysis; stacked?: boolean }) => {
   const { t, i18n } = useTranslation(["reports", "ui"]);
   const count = (n: number) => formatters.number(n);
   const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${count(Math.abs(n))}`;
@@ -34,14 +47,8 @@ export const SalesAnalysisCard = ({ analysis }: { analysis: SalesAnalysis }) => 
   };
 
   return (
-    <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-lg flex items-center gap-2"><Search className="w-5 h-5" />{t("analysis.title")}</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          {t(changes ? "analysis.summary" : "analysis.first", { before: count(before), after: count(after) })}
-        </p>
-      </CardHeader>
-      <CardContent className="space-y-6 text-sm">
+    <div className="space-y-6 text-sm">
+      <p className="text-muted-foreground">{t(changes ? "analysis.summary" : "analysis.first", { before: count(before), after: count(after) })}</p>
         {changes && (
           <div className="space-y-2">
             {changes.length === 0 && <p>{t("analysis.unchanged")}</p>}
@@ -63,7 +70,7 @@ export const SalesAnalysisCard = ({ analysis }: { analysis: SalesAnalysis }) => 
 
         <div>
           <h4 className="font-semibold mb-2">{t("analysis.flowTitle")}</h4>
-          <div className="grid md:grid-cols-3 gap-4">
+          <div className={`grid gap-4 ${stacked ? "" : "md:grid-cols-3"}`}>
             {MARKET_SEGMENTS.filter(s => segments[s].buyers > 0).map(s => {
               const f = segments[s];
               const elsewhere = f.buyers - f.own - f.unaware - f.nothing;
@@ -89,7 +96,6 @@ export const SalesAnalysisCard = ({ analysis }: { analysis: SalesAnalysis }) => 
             })}
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
   );
 };

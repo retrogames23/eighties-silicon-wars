@@ -62,22 +62,10 @@
     "difficulty": "Difficulty",
     "cashAfter": "Cash after",
     "forecastAlert": "There are warnings",
-    "areas": "Areas",
-    "sections": {
-      "overview": "Overview",
-      "projects": "Projects",
-      "history": "History"
-    }
+    "areas": "Areas"
   },
   "headquarters": {
-    "title": "Company Headquarters",
     "description": "Your headquarters grows with every new hire. Floors and rooms unlock automatically — including foosball tables and arcade machines.",
-    "buildingSize": "Building Size",
-    "floor": "{{count}} Floor",
-    "floors": "{{count}} Floors",
-    "employees": "Employees",
-    "revenue": "Revenue",
-    "era": "Year {{year}}",
     "stage": {
       "garage": "Garage startup — the very first steps",
       "firstFloor": "First real office — the team is growing",
@@ -94,26 +82,13 @@
   },
   "account": {
     "labels": {
-      "accountBalance": "Account Balance",
-      "monthlyIncome": "Monthly Income",
-      "monthlyExpenses": "Monthly Expenses",
-      "monthlyProfit": "Monthly Profit",
       "totalIncome": "Total Income",
       "totalExpenses": "Total Expenses",
-      "total": "Total",
-      "debt": "Debt"
+      "total": "Total"
     },
     "sections": {
       "income": "Income",
       "expenses": "Expenses"
-    },
-    "categories": {
-      "marketing": "Marketing",
-      "rnd": "R&D",
-      "hardware": "Hardware",
-      "software": "Software",
-      "service": "Service",
-      "operations": "Operations"
     },
     "expenses": {
       "productCosts": "Product Costs",
@@ -174,17 +149,12 @@
   },
   "development": {
     "labels": {
-      "totalRevenue": "Total Revenue",
-      "models": "Models",
       "unitsSold": "Units Sold",
-      "inDevelopment": "In Development",
-      "price": "Price",
       "revenue": "Revenue",
       "developmentCost": "Development Cost",
       "profit": "Profit",
       "components": "Components",
       "developmentProgress": "Development Progress",
-      "sales": "Sales",
       "release": "Release",
       "averagePerformance": "Average Performance",
       "complexity": "Complexity",
@@ -192,22 +162,17 @@
       "recommended": "Recommended"
     },
     "status": {
-      "development": "In Development",
-      "released": "Available",
       "discontinued": "Discontinued"
     },
     "sections": {
       "newModels": "New Models",
-      "currentModels": "Your Computer Models",
-      "newModelDevelopment": "Develop New Computer Model",
       "computerDevelopment": "Computer Development",
       "computerConfiguration": "Computer Configuration",
       "backToDashboard": "Back"
     },
     "actions": {
       "developNewModel": "Develop New Model",
-      "discontinue": "Take off the market",
-      "startDevelopment": "Start Development"
+      "discontinue": "Take off the market"
     },
     "steps": {
       "case": "2. Case",
@@ -216,9 +181,6 @@
     },
     "descriptions": {
       "developNewModel": "Develop new computer models to compete in the market.",
-      "newModelDevelopment": "Develop innovative computers for different target groups",
-      "noModels": "No models developed yet",
-      "noModelsHint": "Click \"Start Development\" to develop your first computer model.",
       "developmentDuration": "Development takes {{quarters}} quarter{{plural}} and is accelerated by the development budget.",
       "complexitySimple": "Simple (1 Quarter)",
       "complexityMedium": "Medium (2 Quarters)"
@@ -354,22 +316,12 @@
       "viewOutside": "Outside",
       "viewInside": "Inside",
       "noDisplay": "No display"
-    },
-    "discontinue": {
-      "question": "Take {{name}} off the market?",
-      "consequence": "The machine is no longer built or sold. This cannot be undone.",
-      "consequenceStock": "The machine is no longer built or sold. The {{units}} in stock go at once for {{amount}}. This cannot be undone."
     }
   },
   "competitors": {
     "title": "Competitors",
     "market": "Share",
     "reputation": "Rep",
-    "segments": {
-      "gamer": "Target: Gamers",
-      "business": "Target: Business",
-      "workstation": "Target: Workstation"
-    },
     "performance": "Perf",
     "cash": "Cash",
     "profit": "Profit",
@@ -430,37 +382,12 @@
     "value": "Value"
   },
   "employees": {
-    "title": "Staff",
-    "headcountSuffix": "employees",
-    "salariesPerQ": "Salaries / Q",
-    "moraleAvg": "Morale avg.",
-    "budgetCapacity": "{{area}}: full effect up to",
-    "capacityHint": "Up to this amount per quarter your budget takes full effect, beyond it only partly. Skill and morale of the matching role decide.",
-    "currentTeam": "Current Team",
-    "emptyTeam": "Nobody hired yet. Check the applicant pool below.",
-    "applications": "Applications",
-    "hiringHint": "Recommended hires now:",
-    "noCandidates": "No open applications. New ones arrive next quarter.",
     "fire": "Fire",
     "hire": "Hire",
     "tooExpensive": "Too expensive",
-    "skill": "Skill",
-    "morale": "Morale",
-    "since": "since",
-    "roles": {
-      "engineer": "Engineer",
-      "marketer": "Marketing",
-      "support": "Support",
-      "researcher": "Research"
-    },
     "toasts": {
-      "notEnoughCash": "Not enough cash",
-      "tooExpensiveDesc": "{{name}} asks for {{salary}} per quarter. You do not have enough cash.",
       "hireFailed": "Hire failed",
-      "hired": "{{name}} is on board",
-      "hiredDesc": "{{role}} · Skill {{skill}} · {{salary}} per quarter",
-      "fireFailed": "Termination failed",
-      "fired": "{{name}} is leaving the company"
+      "fireFailed": "Termination failed"
     },
     "specialties": {
       "hardware_logic": "Hardware Logic",
@@ -484,9 +411,7 @@
       "memory_tech": "Memory Tech",
       "networking": "Networking"
     },
-    "salary": "{{amount}} per quarter",
-    "fireQuestion": "Fire {{name}}?",
-    "fireConsequence": "You save {{salary}} per quarter and lose skill {{skill}}. This cannot be undone."
+    "salary": "{{amount}} per quarter"
   },
   "advisor": {
     "buttonLabel": "Advisors",
@@ -569,15 +494,11 @@
     "profit": "{{multiple}} × profit of the last four quarters ({{profit}})",
     "ownShare": "Your share of the company",
     "total": "Company value",
-    "rank": "Rank {{rank}} of {{of}}",
     "withRank": "{{value}} (rank {{rank}})",
     "bankrupt": "bankrupt",
     "stock": "Stock at clearance price"
   },
   "price": {
-    "label": "Selling price ($)",
-    "apply": "Apply",
-    "recommended": "Recommended {{price}}",
     "hint": "Currently covers all costs from {{breakEven}}, including sales and administration. The price applies from this quarter; the recommendation ignores competitors.",
     "belowCost": "Below cost: you lose {{loss}} on every unit sold.",
     "bigHike": "More than 10% above last quarter's price: customers resent this, costing about {{points}} reputation points."
@@ -591,7 +512,6 @@
     "free": "Up to {{units}} slots are free of charge.",
     "cost": "Cost this quarter: {{total}} (reservation {{reservation}}, upkeep {{upkeep}}, construction {{construction}}).",
     "next": "Slots for next quarter",
-    "book": "Reserve",
     "nextCost": "Fee {{cost}}, even if slots stay empty ({{fee}} per slot above {{free}}).",
     "range": "You can book {{min}} to {{max}}: at most twice your largest reservation of the past year.",
     "automatic": "The recommendation applies: expected sales plus 20%, as far as you can pay for the machines. A machine you have not designed yet is not included.",
@@ -606,20 +526,15 @@
     "tooExpensive": "Not enough money ({{cost}})",
     "refused": "Investors refuse",
     "cancel": "Cancel order",
-    "close": "Close a line without proceeds",
-    "closeQuestion": "Close one assembly line?",
-    "closeConsequence": "You lose {{units}} slots per quarter and get nothing for the line. A new one costs {{cost}}.",
-    "closeAction": "Close line"
+    "close": "Close a line without proceeds"
   },
   "family": {
     "title": "Product families",
     "intro": "Devices in a family work with each other. People who own one tend to buy the same family again. The older the first device, the more it holds back its successors.",
     "empty": "No family yet. Your first device starts one.",
     "generation": "Generation {{number}}",
-    "latest": "Newest device: {{name}}",
     "owners": "{{units}} devices in use. {{share}}% of buyers in these target groups already own one.",
     "effect": "How much more a successor attracts buyers than a fresh start: loyal customers {{loyalty}}, legacy {{drag}}, together {{total}}.",
-    "develop": "Develop successor",
     "advice": {
       "continue": "Recommendation: continue this family.",
       "stop": "Recommendation: start afresh. The legacy outweighs the loyal customers."
@@ -663,11 +578,7 @@
     "noDevice": "You can sign a contract once a machine is on sale."
   },
   "production": {
-    "label": "Production (units)",
-    "apply": "Apply",
-    "recommended": "Recommended {{units}}",
     "cost": "Costs {{cost}} ({{each}} per device), due before the sale.",
-    "automatic": "The quantity follows the recommendation.",
     "manual": "Your quantity applies to this quarter only.",
     "limitedBy": {
       "cash": "Your money only covers {{units}} machines. The operating credit under “Money” can advance more.",
@@ -676,10 +587,6 @@
     },
     "missed": "Sold out: {{units}} buyers may leave empty-handed.",
     "left": "Expected to remain: {{units}} devices. Storage costs {{rate}}% of their value per quarter.",
-    "stock": "In stock: {{units}}",
-    "clear": "Clear out now for {{amount}}",
-    "clearQuestion": "Clear out {{units}} machines for {{amount}}?",
-    "clearConsequence": "Your stock is empty afterwards. A normal sale earns more per machine, but costs storage until then.",
-    "clearAction": "Clear out"
+    "clear": "Clear out now for {{amount}}"
   }
 }

@@ -1,0 +1,314 @@
+{
+  "title": "Zu entscheiden",
+  "open_one": "Eine offene Entscheidung",
+  "open_other": "{{count}} offene Entscheidungen",
+  "open_zero": "Nichts offen",
+  "last": "Zuletzt: {{what}}",
+  "undo": "Rückgängig",
+  "ready": "Fertig",
+  "less": "weniger",
+  "more": "mehr",
+  "why": "Warum?",
+  "nothing": "Alles entschieden. Die Runde kann kommen.",
+  "thinking": "Der Schreibtisch wird sortiert …",
+  "showMore_one": "Noch ein Punkt",
+  "showMore_other": "Noch {{count}} weitere",
+  "recommended": "Empfohlen: {{value}}",
+  "roles": {
+    "engineer": "die Entwicklung",
+    "marketer": "das Marketing",
+    "support": "den Support",
+    "researcher": "die Forschung"
+  },
+  "segments": {
+    "gamer": "bei den Gamern",
+    "business": "im Büromarkt",
+    "workstation": "bei den Workstations"
+  },
+  "items": {
+    "hireWasted": {
+      "title": "{{name}} einstellen",
+      "detail": "Für {{role}} ist niemand da, das Budget verpufft. Können {{skill}}, {{salary}} je Quartal.",
+      "button": "Einstellen"
+    },
+    "hireFirst": {
+      "title": "{{name}} einstellen",
+      "detail": "Die erste Kraft für {{role}}. Können {{skill}}, {{salary}} je Quartal.",
+      "button": "Einstellen"
+    },
+    "hireSupport": {
+      "title": "{{name}} einstellen",
+      "detail": "Der Support schafft die Anfragen nicht. Können {{skill}}, {{salary}} je Quartal.",
+      "button": "Einstellen"
+    },
+    "hireMore": {
+      "title": "{{name}} einstellen",
+      "detail": "Verstärkung für {{role}}. Können {{skill}}, {{salary}} je Quartal.",
+      "button": "Einstellen"
+    },
+    "design": {
+      "title": "Ein Gerät entwerfen",
+      "detail": "Ohne Gerät gibt es nichts zu verkaufen.",
+      "button": "Zur Werkstatt"
+    },
+    "credit": {
+      "title": "Betriebskredit vereinbaren",
+      "detail": "Das Geld reicht nicht für die Produktion. Die Bank streckt bis zu {{limit}} vor.",
+      "button": "Vereinbaren"
+    },
+    "cashCertain": {
+      "title": "Die Firma wird zahlungsunfähig",
+      "detail": "Ohne frisches Geld oder weniger Ausgaben ist nach dieser Runde Schluss.",
+      "button": "Ansehen"
+    },
+    "cashPossible": {
+      "title": "Das Geld wird knapp",
+      "detail": "Mit Pech ist die Firma nach dieser Runde zahlungsunfähig.",
+      "button": "Ansehen"
+    },
+    "loan": {
+      "title": "Kredit über {{amount}} aufnehmen",
+      "detail": "Geräte sind vor dem Verkauf zu bezahlen. {{count}} Raten zu je {{payment}}.",
+      "button": "Aufnehmen"
+    },
+    "priceUp": {
+      "title": "{{name}} teurer machen",
+      "detail": "{{advised}} statt {{price}} bringt etwa {{gain}} mehr im Quartal.",
+      "button": "{{advised}}"
+    },
+    "priceDown": {
+      "title": "{{name}} billiger machen",
+      "detail": "{{advised}} statt {{price}} bringt etwa {{gain}} mehr im Quartal.",
+      "button": "{{advised}}"
+    },
+    "short": {
+      "cash": {
+        "title": "Zu wenig Geld für {{name}}",
+        "detail": "Es reicht für {{produced}} von {{wanted}} Geräten."
+      },
+      "parts": {
+        "title": "Zu wenig Teile für {{name}}",
+        "detail": "Es reicht für {{produced}} von {{wanted}} Geräten."
+      },
+      "capacity": {
+        "title": "Zu wenig Plätze für {{name}}",
+        "detail": "Die Fertigung schafft {{produced}} von {{wanted}} Geräten."
+      }
+    },
+    "stock": {
+      "title": "{{name}} liegt im Lager",
+      "detail": "{{stock}} Stück auf Lager, verkauft werden etwa {{sold}}.",
+      "button": "Ansehen"
+    },
+    "retire": {
+      "title": "{{name}} vom Markt nehmen",
+      "detail": "Das alte Gerät verkauft sich nur noch {{sold}}-mal und macht trotzdem Arbeit.",
+      "button": "Verkauf beenden"
+    },
+    "budgetsUnknown": {
+      "title": "Werbung bezahlen",
+      "detail": "Ohne Marketing kennt niemand deine Geräte. Alle Budgets zusammen: {{advised}} statt {{spent}}.",
+      "button": "Anpassen"
+    },
+    "budgetsUp": {
+      "title": "Budgets erhöhen",
+      "detail": "{{advised}} statt {{spent}} im Quartal, vor allem für {{area}}.",
+      "button": "Anpassen"
+    },
+    "budgetsDown": {
+      "title": "Budgets senken",
+      "detail": "{{advised}} statt {{spent}} im Quartal, vor allem bei {{area}}.",
+      "button": "Anpassen"
+    },
+    "budgetsShift": {
+      "title": "Budgets umverteilen",
+      "detail": "Gleich viel Geld, anders verteilt, vor allem bei {{area}}.",
+      "button": "Anpassen"
+    },
+    "successor": {
+      "title": "Ein neues Gerät entwerfen",
+      "detail": "{{name}} ist seit {{count}} Quartalen im Handel und veraltet langsam.",
+      "button": "Zur Werkstatt"
+    },
+    "supplyShortage": {
+      "title": "Liefervertrag schließen",
+      "detail": "Ein Engpass steht bevor. Der Vertrag sichert Teile für {{units}} Geräte je Quartal.",
+      "button": "Schließen"
+    },
+    "supplyCheap": {
+      "title": "Liefervertrag schließen",
+      "detail": "Teile sind gerade günstig. Festpreis für {{units}} Geräte je Quartal, ein Jahr lang.",
+      "button": "Schließen"
+    },
+    "line": {
+      "title": "Montagelinie bauen",
+      "detail": "Kostet {{cost}} und hat sich nach etwa {{count}} Quartalen bezahlt gemacht.",
+      "button": "Bauen"
+    },
+    "project": {
+      "title": "{{project}}",
+      "detail": "Großprojekt für {{cost}}. Firmenwert Ende 1992: etwa {{gain}} mehr.",
+      "button": "Starten"
+    },
+    "threat": {
+      "macintosh": {
+        "title": "Apple plant einen Rechner mit Maus",
+        "detail_one": "Im nächsten Quartal. Workstation-Kunden werden wählerischer.",
+        "detail_other": "In {{count}} Quartalen. Workstation-Kunden werden wählerischer."
+      },
+      "sixteenBit": {
+        "title": "Die 16-Bit-Welle rollt an",
+        "detail_one": "Im nächsten Quartal. 8-Bit-Spielerechner verlieren an Reiz.",
+        "detail_other": "In {{count}} Quartalen. 8-Bit-Spielerechner verlieren an Reiz."
+      },
+      "ps2vga": {
+        "title": "IBM bereitet einen neuen Standard vor",
+        "detail_one": "Im nächsten Quartal. Der Büromarkt wird enger.",
+        "detail_other": "In {{count}} Quartalen. Der Büromarkt wird enger."
+      },
+      "multimedia": {
+        "title": "Die Multimedia-Welle kommt",
+        "detail_one": "Im nächsten Quartal. Spielerechner ohne guten Sound haben es schwer.",
+        "detail_other": "In {{count}} Quartalen. Spielerechner ohne guten Sound haben es schwer."
+      },
+      "priceWar": {
+        "title": "{{firm}} plant einen Preiskampf",
+        "detail_one": "Im nächsten Quartal {{segment}}.",
+        "detail_other": "In {{count}} Quartalen {{segment}}."
+      }
+    }
+  },
+  "done": {
+    "hire": "{{name}} eingestellt",
+    "fire": "{{name}} entlassen",
+    "creditOn": "Betriebskredit vereinbart",
+    "creditOff": "Betriebskredit beendet",
+    "loan": "Kredit aufgenommen",
+    "price": "Preis von {{name}}",
+    "quantity": "Produktion von {{name}}",
+    "clearStock": "Lager von {{name}} verramscht",
+    "discontinue": "{{name}} vom Markt genommen",
+    "model": "{{name}} in Entwicklung gegeben",
+    "budgets": "Budgets angepasst",
+    "budget": "Budget geändert",
+    "booking": "Plätze reserviert",
+    "line": "Montagelinie bestellt",
+    "cancelLine": "Montagelinie abbestellt",
+    "closeLine": "Montagelinie geschlossen",
+    "supply": "Liefervertrag geschlossen",
+    "supplyOff": "Liefervertrag zurückgenommen",
+    "project": "Großprojekt begonnen",
+    "cancelProject": "Großprojekt zurückgenommen",
+    "buyBack": "Anteile zurückgekauft"
+  },
+  "firm": {
+    "title": "Firma",
+    "rank": "Platz {{rank}} von {{of}}",
+    "lastQuarter": "Letztes Quartal",
+    "lastQuarterDetail": "Einnahmen {{income}} · Ausgaben {{expenses}}",
+    "projects": "Großprojekte",
+    "projectsBuilding": "Im Bau: {{name}}",
+    "projectsDone_one": "Eine Stufe gebaut",
+    "projectsDone_other": "{{count}} Stufen gebaut",
+    "projectsNone": "Händlernetz, Betriebssystem, Chipfabrik, Prozessor",
+    "reports": "Jahresberichte",
+    "reportsCount_one": "Ein Geschäftsjahr",
+    "reportsCount_other": "{{count}} Geschäftsjahre",
+    "headquarters": "Firmensitz",
+    "profit": "Gewinn",
+    "ranking": "Rangliste",
+    "calculation": "So setzt er sich zusammen",
+    "loss": "Verlust"
+  },
+  "devices": {
+    "new": "Neues Gerät entwerfen",
+    "selling": "Deine Geräte",
+    "none": "Noch kein Gerät",
+    "noneDetail": "Dein erster Computer entsteht in der Werkstatt.",
+    "expected": "Erwartet: {{units}} verkauft",
+    "building": "{{units}} gebaut",
+    "development": "In Entwicklung, {{pct}} fertig",
+    "old": "Nicht mehr im Handel ({{count}})",
+    "oldDetail": "{{units}} verkauft",
+    "production": "Produktion",
+    "capacityDetail": "{{used}} von {{units}} Plätzen belegt",
+    "lines_one": "eine eigene Linie",
+    "lines_other": "{{count}} eigene Linien",
+    "supplyDetail": "Tagespreis {{value}}",
+    "supplyContract": "Vertrag über {{units}} Geräte je Quartal",
+    "familiesDetail_one": "{{name}}",
+    "familiesDetail_other": "{{count}} Familien",
+    "price": "Verkaufspreis",
+    "quantity": "Produktion in diesem Quartal",
+    "effect": "Erwartete Verkäufe: {{units}}",
+    "margin": "Gewinn je Gerät: {{amount}}",
+    "stock": "Im Lager",
+    "pieces": "{{units}} Stück",
+    "specs": "Technik und Bilanz",
+    "profitSoFar": "Gewinn bisher",
+    "successor": "Nachfolger entwerfen",
+    "nextQuarter": "Erst im nächsten Quartal im Handel. Den Preis kannst du schon festlegen.",
+    "noneNow": "Gerade kein Gerät im Handel"
+  },
+  "market": {
+    "segments": "Zielgruppen",
+    "segmentDetail": "{{buyers}} Interessierte, {{sold}} haben gekauft",
+    "yours": "{{units}} bei dir",
+    "analysis": "Warum so viele Verkäufe?",
+    "analysisDetail": "{{after}} Geräte, davor {{before}}",
+    "rivals": "Konkurrenz",
+    "rivalGone": "Nicht mehr am Markt",
+    "quiet": "Keine auffälligen Entscheidungen",
+    "moves": "Zuletzt entschieden",
+    "devices": "Geräte im Handel"
+  },
+  "team": {
+    "people": "Leute",
+    "salaries": "Gehälter je Quartal",
+    "morale": "Moral",
+    "areas": "Bereiche",
+    "areasAside": "Budget je Quartal",
+    "crew_zero": "Niemand da",
+    "crew_one": "{{count}} Person",
+    "crew_other": "{{count}} Leute",
+    "applicants_zero": "keine Bewerbung",
+    "applicants_one": "eine Bewerbung",
+    "applicants_other": "{{count}} Bewerbungen",
+    "wasted": "Niemand da, das Geld verpufft",
+    "advised": "empfohlen {{value}}",
+    "budget": "Budget je Quartal",
+    "total": "Budgets und Gehälter zusammen: {{total}} je Quartal",
+    "full": "Voll wirksam bis {{cap}}. Mehr wirkt nur noch gebremst; dafür brauchst du zuerst mehr Leute.",
+    "over": "Über {{cap}} wirkt das Geld nur noch gebremst.",
+    "crew": "Dein Team",
+    "jobs": "Bewerbungen",
+    "nobody": "Niemand da. Ohne Team wirkt das Budget nicht.",
+    "noJobs": "In diesem Quartal bewirbt sich niemand. Neue Bewerbungen kommen mit dem nächsten Quartal.",
+    "person": "Können {{skill}} · {{salary}}",
+    "personMorale": "Können {{skill}} · Moral {{morale}} · {{salary}}"
+  },
+  "money": {
+    "borrow": "Geld leihen",
+    "investors": "Investoren",
+    "creditOff": "Nicht vereinbart",
+    "creditOn": "Vereinbart",
+    "creditLimit": "bis {{limit}}",
+    "loanOffer": "{{rate}} % Zinsen im Jahr",
+    "loanMax": "bis {{max}}",
+    "running": "Kredit über {{principal}}",
+    "runningDetail": "{{paid}} von {{total}} Raten bezahlt",
+    "runningRate": "{{amount}} je Quartal",
+    "left": "noch {{amount}}",
+    "late_one": "Eine Rate ausgefallen",
+    "late_other": "{{count}} Raten ausgefallen",
+    "trust": "Vertrauen {{trust}} von 100",
+    "newInvestor": "Neuer Investor",
+    "newInvestorDetail": "Anteile gegen Geld verkaufen",
+    "offerOpen": "Ein Angebot liegt auf dem Tisch",
+    "amount": "Kreditsumme",
+    "buyBack": "Anteil zurückkaufen (Prozentpunkte)",
+    "buyBackCost": "Kostet {{cost}}, {{premium}} % über Wert.",
+    "buyBackButton": "Für {{cost}} zurückkaufen",
+    "creditNone": "Die Bank streckt zurzeit nichts vor"
+  }
+}

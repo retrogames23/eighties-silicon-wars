@@ -1,8 +1,7 @@
 // Prognose fürs laufende Quartal.
 
 import { formatCompactCurrency, formatSignedPercent } from "@/lib/formatters";
-import { Card } from "@/components/ui/card";
-import { AlertTriangle, LineChart } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatters } from "@/lib/i18n";
 import type { Forecast, Range } from "@/lib/game/Forecast";
@@ -64,18 +63,5 @@ export const ForecastDetails = ({ forecast, wide = false }: { forecast: Forecast
         </details>
       )}
     </div>
-  );
-};
-
-/** Aussicht auf der Firmenseite; überall sonst steht sie am Rundenknopf. */
-export const ForecastCard = ({ forecast }: { forecast: Forecast | null }) => {
-  const { t } = useTranslation("reports");
-  return forecast && (
-    <Card className="space-y-3 p-4">
-      <h2 className="flex items-center gap-2 font-semibold">
-        <LineChart className="h-4 w-4" />{t("forecast.title", { quarter: formatters.quarter(forecast.quarter, forecast.year) })}
-      </h2>
-      <ForecastDetails forecast={forecast} wide />
-    </Card>
   );
 };

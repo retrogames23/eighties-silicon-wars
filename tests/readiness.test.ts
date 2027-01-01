@@ -1,18 +1,17 @@
 import { expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
 import { evaluateTurnReadiness } from '@/lib/game/TurnReadiness';
 
-// Der Knopf am Hinweis muss dorthin führen, wo man das Fehlende einstellen kann.
-test('Fehlende Budgets führen zu den Budgets, fehlende Leute zum Team', () => {
-  const { blockers, warnings } = evaluateTurnReadiness({
-    year: 1983, quarter: 1, cash: 500_000, headcount: 0, supportCoverage: 0.2,
-    budget: { marketing: 0, development: 0, research: 0, support: 0 } as never,
-    byRole: { developer: 0, marketing: 0, researcher: 0, support: 0 } as never,
-    models: [{ status: 'released' }, { status: 'development' }],
-  });
-  const tab = Object.fromEntries([...blockers, ...warnings].map(i => [i.id, i.tab]));
-  expect(tab).toMatchObject({
-    noStaff: 'management', noMarketingBudget: 'budgets', noDevelopmentBudget: 'budgets', lowSupportCoverage: 'budgets',
-  });
-  expect(readFileSync('src/components/GameDashboard.tsx', 'utf8')).toContain('id="budgets"');
+const empty = { year: 1983, quarter: 1, models: [], cash: 500_000, outflow: 0, headcount: 0 };
+
+test('Ohne Team und Gerät lässt sich im ersten Jahr keine Runde abschließen', () => {
+  expect(evaluateTurnReadiness(empty)).toEqual([
+    { id: 'noStaff', severity: 'blocker', tab: 'management' }, { id: 'noModel', severity: 'blocker', tab: 'development' },
+  ]);
+  expect(evaluateTurnReadiness({ ...empty, year: 1984 }).map(i => i.severity)).toEqual(['warning', 'warning']);
+});
+
+test('Sonst hält nur zu wenig Geld den Rundenknopf auf', () => {
+  const firm = { ...empty, models: [{ status: 'released' }], headcount: 1, outflow: 80_000 };
+  expect(evaluateTurnReadiness(firm)).toEqual([]);
+  expect(evaluateTurnReadiness({ ...firm, cash: 50_000 })).toEqual([{ id: 'cashTight', severity: 'warning', tab: 'financing' }]);
 });

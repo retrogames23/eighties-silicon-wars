@@ -21,7 +21,6 @@
     "cash": "Not enough cash for the first instalment",
     "investors": "Your investors refuse"
   },
-  "started": "Project started: {{name}}",
   "projects": {
     "distribution": {
       "name": "Worldwide dealer network",
@@ -41,8 +40,6 @@
     }
   },
   "threats": {
-    "title": "Market situation",
-    "none": "The market is calm.",
     "disruption": {
       "macintosh": "Apple Macintosh pressures workstations",
       "sixteenBit": "16-bit revolution in the gaming market",

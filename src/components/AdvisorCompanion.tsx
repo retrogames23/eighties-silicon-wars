@@ -23,7 +23,7 @@ import {
   type Budget,
   type BudgetArea,
 } from '@/lib/game/BudgetRules';
-import type { ReadinessIssue, ReadinessTab, TurnReadinessResult } from '@/lib/game/TurnReadiness';
+import type { ReadinessIssue } from '@/lib/game/TurnReadiness';
 
 interface AdvisorCompanionProps {
   /** Platz seines Bildes neben dem Rundenknopf. */
@@ -40,13 +40,11 @@ interface AdvisorCompanionProps {
   marketShare?: number;
   activeModelsCount?: number;
   competitorAvgMarketShare?: number;
-  /** Ergebnis der Runden-Bereitschaftsprüfung (nur gesetzt, wenn Checkliste offen). */
-  readiness?: TurnReadinessResult | null;
-  checklistOpen?: boolean;
-  onCloseChecklist?: () => void;
-  /** Nur verfügbar, wenn keine Blocker vorliegen. */
-  onProceedAnyway?: () => void;
-  onNavigateTab?: (tab: ReadinessTab) => void;
+  /** Was die Runde aufhält; leer, solange nichts zu melden ist. */
+  issues: ReadinessIssue[];
+  onCloseChecklist: () => void;
+  onProceedAnyway: () => void | Promise<void>;
+  onNavigateTab: (tab: ReadinessIssue["tab"]) => void;
 }
 
 interface Tip {
@@ -82,7 +80,7 @@ export const AdvisorCompanion = ({
   budget, staffAgg: agg, cash, lastQuarterRevenue, hasActiveModels,
   companyName, quarter, year, reputation, marketShare,
   activeModelsCount, competitorAvgMarketShare,
-  readiness = null, checklistOpen = false, onCloseChecklist, onProceedAnyway, onNavigateTab,
+  issues, onCloseChecklist, onProceedAnyway, onNavigateTab,
 }: AdvisorCompanionProps) => {
   const { t, i18n } = useTranslation(['advisor', 'economy', 'common']);
   const { toast } = useToast();
@@ -101,13 +99,14 @@ export const AdvisorCompanion = ({
   const [sending, setSending] = useState(false);
   const chatScrollRef = useRef<HTMLDivElement>(null);
 
-  const showChecklist = Boolean(checklistOpen && readiness && (readiness.blockers.length > 0 || readiness.warnings.length > 0));
+  const showChecklist = issues.length > 0;
+  const blocked = issues.some(i => i.severity === 'blocker');
 
   // Die Checkliste zeigt sich nur für sich: Ist sie erledigt, verschwindet der Berater wieder.
   const visible = open || showChecklist;
   const panelRef = useRef<HTMLDivElement>(null);
   const close = () => {
-    onCloseChecklist?.();
+    onCloseChecklist();
     setOpen(false);
   };
 
@@ -121,7 +120,7 @@ export const AdvisorCompanion = ({
     const onKey = (e: KeyboardEvent) => {
       // Ein Dialog darüber schließt sich zuerst.
       if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('[role="dialog"][aria-modal], [role="alertdialog"], [data-radix-popper-content-wrapper]')) return;
-      onCloseChecklist?.();
+      onCloseChecklist();
       setOpen(false);
     };
     window.addEventListener('keydown', onKey);
@@ -429,15 +428,15 @@ export const AdvisorCompanion = ({
           </div>
 
           {/* Rundencheckliste */}
-          {showChecklist && readiness && (
+          {showChecklist && (
             <div className="space-y-3">
               <p className="text-sm text-foreground leading-relaxed">
-                {readiness.blockers.length > 0
+                {blocked
                   ? t('advisor:companion.readiness.introBlocked')
                   : t('advisor:companion.readiness.introWarning')}
               </p>
               <ul className="space-y-2">
-                {[...readiness.blockers, ...readiness.warnings].map((issue: ReadinessIssue) => (
+                {issues.map(issue => (
                   <li
                     key={issue.id}
                     className="flex items-start gap-2 text-sm border rounded-md p-2 bg-muted/30"
@@ -447,30 +446,26 @@ export const AdvisorCompanion = ({
                       aria-hidden
                     />
                     <span className="flex-1 leading-snug">
-                      {t(`advisor:${issue.i18nKey}`, issue.params ?? {})}
+                      {t(`advisor:companion.readiness.issues.${issue.id}`)}
                     </span>
-                    {onNavigateTab && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="-my-2 -mr-2 shrink-0 px-2 text-xs underline underline-offset-4"
-                        onClick={() => {
-                          onNavigateTab(issue.tab);
-                          onCloseChecklist?.();
-                        }}
-                      >
-                        {t(`advisor:companion.readiness.tabs.${issue.tab}`)}
-                      </Button>
-                    )}
+                    <Button
+                      size="sm" variant="ghost" className="-my-2 -mr-2 shrink-0 px-2 text-xs underline underline-offset-4"
+                      onClick={() => {
+                        onNavigateTab(issue.tab);
+                        onCloseChecklist();
+                      }}
+                    >
+                      {t(`advisor:companion.readiness.tabs.${issue.tab}`)}
+                    </Button>
                   </li>
                 ))}
               </ul>
               <div className="flex flex-wrap gap-2 justify-end">
-                <Button size="sm" variant="outline" onClick={() => onCloseChecklist?.()}>
+                <Button size="sm" variant="outline" onClick={onCloseChecklist}>
                   {t('advisor:companion.readiness.fixNow')}
                 </Button>
-                {readiness.blockers.length === 0 && onProceedAnyway && (
-                  <Button size="sm" onClick={onProceedAnyway}>
+                {!blocked && (
+                  <Button size="sm" onClick={() => void onProceedAnyway()}>
                     {t('advisor:companion.readiness.proceedAnyway')}
                   </Button>
                 )}

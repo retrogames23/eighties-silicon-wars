@@ -6,7 +6,7 @@ test('Jedes Fenster und jeder Bereich lässt sich mit „Zurück“ verlassen', 
   const layers = (file: string) => (readFileSync(`src/${file}`, 'utf8').match(/useBackLayer\(/g) ?? []).length;
   expect(layers('pages/Index.tsx')).toBe(9);
   expect(layers('components/frame/GameMenu.tsx')).toBe(2);
-  expect(layers('components/frame/TurnBar.tsx')).toBe(1);
+  expect(layers('components/GameDashboard.tsx')).toBe(1);
   expect(layers('components/IntroFooter.tsx')).toBe(2);
   expect(layers('components/AdvisorCompanion.tsx')).toBe(1);
   expect(layers('components/ComputerDevelopment.tsx')).toBe(1);

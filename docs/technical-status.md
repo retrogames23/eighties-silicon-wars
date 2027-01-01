@@ -1,6 +1,6 @@
 # Technical Status
 
-Reviewed on 2026-12-31. Update this page when an item is done.
+Reviewed on 2027-01-01. Update this page when an item is done.
 
 ## Passing
 
@@ -15,7 +15,7 @@ Reviewed on 2026-12-31. Update this page when an item is done.
 
 | Item | State |
 |---|---|
-| Lint | 168 warnings, 151 of them untyped values (`any`). The `no-unsafe-*` rules can follow once most of these are gone |
+| Lint | 162 warnings, most of them untyped values (`any`). The `no-unsafe-*` rules can follow once most of these are gone |
 | Lockfiles | The live site is built from `bun.lockb`, local work and CI use `package-lock.json`. Both hold the same versions; keep them in step (see README) |
 | Updates | Tailwind 3 and tailwind-merge 2 are one major version behind; Tailwind 4 changes the configuration and many class names and needs its own step. TypeScript stays at 6 until typescript-eslint supports 7 |
 | Large files | `AdvisorCompanion.tsx` (about 600 lines) and `RivalTurn.ts` (about 520 lines) are the largest left |

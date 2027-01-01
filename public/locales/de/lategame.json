@@ -21,7 +21,6 @@
     "cash": "Nicht genug Geld für die erste Rate",
     "investors": "Deine Investoren lehnen ab"
   },
-  "started": "Projekt gestartet: {{name}}",
   "projects": {
     "distribution": {
       "name": "Weltweites Händlernetz",
@@ -41,8 +40,6 @@
     }
   },
   "threats": {
-    "title": "Marktlage",
-    "none": "Ruhige Marktlage.",
     "disruption": {
       "macintosh": "Apple Macintosh setzt Workstations unter Druck",
       "sixteenBit": "16-Bit-Revolution im Spielermarkt",

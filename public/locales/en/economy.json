@@ -63,18 +63,12 @@
     "sliderLabel": "{{area}}: budget per quarter"
   },
   "market": {
-    "marketAnalysis": "Market analysis",
     "currentMarketSituation": "Actual sales of all companies in {{quarter}}",
     "noData": "After the first quarter you will see here what was sold.",
     "totalMarket": "Total market",
-    "estimatedMarketVolume": "{{units}} computers sold",
     "growth": "Growth",
-    "yearlyGrowth": "Revenue compared with the same quarter last year",
-    "noGrowth": "Comparison from the second year on",
     "avgPrice": "Avg price",
-    "averagePrice": "Average price paid",
     "segments": "Target groups",
-    "segmentsDescription": "Who wanted to buy, what they paid and how much of it went to you",
     "buyers": "Potential buyers",
     "sold": "Of these bought",
     "paid": "Avg price paid",

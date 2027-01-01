@@ -91,29 +91,9 @@ export const GameTutorial = ({ open, onClose }: GameTutorialProps) => {
               {t('tutorial:gameplay.title')}
             </h3>
             <div className="space-y-3">
-              <div className="flex items-start gap-3 p-3 bg-muted rounded">
-                <div className="bg-neon-green text-black rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">1</div>
-                <div>
-                  <h4 className="font-bold">{t('tutorial:gameplay.step1.title')}</h4>
-                  <p className="text-sm text-muted-foreground">
-                    {t('tutorial:gameplay.step1.description')}
-                  </p>
-                </div>
-              </div>
-              
-              <div className="flex items-start gap-3 p-3 bg-muted rounded">
-                <div className="bg-neon-green text-black rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">2</div>
-                <div>
-                  <h4 className="font-bold">{t('tutorial:gameplay.step2.title')}</h4>
-                  <p className="text-sm text-muted-foreground">
-                    {t('tutorial:gameplay.step2.description')}
-                  </p>
-                </div>
-              </div>
-              
-              {(['step3', 'production', 'capacity', 'supply', 'family', 'projects', 'step4', 'step5'] as const).map((key, idx) => (
+              {(['desk', 'step1', 'step2', 'step3', 'production', 'capacity', 'supply', 'family', 'projects', 'step4', 'step5'] as const).map((key, idx) => (
                 <div key={key} className="flex items-start gap-3 p-3 bg-muted rounded">
-                  <div className="bg-neon-green text-black rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">{idx + 3}</div>
+                  <div className="bg-neon-green text-black rounded-full w-6 h-6 shrink-0 flex items-center justify-center text-sm font-bold">{idx + 1}</div>
                   <div>
                     <h4 className="font-bold">{t(`tutorial:gameplay.${key}.title`)}</h4>
                     <p className="text-sm text-muted-foreground">

@@ -27,4 +27,8 @@
 - Fixed bars are measured by `--bar-top` and `--bar-bottom` in `src/index.css`. Full-height views, dialogs and toasts must use them; `min-h-screen` already subtracts the top bar.
 - Every new window, screen or area needs `useBackLayer(open, close)`, otherwise the phone's back gesture leaves the game instead of closing it.
 - No text below 13 px (`text-xs`), controls at least 44 px on phones, green only for actions and gains.
+- Areas (`src/components/areas/`) are short lists to look at, sheets (`src/components/sheets/`) are where the player decides. A new detail or rule gets a row plus a sheet (`Target` in Desk.ts, `GameSheet.tsx`), never a longer page; rows for advanced rules appear only once they matter (`shows` in Desk.ts). Explanations go behind `<Why>`.
+- Every player decision goes through `useGame().decide` (Decisions.ts), takes effect at once and can be undone until the quarter ends, so it needs no "apply" button and no confirmation. Only what is final uses `commit` and asks first (selling shares, deleting saves). Changes that are not the player's (late press articles) use `amend`, otherwise undo would lose them.
+- Desk.ts lists what needs deciding, with advice taken from the same rules the forecast uses. Advice must disappear once accepted and a player who accepts everything must survive on easy and normal (tests/balance/desk.test.ts).
+- Money and salaries are shown per quarter everywhere, never per month.
 - Many files are no longer reachable from the app (docs/technical-status.md). Check that a file is imported before changing it.

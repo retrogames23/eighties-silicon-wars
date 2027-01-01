@@ -22,7 +22,7 @@
       "supportBudget": "Don't forget support! Every machine you sell can become a warranty case. A support pro plus a budget keeps those costs small and protects your reputation.",
       "moreRoles": "You need more than engineers. Marketing, research and support budgets each only work with the right people. The more skill on the team, the more budget takes full effect.",
       "competition": "The “Market” tab shows your rivals and their models. Watch prices, specs and market share. Find the gap — weak price/performance from a competitor is your opening.",
-      "quarterAdvance": "When you're done, end the quarter (top right). Sales get simulated, salaries paid, research progresses — and you'll see the quarterly report.",
+      "quarterAdvance": "When you're done, end the quarter with “Next Turn”. Sales get simulated, salaries paid, research progresses — and you'll see the quarterly report.",
       "financingIntro": "Last but not least: three ways to finance your growth — pick wisely, each has its price.",
       "financingBootstrap": "1) Bootstrap: Grow from cashflow. Safe but slow. Classic mid-tech play.",
       "financingLoan": "2) Bank loan: cash against interest (8–14% depending on year and reputation). The bank only lends once you can show at least two quarters of revenue.",
@@ -55,37 +55,14 @@
       "fixNow": "I'll fix it",
       "proceedAnyway": "End anyway",
       "tabs": {
-        "budgets": "Budgets",
         "development": "Computers",
-        "market": "Market",
         "management": "Team",
         "financing": "Money"
       },
       "issues": {
         "noStaff": "You have not hired anyone. Without a team every budget fizzles out and development runs at half speed. Hire at least one engineer.",
         "noModel": "No computer in development or on sale. Put at least one model into development or there's no revenue next quarter.",
-        "noMarketingBudget": "You're selling models but marketing is at zero. Nobody knows your machines.",
-        "noDevelopmentBudget": "A model is in development, but the development budget is 0 — so it only runs at half speed.",
-        "missingRole": {
-          "marketing": "Marketing budget without a marketer: the money is wasted.",
-          "development": "Development budget without an engineer: the money is wasted.",
-          "research": "Research budget without a researcher: the money is wasted.",
-          "support": "Support budget without a support specialist: the money is wasted."
-        },
-        "noSupport": "You are selling machines without support — warranty cases get expensive and cost you reputation.",
-        "cashTight": "Your cash doesn't cover the planned quarterly costs. Cut budgets or raise capital.",
-        "threat": {
-          "macintosh": "Rumour: in {{quarters}} quarter(s) Apple launches a computer with a mouse and graphical interface. Workstation buyers will get pickier — prepare a response!",
-          "sixteenBit": "In {{quarters}} quarter(s) the 16-bit wave (Amiga, Atari ST) arrives. 8-bit gaming machines will lose their appeal.",
-          "ps2vga": "IBM is preparing a new business standard in {{quarters}} quarter(s). Watch your office-market margins.",
-          "multimedia": "The multimedia wave hits in {{quarters}} quarter(s): sound cards and Windows put gaming machines under pressure.",
-          "priceWar": {
-            "gamer": "{{firm}} is planning a price war in the gaming market in {{quarters}} quarter(s). Check our margins!",
-            "business": "{{firm}} is planning a price war in the office market in {{quarters}} quarter(s). Check our margins!",
-            "workstation": "{{firm}} is planning a price war on workstations in {{quarters}} quarter(s). Check our margins!"
-          }
-        },
-        "lowSupportCoverage": "Our support only covers {{pct}}% of the computers we've sold. Warranty claims get expensive and reputation suffers — raise the support budget."
+        "cashTight": "Your cash doesn't cover the planned quarterly costs. Cut budgets or raise capital."
       }
     },
     "next": "Next"

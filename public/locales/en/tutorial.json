@@ -21,6 +21,10 @@
   },
   "gameplay": {
     "title": "⚡ Gameplay (1983-1992)",
+    "desk": {
+      "title": "Start every quarter at your desk",
+      "description": "“Company” lists what needs deciding, each with a suggestion. The button accepts it, the row shows the details. Until the quarter ends you can undo almost everything."
+    },
     "step1": {
       "title": "Develop hardware",
       "description": "Pick CPU, RAM, graphics, sound, storage and a case. Each build takes 1–2 quarters and has a one-off cost — the more powerful the machine, the higher."
@@ -51,7 +55,7 @@
     },
     "projects": {
       "title": "Weigh up major projects",
-      "description": "From 1985 you can build a dealer network, and later an operating system, a chip factory and your own processors. The estimate under “Company” → “Projects” shows whether that still pays off by 1992. Keep enough money for production and new devices."
+      "description": "From 1985 you can build a dealer network, and later an operating system, a chip factory and your own processors. The estimate under “Company” → “Major projects” shows whether that still pays off by 1992. Keep enough money for production and new devices."
     },
     "step4": {
       "title": "Secure financing",
@@ -145,7 +149,7 @@
   },
   "warning": {
     "title": "⚠️ Warning!",
-    "description": "You start with limited capital and recurring costs (salaries, rent, budgets). Without profitable sales or financing you'll go bankrupt — watch your cash flow!"
+    "description": "You start with limited capital and recurring costs (salaries, rent, budgets). Without profitable sales or financing you'll go bankrupt — keep an eye on the cash forecast next to the round button!"
   },
   "competitors": {
     "title": "🏆 Your Competition",

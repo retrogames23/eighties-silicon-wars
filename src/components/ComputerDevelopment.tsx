@@ -4,13 +4,13 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { TestReport } from "./TestReport";
-import { EnhancedTestReportGenerator } from "./EnhancedTestReportGenerator";
 import { averagePerformance, buildModel, draftDevelopmentCost, draftSpec, draftUnitCost } from '@/lib/game/ModelFactory';
 import { recommendPrice, usualBuyers } from '@/lib/game/Market';
+import { emptyMarket, type MarketView } from '@/lib/game/MarketView';
+import { rateParts, reviewDevice } from '@/lib/game/Review';
 import { EconomyModel } from '@/components/EconomyModel';
 import { newId } from '@/lib/game/Playthrough';
 import { HardwareManager, type HardwareComponent } from "@/utils/HardwareManager";
-import { TestScoringMatrix } from "@/services/TestScoringMatrix";
 import { useBackLayer } from '@/hooks/useBackLayer';
 import { useTranslation } from 'react-i18next';
 import { Workbench } from './development/Workbench';
@@ -50,11 +50,13 @@ interface ComputerDevelopmentProps {
   currentYear: number;
   currentQuarter: number;
   customChips: any[];
+  /** Der heutige Markt mit allen Rivalen. */
+  market: MarketView;
   /** Kontostand — die Entwicklung wird beim Start vollständig bezahlt. */
   cash: number;
 }
 
-export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, currentQuarter, customChips, cash, models, owners, startFamily, draft: saved, onDraft }: ComputerDevelopmentProps) => {
+export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, currentQuarter, customChips, cash, models, owners, startFamily, draft: saved, onDraft, market }: ComputerDevelopmentProps) => {
   const { t } = useTranslation(['hardware', 'common']);
   const computerCases = getComputerCases(t, currentYear, currentQuarter);
   
@@ -95,25 +97,16 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   const averagePerf = averagePerformance(selectedComponents);
   const developmentCost = draftDevelopmentCost(selectedComponents, currentYear, joined !== null);
 
-  // Era-relative preview score (what the test report will likely show)
-  const cpuName = selectedComponents.find(c => c.type === 'cpu')?.name || '';
-  const gpuName = selectedComponents.find(c => c.type === 'gpu')?.name || '';
-  const ramName = selectedComponents.find(c => c.type === 'memory')?.name || '';
-  const soundName = selectedComponents.find(c => c.type === 'sound')?.name || 'PC Speaker';
-  
-  const eraRelativeScore = cpuName && ramName
-    ? TestScoringMatrix.getEraRelativeOverallScore(cpuName, gpuName, ramName, soundName, currentYear, currentQuarter,
-        selectedComponents.filter(c => c.type === 'storage').map(c => c.name))
-    : 0;
-    
-  // Preisempfehlung auf Basis der Test-Logik (ohne Testlauf)
+  // Der Entwurf, wie ihn die Käufer sehen. Werkbank und Testbericht rechnen beide damit.
+  const device = { ...draftSpec(selectedComponents), case: selectedCase ?? undefined, releaseYear: currentYear, releaseQuarter: currentQuarter, ...joined };
+  const canProceedToCase = selectedComponents.some(c => c.type === 'cpu') && selectedComponents.some(c => c.type === 'memory');
+  const score = canProceedToCase ? rateParts(device, currentYear, currentQuarter).score : 0;
+
   // Je Entwurf eine eigene ID — sonst teilen sich zwei Geräte desselben Quartals
   // Verkäufe, Preisempfehlung und Einstellung.
   const [modelId] = useState(() => newId('model'));
   let suggestedPrice = totalCost > 0
-    ? recommendPrice(
-        { ...draftSpec(selectedComponents), case: selectedCase ?? undefined, releaseYear: currentYear, releaseQuarter: currentQuarter, ...joined },
-        EconomyModel.costPerSale(unitCost, currentYear), currentYear, currentQuarter)
+    ? recommendPrice(device, EconomyModel.costPerSale(unitCost, currentYear), emptyMarket(currentYear, currentQuarter).units)
     : 0;
 
   const minPrice = Math.round(totalCost * 1.1);
@@ -129,22 +122,12 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
     setSelectedCase(computerCase);
   };
 
-  const toggleComponent = (component: HardwareComponent) => {
-    const isSelected = selectedComponents.some(c => c.id === component.id);
-    const isSameType = selectedComponents.some(c => c.type === component.type);
-    
-    if (isSelected) {
-      setSelectedComponents(prev => prev.filter(c => c.id !== component.id));
-    } else if (isSameType && !['sound', 'storage', 'display'].includes(component.type)) {
-      // Ersetze Komponente des gleichen Typs (außer optionale)
-      setSelectedComponents(prev => [
-        ...prev.filter(c => c.type !== component.type),
-        component
-      ]);
-    } else if (!isSameType || ['sound', 'storage', 'display'].includes(component.type)) {
-      setSelectedComponents(prev => [...prev, component]);
-    }
-  };
+  /** Jeder Steckplatz fasst ein Teil: Ein anderes ersetzt es, ein zweiter Klick nimmt es heraus. */
+  const toggleComponent = (component: HardwareComponent) =>
+    setSelectedComponents(prev => {
+      const others = prev.filter(c => c.type !== component.type);
+      return prev.some(c => c.id === component.id) ? others : [...others, component];
+    });
 
   // --- Workbench helpers (presentation only, no game logic changes) ---
   const selectedBySlot = selectedComponents.reduce((acc, comp) => {
@@ -211,8 +194,6 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
     onModelComplete({ ...developedModel, price: sellingPrice, id: modelId });
   };
 
-  const canProceedToCase = selectedComponents.some(c => c.type === 'cpu') && 
-                                                    selectedComponents.some(c => c.type === 'memory');
                           
   const canProceedToName = canProceedToCase && selectedCase;
   const canProceedToPricing = canProceedToName && modelName.trim();
@@ -261,8 +242,9 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
               performance={averagePerf}
               developmentCost={developmentCost}
               cash={cash}
-              eraScore={eraRelativeScore}
-              familySince={joined?.familySince}
+              eraScore={score}
+              device={{ ...device, price: sellingPrice }}
+              market={market}
               currentYear={currentYear}
               canFinish={canFinish}
               onFinish={startDevelopment}
@@ -271,8 +253,9 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
 
           {currentStep === 'testreport' && developedModel && (
             <TestReport
-              model={{ ...developedModel, id: modelId }}
-              testResult={EnhancedTestReportGenerator.generateTestReport({ ...developedModel, id: modelId }, currentYear, currentQuarter)}
+              name={developedModel.name}
+              price={developedModel.price}
+              review={reviewDevice({ ...device, id: modelId, price: developedModel.price }, market)}
               onContinue={finalizeModel}
               onRevise={() => setCurrentStep('build')}
             />

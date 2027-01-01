@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Zap, Wrench, MonitorSmartphone, Gauge } from 'lucide-react';
+import type { MarketDevice } from '@/lib/game/Market';
+import type { MarketView } from '@/lib/game/MarketView';
 import type { HardwareComponent } from '@/utils/HardwareManager';
 import { PartsShelf } from './PartsShelf';
 import { sfx } from '@/lib/sfx';
@@ -36,7 +38,8 @@ interface WorkbenchProps {
   performance: number;
   eraScore: number;
   /** Beginn der fortgesetzten Familie (Altlasten). */
-  familySince?: number;
+  device: MarketDevice;
+  market: MarketView;
   currentYear: number;
   currentQuarter: number;
   canFinish: boolean;
@@ -178,7 +181,8 @@ export const Workbench = (props: WorkbenchProps) => {
             selectedCase={props.selectedCase}
             performance={props.performance}
             eraScore={props.eraScore}
-            familySince={props.familySince}
+            device={props.device}
+            market={props.market}
             totalCost={props.totalCost}
             unitCost={props.unitCost}
             developmentCost={props.developmentCost}
@@ -187,8 +191,6 @@ export const Workbench = (props: WorkbenchProps) => {
             suggestedPrice={props.suggestedPrice}
             minPrice={props.minPrice}
             maxPrice={props.maxPrice}
-            currentYear={props.currentYear}
-            currentQuarter={props.currentQuarter}
             delta={delta}
           />
         </CardContent>

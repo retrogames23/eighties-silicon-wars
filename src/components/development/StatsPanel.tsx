@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { partName } from '@/utils/partName';
 import { ArrowUp, ArrowDown } from 'lucide-react';
 import type { HardwareComponent } from '@/utils/HardwareManager';
-import { soloInterest } from '@/lib/game/Market';
+import { activeSegments } from '@/lib/game/Review';
+import type { MarketDevice } from '@/lib/game/Market';
+import type { MarketView } from '@/lib/game/MarketView';
 import { EconomyModel } from '@/components/EconomyModel';
 import { slotColor, type SlotType, type WorkbenchCase } from './partTokens';
 
@@ -12,7 +14,9 @@ interface StatsPanelProps {
   selectedCase: WorkbenchCase | null;
   performance: number;
   eraScore: number;
-  familySince?: number;
+  /** Der Entwurf, wie ihn Markt und Testbericht sehen. */
+  device: MarketDevice;
+  market: MarketView;
   totalCost: number;
   /** Materialkosten beim Verkauf in diesem Quartal. */
   unitCost: number;
@@ -23,10 +27,10 @@ interface StatsPanelProps {
   suggestedPrice: number;
   minPrice: number;
   maxPrice: number;
-  currentYear: number;
-  currentQuarter: number;
   delta?: { performance: number; cost: number } | null;
 }
+
+const AUDIENCE_COLOR = { gamer: 'gpu', business: 'memory', workstation: 'cpu' } as const;
 
 const Ring = ({ value, label }: { value: number; label: string }) => {
   const r = 34;
@@ -51,10 +55,10 @@ const Ring = ({ value, label }: { value: number; label: string }) => {
 };
 
 export const StatsPanel = ({
-  selected, selectedCase, performance, eraScore, familySince, totalCost, unitCost, developmentCost, cash, sellingPrice,
-  suggestedPrice, minPrice, maxPrice, currentYear, currentQuarter, delta,
+  selected, selectedCase, performance, eraScore, device, market, totalCost, unitCost, developmentCost, cash, sellingPrice,
+  suggestedPrice, minPrice, maxPrice, delta,
 }: StatsPanelProps) => {
-  const { t } = useTranslation(['ui', 'hardware']);
+  const { t } = useTranslation(['ui', 'hardware', 'reports']);
 
   const costParts: { slot: SlotType; cost: number; name: string }[] = [
     ...(Object.entries(selected) as [SlotType, HardwareComponent][])
@@ -64,29 +68,16 @@ export const StatsPanel = ({
   ];
 
   // Preis, der alles deckt, was ein Verkauf kostet: Teile, Fertigung, Versand, Vertrieb und Verwaltung.
-  const salesCost = Math.round(EconomyModel.breakEvenPrice(unitCost, currentYear));
+  const salesCost = Math.round(EconomyModel.breakEvenPrice(unitCost, market.year));
   const margin = totalCost > 0 ? Math.round(((sellingPrice - salesCost) / salesCost) * 100) : 0;
   const priceRatio = maxPrice > minPrice
     ? Math.min(1, Math.max(0, (sellingPrice - minPrice) / (maxPrice - minPrice)))
     : 0;
 
-  // Dieselben Regeln wie im Verkauf: Anteil der Käufer, die das Gerät nehmen würden,
-  // wenn sie es kennen und nichts anderes zur Wahl steht.
-  const draft = {
-    cpu: selected.cpu?.name ?? '',
-    gpu: selected.gpu?.name,
-    ram: selected.memory?.name ?? '',
-    sound: selected.sound?.name,
-    accessories: [selected.storage?.name, selected.display?.name].filter((n): n is string => !!n),
-    case: selectedCase ?? undefined,
-    price: sellingPrice, releaseYear: currentYear, releaseQuarter: currentQuarter, familySince,
-  };
-  const fit = (segment: 'gamer' | 'business') =>
-    totalCost > 0 && sellingPrice > 0
-      ? Math.round(100 * soloInterest(draft, segment, currentYear, currentQuarter))
-      : 0;
-  const gamerFit = fit('gamer');
-  const businessFit = fit('business');
+  // Dieselben Regeln wie im Verkauf, mit der Konkurrenz von heute.
+  const audiences = activeSegments(market.year, market.quarter).map(segment => ({
+    segment, value: totalCost > 0 && sellingPrice > 0 ? Math.round(100 * market.interest(device, segment)) : 0,
+  }));
 
   return (
     <div className="space-y-5">
@@ -169,16 +160,13 @@ export const StatsPanel = ({
       {/* Audience match */}
       <div className="space-y-2">
         <span className="text-xs text-muted-foreground">{t('ui:development.workbench.stats.audience')}</span>
-        {[
-          { label: t('ui:development.workbench.stats.gamer'), value: gamerFit, slot: 'gpu' as SlotType },
-          { label: t('ui:development.workbench.stats.business'), value: businessFit, slot: 'memory' as SlotType },
-        ].map(row => (
-          <div key={row.label} className="flex items-center gap-2">
-            <span className="text-xs w-20 shrink-0 text-muted-foreground">{row.label}</span>
+        {audiences.map(row => (
+          <div key={row.segment} className="flex items-center gap-2">
+            <span className="text-xs w-24 shrink-0 text-muted-foreground">{t(`reports:segments.${row.segment}`)}</span>
             <div className="flex-1 h-2 rounded bg-muted/20 overflow-hidden">
               <div
                 className="h-full transition-all duration-300"
-                style={{ width: `${row.value}%`, backgroundColor: slotColor(row.slot, 0.9) }}
+                style={{ width: `${row.value}%`, backgroundColor: slotColor(AUDIENCE_COLOR[row.segment], 0.9) }}
               />
             </div>
             <span className="text-xs w-10 text-right text-muted-foreground">{formatPercent(row.value)}</span>

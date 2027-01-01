@@ -202,10 +202,8 @@
         "salesCost": "kostendeckend ab {{cost}} pro Gerät (mit Fertigung, Versand, Vertrieb und Verwaltung)",
         "price": "Preis",
         "margin": "Marge {{pct}} %",
-        "recommended": "Empfohlen: {{price}}",
-        "audience": "Würden kaufen (ohne Konkurrenz)",
-        "gamer": "Gamer",
-        "business": "Business"
+        "recommended": "Empfohlen (ohne Konkurrenz): {{price}}",
+        "audience": "Würden zu diesem Preis kaufen, wenn sie dich kennen"
       },
       "boot": {
         "ready": "BEREIT.",

@@ -3,7 +3,9 @@ import { describe, it, expect } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import i18next from "i18next";
-import { EnhancedTestReportGenerator } from "@/components/EnhancedTestReportGenerator";
+import { emptyMarket } from "@/lib/game/MarketView";
+import { reviewDevice } from "@/lib/game/Review";
+import { caseAspect } from "@/lib/game/Market";
 import { NEWS_EVENTS } from "@/data/NewsEvents";
 import { VC_CAST } from "@/lib/vcCharacters";
 import { HardwareManager } from "@/utils/HardwareManager";
@@ -25,14 +27,15 @@ const instance = async (lang: string) => {
 const reports = () => {
   const found = [];
   for (const year of [1983, 1986, 1989, 1992]) {
+    const market = emptyMarket(year, 4);
     const parts = HardwareManager.getAvailableComponents(year, 4).filter(c => c.available);
     const of = (type: string) => parts.filter(c => c.type === type).map(c => c.name);
     const ends = (names: string[]) => [...new Set([names[0], names[Math.floor(names.length / 2)], names.at(-1)!])];
     for (const cpu of ends(of("cpu"))) for (const gpu of ends(of("gpu"))) for (const ram of ends(of("memory"))) for (const sound of ends(of("sound")))
       for (const accessories of [[], [of("storage")[0], of("display")[0]], [of("storage").at(-1)!, of("display").at(-1)!]])
-        for (const kind of ["gamer", "office"])
-          found.push(EnhancedTestReportGenerator.generateTestReport(
-            { name: "Eins", cpu, gpu, ram, sound, accessories, price: 900, case: { type: kind, quality: kind === "office" ? 85 : 50, design: 70 } } as never, year, 4));
+        for (const look of [50, 60, 85])
+          found.push(reviewDevice(
+            { id: "x", cpu, gpu: accessories.length ? gpu : undefined, ram, sound, accessories, price: 900, case: { quality: look, design: look }, releaseYear: year, releaseQuarter: 4 }, market));
   }
   return found;
 };
@@ -69,11 +72,13 @@ describe("Jeder Text in beiden Sprachen", () => {
       const i18n = await instance(lang);
       const keys = new Set<string>();
       for (const r of reports()) {
-        for (const c of Object.values(r.categories)) { c.comments.forEach(k => keys.add(k)); keys.add(`reviews:rating.${c.rating}`); }
-        for (const p of r.buildQuality.components) { keys.add(`reviews:parts.${p.part}`); keys.add(`reviews:rating.${p.rating}`); }
-        [...r.compatibility.bottlenecks, ...r.compatibility.synergies, ...r.finalVerdict, r.marketImpact.marketPosition, r.marketImpact.competitorResponse].forEach(k => keys.add(k));
+        for (const a of r.audiences) {
+          keys.add(`reviews:rating.${a.rating}`).add(`reports:segments.${a.segment}`).add(`reviews:case.${caseAspect(a.segment)}.${a.caseFit}`);
+          a.deductions.forEach(d => keys.add(`reviews:deduction.${d.reason}`));
+        }
+        r.verdict.forEach(k => keys.add(`reviews:verdict.${k}`));
       }
-      expect(keys.size).toBeGreaterThan(40);
+      expect(keys.size).toBeGreaterThan(25);
       expect([...keys].filter(k => !i18n.exists(k))).toEqual([]);
     });
 

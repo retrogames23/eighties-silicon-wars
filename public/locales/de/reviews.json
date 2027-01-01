@@ -1,128 +1,53 @@
 {
-  "testReport": {
-    "storage": {
-      "missing": "Ohne Laufwerk lassen sich Spiele nicht laden — 10 Punkte Abzug bei der Spieletauglichkeit.",
-      "cassetteOutdated": "Ab 1986 reicht eine Kassette für moderne Spiele nicht mehr: Diskettenlaufwerk oder besser erwartet — 10 Punkte Abzug bei der Spieletauglichkeit."
-    },
-    "magazinTitle": "Computer-Test-Magazin",
-    "subtitle": "Unabhängiger Testbericht",
-    "gamingTitle": "Spieletauglichkeit",
-    "businessTitle": "Bürotauglichkeit",
-    "workstationTitle": "Workstation-Fähigkeiten",
-    "rating": "Bewertung",
-    "performance": "Leistung",
-    "priceValue": "Preis-Leistung",
-    "harmony": "Komponentenabstimmung",
-    "harmonyShort": "Harmonie",
-    "tuning": "Abstimmung",
-    "synergies": "Synergien",
-    "bottlenecks": "Engpässe",
-    "buildQuality": "Verarbeitungsqualität",
-    "quality": "Qualität",
-    "overallScore": "Gesamtwertung",
-    "componentDetails": "Komponenten-Details:",
-    "caseFits": "✓ Das Gehäuse gefällt deinen wichtigsten Käufern",
-    "caseMismatch": "⚠ Deine wichtigsten Käufer wünschen sich ein besseres Gehäuse",
-    "marketImpact": "Marktauswirkungen",
-    "reputation": "Ruf",
-    "salesBoost": "Verkaufsbonus",
-    "marketPosition": "Marktposition: ",
-    "competitorResponse": "Konkurrenz-Reaktion: ",
-    "verdictTitle": "Testfazit",
-    "actionRevise": "Computer überarbeiten",
-    "actionPublish": "Computer veröffentlichen"
+  "report": {
+    "title": "Computer-Test-Magazin",
+    "ofHundred": "{{score}} von 100",
+    "explain": "Es zählt die Zielgruppe, der die Technik am besten gefällt: {{audience}}.",
+    "points": "{{points}} von {{usual}}",
+    "base": "Grundwert",
+    "wouldBuy": "Würden zu {{price}} kaufen",
+    "howTo": "Die Punkte zeigen, wie deine Bauteile gegenüber der Spitze der letzten zwei Jahre abschneiden. Neuere Technik kann mehr als die üblichen Punkte bringen. „Würden kaufen“ gilt für alle, die deine Firma kennen, und rechnet die Konkurrenz von heute ein.",
+    "market": "Am Markt",
+    "expected": "Absatz pro Quartal, wenn es heute erschiene",
+    "units": "etwa {{units}} Stück",
+    "expectedHint": "Gerechnet mit deiner heutigen Bekanntheit und deinem Ruf. Neue Geräte der Konkurrenz und Ereignisse können das ändern.",
+    "revise": "Computer überarbeiten",
+    "publish": "In Entwicklung geben"
   },
-  "comments": {
-    "gaming": {
-      "gfxTop": "Die exzellente Grafik setzt neue Maßstäbe für Spielerechner.",
-      "gfxGood": "Sehr gute Grafik, auch für anspruchsvolle Spiele.",
-      "gfxFair": "Solide Grafik für die meisten aktuellen Spiele.",
-      "gfxPoor": "Die schwache Grafik ist für Spiele ein großer Nachteil.",
-      "soundTop": "Der hervorragende Soundchip beeindruckt mit seinen Effekten.",
-      "soundGood": "Guter Sound macht Spiele spürbar besser.",
-      "soundPoor": "Der einfache Sound mindert den Spielspaß.",
-      "cpuGood": "Dank des starken Prozessors laufen Spiele flüssig.",
-      "cpuPoor": "Der Prozessor könnte für anspruchsvolle Spiele zu langsam sein.",
-      "colour": "Auf dem Farbmonitor sehen Spiele brillant aus.",
-      "noColour": "Ohne Farbmonitor geht bei Spielen viel verloren."
+  "deduction": {
+    "expectation": "Käufer erwarten jetzt Programme mit grafischer Oberfläche",
+    "gui": "Zu wenig Speicher oder Grafik für grafische Oberflächen",
+    "noGpu": "Kein Grafikchip",
+    "noSound": "Kein Sound",
+    "noStorage": "Kein Laufwerk",
+    "oldStorage": "Kassette ist veraltet: mindestens Diskette nötig"
+  },
+  "case": {
+    "design": {
+      "better": "Das Gehäuse sieht besser aus als üblich und hilft beim Verkauf.",
+      "ordinary": "Das Gehäuse sieht gewöhnlich aus.",
+      "worse": "Das Gehäuse sieht schlechter aus als üblich und kostet Käufer."
     },
-    "business": {
-      "cpuTop": "Der exzellente Prozessor bewältigt auch anspruchsvollste Büroprogramme.",
-      "cpuGood": "Sehr gute Leistung für Fachprogramme und Tabellenkalkulation.",
-      "cpuFair": "Die Leistung reicht für einfache Büroarbeiten.",
-      "cpuPoor": "Der Prozessor ist für den Büroeinsatz zu schwach.",
-      "ramTop": "Viel Arbeitsspeicher, auch für große Programme.",
-      "ramGood": "Genug Arbeitsspeicher für die meisten Büroprogramme.",
-      "ramPoor": "Für größere Programme reicht der Arbeitsspeicher nicht.",
-      "hardDisk": "Die Festplatte bietet schnellen Zugriff auf Programme und Daten.",
-      "floppy": "Mit dem Diskettenlaufwerk lassen sich Daten sichern und austauschen.",
-      "noDrive": "Ohne Disketten- oder Festplattenlaufwerk ist Büroarbeit mühsam.",
-      "caseFits": "Das robuste Gehäuse passt gut ins Büro.",
-      "caseFlimsy": "Das Gehäuse wirkt für ein Büro zu einfach verarbeitet."
-    },
-    "workstation": {
-      "cpuTop": "Der Spitzenprozessor eignet sich für professionelles CAD und technische Berechnungen.",
-      "cpuGood": "Sehr gute Leistung für anspruchsvolle Aufgaben.",
-      "cpuFair": "Die Leistung reicht für einfachere Fachprogramme.",
-      "cpuPoor": "Für eine echte Workstation reicht der Prozessor nicht.",
-      "ramTop": "Viel Arbeitsspeicher für aufwendige Berechnungen und große Datenmengen.",
-      "ramGood": "Genug Arbeitsspeicher für mittlere Aufgaben.",
-      "ramPoor": "Zu wenig Arbeitsspeicher für professionelle Aufgaben.",
-      "hardDisk": "Auf die Festplatte passen auch große Projekte.",
-      "noHardDisk": "Ohne Festplatte ist die Arbeit an großen Projekten kaum möglich.",
-      "tooEarly": "Einen Markt für Workstations gibt es noch nicht."
+    "quality": {
+      "better": "Das Gehäuse ist besser verarbeitet als üblich und hilft beim Verkauf.",
+      "ordinary": "Das Gehäuse ist gewöhnlich verarbeitet.",
+      "worse": "Das Gehäuse ist schlechter verarbeitet als üblich und kostet Käufer."
     }
   },
-  "synergy": {
-    "top": "Prozessor, Grafik und Speicher gehören zum Besten, was es zurzeit gibt.",
-    "cpuRam": "Prozessor und Arbeitsspeicher passen gut zusammen.",
-    "cpuGpu": "Starker Prozessor und starke Grafik ergänzen sich.",
-    "audioVideo": "Bild und Ton sind beide hochwertig."
-  },
-  "bottleneck": {
-    "ramLow": "Zu wenig Arbeitsspeicher bremst den starken Prozessor.",
-    "ramHigh": "Der schwache Prozessor kann so viel Arbeitsspeicher nicht nutzen.",
-    "cpuGpu": "Prozessor und Grafik passen nicht zusammen."
-  },
-  "competitors": {
-    "strong": "Die Konkurrenz wird ihre Entwicklung verstärken.",
-    "moderate": "Die Konkurrenz wird nur wenig reagieren.",
-    "weak": "Der schwache Test macht der Konkurrenz Mut."
-  },
-  "position": {
-    "leader": "Kann Marktführer werden",
-    "strong": "Stark",
-    "solid": "Solide",
-    "niche": "Nischengerät",
-    "hard": "Schwierig"
-  },
   "verdict": {
-    "tail": {
-      "gaming": "Vor allem Spieler kommen voll auf ihre Kosten.",
-      "business": "Besonders fürs Büro ist das Gerät eine ausgezeichnete Wahl.",
-      "workstation": "Als Workstation ist das Gerät uneingeschränkt zu empfehlen.",
-      "allIdeal": "Das Gerät ist ausgewogen und damit der ideale Allrounder.",
-      "allStrong": "Das Gerät ist ausgewogen und damit ein starker Allrounder.",
-      "allSolid": "Es ist ein brauchbarer Allrounder.",
-      "nothing": "Besser werden muss das Gerät in jeder Hinsicht."
-    },
     "lead": {
       "exceptional": "{{name}} ist ein außergewöhnlicher Computer.",
-      "veryGood": "{{name}} leistet viel und ist eine empfehlenswerte Wahl.",
+      "veryGood": "{{name}} bietet sehr gute Technik.",
       "solid": "{{name}} ist ein solider Computer.",
       "basic": "{{name}} erfüllt die Grundanforderungen, zeigt aber spürbare Schwächen.",
-      "weak": "{{name}} hat deutliche Schwächen und eignet sich nur für wenige Zwecke."
+      "weak": "{{name}} hat deutliche Schwächen."
     },
     "best": {
-      "gaming": "Seine Stärken zeigt das Gerät bei Spielen.",
+      "gamer": "Seine Stärken zeigt das Gerät bei Spielen.",
       "business": "Seine Stärken zeigt das Gerät im Büro.",
       "workstation": "Seine Stärken zeigt das Gerät als Workstation."
     },
-    "worst": {
-      "gaming": "Am meisten enttäuscht das Gerät bei Spielen. Bessere Bauteile sind dringend nötig.",
-      "business": "Am meisten enttäuscht das Gerät im Büro. Bessere Bauteile sind dringend nötig.",
-      "workstation": "Am meisten enttäuscht das Gerät als Workstation. Bessere Bauteile sind dringend nötig."
-    }
+    "nothing": "Ohne bessere Bauteile wird es schwer, Käufer zu finden."
   },
   "rating": {
     "excellent": "Exzellent",
@@ -132,14 +57,6 @@
     "satisfactory": "Befriedigend",
     "sufficient": "Ausreichend",
     "weak": "Schwach",
-    "poor": "Mangelhaft",
-    "notApplicable": "Entfällt"
-  },
-  "parts": {
-    "cpu": "Prozessor: {{rating}}",
-    "gpu": "Grafik: {{rating}}",
-    "ram": "Arbeitsspeicher: {{rating}}",
-    "sound": "Sound: {{rating}}",
-    "case": "Gehäuse: {{rating}}"
+    "poor": "Mangelhaft"
   }
 }

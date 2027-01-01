@@ -447,15 +447,13 @@ export function priceHikeAnger(lastPrice: number | undefined, price: number): nu
 // ---------------------------------------------------------------------------
 
 /**
- * Niedrigster Preis, der ohne Konkurrenz mindestens 90 % des bestmöglichen Gewinns
- * bringt: fast derselbe Ertrag, aber mehr Kunden. Eine Orientierung nach denselben
- * Regeln wie der Verkauf, kein Versprechen.
+ * Niedrigster Preis, der mindestens 90 % des bestmöglichen Gewinns bringt: fast derselbe
+ * Ertrag, aber mehr Kunden. `units`: Verkäufe des Geräts auf dem betrachteten Markt
+ * (siehe MarketView). Eine Orientierung nach denselben Regeln wie der Verkauf, kein Versprechen.
  */
-export function recommendPrice(d: Omit<MarketDevice, "price">, costPerSale: number, year: number, quarter: number): number {
+export function recommendPrice<D extends Omit<MarketDevice, "price">>(d: D, costPerSale: number, units: (device: D & { price: number }) => number): number {
   const options = Array.from({ length: 59 }, (_, i) => costPerSale * (1.25 + i * 0.05)).map(price => ({
-    price,
-    profit: (price * (1 - EconomyModel.ADMIN_SHARE) - costPerSale) * MARKET_SEGMENTS.reduce(
-      (s, seg) => s + baseBuyers(seg, year, quarter) * soloInterest({ ...d, price }, seg, year, quarter), 0),
+    price, profit: (price * (1 - EconomyModel.ADMIN_SHARE) - costPerSale) * units({ ...d, price }),
   }));
   const best = Math.max(...options.map(o => o.profit));
   return Math.round(options.find(o => o.profit >= best * 0.9)!.price / 10) * 10;

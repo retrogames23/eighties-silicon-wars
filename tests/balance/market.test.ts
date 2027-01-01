@@ -6,6 +6,7 @@ import {
   awarenessToReach, baseBuyers, MARKET_SEGMENTS, nextAwareness, recommendPrice, resolveMarket, soloInterest,
   type MarketDevice, type MarketFirm,
 } from "@/lib/game/Market";
+import { emptyMarket } from "@/lib/game/MarketView";
 import { trailingShares } from "@/lib/game/MarketShare";
 import { newGame, playGame, SENSIBLE_BOTS } from "./bots";
 
@@ -130,7 +131,7 @@ describe("Marktanteile und Preisempfehlung", () => {
   });
 
   it("die Empfehlung deckt die Kosten und ist verkäuflich", () => {
-    const price = recommendPrice(device(), 300, YEAR, QUARTER);
+    const price = recommendPrice(device(), 300, emptyMarket(YEAR, QUARTER).units);
     expect(price).toBeGreaterThan(330);
     expect(soloInterest(device({ price }), "gamer", YEAR, QUARTER)).toBeGreaterThan(0.05);
   });

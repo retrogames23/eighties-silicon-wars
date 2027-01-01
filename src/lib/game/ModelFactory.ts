@@ -5,6 +5,7 @@ import { developmentCost, developmentTime } from "@/lib/game/ModelDevelopment";
 import { joinFamily, SUCCESSOR_COST } from "@/lib/game/Family";
 import { newId } from "@/lib/game/Playthrough";
 import { recommendPrice } from "@/lib/game/Market";
+import { emptyMarket } from "@/lib/game/MarketView";
 import { EconomyModel } from "@/components/EconomyModel";
 import type { HardwareComponent } from "@/utils/HardwareManager";
 import type { ComputerModel, ComponentsSnapshot } from "@/types/ComputerModel";
@@ -102,7 +103,7 @@ export function priceGuide(model: ComputerModel, year: number, quarter: number, 
   const breakEven = EconomyModel.breakEvenPrice(unitCost * costFactor, year);
   return {
     breakEven,
-    recommended: Math.max(recommendPrice(model, EconomyModel.costPerSale(unitCost, year), year, quarter), breakEven),
+    recommended: Math.max(recommendPrice(model, EconomyModel.costPerSale(unitCost, year), emptyMarket(year, quarter).units), breakEven),
   };
 }
 

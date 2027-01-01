@@ -81,17 +81,14 @@ export function getParadigmSegmentSizeMultiplier(
 }
 
 /** Additiver Appeal-Delta (in Punkten). Inkl. GUI-Malus für RAM/GPU-arme Modelle. */
-export function getParadigmAppealDelta(
-  model: any, segment: Segment, year: number, quarter: number,
-  modelRamPerf: number, modelGpuPerf: number
-): number {
-  let delta = 0;
+export function getParadigmDeductions(
+  segment: Segment, year: number, quarter: number, ramPerf: number, gpuPerf: number,
+): { expectation: number; gui: number } {
+  let expectation = 0, gui = 0;
   for (const ev of getActiveParadigmEvents(year, quarter)) {
-    delta += ev.appealDelta?.[segment] ?? 0;
+    expectation -= ev.appealDelta?.[segment] ?? 0;
     // GUI-Anforderung: braucht ≥40 RAM-Perf UND ≥35 GPU-Perf.
-    if (ev.requireGui && (modelRamPerf < 40 || modelGpuPerf < 35)) {
-      delta -= 15;
-    }
+    if (ev.requireGui && (ramPerf < 40 || gpuPerf < 35)) gui += 15;
   }
-  return delta;
+  return { expectation, gui };
 }

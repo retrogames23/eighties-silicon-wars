@@ -137,12 +137,12 @@ describe("Kapazität in der echten Runde", () => {
   it("Rivalen bauen nie mehr, als sie Plätze haben, und errichten eigene Linien mit Grund", async () => {
     const lines: Any[] = [];
     let checked = 0;
-    await playGame({ name: "beobachter", play: (g: Any, t: Any) => {
+    await playGame({ name: "beobachter", play: async (g: Any, t: Any) => {
       for (const c of (g.competitors ?? []) as Competitor[]) {
         lines.push(...(c.moves ?? []).filter(m => m.kind === "new_line"));
         if (c.status !== "bankrupt" && c.capacity) { checked++; expect(c.capacity.contract).toBeGreaterThanOrEqual(FREE_SLOTS); }
       }
-      SENSIBLE_BOTS[1].play(g, t);
+      await SENSIBLE_BOTS[1].play(g, t);
     } }, "normal", "linien");
     expect(checked).toBeGreaterThan(200);
     expect(lines.length).toBeGreaterThan(3);
@@ -185,7 +185,7 @@ describe("Betriebskredit", () => {
 
 describe("Planung zahlt sich aus", () => {
   const bot = SENSIBLE_BOTS[2];
-  const variant = (change: (g: Any) => void): Bot => ({ name: "Variante", play: (g, t) => { bot.play(g, t); change(g); } });
+  const variant = (change: (g: Any) => void): Bot => ({ name: "Variante", play: async (g, t) => { await bot.play(g, t); change(g); } });
   for (const [name, change] of [
     ["nie zusätzliche Plätze", (g: Any) => { g.capacityPlan = FREE_SLOTS; g.capacity = { ...capacityOf(g), building: [] }; }],
     ["immer so viele Plätze wie möglich", (g: Any) => { Object.assign(g, withBooking(g, 1e9)); }],

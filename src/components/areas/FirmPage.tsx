@@ -1,4 +1,4 @@
-import { Building2, BookOpen, Factory, ReceiptText, Trophy } from "lucide-react";
+import { Building2, BookOpen, Factory, Handshake, ReceiptText, Trophy } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { GuideCard } from "@/components/desk/GuideCard";
 import { DeskList } from "@/components/desk/DeskList";
@@ -26,6 +26,7 @@ export const FirmPage = () => {
   const rank = ranking.findIndex(r => r.id === PLAYER_ID);
   const goal = yearGoal(game);
   const { totalIncome, totalExpenses } = accountOf(game);
+  const { offer, due } = game.bigOrders ?? {};
   const played = totalIncome + totalExpenses > 0;
   const projects = MEGA_PROJECTS.map(d => ({ id: d.id, state: game.megaProjects?.[d.id] }));
   const building = projects.filter(p => p.state?.status === "building").map(p => t(`lategame:projects.${p.id}.name`));
@@ -50,6 +51,12 @@ export const FirmPage = () => {
             icon={ReceiptText} title={t("desk:firm.lastQuarter")} onClick={() => open({ kind: "account" })}
             detail={t("desk:firm.lastQuarterDetail", { income: formatCompactCurrency(totalIncome), expenses: formatCompactCurrency(totalExpenses) })}
             value={<span className={totalIncome < totalExpenses ? "text-destructive" : ""}>{formatCompactCurrency(totalIncome - totalExpenses)}</span>} note={t(totalIncome < totalExpenses ? "desk:firm.loss" : "desk:firm.profit")}
+          />
+        )}
+        {(offer ?? due) && (
+          <Row
+            icon={Handshake} title={t("desk:firm.order")} onClick={() => open({ kind: "order" })} value={t("desk:order.pieces", { units: formatters.number((offer ?? due)!.units) })}
+            detail={`${t(`desk:order.clients.${(offer ?? due)!.client}.name`)}: ${t(offer ? `desk:firm.orderAnswer.${offer.answer ?? "open"}` : "desk:firm.orderDue")}`}
           />
         )}
         {shows.projects(game) && (

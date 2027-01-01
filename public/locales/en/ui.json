@@ -104,14 +104,16 @@
       "capacity": "Manufacturing slots and assembly",
       "partsShortfall": "Unused contract parts",
       "creditInterest": "Operating credit interest",
-      "storage": "Storage"
+      "storage": "Storage",
+      "orderPenalty": "Big order penalty"
     },
     "income": {
       "computerSales": "Computer Sales",
       "gameSoftwareLicenses": "Game Software Licenses",
       "officeSoftwareLicenses": "Office Software Licenses",
       "b2cSupport": "B2C Support",
-      "b2bSupport": "B2B Support"
+      "b2bSupport": "B2B Support",
+      "bigOrders": "Big orders"
     }
   },
   "auth": {

@@ -5,6 +5,7 @@ import { DeviceSheet } from "@/components/sheets/DeviceSheet";
 import { AccountSheet, ForecastSheet, HeadquartersSheet, ProjectsSheet, ReportsSheet, ValueSheet } from "@/components/sheets/FirmSheets";
 import { RivalSheet, SalesSheet, SegmentSheet } from "@/components/sheets/MarketSheets";
 import { CreditSheet, InvestorSheet, LoanSheet } from "@/components/sheets/MoneySheets";
+import { OrderSheet } from "@/components/sheets/OrderSheet";
 import { PitchSheet } from "@/components/sheets/PitchSheet";
 import { CapacitySheet, FamiliesSheet, SupplySheet } from "@/components/sheets/ProductionSheets";
 
@@ -30,6 +31,7 @@ export const GameSheet = ({ target }: { target: SheetTarget }) => {
     case "account": return <AccountSheet />;
     case "reports": return <ReportsSheet />;
     case "headquarters": return <HeadquartersSheet />;
+    case "order": return <OrderSheet />;
     case "forecast": return <ForecastSheet />;
     case "advisor": return <AdvisorSheet />;
   }

@@ -1,4 +1,5 @@
 // The painted picture of every chassis, closed and opened, with and without a monitor (same view, same table).
+import { hasBuiltInScreen } from "@/data/computerCases";
 import beigeTower from '@/assets/workbench/case-beige-tower.webp';
 import blackDesktop from '@/assets/workbench/case-black-desktop.webp';
 import gameWedge from '@/assets/workbench/case-game-wedge.webp';
@@ -58,7 +59,7 @@ const NO_MONITOR_ART: Record<string, CaseArt> = {
 };
 
 /** The picture tube is part of this case, whatever display is chosen. */
-export const hasBuiltInScreen = (caseId?: string): boolean => caseId === 'compact-mini';
+export { hasBuiltInScreen };
 
 export const caseArt = (caseId: string, monitor: boolean): CaseArt => {
   const id = caseId in CASE_ART ? caseId : 'beige-breadbox';

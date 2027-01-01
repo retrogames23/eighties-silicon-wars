@@ -146,3 +146,6 @@ export const getComputerCases = (
     availableFromQuarter: def.availableFromQuarter,
     available: isCaseAvailable(def, year, quarter),
   }));
+
+/** Dieses Gehäuse bringt seinen Bildschirm mit. */
+export const hasBuiltInScreen = (caseId?: string): boolean => caseId === 'compact-mini';

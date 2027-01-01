@@ -9,7 +9,7 @@ type Entry = [key: string, amount: number];
 const EXPENSES: [key: string, source: string][] = [
   ["productCosts", "productCosts"], ["marketingBudget", "marketing"], ["developmentCosts", "development"], ["researchBudget", "research"],
   ["supportBudget", "support"], ["salaries", "salaries"], ["portfolioMaintenance", "portfolioMaintenance"], ["fixedOverhead", "fixedOverhead"],
-  ...["storage", "capacity", "creditInterest", "partsShortfall", "warranty", "bureaucracy", "portfolioComplexity", "megaProjects", "overdraftInterest", "loanPayments"]
+  ...["storage", "capacity", "creditInterest", "partsShortfall", "orderPenalty", "warranty", "bureaucracy", "portfolioComplexity", "megaProjects", "overdraftInterest", "loanPayments"]
     .map((k): [string, string] => [k, k]),
 ];
 
@@ -19,7 +19,7 @@ export function accountOf({ company }: Pick<GameState, "company">) {
   const { softwareLicenses: software, supportService: service } =
     company.additionalRevenue ?? { softwareLicenses: { games: 0, office: 0 }, supportService: { b2c: 0, b2b: 0 } };
   const extra: Entry[] = [
-    ["gameSoftwareLicenses", software.games], ["officeSoftwareLicenses", software.office], ["b2cSupport", service.b2c], ["b2bSupport", service.b2b],
+    ["bigOrders", company.orderIncome ?? 0], ["gameSoftwareLicenses", software.games], ["officeSoftwareLicenses", software.office], ["b2cSupport", service.b2c], ["b2bSupport", service.b2b],
   ];
   const spent = company.lastQuarterExpenses ?? {};
   const known = EXPENSES.map(([key, source]): Entry => [key, Math.round(spent[source] ?? 0)]);

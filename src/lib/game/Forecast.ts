@@ -7,6 +7,7 @@
 // Der tatsächliche Zufall des Quartals wird dabei nicht verraten.
 // ============================================================================
 
+import type { OrderResult } from "@/lib/game/BigOrders";
 import type { Capacity, capacityCosts } from "@/lib/game/Capacity";
 import type { ContractAdvice, PartsMarket, SupplyContract } from "@/lib/game/Supply";
 import { GameMechanics } from "@/lib/game/GameMechanics";
@@ -46,6 +47,8 @@ export interface Forecast {
     now: Capacity; units: number; ordered: number; used: number;
     cost: ReturnType<typeof capacityCosts>;
     booking: number; recommended: number; limit: number;
+    /** Nächstes Quartal: erwarteter Absatz am Markt, Teile je Gerät und das Geld für die Fertigung. */
+    next: { units: number; material: number; funds: number };
     /** Quartale, bis sich eine weitere eigene Linie bezahlt macht; null: nie. */
     payback: number | null;
   };
@@ -62,6 +65,8 @@ export interface Forecast {
     /** Vertragsmenge, die nächstes Quartal beginnt. */
     signed: number | null; recommended: number; limit: number;
   };
+  /** Großauftrag, der in diesem Quartal geliefert wird. */
+  bigOrder: OrderResult | null;
   /** Laufende Krisen (Schlüssel aus dem Krisenkalender). */
   crises: string[];
   /** Deren Wirkung auf Nachfrage, Bauteilpreise und Zuteilung (−0,15 = 15 % weniger). */
@@ -100,6 +105,7 @@ export async function forecastQuarter(gameState: any): Promise<Forecast | null> 
     production: expected.production,
     capacity: expected.capacity,
     supply: expected.supply,
+    bigOrder: expected.bigOrder,
     crises: expected.activeCrises,
     crisisEffect: expected.crisisEffect,
     failure: failed === 0 ? "none" : failed === runs.length ? "certain" : "possible",

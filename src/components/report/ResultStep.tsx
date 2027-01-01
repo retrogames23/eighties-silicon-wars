@@ -12,18 +12,19 @@ const ICONS = { good: CheckCircle2, bad: AlertTriangle, info: Info };
 const COLORS = { good: "text-primary", bad: "text-amber", info: "text-muted-foreground" };
 
 const Note = ({ note }: { note: TurnNote }) => {
-  const { t } = useTranslation(["story", "hardware"]);
+  const { t } = useTranslation(["story", "hardware", "desk"]);
   const { event } = useReportText();
   const Icon = ICONS[note.tone];
   const text = note.kind === "event" ? event(note.event)
     : note.kind === "chip" ? t("story:notes.chip", { name: note.chip.name, text: chipText(t, { ...note.chip, year: note.chip.developedYear, quarter: note.chip.developedQuarter, launchCost: note.chip.cost }) })
+    : note.kind === "order" ? t(`story:notes.order.${note.text}`, { client: t(`desk:order.clients.${note.client}.name`), name: note.rival, units: formatters.number(note.units), amount: formatCompactCurrency(Math.abs(note.amount)) })
     : t(`story:notes.${note.kind}`, { ...note });
   return <li className="flex gap-2.5"><Icon className={`mt-0.5 h-5 w-5 shrink-0 ${COLORS[note.tone]}`} aria-hidden />{text}</li>;
 };
 
 /** Erst das Ergebnis, groß. Alle Posten stehen in der Rechnung darunter. */
 export const ResultStep = ({ played: { results, notes } }: { played: PlayedQuarter }) => {
-  const { t } = useTranslation(["story", "reports"]);
+  const { t } = useTranslation(["story", "reports", "desk"]);
   const models = (results.modelSales ?? results.modelResults ?? []) as
     { modelName: string; unitsSold: number; revenue: number; price: number; stock?: number; missed?: number }[];
   const total: number = results.netCashFlow ?? results.netProfit, before = results.previous;
@@ -56,6 +57,12 @@ export const ResultStep = ({ played: { results, notes } }: { played: PlayedQuart
               value={t("story:result.units", { units: number(m.unitsSold) })} note={formatCompactCurrency(m.revenue)}
             />
           ))}
+          {results.bigOrder?.delivered > 0 && (
+            <Row
+              title={t("story:result.order", { client: t(`desk:order.clients.${results.bigOrder.client}.name`) })} detail={results.bigOrder.device}
+              value={t("story:result.units", { units: number(results.bigOrder.delivered) })} note={formatCompactCurrency(results.bigOrder.revenue)}
+            />
+          )}
         </Section>
       ) : <p>{t("story:result.nothing")}</p>}
 

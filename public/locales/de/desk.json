@@ -175,6 +175,16 @@
     "morale": {
       "title": "Die Stimmung im Team ist schlecht",
       "detail": "Sie liegt bei {{morale}} von 100. Sie steigt wieder, sobald die Gehälter gedeckt sind."
+    },
+    "order": {
+      "title": "Großauftrag: {{client}}",
+      "detail": "{{units}} Geräte zu je {{price}}. Annehmen, mehr verlangen oder ablehnen?",
+      "button": "Ansehen"
+    },
+    "orderShort": {
+      "title": "Großauftrag in Gefahr: {{client}}",
+      "detail": "{{units}} Geräte fehlen. Das kostet {{cost}} Strafe und Ruf.",
+      "button": "Ansehen"
     }
   },
   "done": {
@@ -198,7 +208,12 @@
     "supplyOff": "Liefervertrag zurückgenommen",
     "project": "Großprojekt begonnen",
     "cancelProject": "Großprojekt zurückgenommen",
-    "buyBack": "Anteile zurückgekauft"
+    "buyBack": "Anteile zurückgekauft",
+    "order": {
+      "accept": "Großauftrag angenommen: {{client}}",
+      "more": "Mehr verlangt: {{client}}",
+      "decline": "Großauftrag abgelehnt: {{client}}"
+    }
   },
   "firm": {
     "title": "Firma",
@@ -217,7 +232,15 @@
     "profit": "Gewinn",
     "ranking": "Rangliste",
     "calculation": "So setzt er sich zusammen",
-    "loss": "Verlust"
+    "loss": "Verlust",
+    "order": "Großauftrag",
+    "orderAnswer": {
+      "open": "wartet auf deine Antwort",
+      "accept": "angenommen",
+      "more": "du verlangst mehr",
+      "decline": "abgelehnt"
+    },
+    "orderDue": "wird in diesem Quartal geliefert"
   },
   "devices": {
     "new": "Neues Gerät entwerfen",
@@ -310,5 +333,92 @@
     "buyBackButton": "Für {{cost}} zurückkaufen",
     "creditNone": "Die Bank streckt zurzeit nichts vor"
   },
-  "askAdvisor": "Berater fragen"
+  "askAdvisor": "Berater fragen",
+  "order": {
+    "clients": {
+      "school": {
+        "name": "Schulbezirk",
+        "title": "Ein Schulbezirk braucht Rechner",
+        "text": "Für die neuen Computerräume. Robust muss es sein, nicht schnell."
+      },
+      "store": {
+        "name": "Kaufhauskette",
+        "title": "Eine Kaufhauskette fragt an",
+        "text": "Sie will ein Gerät exklusiv ins Regal stellen und drückt den Preis."
+      },
+      "agency": {
+        "name": "Behörde",
+        "title": "Eine Behörde schreibt Rechner aus",
+        "text": "Hunderte Schreibstuben sollen elektronisch werden."
+      },
+      "bank": {
+        "name": "Bank",
+        "title": "Eine Bank rüstet ihre Filialen aus",
+        "text": "Jede Filiale bekommt neue Geräte, solide und mit Bildschirm."
+      },
+      "university": {
+        "name": "Universität",
+        "title": "Eine Universität erneuert ihr Rechenzentrum",
+        "text": "Studierende und Institute brauchen Arbeitsplätze mit Leistung."
+      },
+      "studio": {
+        "name": "Filmstudio",
+        "title": "Ein Filmstudio sucht Grafikrechner",
+        "text": "Für Trickfilm und Effekte zählt vor allem die Technik."
+      }
+    },
+    "units": "Menge",
+    "price": "Preis je Gerät",
+    "delivery": "Lieferung",
+    "value": "Auftragswert",
+    "pieces": "{{units}} Stück",
+    "needs": {
+      "title": "Verlangt wird",
+      "appeal": "Technik: mindestens {{points}} Punkte {{segment}}",
+      "display": "Monitor oder eingebauter Bildschirm",
+      "sturdy": "Gehäuse mit Qualität ab {{quality}}"
+    },
+    "answer": "Deine Antwort",
+    "accept": "Annehmen",
+    "more": "Mehr verlangen",
+    "decline": "Ablehnen",
+    "acceptText": "{{price}} je Gerät, fest zugesagt.",
+    "moreText": "{{percent}} % mehr. Chance {{chance}} %, sonst geht der Auftrag an {{name}}.",
+    "moreTextAlone": "{{percent}} % mehr. Chance {{chance}} %, sonst ist der Auftrag weg.",
+    "declineText": "Dann liefert {{name}} und verdient etwa {{amount}}.",
+    "declineTextAlone": "Kein Rivale kann liefern. Ohne Antwort gilt die Anfrage als abgelehnt.",
+    "gain": "Gewinn etwa {{amount}}",
+    "loss": "Verlust etwa {{amount}}",
+    "penaltyOnly": "Strafe etwa {{amount}}",
+    "short": "Geld oder Fertigung reichen nicht: {{units}} Geräte würden fehlen, das kostet etwa {{penalty}} Strafe.",
+    "crowded": "Der Auftrag geht vor. Am Markt fehlen dir dann etwa {{units}} Geräte.",
+    "parts": "Teile werden im nächsten Quartal teurer und vielleicht knapp. Ein Liefervertrag sichert dich ab.",
+    "devices": "Deine Geräte",
+    "supplier": "Geliefert würde mit {{name}}, dem günstigsten passenden Gerät.",
+    "noSupplier": "Keines deiner Geräte passt. Bis zur Lieferung brauchst du eins, sonst zahlst du Strafe.",
+    "fits": "passt, {{points}} Punkte",
+    "gaps": {
+      "appeal": "nur {{points}} Punkte",
+      "display": "kein Bildschirm",
+      "sturdy": "Gehäuse nicht solide genug",
+      "late": "nicht rechtzeitig fertig"
+    },
+    "special": "Ein eigens gebautes, sparsames Gerät brächte etwa {{amount}} Gewinn. Die Entwicklung geht davon noch ab.",
+    "build": "Passendes Gerät entwerfen",
+    "why": {
+      "first": "Ein Großauftrag wird vor allem anderen gebaut, zuerst aus dem Lager. Plätze und Teile dafür braucht er wie jedes andere Gerät.",
+      "penalty": "Für jedes fehlende Gerät zahlst du {{percent}} % des Preises. Eine volle Lieferung bringt {{kept}} Punkte Ruf bei der Zielgruppe, eine geplatzte kostet bis zu {{broken}}.",
+      "chance": "Mehr zahlen Kunden einer Firma mit gutem Ruf, edlem Markenbild und besserer Technik als verlangt. Könnte ein Rivale liefern, sinkt die Chance."
+    },
+    "dueHint": "Dieser Auftrag wird in diesem Quartal geliefert.",
+    "dueNone": "Kein Gerät im Handel passt. Nach dieser Runde zahlst du {{penalty}} Strafe.",
+    "dueShort": "{{name}}: Es reicht für {{delivered}} von {{units}} Geräten. Für den Rest zahlst du {{penalty}} Strafe.",
+    "dueFull": "{{name}} deckt den ganzen Auftrag. Gewinn etwa {{profit}}.",
+    "dueFull_loss": "{{name}} deckt den ganzen Auftrag, aber mit etwa {{profit}} Verlust.",
+    "fromDevice": "Davon gehen {{units}} Stück an: {{client}}.",
+    "draftFits": "Passt zum Großauftrag ({{client}}): {{points}} Punkte.",
+    "draftLacks": "Für den Großauftrag ({{client}}, {{points}} Punkte verlangt) fehlt noch etwas: {{list}}.",
+    "promised": "Dieses Gerät ist für einen Großauftrag zugesagt ({{client}}). Nimmst du es vom Markt, liefert ein anderes passendes, sonst zahlst du Strafe.",
+    "partsNow": "Teile sind gerade knapp. Was der Auftrag braucht, fehlt deinen anderen Geräten am Markt."
+  }
 }

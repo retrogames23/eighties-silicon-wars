@@ -29,7 +29,8 @@
     "nothing": "You have no computer on sale yet.",
     "bill": "See the full bill",
     "cashBefore": "Cash at the start",
-    "cashAfter": "Cash at the end"
+    "cashAfter": "Cash at the end",
+    "order": "Big order: {{client}}"
   },
   "notes": {
     "emergencyLoan": "The bank saved you with an emergency loan. Next time the game is over.",
@@ -38,7 +39,17 @@
     "cashLow_other": "At this rate your cash lasts only {{count}} more quarters.",
     "overtaken": "{{name}} is now worth more than your company.",
     "released": "{{name}} is finished and goes on sale.",
-    "chip": "Your researchers finished a chip: {{name}}. {{text}}."
+    "chip": "Your researchers finished a chip: {{name}}. {{text}}.",
+    "order": {
+      "kept": "Big order delivered ({{client}}): {{units}} units, {{amount}} profit.",
+      "keptLoss": "Big order delivered ({{client}}), but at a loss of {{amount}}.",
+      "broken": "Big order failed ({{client}}): {{units}} units were missing. {{amount}} penalty, and your reputation suffers.",
+      "won": "You won the big order ({{client}}): {{units}} units next quarter.",
+      "wonMore": "The customer pays more ({{client}}): {{units}} units for {{amount}} next quarter.",
+      "lost": "Too expensive: the customer walks away ({{client}}).",
+      "lostRival": "Too expensive: {{name}} gets the big order ({{client}}).",
+      "goneRival": "{{name}} delivers the big order you didn't want ({{client}})."
+    }
   },
   "reason": {
     "title": "This is how many computers you sold",

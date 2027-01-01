@@ -116,7 +116,7 @@ describe("Produktfamilien", () => {
   it("ein Spielstand von früher läuft ohne Familien weiter", async () => {
     let g = newGame("normal");
     for (let t = 0; t < 8; t++) {
-      SENSIBLE_BOTS[1].play(g, t);
+      await SENSIBLE_BOTS[1].play(g, t);
       const { updatedGameState } = await GameMechanics.processQuarterTurn(g);
       g = { ...updatedGameState, quarter: g.quarter % 4 + 1, year: g.year + (g.quarter === 4 ? 1 : 0) };
     }

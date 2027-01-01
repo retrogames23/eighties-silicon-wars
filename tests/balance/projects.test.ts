@@ -114,7 +114,7 @@ describe("Projekte im Spiel", () => {
     let g = newGame("normal", "rivalenprojekt");
     let started = 0, finished = 0;
     for (let t = 0; t < 38; t++) {
-      TECH_LEADER.play(g, t);
+      await TECH_LEADER.play(g, t);
       const before = g.competitors as Competitor[] | undefined;
       g = next(g, await GameMechanics.processQuarterTurn(g));
       for (const f of g.competitors as Competitor[]) {

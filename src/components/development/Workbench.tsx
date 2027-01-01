@@ -1,3 +1,5 @@
+import type { OrderTerms } from "@/lib/game/BigOrders";
+import { OrderCheck } from "@/components/development/OrderCheck";
 import { PriceGoalPicker } from '@/components/PriceGoalPicker';
 import type { GoalPrice, PriceGoal } from '@/lib/game/PriceGoals';
 import { useMemo, useState } from 'react';
@@ -36,6 +38,7 @@ interface WorkbenchProps {
   offers: Record<PriceGoal, GoalPrice> | null;
   priceGoal?: PriceGoal;
   onGoal: (goal: PriceGoal) => void;
+  order?: OrderTerms;
   /** Markenbild der Firma. */
   image?: number;
   minPrice: number;
@@ -132,6 +135,7 @@ export const Workbench = (props: WorkbenchProps) => {
             </div>
           </div>
 
+          {props.order && props.offers && <OrderCheck order={props.order} device={props.device} />}
           <Button
             onClick={props.onFinish}
             disabled={!props.canFinish}

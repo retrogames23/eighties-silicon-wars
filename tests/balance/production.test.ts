@@ -25,7 +25,7 @@ const sold = (input: MarketInput, id: string, device?: string) => Object.entries
 async function selling() {
   let g = newGame("normal", "lager");
   for (let t = 0; t < 3; t++) {
-    SENSIBLE_BOTS[0].play(g, t);
+    await SENSIBLE_BOTS[0].play(g, t);
     g = next(g, await GameMechanics.processQuarterTurn(g));
   }
   // Geld und Plätze im Überfluss: Hier geht es nur um Produktion und Lager.

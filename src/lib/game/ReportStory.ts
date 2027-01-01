@@ -3,6 +3,7 @@
 // die größte Lücke. Hier wird nur ausgewählt; gerechnet haben Runde und SalesAnalysis.
 // ============================================================================
 
+import type { OrderClient, OrderOutcome, OrderResult } from "@/lib/game/BigOrders";
 import type { YearEvent, Chronicle } from "@/lib/game/Chronicle";
 import { valueRanking } from "@/lib/game/CompanyValue";
 import { MARKET_SEGMENTS, PLAYER_ID } from "@/lib/game/Market";
@@ -16,6 +17,7 @@ export type TurnNote =
   | { kind: "cashLow"; tone: "bad"; count: number }
   | { kind: "released"; tone: "good"; name: string }
   | { kind: "chip"; tone: "good"; chip: CustomChip }
+  | { kind: "order"; tone: "good" | "bad" | "info"; text: "kept" | "keptLoss" | "broken" | "won" | "wonMore" | "lost" | "lostRival" | "goneRival"; client: OrderClient; units: number; amount: number; rival?: string }
   | { kind: "event"; tone: "good" | "info"; event: YearEvent };
 
 /** Ereignisse aus der Chronik, die man sonst erst im Jahresbericht läse. */
@@ -36,6 +38,19 @@ export function turnNotes(before: GameState, result: QuarterTurnResult, chronicl
     if (m.status === "released" && before.models.find(o => o.id === m.id)?.status === "development") {
       notes.push({ kind: "released", tone: "good", name: m.displayName || m.name });
     }
+  }
+  const { bigOrder: kept, orderOutcome: asked } = result.quarterResults as { bigOrder: OrderResult | null; orderOutcome: OrderOutcome | null };
+  if (kept) {
+    const missing = kept.units - kept.delivered;
+    notes.push({
+      kind: "order", client: kept.client, tone: missing > 0 || kept.profit < 0 ? "bad" : "good", text: missing > 0 ? "broken" : kept.profit < 0 ? "keptLoss" : "kept",
+      units: missing > 0 ? missing : kept.units, amount: missing > 0 ? kept.penalty : kept.profit,
+    });
+  }
+  if (asked) {
+    const { client, units, price } = asked.terms, rival = result.updatedCompetitors.find(c => c.id === asked.rival)?.name;
+    const text = asked.won ? asked.answer === "more" ? "wonMore" : "won" : asked.answer === "more" ? rival ? "lostRival" : "lost" : rival ? "goneRival" : null;
+    if (text) notes.push({ kind: "order", client, units, rival, text, amount: units * price, tone: asked.won ? "good" : "info" });
   }
   if (result.newCustomChip) notes.push({ kind: "chip", tone: "good", chip: result.newCustomChip });
   const events = chronicle?.open?.year === before.year ? chronicle.open.events : chronicle?.reports.find(r => r.year === before.year)?.events ?? [];

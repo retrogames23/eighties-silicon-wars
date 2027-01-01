@@ -61,7 +61,7 @@ describe("Firmenwert", () => {
     const start = g.company.cash;
     let profits = 0;
     for (let t = 0; t < 12; t++) {
-      SENSIBLE_BOTS[1].play(g, t);
+      await SENSIBLE_BOTS[1].play(g, t);
       const r = await turn(g);
       profits += r.updatedGameState.profitHistory.at(-1);
       g = { ...r.updatedGameState, competitors: r.updatedCompetitors, quarter: g.quarter % 4 + 1, year: g.year + (g.quarter === 4 ? 1 : 0) };

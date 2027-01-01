@@ -33,6 +33,8 @@ export interface ProductionOrder {
   id: string;
   /** Gewünschte Stückzahl. */
   wanted: number;
+  /** Davon fest zugesagt: wird vor allem anderen gebaut. */
+  promised?: number;
   /** Bauteilkosten je Gerät zum Listenpreis. */
   material: number;
 }
@@ -52,30 +54,36 @@ export const unitCostAt = (material: number, contractShare: number): number => m
 
 /**
  * Was gebaut wird. Reichen Geld, Plätze oder Teile nicht, wird jede Bestellung im
- * gleichen Verhältnis gekürzt. Eigene Linien (`lineUnits`) sind zuerst ausgelastet.
+ * gleichen Verhältnis gekürzt, Zugesagtes zuletzt. Eigene Linien (`lineUnits`) sind zuerst ausgelastet.
  */
 export function planProduction(
   orders: ProductionOrder[], budget: number, capacity: { units: number; lineUnits: number },
   parts: { units: number; indexAt: (units: number) => number } = { units: Infinity, indexAt: () => 1 },
 ): ProductionPlan {
   const wanted = orders.reduce((s, o) => s + o.wanted, 0);
+  const promised = orders.reduce((s, o) => s + (o.promised ?? 0), 0);
   const contractShareOf = (built: number) => built > 0 ? Math.max(0, 1 - capacity.lineUnits / built) : capacity.lineUnits > 0 ? 0 : 1;
-  const build = (share: number) => {
-    const units = new Map(orders.map(o => [o.id, Math.floor(o.wanted * share + 1e-9)]));
+  // Maß der Kürzung: bis 0 wird nur Zugesagtes gebaut (−1: nichts), ab 0 auch der Rest (1: alles).
+  const build = (level: number) => {
+    const first = Math.min(1, 1 + level), rest = Math.max(0, level);
+    const units = new Map(orders.map(o => {
+      const fixed = o.promised ?? 0;
+      return [o.id, Math.floor(fixed * first + 1e-9) + Math.floor((o.wanted - fixed) * rest + 1e-9)];
+    }));
     const built = [...units.values()].reduce((s, n) => s + n, 0);
     const contractShare = contractShareOf(built), partsIndex = parts.indexAt(built);
     const cost = orders.reduce((s, o) => s + units.get(o.id)! * unitCostAt(o.material * partsIndex, contractShare), 0);
     return { units, contractShare, partsIndex, cost };
   };
   const limit = Math.min(capacity.units, parts.units);
-  const most = wanted > 0 ? Math.min(1, limit / wanted) : 1;
+  const most = limit >= wanted ? 1 : limit >= promised ? (limit - promised) / (wanted - promised) : limit / promised - 1;
   let plan = build(most);
   const money = Math.max(0, budget);
   const short = plan.cost > money + 1e-6;
   if (short) {
     // Aufschlag und Vertragspreis hängen an der Stückzahl: das größte bezahlbare Maß suchen.
-    let low = 0, high = most;
-    plan = build(0);
+    let low = promised > 0 ? -1 : 0, high = most;
+    plan = build(low);
     for (let i = 0; i < 40; i++) {
       const middle = (low + high) / 2, tried = build(middle);
       if (tried.cost <= money + 1e-6) { low = middle; plan = tried; } else high = middle;

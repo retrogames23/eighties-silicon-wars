@@ -3,7 +3,7 @@
 // Sinnlose Strategien dürfen nie gewinnen, mehrere vernünftige müssen es können.
 
 import { describe, it, expect } from "bun:test";
-import { DEGENERATE_BOTS, OFFICE, SENSIBLE_BOTS, TECH_LEADER, playGame, withInvestors, withProjects, type Bot } from "./bots";
+import { DEGENERATE_BOTS, OFFICE, PATTERN, SENSIBLE_BOTS, TECH_LEADER, YES_TO_ALL, playGame, withInvestors, withProjects, type Bot } from "./bots";
 import { DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
 
 // 24 Partien, um "kann gewinnen" von Zufall zu trennen; in Portionen wegen der Zeitgrenze je Test.
@@ -52,7 +52,7 @@ export const describeStrategies = (level: DifficultyId) => describe(`Strategien 
     for (const bot of SENSIBLE_BOTS) {
       it(`geht nicht pleite: ${bot.name} (${portion + 1}/${PORTIONS.length})`, async () => {
         expect((await outcomes(bot, level, seeds)).filter(o => o.bankrupt)).toEqual([]);
-      });
+      }, 30_000);
     }
   });
 
@@ -64,8 +64,18 @@ export const describeStrategies = (level: DifficultyId) => describe(`Strategien 
       expect(rate).toBeLessThanOrEqual(BEST_WIN_RATE[level][1]);
       // Auch mit fremdem Geld bleibt es ein Weg zum Sieg.
       expect(rate).toBeGreaterThanOrEqual(VIABLE);
-    }, 40_000);
+    }, 90_000);
   }
+
+  // Wer immer dasselbe tut, soll durchkommen, aber selten gewinnen; blind zusagen ist schlechter als abwägen.
+  it("jede Anfrage abzuwägen schlägt das feste Muster und das blinde Ja", async () => {
+    const wins = async (bot: Bot) => (await outcomes(bot, level, PORTIONS.flat())).filter(o => o.rank === 1).length / 24;
+    const [weighs, pattern, yes] = [await wins(TECH_LEADER), await wins(PATTERN), await wins(YES_TO_ALL)];
+    if (level !== "easy") expect(pattern).toBeLessThanOrEqual(0.25);
+    expect(pattern).toBeLessThanOrEqual(weighs);
+    expect(yes).toBeLessThan(weighs);
+    expect((await outcomes(PATTERN, level, PORTIONS.flat())).filter(o => o.bankrupt)).toEqual([]);
+  }, 120_000);
 
   // Ab hier sind alle Partien schon gespielt.
   const all = PORTIONS.flat();

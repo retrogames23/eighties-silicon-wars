@@ -15,7 +15,7 @@ const inside = (r: Range, n: number) => n >= r.low - 1e-6 && n <= r.high + 1e-6;
 async function watch(bot: number, level: DifficultyId, turns: number, check: (g: any, r: any, f: any) => void) {
   let g = newGame(level, `einsicht-${bot}`);
   for (let t = 0; t < turns; t++) {
-    SENSIBLE_BOTS[bot].play(g, t);
+    await SENSIBLE_BOTS[bot].play(g, t);
     const before = JSON.stringify(g);
     const f = await forecastQuarter(g);
     expect(JSON.stringify(g)).toBe(before);
@@ -133,7 +133,9 @@ describe("Marktbericht und Abrechnung", () => {
       const m = r.marketData!;
       const rivals = r.updatedCompetitors.flatMap((c: any) => c.books ? [c.books] : []);
       expect(m.units).toBe(r.quarterResults.totalUnitsSold + rivals.reduce((s: number, b: any) => s + b.units, 0));
-      expect(Math.abs(m.value - r.quarterResults.totalRevenue - rivals.reduce((s: number, b: any) => s + b.revenue, 0))).toBeLessThan(10);
+      // Großaufträge stehen in den Büchern der Firmen, aber nicht im Marktbericht.
+      const orders = (r.quarterResults.bigOrder?.revenue ?? 0) + (g.competitors ?? []).reduce((s: number, c: any) => s + (c.bigOrder ? c.bigOrder.units * c.bigOrder.price : 0), 0);
+      expect(Math.abs(m.value + orders - r.quarterResults.totalRevenue - rivals.reduce((s: number, b: any) => s + b.revenue, 0))).toBeLessThan(10);
       values[`${g.year}/${g.quarter}`] = m.value;
       const yearAgo = values[`${g.year - 1}/${g.quarter}`];
       if (yearAgo) expect(m.growth).toBeCloseTo(m.value / yearAgo - 1, 9); else expect(m.growth).toBeNull();

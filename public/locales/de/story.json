@@ -29,7 +29,8 @@
     "nothing": "Es ist noch kein Gerät im Handel.",
     "bill": "Rechnung ansehen",
     "cashBefore": "Kasse zu Beginn",
-    "cashAfter": "Kasse am Ende"
+    "cashAfter": "Kasse am Ende",
+    "order": "Großauftrag: {{client}}"
   },
   "notes": {
     "emergencyLoan": "Die Bank hat dich mit einem Notkredit gerettet. Beim nächsten Mal ist das Spiel vorbei.",
@@ -38,7 +39,17 @@
     "cashLow_other": "Bei diesem Tempo reicht das Geld nur noch für {{count}} Quartale.",
     "overtaken": "{{name}} ist jetzt mehr wert als deine Firma.",
     "released": "{{name}} ist fertig und kommt in den Handel.",
-    "chip": "Deine Forschung hat einen Chip fertig: {{name}}. {{text}}."
+    "chip": "Deine Forschung hat einen Chip fertig: {{name}}. {{text}}.",
+    "order": {
+      "kept": "Großauftrag erfüllt ({{client}}): {{units}} Geräte, {{amount}} Gewinn.",
+      "keptLoss": "Großauftrag erfüllt ({{client}}), aber mit {{amount}} Verlust.",
+      "broken": "Großauftrag geplatzt ({{client}}): {{units}} Geräte fehlten. {{amount}} Strafe, und dein Ruf leidet.",
+      "won": "Du hast den Großauftrag ({{client}}): {{units}} Geräte im nächsten Quartal.",
+      "wonMore": "Der Kunde zahlt mehr ({{client}}): {{units}} Geräte für {{amount}} im nächsten Quartal.",
+      "lost": "Zu teuer: Der Kunde verzichtet ({{client}}).",
+      "lostRival": "Zu teuer: {{name}} bekommt den Großauftrag ({{client}}).",
+      "goneRival": "{{name}} liefert den Großauftrag, den du nicht wolltest ({{client}})."
+    }
   },
   "reason": {
     "title": "So viele Geräte hast du verkauft",

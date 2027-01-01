@@ -17,6 +17,7 @@ import { familyOf } from "@/lib/game/Family";
 import { priceHikeAnger } from "@/lib/game/Market";
 import { priceGuide, withPrice } from "@/lib/game/ModelFactory";
 import { offersFor, withGoal, type PriceGoal } from "@/lib/game/PriceGoals";
+import { promisedFor } from "@/lib/game/BigOrders";
 import { clearanceValue, clearStock, discontinue, STORAGE_RATE, withProduction } from "@/lib/game/Production";
 import { niceStep } from "@/lib/game/steps";
 import { formatters } from "@/lib/i18n";
@@ -43,6 +44,8 @@ export const DeviceSheet = ({ id }: { id: string }) => {
   const retired = model.status === "discontinued";
   const revenue = model.lifetimeRevenue ?? model.unitsSold * model.price;
   const profit = model.lifetimeProfit ?? revenue - model.developmentCost;
+
+  const promised = promisedFor(game, id);
 
   const setPrice = (price: number) =>
     decide({ key: `price:${id}`, text: "price", params: { name } }, g => ({ ...g, models: withPrice(g.models, id, price) }));
@@ -84,6 +87,7 @@ export const DeviceSheet = ({ id }: { id: string }) => {
             {t("ui:production.cost", { cost: formatCurrency(quantity * plan.cost), each: formatCurrency(plan.cost) })}
             {!automatic && ` ${t("ui:production.manual")}`}
           </p>
+          {forecast!.bigOrder?.device === name && <p>{t("desk:order.fromDevice", { units: whole(forecast!.bigOrder!.delivered), client: t(`desk:order.clients.${forecast!.bigOrder!.client}.name`) })}</p>}
           {plan.produced < plan.wanted && <p className="text-destructive">{t(`ui:production.limitedBy.${forecast!.production.limitedBy ?? "cash"}`, { units: whole(plan.produced) })}</p>}
           {plan.missed.high > 0 && <p className="text-amber">{t("ui:production.missed", { units: rangeText(plan.missed, whole) })}</p>}
           {plan.left.high > 0 && <p className="text-muted-foreground">{t("ui:production.left", { units: rangeText(plan.left, whole), rate: Math.round(STORAGE_RATE * 100) })}</p>}
@@ -103,6 +107,7 @@ export const DeviceSheet = ({ id }: { id: string }) => {
       {model.status !== "development" && (
         <div className="grid gap-2 border-t pt-4 sm:grid-cols-2">
           <Button variant="outline" className="h-12 md:h-11" onClick={() => open({ kind: "workshop", family: familyOf(model) })}><RefreshCw />{t("desk:devices.successor")}</Button>
+          {onSale && promised && <p className="text-amber sm:order-last sm:col-span-2">{t("desk:order.promised", { client: t(`desk:order.clients.${promised.client}.name`) })}</p>}
           {onSale && (
             <Button
               variant="outline" className="h-12 md:h-11 text-destructive"

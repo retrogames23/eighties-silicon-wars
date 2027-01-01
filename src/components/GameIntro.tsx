@@ -21,7 +21,8 @@ export const GameIntro = ({ onComplete, user, localGame, onContinueGame, onOpenL
   const { t } = useTranslation(['game']);
 
   return (
-    <div className="grid min-h-screen grid-rows-[auto_1fr] lg:grid-cols-[1.15fr_1fr] lg:grid-rows-1">
+    // Unten bleibt Platz für die Leiste und den Rand der Röhre, sonst verdecken sie die letzten Zeilen.
+    <div className="grid min-h-[calc(100svh-var(--bar-top))] pb-[calc(var(--bar-foot)+1.5rem)] grid-rows-[auto_1fr] lg:grid-cols-[1.15fr_1fr] lg:grid-rows-1">
       <div className="relative h-[40vh] max-h-[26rem] min-h-[13rem] lg:h-auto lg:max-h-none">
         <img src={garage} alt="" width={1024} height={1024} className="absolute inset-0 h-full w-full object-cover object-[60%_28%]" />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-transparent from-50% to-background lg:bg-gradient-to-r lg:from-60%" />

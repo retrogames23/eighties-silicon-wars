@@ -77,6 +77,7 @@ export function nextState(gameState: TurnState, turn: Turn) {
       reputation: newReputation,
       brandAwareness: newBrandAwareness,
       segmentReputation: newSegmentReputation,
+      brandImage: Market.nextImage(company.brandImage ?? 0, firms.find(f => f.id === Market.PLAYER_ID)!.devices, market.units[Market.PLAYER_ID], gameState.year, gameState.quarter),
 
       outstandingDebt,
       monthlyIncome: Math.round(totalRevenue / 3),

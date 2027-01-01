@@ -100,6 +100,10 @@
     "rivalsSoldOut": {
       "up": "Rivalen waren ausverkauft, das brachte dir Käufer",
       "down": "Weniger Käufer kamen von ausverkauften Rivalen"
+    },
+    "image": {
+      "up": "Deine Marke wirkt edler",
+      "down": "Deine Marke wirkt gewöhnlicher"
     }
   },
   "gap": {
@@ -125,7 +129,8 @@
     "writing": "Die Redaktion schreibt noch …",
     "top": "Meistverkauft",
     "total": "Alle zusammen verkauften für {{value}}.",
-    "growth": "({{value}} zum Vorquartal)"
+    "growth": "({{value}} zum Vorquartal)",
+    "image": "Markenbild"
   },
   "guide": {
     "label": "Erstes Jahr, Quartal {{quarter}}",

@@ -25,7 +25,6 @@ interface StatsPanelProps {
   developmentCost: number;
   cash: number;
   sellingPrice: number;
-  suggestedPrice: number;
   minPrice: number;
   maxPrice: number;
   delta?: { performance: number; cost: number } | null;
@@ -57,7 +56,7 @@ const Ring = ({ value, label }: { value: number; label: string }) => {
 
 export const StatsPanel = ({
   selected, selectedCase, performance, eraScore, device, market, totalCost, unitCost, developmentCost, cash, sellingPrice,
-  suggestedPrice, minPrice, maxPrice, delta,
+  minPrice, maxPrice, delta,
 }: StatsPanelProps) => {
   const { t } = useTranslation(['ui', 'hardware', 'reports', 'reviews']);
 
@@ -161,9 +160,6 @@ export const StatsPanel = ({
           </span>
           <span>{formatCurrency(maxPrice)}</span>
         </div>
-        <p className="text-xs text-muted-foreground mt-1">
-          {t('ui:development.workbench.stats.recommended', { price: formatCurrency(suggestedPrice) })}
-        </p>
       </div>
 
       {/* Audience match */}

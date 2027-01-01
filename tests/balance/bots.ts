@@ -7,6 +7,8 @@ import { emptyPlaythrough } from "@/lib/game/Playthrough";
 import { adviseFamily, familyOf, familyOutlook } from "@/lib/game/Family";
 import { baseBuyers, PRICE_HIKE_TOLERANCE, soloInterest, usualBuyers, type MarketSegment } from "@/lib/game/Market";
 import { buildModel, draftSpec, draftUnitCost, priceGuide, withPrice } from "@/lib/game/ModelFactory";
+import { followGoals, type PriceGoal } from "@/lib/game/PriceGoals";
+import { COMPUTER_CASE_DEFS, isCaseAvailable } from "@/data/computerCases";
 import { EconomyModel } from "@/components/EconomyModel";
 import { capacityOf, lineCost, linePayback, lineUnits, orderLine, withBooking } from "@/lib/game/Capacity";
 import { averageIndex, canSign, contractAdvice, contractLimit, partsMarket, recommendContract } from "@/lib/game/Supply";
@@ -30,7 +32,13 @@ export interface Bot {
   play: (g: Game, turn: number) => void | Promise<void>;
 }
 
-const CASE = { id: "bot", name: "Bot Case", type: "gamer" as const, quality: 60, design: 60, price: 60 };
+interface Housing { id: string; name: string; type: "gamer" | "office"; quality: number; design: number; price: number }
+const CASE: Housing = { id: "bot", name: "Bot Case", type: "gamer", quality: 60, design: 60, price: 60 };
+/** Das solideste Gehäuse, das es gerade gibt. */
+const solidCase = (g: Game): Housing => {
+  const best = COMPUTER_CASE_DEFS.filter(c => isCaseAvailable(c, g.year, g.quarter)).reduce((a, b) => b.quality > a.quality ? b : a);
+  return { ...best, name: best.id };
+};
 
 export function newGame(difficulty: DifficultyId, seedSalt = "bots"): Game {
   return {
@@ -49,11 +57,11 @@ export function available(g: Game, type: HardwareComponent["type"], maxCost = In
 }
 
 /** Startet eine Entwicklung wie die Werkbank — nur, wenn das Geld reicht. */
-export function design(g: Game, parts: (HardwareComponent | undefined)[], price: number | ((unitCost: number) => number), family: string | null = null): boolean {
+export function design(g: Game, parts: (HardwareComponent | undefined)[], price: number | ((unitCost: number) => number), family: string | null = null, housing = CASE): boolean {
   const components = parts.filter((p): p is HardwareComponent => !!p);
-  const unitCost = draftUnitCost(components, CASE.price, g.year, g.quarter);
+  const unitCost = draftUnitCost(components, housing.price, g.year, g.quarter);
   const model = buildModel({
-    name: `Bot ${g.models.length + 1}`, components, case: CASE, year: g.year, quarter: g.quarter,
+    name: `Bot ${g.models.length + 1}`, components, case: housing, year: g.year, quarter: g.quarter,
     ...(family && { successor: { family, models: g.models } }),
     price: typeof price === "function" ? Math.round(price(unitCost)) : price,
   });
@@ -153,6 +161,8 @@ export async function playGame(bot: Bot, difficulty: DifficultyId, seedSalt?: st
       year: g.quarter === 4 ? g.year + 1 : g.year,
       totalRevenue: g.totalRevenue + (r.quarterResults?.totalRevenue ?? 0),
     };
+    // Wie im Spiel: Geräte mit Preisziel bekommen ihren neuen Preis (AdvanceGame.ts).
+    g = followGoals(g);
     minCash = Math.min(minCash, g.company.cash);
     if (turn < 4) lowestFirstYearCash = minCash;
     if (r.gameEndCondition?.isGameEnded) {
@@ -192,7 +202,9 @@ interface Plan {
   /** Alle wie viele Quartale ein neues Gerät kommt (bei Verlust früher). */
   every: number;
   parts?: (g: Game, cap: number) => (HardwareComponent | undefined)[];
-  /** Preis je Quartal; ohne Angabe die Empfehlung des Spiels. */
+  /** Preisziel; ohne Angabe Gewinn. Gilt nicht, wenn `price` den Preis von Hand setzt. */
+  goal?: PriceGoal | ((g: Game) => PriceGoal);
+  housing?: (g: Game) => Housing;
   price?: (guide: { breakEven: number; recommended: number }, turn: number) => number;
   /** Erhöht Preise auch sprunghaft. */
   jumps?: boolean;
@@ -226,16 +238,20 @@ const bestFor = (segments: MarketSegment[]) => (g: Game): (HardwareComponent | u
 };
 
 /** Führt eine Firma nach Plan: Team, regelmäßig neue Geräte, empfohlene Budgets. */
-const firm = ({ cap, every, parts = allround, price = r => r.recommended, jumps, family = "advice", finally: last }: Plan): Bot["play"] => (g, turn) => {
+const firm = ({ cap, every, parts = allround, price, goal = "profit", housing = () => CASE, jumps, family = "advice", finally: last }: Plan): Bot["play"] => (g, turn) => {
   // Das Team wächst erst, wenn die Kasse es trägt.
   staffUp(g, ALL, g.company.cash > 1_000_000 ? 2 : 1);
   // Reicht das Geld nicht, wird im nächsten Quartal wieder gefragt.
   const newest = g.models.at(-1);
   const age = newest ? g.year * 4 + g.quarter - (newest.releaseYear * 4 + newest.releaseQuarter) : Infinity;
   // Schreibt die Firma Verluste, wartet niemand Vernünftiges auf den Kalender.
-  if (age >= every || (age >= 4 && (g.profitHistory?.at(-1) ?? 0) < 0)) design(g, parts(g, cap(g)), c => c * 2, FAMILY_CHOICES[family](g));
+  if (age >= every || (age >= 4 && (g.profitHistory?.at(-1) ?? 0) < 0)) design(g, parts(g, cap(g)), c => c * 2, FAMILY_CHOICES[family](g), housing(g));
   if (g.models.at(-1)?.status === "released") retireOld(g, every);
-  reprice(g, guide => price(guide, turn), jumps);
+  if (price) reprice(g, guide => price(guide, turn), jumps);
+  else {
+    const priceGoal = typeof goal === "function" ? goal(g) : goal;
+    Object.assign(g, followGoals({ ...g, models: g.models.map((m: any) => ({ ...m, priceGoal })) }));
+  }
   borrowForProduction(g);
   buildLines(g);
   signSupply(g);
@@ -339,6 +355,12 @@ export const OFFICE: Bot = {
   play: firm({ ...TOP, parts: (g, cap) => [...allround(g, cap, Math.min(cap, extras(g))), best(g, "display", Math.min(cap, extras(g)))] }),
 };
 
+/** Starke Technik im besten Gehäuse; teuer verkauft, sobald es ein wirklich gutes gibt. */
+export const PREMIUM: Bot = {
+  name: "Premium: beste Teile im besten Gehäuse",
+  play: firm({ ...TOP, housing: solidCase, goal: g => solidCase(g).quality > 70 ? "premium" : "profit" }),
+};
+
 /** Der Technikführer mit anderer Familienplanung. */
 export const withFamilies = (family: keyof typeof FAMILY_CHOICES): Bot => ({ name: `Technikführer (${family})`, play: firm({ ...TOP, family }) });
 
@@ -377,9 +399,10 @@ export const withProjects = (bot: Bot, share: number | "all"): Bot => ({
 
 /** Vernünftige, unterschiedliche Strategien. */
 export const SENSIBLE_BOTS: Bot[] = [
-  { name: "Massenmarkt: Spielgeräte zum kleinen Preis, jährlich neu", play: firm({ cap: () => 0, every: 4, parts: bestFor(["gamer"]), price: r => Math.max(r.breakEven * 1.1, r.recommended * 0.85) }) },
+  { name: "Massenmarkt: Spielgeräte zum kleinen Preis, jährlich neu", play: firm({ cap: () => 0, every: 4, parts: bestFor(["gamer"]), goal: "share" }) },
   { name: "Mittelklasse: solide Teile, jährlich neu", play: firm(MID_RANGE) },
   TECH_LEADER,
   OFFICE,
+  PREMIUM,
   { name: "Gemächlich: alle zwei Jahre ein Gerät", play: firm({ cap: rising(120, 25), every: 8, finally: sellSharesInNeed }) },
 ];

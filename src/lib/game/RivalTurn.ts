@@ -20,7 +20,7 @@ import {
 import { addProfit } from "@/lib/game/CompanyValue";
 import { activePriceWars, computeScaleCosts, PRICE_WAR_CUT, type PriceWar } from "@/lib/game/LateGame";
 import {
-  MARKET_SEGMENTS, nextAwareness, previewSales, type MarketFirm, type MarketInput, type MarketResult, type MarketSegment,
+  MARKET_SEGMENTS, nextAwareness, nextImage, previewSales, type MarketFirm, type MarketInput, type MarketResult, type MarketSegment,
 } from "@/lib/game/Market";
 import { clearanceValue, planProduction, recommendQuantity, settleStock, stockOf, stockValue, unitCostAt } from "@/lib/game/Production";
 import {
@@ -493,6 +493,7 @@ function decide(r: Competitor, input: RivalTurnInput): Competitor {
   return {
     ...r, models, cash, books, capacity, capacityPlan, supply, projects, generation, overheadFactor, moves,
     reputation: Math.max(0, Math.min(100, reputation + pull * 0.1)),
+    image: nextImage(r.image ?? 0, input.firms.find(f => f.id === r.id)?.devices ?? [], input.market.units[r.id] ?? {}, year, quarter),
     marketingBudget: Math.round(marketing),
     segmentShares: Object.fromEntries(input.firms.map(f =>
       [f.id, segmentUnitsOf(input.market, f.id)[r.segment!] / Math.max(1, input.market.buyers[r.segment!])])),

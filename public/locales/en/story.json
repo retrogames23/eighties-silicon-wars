@@ -100,6 +100,10 @@
     "rivalsSoldOut": {
       "up": "Rivals were sold out, which sent buyers to you",
       "down": "Fewer buyers came from sold-out rivals"
+    },
+    "image": {
+      "up": "Your brand looks more prestigious",
+      "down": "Your brand looks more ordinary"
     }
   },
   "gap": {
@@ -125,7 +129,8 @@
     "writing": "The editors are still writing …",
     "top": "Best sellers",
     "total": "All companies together sold {{value}} worth.",
-    "growth": "({{value}} vs. last quarter)"
+    "growth": "({{value}} vs. last quarter)",
+    "image": "Brand image"
   },
   "guide": {
     "label": "First year, quarter {{quarter}}",

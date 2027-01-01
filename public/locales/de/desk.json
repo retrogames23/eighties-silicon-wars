@@ -71,15 +71,10 @@
       "detail": "Geräte sind vor dem Verkauf zu bezahlen. {{count}} Raten zu je {{payment}}.",
       "button": "Aufnehmen"
     },
-    "priceUp": {
-      "title": "{{name}} teurer machen",
-      "detail": "{{advised}} statt {{price}} bringt etwa {{gain}} mehr im Quartal.",
-      "button": "{{advised}}"
-    },
-    "priceDown": {
-      "title": "{{name}} billiger machen",
-      "detail": "{{advised}} statt {{price}} bringt etwa {{gain}} mehr im Quartal.",
-      "button": "{{advised}}"
+    "priceGoal": {
+      "title": "{{name}}: Preis anpassen lassen",
+      "detail": "Mit dem Ziel „Gewinn“ heute {{advised}} statt {{price}}, etwa {{gain}} mehr im Quartal.",
+      "button": "Übernehmen"
     },
     "short": {
       "cash": {

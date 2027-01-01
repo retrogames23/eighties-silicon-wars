@@ -1,3 +1,5 @@
+import type { PriceGoal } from "@/lib/game/PriceGoals";
+
 // Centralized ComputerModel interface
 export interface ComponentsSnapshot {
   cpu: string;
@@ -44,6 +46,8 @@ export interface ComputerModel {
   // Business data
   status: 'development' | 'released' | 'discontinued';
   price: number;
+  /** Preisziel (PriceGoals.ts); ohne Angabe ist der Preis von Hand gesetzt. */
+  priceGoal?: PriceGoal;
   sellingPrice?: number; // Alternative price field
   performance: number;
   developmentCost: number;

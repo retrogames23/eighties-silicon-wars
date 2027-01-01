@@ -174,8 +174,6 @@
       "removeHint": "Auf ein Bauteil klicken, um es zu entfernen",
       "nameLabel": "Modellname",
       "namePlaceholder": "z.B. HomeComputer Pro",
-      "priceLabel": "Verkaufspreis",
-      "useRecommended": "Empfehlung",
       "buildButton": "In Entwicklung geben",
       "missingParts": "Es fehlt noch: {{parts}}",
       "slots": {
@@ -204,7 +202,6 @@
         "salesCost": "kostendeckend ab {{cost}} pro Gerät (mit Fertigung, Versand, Vertrieb und Verwaltung)",
         "price": "Preis",
         "margin": "Marge {{pct}} %",
-        "recommended": "Empfohlen (ohne Konkurrenz): {{price}}",
         "audience": "Würden zu diesem Preis kaufen, wenn sie dich kennen",
         "fromGuiYear": "Ab 1989: {{reason}}"
       },
@@ -379,9 +376,42 @@
     "stock": "Lager zum Restpostenpreis"
   },
   "price": {
-    "hint": "Kostendeckend zurzeit ab {{breakEven}}, einschließlich Vertrieb und Verwaltung. Der Preis gilt ab diesem Quartal; die Empfehlung kennt die Konkurrenz nicht.",
+    "hint": "Kostendeckend zurzeit ab {{breakEven}}, einschließlich Vertrieb und Verwaltung. Der Preis gilt ab diesem Quartal. Die Ziele rechnen mit den heutigen Preisen aller Rivalen.",
     "belowCost": "Unter Kosten: Du verlierst {{loss}} an jedem verkauften Gerät.",
-    "bigHike": "Mehr als 10 % teurer als im letzten Quartal: Das nehmen Kunden übel und kostet etwa {{points}} Punkte Ruf."
+    "bigHike": "Mehr als 10 % teurer als im letzten Quartal: Das nehmen Kunden übel und kostet etwa {{points}} Punkte Ruf.",
+    "goals": {
+      "title": "Worauf soll der Preis zielen?",
+      "lead": "Der Preis passt sich dann jedes Quartal von selbst an. Zahlen: erwartet in diesem Quartal, nach den Kosten je Gerät.",
+      "share": {
+        "name": "Marktanteil",
+        "text": "Günstig: mehr Kunden, die später wiederkommen"
+      },
+      "profit": {
+        "name": "Gewinn",
+        "text": "Was in diesem Quartal am meisten bringt"
+      },
+      "premium": {
+        "name": "Premium",
+        "text": "Teuer: wenige Käufer, baut ein edles Markenbild auf"
+      },
+      "gain": "Gewinn {{amount}}",
+      "units_one": "{{count, number}} Stück",
+      "units_other": "{{count, number}} Stück",
+      "manual": "Von Hand gesetzt: Dieser Preis bleibt, bis du ihn änderst.",
+      "manualPrice": "Oder Preis von Hand",
+      "image": "Deine Marke gilt als: {{level}}",
+      "imageHint": "Verkaufst du fast nur edle Geräte, steigt das Markenbild von Quartal zu Quartal. Dann zahlt ein Teil der Käufer deutlich mehr. Billige Geräte ziehen es wieder herunter.",
+      "level": {
+        "ordinary": "gewöhnlich",
+        "upscale": "gehoben",
+        "noble": "edel"
+      },
+      "lacks": {
+        "technology": "Premium lohnt sich hier kaum: Die Technik ist nicht stark genug.",
+        "case": "Premium lohnt sich hier kaum: Das Gehäuse wirkt zu gewöhnlich.",
+        "both": "Premium lohnt sich hier kaum: Technik und Gehäuse wirken zu gewöhnlich."
+      }
+    }
   },
   "capacity": {
     "title": "Fertigung",

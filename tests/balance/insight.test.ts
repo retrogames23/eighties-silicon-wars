@@ -60,7 +60,9 @@ describe("Prognose", () => {
     const id = state.models.find((m: any) => m.status === "released").id;
     const price = state.models.find((m: any) => m.id === id).price;
     const dear = await forecastQuarter({ ...state, models: withPrice(state.models, id, price * 2) });
-    expect(dear!.units.expected).toBeLessThan((await forecastQuarter(state))!.units.expected);
+    // Was die Käufer wollen: Bei ausverkauften Geräten fehlen am Ende nur weniger.
+    const wanted = (f: typeof dear) => f!.models.reduce((s, m) => s + m.units.expected + m.missed.expected, 0);
+    expect(wanted(dear)).toBeLessThan(wanted(await forecastQuarter(state)));
   });
 
   it("nach dem Spielende gibt es keine", async () => {

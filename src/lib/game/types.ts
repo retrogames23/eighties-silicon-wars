@@ -19,6 +19,8 @@ export interface Competitor {
   segment?: 'gamer' | 'business' | 'workstation';
   /** Bekanntheit 0..1. */
   awareness?: number;
+  /** Markenbild 0..1 (siehe Market.nextImage). */
+  image?: number;
   /** Ab hier: fehlt in Spielständen von vor der eigenen Kasse (siehe rivalsOf). */
   cash?: number;
   status?: 'active' | 'bankrupt';

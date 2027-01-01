@@ -1,3 +1,5 @@
+import { PriceGoalPicker } from '@/components/PriceGoalPicker';
+import type { GoalPrice, PriceGoal } from '@/lib/game/PriceGoals';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,7 +32,12 @@ interface WorkbenchProps {
   onModelNameChange: (value: string) => void;
   sellingPrice: number;
   onPriceChange: (value: number) => void;
-  suggestedPrice: number;
+  /** null, solange noch kein lauffähiges Gerät auf dem Tisch steht. */
+  offers: Record<PriceGoal, GoalPrice> | null;
+  priceGoal?: PriceGoal;
+  onGoal: (goal: PriceGoal) => void;
+  /** Markenbild der Firma. */
+  image?: number;
   minPrice: number;
   maxPrice: number;
   totalCost: number;
@@ -104,8 +111,14 @@ export const Workbench = (props: WorkbenchProps) => {
               placeholder={t('ui:development.workbench.namePlaceholder')}
               className="bg-background border-terminal-green/30 focus:border-terminal-green"
             />
+            {props.offers && (
+              <PriceGoalPicker
+                offers={props.offers} goal={props.priceGoal} onGoal={props.onGoal} device={props.device}
+                year={props.currentYear} quarter={props.currentQuarter} image={props.image}
+              />
+            )}
             <Label htmlFor="wb-price" className="text-xs text-muted-foreground">
-              {t('ui:development.workbench.priceLabel')}
+              {t('ui:price.goals.manualPrice')}
             </Label>
             <div className="flex items-center gap-2">
               <span className="text-terminal-green">$</span>
@@ -114,17 +127,8 @@ export const Workbench = (props: WorkbenchProps) => {
                 type="number"
                 value={props.sellingPrice || ''}
                 onChange={(e) => props.onPriceChange(parseInt(e.target.value) || 0)}
-                placeholder={props.suggestedPrice.toString()}
                 className="bg-background border-terminal-green/30 focus:border-terminal-green"
               />
-              <Button
-                size="sm"
-                variant="outline"
-                className="border bg-card shrink-0 min-h-[44px]"
-                onClick={() => props.onPriceChange(props.suggestedPrice)}
-              >
-                {t('ui:development.workbench.useRecommended')}
-              </Button>
             </div>
           </div>
 
@@ -190,7 +194,6 @@ export const Workbench = (props: WorkbenchProps) => {
             developmentCost={props.developmentCost}
             cash={props.cash}
             sellingPrice={props.sellingPrice}
-            suggestedPrice={props.suggestedPrice}
             minPrice={props.minPrice}
             maxPrice={props.maxPrice}
             delta={delta}

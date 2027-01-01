@@ -1,18 +1,22 @@
 import { RefreshCw, Trash2 } from "lucide-react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Facts, Why } from "@/components/desk/List";
 import { Sheet } from "@/components/desk/Sheet";
 import { Stepper } from "@/components/desk/Stepper";
+import { PriceGoalPicker } from "@/components/PriceGoalPicker";
 import { EconomyModel } from "@/components/EconomyModel";
 import { rangeText } from "@/components/ForecastCard";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useGame } from "@/hooks/useGame";
+import type { MarketDevice } from "@/lib/game/Market";
 import { formatCurrency, formatPercent } from "@/lib/formatters";
-import { advisedPrice, nameOf } from "@/lib/game/Desk";
+import { nameOf } from "@/lib/game/Desk";
 import { familyOf } from "@/lib/game/Family";
 import { priceHikeAnger } from "@/lib/game/Market";
 import { priceGuide, withPrice } from "@/lib/game/ModelFactory";
+import { offersFor, withGoal, type PriceGoal } from "@/lib/game/PriceGoals";
 import { clearanceValue, clearStock, discontinue, STORAGE_RATE, withProduction } from "@/lib/game/Production";
 import { niceStep } from "@/lib/game/steps";
 import { formatters } from "@/lib/i18n";
@@ -24,13 +28,13 @@ export const DeviceSheet = ({ id }: { id: string }) => {
   const { t } = useTranslation(["desk", "ui"]);
   const { game, forecast, decide, open, close } = useGame();
   const model = game.models.find(m => m.id === id);
+  const offers = useMemo(() => model && model.status !== "discontinued" ? offersFor(game, model) : null, [game, model]);
   if (!model) return null;
 
   const name = nameOf(model);
   const plan = forecast?.models.find(m => m.id === id);
   const costFactor = forecast?.supply.costFactor;
   const { breakEven } = priceGuide(model, game.year, game.quarter, costFactor);
-  const advised = advisedPrice(model, game.year, game.quarter, costFactor);
   const anger = Math.round(priceHikeAnger(model.lastQuarterPrice, model.price));
   const margin = (model.price - breakEven) * (1 - EconomyModel.ADMIN_SHARE);
   const automatic = model.productionPlan === undefined;
@@ -42,6 +46,8 @@ export const DeviceSheet = ({ id }: { id: string }) => {
 
   const setPrice = (price: number) =>
     decide({ key: `price:${id}`, text: "price", params: { name } }, g => ({ ...g, models: withPrice(g.models, id, price) }));
+  const setGoal = (goal: PriceGoal) =>
+    decide({ key: `price:${id}`, text: "price", params: { name } }, g => withGoal(g, id, goal));
   const setQuantity = (units: number | null) =>
     decide({ key: `quantity:${id}`, text: "quantity", params: { name } }, g => ({ ...g, models: withProduction(g.models, id, units) }));
 
@@ -54,12 +60,13 @@ export const DeviceSheet = ({ id }: { id: string }) => {
         <Progress value={model.developmentProgress ?? 0} className="h-2" aria-label={t("ui:development.labels.developmentProgress")} />
       )}
 
-      {!retired && (
+      {offers && (
         <div className="space-y-1.5">
+          <PriceGoalPicker offers={offers} goal={model.priceGoal} onGoal={setGoal} device={model as typeof model & MarketDevice} year={game.year} quarter={game.quarter} image={game.company.brandImage} />
           <Stepper
-            label={t("desk:devices.price")} money value={model.price} min={1} max={99_999} step={niceStep(model.price, 0.015)} onChange={setPrice}
-            advice={{ text: t("desk:recommended", { value: formatCurrency(advised) }), active: advised === model.price, onAccept: () => setPrice(advised) }}
+            label={t("ui:price.goals.manualPrice")} money value={model.price} min={1} max={99_999} step={niceStep(model.price, 0.015)} onChange={setPrice}
           />
+          {!model.priceGoal && <p className="text-muted-foreground">{t("ui:price.goals.manual")}</p>}
           <p className={margin < 0 ? "text-destructive" : "text-muted-foreground"}>
             {margin < 0 ? t("ui:price.belowCost", { loss: formatCurrency(-margin) }) : t("desk:devices.margin", { amount: formatCurrency(margin) })}
           </p>

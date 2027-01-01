@@ -42,6 +42,8 @@ export interface MarketDevice extends FamilyMember {
 export interface CaseLook {
   design: number;
   quality: number;
+  /** Einkaufspreis; ohne Angabe der eines gewöhnlichen Gehäuses. */
+  price?: number;
 }
 
 export interface MarketFirm {
@@ -50,6 +52,8 @@ export interface MarketFirm {
   awareness: number;
   /** Ruf je Zielgruppe (0..100, 50 = neutral). */
   reputation: Record<MarketSegment, number>;
+  /** Markenbild (0 = gewöhnlich, 1 = edel), siehe nextImage. */
+  image?: number;
   /** Zugkraft-Faktor aus Großprojekten oder Neuheiten (1 = neutral). */
   pull?: number;
   /** Anteil der Käufer, die schon ein Gerät der Firma besitzen, je Familie. */
@@ -103,6 +107,8 @@ export const usualBuyers = (year: number, quarter: number): Record<MarketSegment
 
 /** So ist ein gewöhnliches Gehäuse; es nützt und schadet nicht. */
 export const ORDINARY_CASE = 60;
+/** Was es kostet. */
+export const ORDINARY_CASE_COST = 60;
 /** Nutzen je 100 Punkte über dem gewöhnlichen Gehäuse. */
 const CASE_WEIGHT: Record<MarketSegment, number> = { gamer: 0.8, business: 0.8, workstation: 1.2 };
 /** Worauf die Zielgruppe beim Gehäuse achtet: Spieler auf das Aussehen, Büros und Profis auf die Verarbeitung. */
@@ -122,13 +128,59 @@ function commonUtility(d: MarketDevice, segment: MarketSegment, reputation: numb
   return u;
 }
 
+// Markenbild: Wer fast nur edle Geräte verkauft, bekommt mit der Zeit einen Namen, für den manche Käufer mehr zahlen.
+/** Ab wann Technik-Wert, Gehäuse und Preis (als Vielfaches der Teile) edel wirken und wie viel dann bis zum Höchstwert fehlt. */
+const FINE = { appeal: [70, 20], case: [ORDINARY_CASE, 20], price: [2.6, 0.6] } as const;
+/** So edel wirkt ein sonst edles Gerät in einem gewöhnlichen Gehäuse. */
+const PLAIN_CASE = 0.3;
+/** Um diesen Anteil mehr gibt jeder Käufertyp für ein ganz edles Gerät einer ganz edlen Marke aus. */
+const IMAGE_BUDGET = [0, 0.17, 0.45];
+/** So viel vom Markenbild erneuert sich in einem Quartal durch das, was die Firma verkauft. */
+const IMAGE_PACE = 0.2;
+
+const ramp = (value: number, [from, width]: readonly [number, number]) => Math.max(0, Math.min(1, (value - from) / width));
+
+/** Wie edel (0..1) ein Gerät auf eine Zielgruppe wirkt: starke Technik, schönes Gehäuse und ein Preis, den nicht jeder zahlt. */
+export function finesse(d: MarketDevice, segment: MarketSegment, year: number, quarter: number): number {
+  const look = ramp(d.case?.[caseAspect(segment)] ?? ORDINARY_CASE, FINE.case);
+  return ramp(d.price / EconomyModel.calculateBOMCostsWithDecay({ ...d, case: { price: d.case?.price ?? ORDINARY_CASE_COST } }, year, quarter), FINE.price)
+    * ramp(EconomyModel.calculateSegmentAppeal(d, segment, year, quarter), FINE.appeal)
+    * (PLAIN_CASE + (1 - PLAIN_CASE) * look);
+}
+
+/** Was einem Gerät fehlt, um bei seiner besten Zielgruppe edel zu wirken, vom Preis abgesehen. */
+export function missingFinesse(d: Omit<MarketDevice, "price">, year: number, quarter: number): ("technology" | "case")[] {
+  const fits = MARKET_SEGMENTS.filter(s => yearlyBuyers(s, year, quarter) > 0).map(s => ({
+    technology: ramp(EconomyModel.calculateSegmentAppeal(d, s, year, quarter), FINE.appeal),
+    case: ramp(d.case?.[caseAspect(s)] ?? ORDINARY_CASE, FINE.case),
+  }));
+  const value = (f: typeof fits[number]) => f.technology * (PLAIN_CASE + (1 - PLAIN_CASE) * f.case);
+  const best = fits.reduce((a, b) => value(b) > value(a) ? b : a);
+  return (["technology", "case"] as const).filter(part => best[part] < 0.5);
+}
+
+/** Markenbild in Worten: ab wann die Käufer einen Unterschied machen. */
+export const imageLevel = (image = 0): "ordinary" | "upscale" | "noble" => image < 0.15 ? "ordinary" : image < 0.5 ? "upscale" : "noble";
+
+/** Markenbild (0..1) nach einem Quartal. Ohne Verkäufe bleibt es, wie es ist. */
+export function nextImage(image: number, devices: MarketFirm["devices"], units: Record<string, Record<MarketSegment, number>>, year: number, quarter: number): number {
+  let sold = 0, fine = 0;
+  for (const { id, device } of devices) for (const s of MARKET_SEGMENTS) {
+    const n = units[id]?.[s] ?? 0;
+    sold += n;
+    if (n > 0) fine += n * finesse(device, s, year, quarter);
+  }
+  return sold > 0 ? image + IMAGE_PACE * (fine / sold - image) : image;
+}
+
 /** Nutzen je Käufertyp. 0 entspricht "nichts kaufen". `loyal`: Anteil der Käufer, die schon ein Gerät der Familie besitzen. */
-function utilities(d: MarketDevice, segment: MarketSegment, reputation: number, year: number, quarter: number, loyal = 0): number[] {
+function utilities(d: MarketDevice, segment: MarketSegment, reputation: number, year: number, quarter: number, loyal = 0, image = 0): number[] {
   const appeal = EconomyModel.calculateSegmentAppeal(d, segment, year, quarter);
   const maxPrice = EconomyModel.getSegmentMaxPrice(segment, year, quarter);
   const common = commonUtility(d, segment, reputation, year, quarter) + loyaltyBonus(segment, loyal);
-  return BUYER_TYPES.map(t =>
-    common + t.quality * ((appeal - NEUTRAL_APPEAL) / 50) - PRICE_WEIGHT * (d.price / (maxPrice * t.budget)) - RELUCTANCE);
+  const esteem = image > 0 ? image * finesse(d, segment, year, quarter) : 0;
+  return BUYER_TYPES.map((t, i) => common + t.quality * ((appeal - NEUTRAL_APPEAL) / 50)
+    - PRICE_WEIGHT * (d.price / (maxPrice * t.budget * (1 + IMAGE_BUDGET[i] * esteem))) - RELUCTANCE);
 }
 
 /**
@@ -202,7 +254,7 @@ const reachOf = (f: MarketFirm) => Math.max(0, Math.min(1, f.awareness));
 /** Nutzen aller Geräte einer Firma, je Gerät und Käufertyp. */
 const firmUtilities = (f: MarketFirm, devices: MarketFirm["devices"], segment: MarketSegment, year: number, quarter: number): number[][] =>
   devices.map(({ id, device }) => utilities(
-    device, segment, f.reputation[segment], year, quarter, f.loyalty?.[familyOf({ id, family: device.family })]?.[segment]));
+    device, segment, f.reputation[segment], year, quarter, f.loyalty?.[familyOf({ id, family: device.family })]?.[segment], f.image));
 
 /** Zugkraft einer Firma auf einen Käufertyp und deren Aufteilung auf ihre Geräte. */
 function firmPull(utility: number[][], type: number, factor: number, open?: boolean[]): { parts: number[]; sum: number; pull: number } {

@@ -94,7 +94,8 @@ export function buildModel(draft: ModelDraft): ComputerModel {
 }
 
 /**
- * Kostendeckender Preis in diesem Quartal und empfohlener Preis (ohne Konkurrenz).
+ * Kostendeckender Preis in diesem Quartal und ein Richtpreis ohne Konkurrenz.
+ * Das Spiel selbst rät zu Preiszielen (PriceGoals.ts); der Richtpreis dient den Testspielern, die von Hand rechnen.
  * `costFactor`: heutiger Teilepreis gegenüber Liste. Die Empfehlung rechnet wie die
  * Rivalen mit Listenpreisen und gibt Schwankungen nur weiter, wenn sonst Verlust droht.
  */
@@ -113,7 +114,7 @@ export function parsePrice(text: string): number | null {
   return text.trim() !== "" && Number.isFinite(price) && price >= 1 ? price : null;
 }
 
-/** Neuer Verkaufspreis; gilt ab dem laufenden Quartal. Eingestellte Geräte bleiben, wie sie sind. */
+/** Preis von Hand, ein Preisziel endet damit; gilt ab dem laufenden Quartal. Eingestellte Geräte bleiben, wie sie sind. */
 export function withPrice(models: ComputerModel[], id: string, price: number): ComputerModel[] {
-  return models.map(m => m.id === id && m.status !== "discontinued" ? { ...m, price } : m);
+  return models.map(m => m.id === id && m.status !== "discontinued" ? { ...m, price, priceGoal: undefined } : m);
 }

@@ -14,8 +14,8 @@ import { getDifficultyFromGameState, quarterIndex } from "@/lib/game/Difficulty"
 import { adviseFamily, familyOutlook } from "@/lib/game/Family";
 import { expectedCashFlow, type Forecast } from "@/lib/game/Forecast";
 import { upcomingThreats } from "@/lib/game/LateGame";
-import { PRICE_HIKE_TOLERANCE, usualBuyers } from "@/lib/game/Market";
-import { priceGuide, withPrice } from "@/lib/game/ModelFactory";
+import { usualBuyers } from "@/lib/game/Market";
+import { withGoal } from "@/lib/game/PriceGoals";
 import type { GameState } from "@/lib/game/NewGame";
 import { discontinue } from "@/lib/game/Production";
 import {
@@ -92,12 +92,6 @@ export const budgetSummary = (g: GameState, agg: StaffAggregate = StaffService.a
     hasActiveModels: g.models.some(m => m.status !== "discontinued"),
   });
 
-/** Empfohlener Preis, aber nie so viel teurer, dass es Kunden übel nehmen. */
-export function advisedPrice(m: ComputerModel, year: number, quarter: number, costFactor?: number): number {
-  const { recommended } = priceGuide(m, year, quarter, costFactor);
-  return m.lastQuarterPrice ? Math.min(recommended, Math.max(m.price, Math.floor(m.lastQuarterPrice * (1 + PRICE_HIKE_TOLERANCE)))) : recommended;
-}
-
 export const takeLoan = (g: GameState, loan: Loan): GameState =>
   ({ ...g, loans: [...(g.loans ?? []), loan], company: { ...g.company, cash: g.company.cash + loan.principal } });
 
@@ -158,16 +152,15 @@ function hiring(g: GameState, agg: StaffAggregate): { role: StaffRole; text: str
   return out;
 }
 
-/** Was der empfohlene Preis jedes Geräts in diesem Quartal mehr in die Kasse brächte. Die Empfehlung selbst kennt die Konkurrenz nicht. */
-export type PriceGains = Record<string, number>;
-
-const priceIsOff = (m: ComputerModel, price: number) => Math.abs(price - m.price) >= m.price * PRICE_GAP;
+/** Was das Ziel „Gewinn“ bei Geräten mit Preis von Hand bewirken würde: neuer Preis und Mehreinnahmen in diesem Quartal. */
+export type PriceGains = Record<string, { price: number; gain: number }>;
 
 export async function priceGains(g: GameState, f: Forecast): Promise<PriceGains> {
   const gains: PriceGains = {};
-  for (const m of selling(g)) {
-    const price = advisedPrice(m, g.year, g.quarter, f.supply.costFactor);
-    if (priceIsOff(m, price)) gains[m.id] = await expectedCashFlow({ ...g, models: withPrice(g.models, m.id, price) }) - f.cashFlow.expected;
+  for (const m of selling(g).filter(m => !m.priceGoal)) {
+    const followed = withGoal(g, m.id, "profit");
+    const { price } = followed.models.find(x => x.id === m.id)!;
+    if (Math.abs(price - m.price) >= m.price * PRICE_GAP) gains[m.id] = { price, gain: await expectedCashFlow(followed) - f.cashFlow.expected };
   }
   return gains;
 }
@@ -227,12 +220,12 @@ export function deskItems(g: GameState, f: Forecast | null, gains: PriceGains = 
   const ageOf = (m: ComputerModel) => now - quarterIndex(m.releaseYear, m.releaseQuarter);
   const newest = released.reduce<ComputerModel | null>((a, m) => !a || ageOf(m) < ageOf(a) ? m : a, null);
   for (const m of released) {
-    const price = advisedPrice(m, year, quarter, f?.supply.costFactor);
-    if (priceIsOff(m, price) && gains[m.id] >= MIN_GAIN) {
+    const advice = m.priceGoal ? undefined : gains[m.id];
+    if (advice && advice.gain >= MIN_GAIN) {
       items.push({
-        id: `price:${m.id}`, text: price > m.price ? "priceUp" : "priceDown", tone: "normal", target: { kind: "device", id: m.id },
-        params: { name: nameOf(m), price: m.price, advised: price, gain: gains[m.id] },
-        accept: { label: { key: `price:${m.id}`, text: "price", params: { name: nameOf(m) } }, change: s => ({ ...s, models: withPrice(s.models, m.id, price) }) },
+        id: `price:${m.id}`, text: "priceGoal", tone: "normal", target: { kind: "device", id: m.id },
+        params: { name: nameOf(m), price: m.price, advised: advice.price, gain: advice.gain },
+        accept: { label: { key: `price:${m.id}`, text: "price", params: { name: nameOf(m) } }, change: s => withGoal(s, m.id, "profit") },
       });
     }
     const plan = f?.models.find(p => p.id === m.id);

@@ -4,17 +4,24 @@ import "@fontsource-variable/ibm-plex-sans/wght.css";
 import "@fontsource/ibm-plex-mono/latin-600.css";
 import "./index.css";
 import "./lib/i18n";
+import { supabase } from "@/integrations/supabase/client";
 
-// Rewrite raw Supabase auth hashes (e.g. #access_token=...&type=recovery)
-// into HashRouter-compatible hashes so our /reset-password route can handle them.
-// This runs AFTER imports so the Supabase client has already parsed and stored
-// the session token during its own initialization.
-const rawHash = window.location.hash;
-if (rawHash && rawHash.length > 1 && !rawHash.startsWith('#/')) {
-  const params = new URLSearchParams(rawHash.slice(1));
-  if (params.get('type') === 'recovery' && params.get('access_token')) {
-    window.location.hash = '#/reset-password?' + params.toString();
-  }
-}
+/**
+ * Links aus den Konto-Mails enden mit #access_token=… oder #error=…, die
+ * Adressen des Spiels beginnen mit #/. Ohne Übersetzung zeigte das Spiel „404“.
+ */
+const openMailLink = async () => {
+  const hash = window.location.hash;
+  if (hash.length < 2 || hash.startsWith('#/')) return;
+  const params = new URLSearchParams(hash.slice(1));
+  let target = '#/';
+  if (params.has('error')) target = '#/auth?expired';
+  else if (params.get('type') === 'recovery' && params.has('access_token')) target = '#/reset-password?' + params.toString();
+  // Die Anmeldung erst aus der Adresse lesen lassen, dann die Adresse ändern.
+  else if (params.has('access_token')) await supabase.auth.getSession().catch(() => undefined);
+  const url = new URL(window.location.href);
+  url.hash = target;
+  window.history.replaceState(null, '', url);
+};
 
-createRoot(document.getElementById("root")!).render(<App />);
+void openMailLink().finally(() => createRoot(document.getElementById("root")!).render(<App />));

@@ -9,16 +9,17 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import type { User } from '@supabase/supabase-js';
 import { useTranslation } from 'react-i18next';
-import { authError } from '@/utils/authError';
+import { authError, mailTarget } from '@/utils/authError';
 
 export default function Auth() {
-  const { t } = useTranslation(['toast', 'ui']);
+  const { t, i18n } = useTranslation(['toast', 'ui']);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
+  const linkExpired = new URLSearchParams(location.search).has('expired');
   const from = (location.state as { from?: string } | null)?.from ?? '/';
 
   useEffect(() => {
@@ -55,13 +56,11 @@ export default function Auth() {
 
     setLoading(true);
     try {
-      const redirectUrl = `${window.location.origin}/`;
-      
       const { error } = await supabase.auth.signUp({
         email,
         password,
         options: {
-          emailRedirectTo: redirectUrl
+          emailRedirectTo: mailTarget(i18n.language)
         }
       });
 
@@ -126,6 +125,9 @@ export default function Auth() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {linkExpired && (
+            <p role="alert" className="mb-4 rounded-md border border-border p-3 text-sm">{t('ui:auth.linkExpired')}</p>
+          )}
           <Tabs defaultValue="signin" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="signin">{t('ui:auth.signIn')}</TabsTrigger>

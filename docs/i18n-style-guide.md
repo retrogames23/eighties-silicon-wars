@@ -330,7 +330,7 @@ Before submitting translations:
 - Names of parts in the save ("Festplatte 10MB") are identifiers and never change. Show them through `partName()` (`src/utils/partName.ts`).
 - Errors of the sign-in server are always English. Show them through `authError()` (`src/utils/authError.ts`).
 - Edge functions that write text for the player take `language` ("de" or "en") in the request.
-- Account emails contain both languages, because the mail service does not know the player's language.
+- Links sent by email carry the player's language (`mailTarget()`), and `auth-email-hook` writes the email in it. Only without it does the email contain both languages.
 
 ---
 

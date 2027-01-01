@@ -25,3 +25,10 @@ export const authError = (t: TFunction, error: unknown): string => {
   if (name === 'AuthSessionMissingError') return t('toast:auth.reasons.sessionExpired');
   return t(REASONS[code ?? ''] ?? 'toast:auth.reasons.unknown');
 };
+
+/**
+ * Ziel der Links in den Konto-Mails. `lang` bestimmt auch die Sprache der Mail
+ * (supabase/functions/_shared/email-templates/language.ts).
+ */
+export const mailTarget = (language: string): string =>
+  `${window.location.origin}/?lang=${language.startsWith('de') ? 'de' : 'en'}`;

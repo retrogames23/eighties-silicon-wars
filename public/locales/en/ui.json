@@ -94,7 +94,8 @@
     "confirmPassword": "Confirm password",
     "setNewPassword": "Set new password",
     "passwordResetSuccess": "Password successfully changed!",
-    "passwordMismatch": "Passwords do not match."
+    "passwordMismatch": "Passwords do not match.",
+    "linkExpired": "This link has expired or was already used. Just try to sign in. If that does not work, request a new link under “Forgot password?”."
   },
   "development": {
     "labels": {

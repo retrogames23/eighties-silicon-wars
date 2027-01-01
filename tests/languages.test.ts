@@ -1,3 +1,4 @@
+import { mailLanguage } from "../supabase/functions/_shared/email-templates/language";
 import { describe, it, expect } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
@@ -99,5 +100,20 @@ describe("Jeder Text in beiden Sprachen", () => {
     expect(authError(t, { code: "email_not_confirmed", message: "Email not confirmed" })).toContain("noch nicht bestätigt");
     expect(authError(t, { code: "something_new", message: "Some english text" })).toContain("später noch einmal");
     expect(authError(t, undefined)).toContain("später noch einmal");
+  });
+});
+
+describe("Konto-Mails", () => {
+  const link = (target: string) => `https://x.test/verify?token=1&type=signup&redirect_to=${encodeURIComponent(target)}`;
+
+  it("lesen die Sprache aus dem Ziel des Links", () => {
+    expect(mailLanguage(link("https://computertycoon.app/?lang=de"))).toBe("de");
+    expect(mailLanguage(link("https://computertycoon.app/?lang=en"))).toBe("en");
+  });
+
+  it("enthalten beide Sprachen, wenn sie fehlt oder unbekannt ist", () => {
+    for (const url of [null, "", "kein Link", "https://x.test/verify?token=1", link("https://computertycoon.app/"), link("https://computertycoon.app/?lang=fr")]) {
+      expect(mailLanguage(url)).toBeUndefined();
+    }
   });
 });

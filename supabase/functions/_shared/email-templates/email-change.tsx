@@ -2,9 +2,11 @@
 
 import * as React from 'npm:react@18.3.1'
 
-import { BilingualEmail } from './bilingual.tsx'
+import type { MailLanguage } from './language.ts'
+import { LetterEmail } from './letter.tsx'
 
 interface EmailChangeEmailProps {
+  lang?: MailLanguage
   siteName: string
   oldEmail: string
   email: string
@@ -12,8 +14,9 @@ interface EmailChangeEmailProps {
   confirmationUrl: string
 }
 
-export const EmailChangeEmail = ({ siteName, oldEmail, newEmail, confirmationUrl }: EmailChangeEmailProps) => (
-  <BilingualEmail
+export const EmailChangeEmail = ({ lang, siteName, oldEmail, newEmail, confirmationUrl }: EmailChangeEmailProps) => (
+  <LetterEmail
+    lang={lang}
     href={confirmationUrl}
     de={{
       title: 'Bestätige deine neue E-Mail-Adresse',

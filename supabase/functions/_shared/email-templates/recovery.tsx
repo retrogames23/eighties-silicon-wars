@@ -2,15 +2,18 @@
 
 import * as React from 'npm:react@18.3.1'
 
-import { BilingualEmail } from './bilingual.tsx'
+import type { MailLanguage } from './language.ts'
+import { LetterEmail } from './letter.tsx'
 
 interface RecoveryEmailProps {
+  lang?: MailLanguage
   siteName: string
   confirmationUrl: string
 }
 
-export const RecoveryEmail = ({ siteName, confirmationUrl }: RecoveryEmailProps) => (
-  <BilingualEmail
+export const RecoveryEmail = ({ lang, siteName, confirmationUrl }: RecoveryEmailProps) => (
+  <LetterEmail
+    lang={lang}
     href={confirmationUrl}
     de={{
       title: 'Setze dein Passwort zurück',

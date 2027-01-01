@@ -7,12 +7,12 @@ import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
-import { authError } from '@/utils/authError';
+import { authError, mailTarget } from '@/utils/authError';
 
 const recoveryParams = () => new URLSearchParams(window.location.hash.split('?')[1] || '');
 
 export default function ResetPassword() {
-  const { t } = useTranslation(['toast', 'ui']);
+  const { t, i18n } = useTranslation(['toast', 'ui']);
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -44,7 +44,7 @@ export default function ResetPassword() {
     setLoading(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + '/#/reset-password',
+        redirectTo: mailTarget(i18n.language),
       });
       if (error) {
         toast.error(t('toast:auth.resetEmailError', { error: authError(t, error) }));

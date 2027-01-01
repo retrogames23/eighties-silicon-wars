@@ -2,14 +2,17 @@
 
 import * as React from 'npm:react@18.3.1'
 
-import { BilingualEmail } from './bilingual.tsx'
+import type { MailLanguage } from './language.ts'
+import { LetterEmail } from './letter.tsx'
 
 interface ReauthenticationEmailProps {
+  lang?: MailLanguage
   token: string
 }
 
-export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => (
-  <BilingualEmail
+export const ReauthenticationEmail = ({ lang, token }: ReauthenticationEmailProps) => (
+  <LetterEmail
+    lang={lang}
     code={token}
     de={{
       title: 'Dein Bestätigungscode',

@@ -2,17 +2,20 @@
 
 import * as React from 'npm:react@18.3.1'
 
-import { BilingualEmail } from './bilingual.tsx'
+import type { MailLanguage } from './language.ts'
+import { LetterEmail } from './letter.tsx'
 
 interface SignupEmailProps {
+  lang?: MailLanguage
   siteName: string
   siteUrl: string
   recipient: string
   confirmationUrl: string
 }
 
-export const SignupEmail = ({ siteName, recipient, confirmationUrl }: SignupEmailProps) => (
-  <BilingualEmail
+export const SignupEmail = ({ lang, siteName, recipient, confirmationUrl }: SignupEmailProps) => (
+  <LetterEmail
+    lang={lang}
     href={confirmationUrl}
     de={{
       title: 'Bestätige deine E-Mail-Adresse',

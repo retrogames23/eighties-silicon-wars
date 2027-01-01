@@ -94,7 +94,8 @@
     "confirmPassword": "Passwort bestätigen",
     "setNewPassword": "Neues Passwort setzen",
     "passwordResetSuccess": "Passwort erfolgreich geändert!",
-    "passwordMismatch": "Die Passwörter stimmen nicht überein."
+    "passwordMismatch": "Die Passwörter stimmen nicht überein.",
+    "linkExpired": "Dieser Link ist abgelaufen oder wurde schon benutzt. Versuche einfach, dich anzumelden. Klappt das nicht, fordere unter „Passwort vergessen?“ einen neuen Link an."
   },
   "development": {
     "labels": {

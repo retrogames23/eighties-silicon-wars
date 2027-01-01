@@ -94,7 +94,7 @@ export const PartsShelf = ({
               key={slot}
               type="button"
               onClick={() => onActiveSlotChange(slot)}
-              className={`shrink-0 min-h-[44px] px-3 py-2 rounded-md border text-xs font-mono flex items-center gap-2 transition-all
+              className={`shrink-0 min-h-[44px] px-3 py-2 rounded-md border text-xs  flex items-center gap-2 transition-all
                 ${isActive ? 'bg-card/60 border-neon-green text-neon-green' : 'bg-card/10 border-border/40 text-muted-foreground hover:bg-card/30'}`}
             >
               <Icon className="w-4 h-4" style={{ color: slotColor(slot, 0.95) }} />

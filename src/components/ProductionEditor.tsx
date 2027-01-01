@@ -39,7 +39,7 @@ export const ProductionEditor = ({ model, plan, limitedBy, onChange, onClearStoc
     >
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor={id} className="text-muted-foreground">{t("production.label")}</label>
-        <Input id={id} type="number" inputMode="numeric" min={0} step={1} value={draft} onChange={e => setDraft(e.target.value)} className="h-11 w-28 font-mono md:h-9" />
+        <Input id={id} type="number" inputMode="numeric" min={0} step={1} value={draft} onChange={e => setDraft(e.target.value)} className="h-11 w-28 md:h-9" />
         <Button type="submit" size="sm" variant="outline" disabled={quantity === null || quantity === plan.wanted}>{t("production.apply")}</Button>
         <Button type="button" size="sm" variant="ghost" disabled={automatic} onClick={() => onChange(null)}>
           {t("production.recommended", { units: count(plan.recommended) })}

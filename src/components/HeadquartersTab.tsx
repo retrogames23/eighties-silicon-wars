@@ -43,11 +43,11 @@ export const HeadquartersTab = ({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="retro-border bg-card/50 p-4">
+        <Card className="border bg-card p-4">
           <div className="flex items-center gap-3">
             <Building2 className="w-8 h-8 text-neon-cyan" />
             <div>
-              <p className="text-sm text-muted-foreground font-mono">
+              <p className="text-sm text-muted-foreground">
                 {t("ui:headquarters.buildingSize")}
               </p>
               <p className="text-2xl font-bold text-neon-green">
@@ -57,11 +57,11 @@ export const HeadquartersTab = ({
           </div>
         </Card>
 
-        <Card className="retro-border bg-card/50 p-4">
+        <Card className="border bg-card p-4">
           <div className="flex items-center gap-3">
             <Users className="w-8 h-8 text-neon-magenta" />
             <div>
-              <p className="text-sm text-muted-foreground font-mono">
+              <p className="text-sm text-muted-foreground">
                 {t("ui:headquarters.employees")}
               </p>
               <p className="text-2xl font-bold text-neon-green">{employees}</p>
@@ -69,11 +69,11 @@ export const HeadquartersTab = ({
           </div>
         </Card>
 
-        <Card className="retro-border bg-card/50 p-4">
+        <Card className="border bg-card p-4">
           <div className="flex items-center gap-3">
             <TrendingUp className="w-8 h-8 text-neon-green" />
             <div>
-              <p className="text-sm text-muted-foreground font-mono">
+              <p className="text-sm text-muted-foreground">
                 {t("ui:headquarters.revenue")}
               </p>
               <p className="text-2xl font-bold text-neon-cyan">
@@ -84,16 +84,16 @@ export const HeadquartersTab = ({
         </Card>
       </div>
 
-      <Card className="retro-border bg-card/50 p-6">
+      <Card className="border bg-card p-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-2xl font-bold text-neon-green font-mono">
+          <h2 className="text-2xl font-bold text-foreground">
             {t("ui:headquarters.title")}
           </h2>
-          <p className="text-sm text-muted-foreground font-mono">
+          <p className="text-sm text-muted-foreground">
             {t("ui:headquarters.era", { year })}
           </p>
         </div>
-        <p className="text-sm text-muted-foreground mb-6 font-mono">
+        <p className="text-sm text-muted-foreground mb-6">
           {t("ui:headquarters.description")}
         </p>
 
@@ -105,7 +105,7 @@ export const HeadquartersTab = ({
         />
 
         <div className="mt-6 p-4 bg-muted/20 rounded-lg">
-          <p className="text-sm text-muted-foreground font-mono text-center">
+          <p className="text-sm text-muted-foreground text-center">
             {t(`ui:headquarters.stage.${stageKey(employees)}`)}
           </p>
 

@@ -9,9 +9,9 @@ const signed = (text: string) => text.replace("-", "−");
 export const formatCurrency = (amount: number, locale: string = language()): string =>
   signed(new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(Math.round(amount) || 0));
 
-/** Wie formatCurrency, große Beträge in Millionen und Milliarden. */
+/** Wie formatCurrency, ab einer Million gekürzt: „12,3 Mio. $“. */
 export const formatCompactCurrency = (amount: number, locale: string = language()): string =>
-  signed(new Intl.NumberFormat(locale, { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1, useGrouping: true }).format(amount || 0));
+  Math.abs(amount) < 999_500 ? formatCurrency(amount, locale) : signed(new Intl.NumberFormat(locale, { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1, useGrouping: true }).format(amount || 0));
 
 /** 12.34 → „12,3 %“. */
 export const formatPercent = (value: number, locale: string = language()): string =>

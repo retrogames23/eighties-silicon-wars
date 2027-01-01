@@ -44,9 +44,14 @@ const customDetector = {
     // Update URL parameter without page reload
     const url = new URL(window.location.href);
     url.searchParams.set('lang', lng);
-    window.history.replaceState({}, '', url.toString());
+    window.history.replaceState(window.history.state, '', url.toString());
   }
 };
+
+// Vorleseprogramme und Silbentrennung richten sich nach der Sprache der Seite.
+i18n.on('languageChanged', language => {
+  if (typeof document !== 'undefined') document.documentElement.lang = language;
+});
 
 void i18n
   .use(Backend)
@@ -76,7 +81,7 @@ void i18n
       loadPath: '/locales/{{lng}}/{{ns}}.json',
       // Cache-Busting: verhindert, dass veraltete Übersetzungen aus dem
       // HTTP-Cache geladen werden, wenn JSON-Dateien aktualisiert wurden.
-      queryStringParams: { v: import.meta.env.DEV ? String(Date.now()) : '20270101a' },
+      queryStringParams: { v: import.meta.env.DEV ? String(Date.now()) : '20270101b' },
 
       // Lazy loading configuration
       allowMultiLoading: false,

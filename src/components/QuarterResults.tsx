@@ -130,10 +130,10 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
   const totalProfit = results.netCashFlow ?? results.totalProfit ?? results.netProfit ?? computedProfit;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 pt-12 z-50">
-      <Card className="w-full max-w-4xl max-h-full overflow-y-auto retro-border bg-card">
+    <div className="fixed inset-x-0 bottom-0 top-[var(--bar-top)] z-50 flex items-center justify-center bg-background p-3 md:p-4">
+      <Card className="w-full max-w-4xl max-h-full overflow-y-auto border bg-card">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl text-neon-green font-mono">
+          <CardTitle className="text-2xl text-foreground">
             {formatters.quarter(quarter, year)} - {t('title')}
           </CardTitle>
           <CardDescription>
@@ -153,7 +153,7 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
                 {modelSales.map((model, index) => (
                   <div key={index} className="flex justify-between items-center p-3 border rounded-lg">
                     <div>
-                      <div className="font-mono font-medium">{model.modelName}</div>
+                      <div className="font-medium">{model.modelName}</div>
                       <div className="text-sm text-muted-foreground">
                         {model.unitsSold} {t('models.unitsLabel')} × {formatCurrency(model.price || 0)}
                       </div>
@@ -164,7 +164,7 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
                         </div>
                       )}
                     </div>
-                    <Badge variant="outline" className="font-mono">
+                    <Badge variant="outline">
                       {formatCurrency(model.revenue)}
                     </Badge>
                   </div>
@@ -190,17 +190,17 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
                 <div className="space-y-2">
                   <div className="flex justify-between">
                     <span>{t('financial.revenue.total')}:</span>
-                    <span className="font-mono text-right text-green-400">{formatCurrency(results.totalRevenue)}{change(results.totalRevenue, prev?.revenue, true)}</span>
+                    <span className="text-right text-green-400">{formatCurrency(results.totalRevenue)}{change(results.totalRevenue, prev?.revenue, true)}</span>
                   </div>
                   {(results.licenseIncome ?? 0) > 0 && (
                     <div className="flex justify-between">
                       <span>{t('financial.revenue.licenses')}:</span>
-                      <span className="font-mono text-green-400">{formatCurrency(results.licenseIncome!)}</span>
+                      <span className="text-green-400">{formatCurrency(results.licenseIncome!)}</span>
                     </div>
                   )}
                   <div className="flex justify-between">
                     <span>{t('financial.revenue.unitsSold')}:</span>
-                    <span className="font-mono">{results.totalUnitsSold}</span>
+                    <span>{results.totalUnitsSold}</span>
                   </div>
                 </div>
               </CardContent>
@@ -218,12 +218,12 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
                   {expenseRows.map(row => (
                     <div key={row.key} className="flex justify-between gap-3">
                       <span>{t(`financial.expenses.${row.key}`)}:</span>
-                      <span className="font-mono text-right text-red-400">{formatCurrency(row.amount)}{change(row.amount, prev?.expenses[row.key], false)}</span>
+                      <span className="text-right text-red-400">{formatCurrency(row.amount)}{change(row.amount, prev?.expenses[row.key], false)}</span>
                     </div>
                   ))}
                   <div className="flex justify-between border-t border-border pt-2 font-semibold">
                     <span>{t('financial.expenses.total')}:</span>
-                    <span className="font-mono text-red-400">{formatCurrency(expensesTotal)}</span>
+                    <span className="text-red-400">{formatCurrency(expensesTotal)}</span>
                   </div>
                 </div>
               </CardContent>
@@ -237,7 +237,7 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
                 <span className="text-lg font-semibold">{t('financial.netProfit')}:</span>
                 <Badge 
                   variant={totalProfit >= 0 ? "default" : "destructive"} 
-                  className="text-lg px-4 py-2 font-mono"
+                  className="text-lg px-4 py-2"
                 >
                   {totalProfit >= 0 ? '+' : ''}{formatCurrency(totalProfit)}
                 </Badge>
@@ -332,7 +332,7 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
               <CardContent>
                 <div className="space-y-1">
                   {competitorActions.map((action, index) => (
-                    <p key={index} className="text-sm font-mono">• {action}</p>
+                    <p key={index} className="text-sm">• {action}</p>
                   ))}
                 </div>
               </CardContent>
@@ -343,7 +343,7 @@ export const QuarterResults = ({ quarter, year, results, onContinue, aiEvents = 
             <Button 
               onClick={leave}
               disabled={leaving}
-              className="px-8 py-2 font-mono"
+              className="px-8 py-2"
             >
               {leaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
               {isFinal ? t('toFinalResults') : `${t('continue')} ${formatters.quarter(quarter === 4 ? 1 : quarter + 1, quarter === 4 ? year + 1 : year)}`}

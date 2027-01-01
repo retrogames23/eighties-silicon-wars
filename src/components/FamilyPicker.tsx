@@ -27,7 +27,7 @@ export const FamilyPicker = ({ families, value, onChange }: Props) => {
     { id: null, label: t("family.picker.fresh"), info: t("family.picker.freshInfo") },
   ];
   return (
-    <Card className="retro-border bg-card/20 backdrop-blur-sm p-4 mb-4 text-sm">
+    <Card className="border bg-card p-4 mb-4 text-sm">
       <fieldset className="space-y-2">
         <legend className="font-semibold text-neon-cyan mb-2">{t("family.picker.title")}</legend>
         {options.map(o => (

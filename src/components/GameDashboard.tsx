@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TurnBar } from "@/components/frame/TurnBar";
 import { ForecastCard } from "@/components/ForecastCard";
 import { useForecast } from "@/hooks/useForecast";
 import { investorsApprove } from "@/lib/game/Shareholders";
@@ -24,25 +24,9 @@ import { MegaProjectsPanel, MarketThreatsCard } from "@/components/MegaProjectsP
 import type { PriceWar } from "@/lib/game/LateGame";
 import { playerProjectFirm, type MegaProjectId, type MegaProjects } from "@/lib/game/Projects";
 import { getDifficultyFromGameState } from "@/lib/game/Difficulty";
-import { GameTutorial } from "@/components/GameTutorial";
-import { UserProfile } from "@/components/UserProfile";
 import type { LucideIcon } from "lucide-react";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useTranslation } from "react-i18next";
-import { formatters } from "@/lib/i18n";
-import { 
-  Calendar,
-  ChevronRight,
-  Building2,
-  Cpu,
-  Monitor,
-  Zap,
-  HelpCircle,
-  Save,
-  Menu,
-  X,
-  Loader2
-} from "lucide-react";
+import { BarChart3, Building2, Landmark, Monitor, Users } from "lucide-react";
 
 import { type Competitor } from "@/lib/game/types";
 
@@ -99,10 +83,8 @@ interface GameDashboardProps {
   onProductionChange: (modelId: string, quantity: number | null) => void;
   onClearStock: (modelId: string) => void;
   onOperations: (update: (g: Playthrough) => Playthrough) => void;
-  onOpenSaveManager?: () => void;
   onStaffChange: (staff: StaffMember[]) => void;
   onLoanTaken: (loan: Loan) => void;
-  user?: any;
   /** Laufende Quartalsverarbeitung → Button zeigt Ladezustand. */
   isProcessingTurn?: boolean;
   /** Der offene Reiter. Er liegt außen, damit er den Besuch in der Werkstatt übersteht. */
@@ -111,20 +93,25 @@ interface GameDashboardProps {
   researchStaff?: number;
   onStartMegaProject?: (id: MegaProjectId) => void;
   onCancelMegaProject?: (id: MegaProjectId) => void;
+  /** Hier hängt sich der Berater ein. */
+  advisorSlot: (element: HTMLDivElement | null) => void;
 }
 
-export type DashboardTab = "account" | "development" | "market" | "management" | "financing" | "headquarters";
+export type DashboardTab = "account" | "development" | "market" | "management" | "financing";
+type CompanySection = "overview" | "projects" | "history";
 
-const TABS: { id: DashboardTab; label: string }[] = [
-  { id: "account", label: "overview" }, { id: "development", label: "development" }, { id: "market", label: "market" },
-  { id: "management", label: "management" }, { id: "financing", label: "financing" }, { id: "headquarters", label: "headquarters" },
+const TABS: { id: DashboardTab; label: string; icon: LucideIcon }[] = [
+  { id: "account", label: "overview", icon: Building2 },
+  { id: "development", label: "development", icon: Monitor },
+  { id: "market", label: "market", icon: BarChart3 },
+  { id: "management", label: "management", icon: Users },
+  { id: "financing", label: "financing", icon: Landmark },
 ];
 
-const COMPANY_ICONS: Record<string, LucideIcon> = { building: Building2, cpu: Cpu, monitor: Monitor, zap: Zap };
-
-export const GameDashboard = ({ 
-  gameState, 
-  onNextTurn, 
+/** Die Firma mit ihren fünf Bereichen. Navigation und Rundenknopf liegen am Handy unten, sonst links. */
+export const GameDashboard = ({
+  gameState,
+  onNextTurn,
   onBudgetChange,
   onDevelopNewModel,
   onDiscontinueModel,
@@ -132,286 +119,152 @@ export const GameDashboard = ({
   onProductionChange,
   onClearStock,
   onOperations,
-  onOpenSaveManager,
   onStaffChange,
   onLoanTaken,
-  user,
   isProcessingTurn = false,
   tab,
   onTabChange,
   researchStaff = 0,
   onStartMegaProject,
   onCancelMegaProject,
+  advisorSlot,
 }: GameDashboardProps) => {
-  const { t } = useTranslation(['ui', 'common', 'company']);
+  const { t } = useTranslation("ui");
   const forecast = useForecast(gameState);
-  const [showTutorial, setShowTutorial] = useState(false);
-  const [showMobileMenu, setShowMobileMenu] = useState(false);
-  const isMobile = useIsMobile();
-    const CompanyIcon = COMPANY_ICONS[gameState.company.logo] ?? Building2;
+  const [section, setSection] = useState<CompanySection>("overview");
+
+  // Auch ein Tipp auf den offenen Bereich führt nach oben.
+  const openTab = (next: DashboardTab) => {
+    onTabChange(next);
+    window.scrollTo(0, 0);
+  };
 
   return (
-    <div className={`min-h-screen bg-gradient-crt ${isMobile ? 'mobile-overflow-x-hidden p-4' : 'p-6'}`}>
-      <div className="crt-screen">
-        <div className="scanline" />
-        
-        <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <div className={`flex justify-between gap-3 ${isMobile ? 'items-start' : 'items-center'} mb-6`}>
-            {/* Company Info */}
-            <div className="flex min-w-0 items-center space-x-3">
-              <CompanyIcon className={`shrink-0 ${isMobile ? 'w-8 h-8' : 'w-12 h-12'} text-neon-green`} />
-              <div className="min-w-0">
-                <h1 className={`break-words ${isMobile ? 'text-2xl' : 'text-4xl'} font-bold neon-text text-neon-green`}>
-                  {gameState.company.name}
-                </h1>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <p className="text-neon-cyan font-mono text-sm">
-                    {formatters.quarter(gameState.quarter, gameState.year)} - CEO Terminal
-                  </p>
-                  {gameState.difficulty && (
-                    <span
-                      className={`text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded border ${
-                        gameState.difficulty === 'hard' ? 'border-destructive text-destructive bg-destructive/10' :
-                        gameState.difficulty === 'normal' ? 'border-neon-cyan text-neon-cyan bg-neon-cyan/10' :
-                        'border-neon-green text-neon-green bg-neon-green/10'
-                      }`}
-                      title={t(`company:difficulty.${gameState.difficulty}.tagline`)}
-                    >
-                      {t(`company:difficulty.${gameState.difficulty}.label`)}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-            
-            {/* Desktop Header Actions */}
-            {!isMobile && (
-              <div className="flex flex-wrap justify-end gap-4">
-                <Button 
-                  variant="outline"
-                  onClick={() => setShowTutorial(true)}
-                  className="retro-border bg-card/20 hover:bg-card/40"
-                >
-                  <HelpCircle className="w-4 h-4 mr-2" />
-                  {t('common:help')}
-                </Button>
-                
-                {onOpenSaveManager && (
-                  <div className="flex items-center gap-4">
-                    <Button 
-                      variant="outline"
-                      onClick={onOpenSaveManager}
-                      className="retro-border bg-card/20 hover:bg-card/40"
-                    >
-                      <Save className="w-4 h-4 mr-2" />
-                      {t('ui:dashboard.saveGame')}
-                    </Button>
-                    
-                    <UserProfile user={user} />
-                  </div>
-                )}
-                
-                <Button 
-                  onClick={onNextTurn}
-                  disabled={isProcessingTurn}
-                  className="glow-button px-8 py-3 text-lg"
-                  variant="default"
-                >
-                  {isProcessingTurn
-                    ? <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                    : <Calendar className="w-5 h-5 mr-2" />}
-                  {t('ui:dashboard.nextTurn')}
-                  <ChevronRight className="w-5 h-5 ml-2" />
-                </Button>
-              </div>
-            )}
+    <Tabs
+      value={tab} onValueChange={value => openTab(value as DashboardTab)}
+      className="md:grid md:grid-cols-[13rem_minmax(0,1fr)]"
+    >
+      <aside className="fixed inset-x-0 bottom-0 z-30 flex flex-col-reverse border-t bg-card pb-[env(safe-area-inset-bottom)] md:sticky md:inset-auto md:top-[var(--bar-top)] md:h-[calc(100vh-var(--bar-top))] md:flex-col md:self-start md:border-r md:border-t-0">
+        <TabsList
+          aria-label={t("dashboard.areas")}
+          className="grid h-auto grid-cols-5 gap-0 rounded-none border-t bg-transparent p-0 md:flex md:flex-1 md:flex-col md:items-stretch md:justify-start md:gap-1 md:overflow-y-auto md:border-t-0 md:p-3 md:[@media(max-height:30rem)]:gap-0 md:[@media(max-height:30rem)]:py-0"
+        >
+          {TABS.map(({ id, label, icon: Icon }) => (
+            <TabsTrigger
+              key={id} value={id} onClick={() => tab === id && window.scrollTo(0, 0)}
+              className="min-h-[52px] flex-col gap-1 rounded-none px-0 py-1.5 text-xs data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none md:min-h-[44px] md:[@media(max-height:30rem)]:min-h-0 md:[@media(max-height:30rem)]:flex-1 md:flex-row md:justify-start md:gap-3 md:rounded-md md:px-3 md:text-sm md:data-[state=active]:bg-muted"
+            >
+              <Icon className="h-5 w-5" aria-hidden />{t(`dashboard.tabs.${label}`)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TurnBar forecast={forecast} busy={isProcessingTurn} onNextTurn={onNextTurn} advisorSlot={advisorSlot} />
+      </aside>
 
-            {/* Mobile Menu Button */}
-            {isMobile && (
-              <Button
-                variant="outline"
-                onClick={() => setShowMobileMenu(!showMobileMenu)}
-                className="retro-border shrink-0 bg-card/20 hover:bg-card/40 mobile-touch-button"
-                aria-label={t('ui:dashboard.menu')}
-                aria-expanded={showMobileMenu}
-              >
-                {showMobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-              </Button>
-            )}
-          </div>
-
-          {/* Mobile Menu */}
-          {isMobile && showMobileMenu && (
-            <div className="mb-6 space-y-2 bg-card/50 backdrop-blur-sm retro-border p-4 rounded-lg">
-              <Button 
-                variant="outline"
-                onClick={() => {
-                  setShowTutorial(true);
-                  setShowMobileMenu(false);
-                }}
-                className="w-full retro-border bg-card/20 hover:bg-card/40 mobile-touch-button justify-start"
-              >
-                <HelpCircle className="w-4 h-4 mr-2" />
-                {t('common:help')}
-              </Button>
-              
-              {onOpenSaveManager && (
-                <Button 
-                  variant="outline"
-                  onClick={() => {
-                    onOpenSaveManager();
-                    setShowMobileMenu(false);
-                  }}
-                  className="w-full retro-border bg-card/20 hover:bg-card/40 mobile-touch-button justify-start"
-                >
-                  <Save className="w-4 h-4 mr-2" />
-                  {t('ui:dashboard.saveGame')}
-                </Button>
-              )}
-
-              <div className="pt-2 border-t border-border">
-                <UserProfile user={user} />
-              </div>
-            </div>
-          )}
-
-          {/* Tabs */}
-          <Tabs value={tab} onValueChange={value => onTabChange(value as DashboardTab)} className="w-full">
-              <TabsList className="retro-border bg-card/50 backdrop-blur-sm p-1 mb-6 grid h-auto w-full grid-cols-3 gap-1 md:inline-flex md:w-auto">
-                {TABS.map(({ id, label }) => (
-                  <TabsTrigger key={id} value={id} className="retro-tab px-3">{t(`ui:dashboard.tabs.${label}`)}</TabsTrigger>
-                ))}
-              </TabsList>
-
-            <ForecastCard forecast={forecast} />
-
-            <TabsContent value="account" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>
+      <div className="mx-auto w-full max-w-6xl p-4 pb-[calc(var(--bar-bottom)+1rem)] md:p-6">
+        <TabsContent value="account" className="mt-0 space-y-4">
+          <Tabs value={section} onValueChange={value => setSection(value as CompanySection)}>
+            <TabsList className="mb-4 grid h-auto w-full grid-cols-3 md:inline-grid md:w-auto">
+              {(["overview", "projects", "history"] as const).map(id => (
+                <TabsTrigger key={id} value={id} className="min-h-[44px]">{t(`dashboard.sections.${id}`)}</TabsTrigger>
+              ))}
+            </TabsList>
+            <TabsContent value="overview" className="mt-0 space-y-4">
+              <ForecastCard forecast={forecast} />
               <CompanyValueCard gameState={gameState} competitors={gameState.competitors} />
               <InvestorsCard gameState={gameState as unknown as Playthrough} />
               <CompanyAccount gameState={gameState} />
             </TabsContent>
-
-            <TabsContent value="development" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>
-              <DevelopmentTab 
-                gameState={gameState as unknown as Playthrough}
-                onOperations={onOperations}
-                models={gameState.models} 
-                onDevelopNewModel={onDevelopNewModel}
-                onDiscontinueModel={onDiscontinueModel}
-                onPriceChange={onPriceChange}
-                forecast={forecast}
-                onProductionChange={onProductionChange}
-                onClearStock={onClearStock}
-                year={gameState.year}
-                quarter={gameState.quarter}
-              />
-            </TabsContent>
-
-            <TabsContent value="market" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>
-              <MarketThreatsCard
-                year={gameState.year}
-                quarter={gameState.quarter}
-                priceWars={gameState.priceWars ?? []}
-                rivalsFightBack={getDifficultyFromGameState(gameState).rivalsFightBack}
-              />
-              <RivalsPanel rivals={gameState.competitors} />
-              <MarketTab reports={gameState.marketReports ?? []} analysis={gameState.salesAnalysis} />
-            </TabsContent>
-
-            <TabsContent value="management" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>
-              <EmployeesPanel
-                year={gameState.year}
-                quarter={gameState.quarter}
-                cash={gameState.company.cash}
-                team={gameState.staff ?? []}
-                seedKey={gameState.seedSalt ?? ''}
-                onTeamChange={onStaffChange}
-              />
-              <div id="budgets" className="scroll-mt-12">
-              <CompanyManagement
-                staffAgg={StaffService.aggregate(gameState.staff ?? [])}
-                budget={gameState.budget}
-                onBudgetChange={onBudgetChange}
-                cash={gameState.company.cash}
-                lastQuarterRevenue={gameState.company.monthlyIncome * 3}
-                hasActiveModels={(gameState.models ?? []).some(m => m.status === 'development' || m.status === 'released')}
-              />
-              </div>
-            </TabsContent>
-
-            <TabsContent value="financing" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>
-              {forecast && (
-                <OperatingCreditCard
-                  credit={forecast.production.credit}
-                  active={!!gameState.operatingCredit}
-                  onToggle={active => onOperations(g => ({ ...g, operatingCredit: active }))}
+            <TabsContent value="projects" className="mt-0 space-y-4">
+                <MegaProjectsPanel
+                  year={gameState.year}
+                  quarter={gameState.quarter}
+                  cash={gameState.company.cash}
+                  researchStaff={researchStaff}
+                  projects={gameState.megaProjects ?? {}}
+                  approved={investorsApprove(gameState.vcRounds)}
+                  firm={playerProjectFirm(gameState)}
+                  onStart={(id) => onStartMegaProject?.(id)}
+                  onCancel={(id) => onCancelMegaProject?.(id)}
                 />
-              )}
-              <FinancingPanel
-                gameState={gameState as unknown as Playthrough}
-                onLoanTaken={onLoanTaken}
-                onChange={onOperations}
-              />
             </TabsContent>
-
-            <TabsContent value="headquarters" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>
-              <MegaProjectsPanel
-                year={gameState.year}
-                quarter={gameState.quarter}
-                cash={gameState.company.cash}
-                researchStaff={researchStaff}
-                projects={gameState.megaProjects ?? {}}
-                approved={investorsApprove(gameState.vcRounds)}
-                firm={playerProjectFirm(gameState)}
-                onStart={(id) => onStartMegaProject?.(id)}
-                onCancel={(id) => onCancelMegaProject?.(id)}
-              />
-              <YearArchiveCard chronicle={gameState.chronicle} />
-              <HeadquartersTab 
-                cash={gameState.company.cash}
-                employees={gameState.company.employees}
-                revenue={gameState.company.monthlyIncome}
-                quarter={gameState.quarter}
-                year={gameState.year}
-                companyName={gameState.company.name}
-              />
+            <TabsContent value="history" className="mt-0 space-y-4">
+                <YearArchiveCard chronicle={gameState.chronicle} />
+                <HeadquartersTab 
+                  cash={gameState.company.cash}
+                  employees={gameState.company.employees}
+                  revenue={gameState.company.monthlyIncome}
+                  quarter={gameState.quarter}
+                  year={gameState.year}
+                  companyName={gameState.company.name}
+                />
             </TabsContent>
           </Tabs>
+        </TabsContent>
 
-          {/* Mobile Next Turn Button */}
-          {isMobile && (
-            <div className="fixed bottom-4 left-4 right-4 z-10">
-              <Button 
-                onClick={onNextTurn}
-                disabled={isProcessingTurn}
-                className="w-full glow-button py-4 text-lg mobile-touch-button"
-                variant="default"
-              >
-                {isProcessingTurn
-                  ? <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                  : <Calendar className="w-5 h-5 mr-2" />}
-                {t('ui:dashboard.nextTurn')}
-                <ChevronRight className="w-5 h-5 ml-2" />
-              </Button>
-            </div>
-          )}
+        <TabsContent value="development" className="mt-0 space-y-4">
+          <DevelopmentTab 
+            gameState={gameState as unknown as Playthrough}
+            onOperations={onOperations}
+            models={gameState.models} 
+            onDevelopNewModel={onDevelopNewModel}
+            onDiscontinueModel={onDiscontinueModel}
+            onPriceChange={onPriceChange}
+            forecast={forecast}
+            onProductionChange={onProductionChange}
+            onClearStock={onClearStock}
+            year={gameState.year}
+            quarter={gameState.quarter}
+          />
+        </TabsContent>
 
-          {/* Terminal Footer */}
-          <div className={`${isMobile ? 'mt-8 mb-20' : 'mt-12'} text-center`}>
-            <div className="retro-border inline-block p-4 bg-card/30 backdrop-blur-sm">
-              <p className={`${isMobile ? 'text-xs' : 'text-sm'} text-terminal-green font-mono`}>
-                {">>> SYSTEM STATUS: ALL NETWORKS OPERATIONAL <<<"}
-              </p>
-              <p className="text-xs text-muted-foreground font-mono mt-1">
-                MAINFRAME_OS v2.1 - Last backup: Q{gameState.quarter} {gameState.year}
-              </p>
-            </div>
+        <TabsContent value="market" className="mt-0 space-y-4">
+          <MarketThreatsCard
+            year={gameState.year}
+            quarter={gameState.quarter}
+            priceWars={gameState.priceWars ?? []}
+            rivalsFightBack={getDifficultyFromGameState(gameState).rivalsFightBack}
+          />
+          <RivalsPanel rivals={gameState.competitors} />
+          <MarketTab reports={gameState.marketReports ?? []} analysis={gameState.salesAnalysis} />
+        </TabsContent>
+
+        <TabsContent value="management" className="mt-0 space-y-4">
+          <EmployeesPanel
+            year={gameState.year}
+            quarter={gameState.quarter}
+            cash={gameState.company.cash}
+            team={gameState.staff ?? []}
+            seedKey={gameState.seedSalt ?? ''}
+            onTeamChange={onStaffChange}
+          />
+          <div id="budgets" className="scroll-mt-16">
+          <CompanyManagement
+            staffAgg={StaffService.aggregate(gameState.staff ?? [])}
+            budget={gameState.budget}
+            onBudgetChange={onBudgetChange}
+            cash={gameState.company.cash}
+            lastQuarterRevenue={gameState.company.monthlyIncome * 3}
+            hasActiveModels={(gameState.models ?? []).some(m => m.status === 'development' || m.status === 'released')}
+          />
           </div>
-        </div>
+        </TabsContent>
+
+        <TabsContent value="financing" className="mt-0 space-y-4">
+          {forecast && (
+            <OperatingCreditCard
+              credit={forecast.production.credit}
+              active={!!gameState.operatingCredit}
+              onToggle={active => onOperations(g => ({ ...g, operatingCredit: active }))}
+            />
+          )}
+          <FinancingPanel
+            gameState={gameState as unknown as Playthrough}
+            onLoanTaken={onLoanTaken}
+            onChange={onOperations}
+          />
+        </TabsContent>
       </div>
-      
-      <GameTutorial open={showTutorial} onClose={() => setShowTutorial(false)} />
-    </div>
+    </Tabs>
   );
 };

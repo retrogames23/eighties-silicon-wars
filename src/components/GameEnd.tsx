@@ -54,24 +54,22 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
   };
 
   return (
-    <div className="min-h-screen bg-gradient-crt p-6">
-      <div className="crt-screen">
-        <div className="scanline" />
-        
-        <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen p-6">
+      <div>
+                <div className="max-w-4xl mx-auto">
           {/* Header */}
           <div className="text-center mb-8">
             <div className="text-6xl mb-4">{getRankIcon(playerRank)}</div>
-            <h1 className="text-4xl font-bold neon-text text-neon-green mb-4">
+            <h1 className="text-4xl font-bold text-foreground mb-4">
               {t('game:end.title')}
             </h1>
-            <p className="text-xl text-neon-cyan font-mono">
+            <p className="text-xl text-neon-cyan">
               1983 - 1992: {t('game:end.subtitle')}
             </p>
           </div>
 
           {/* Gewinner Banner */}
-          <Card className="retro-border bg-card/20 backdrop-blur-sm mb-8">
+          <Card className="border bg-card mb-8">
             <CardContent className="pt-8 pb-8">
               <div className="text-center">
                 <h2 className={`text-3xl font-bold mb-4 ${getRankColor(playerRank)}`}>
@@ -95,9 +93,9 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
           {/* Statistiken */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             {/* Firmenstatistiken */}
-            <Card className="retro-border bg-card/20 backdrop-blur-sm">
+            <Card className="border bg-card">
               <CardHeader>
-                <CardTitle className="text-xl text-neon-green flex items-center gap-2">
+                <CardTitle className="text-xl text-foreground flex items-center gap-2">
                   <TrendingUp className="w-6 h-6" />
                   {t('game:end.performance.title')}
                 </CardTitle>
@@ -143,9 +141,9 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
             </Card>
 
             {/* Markt-Endstand */}
-            <Card className="retro-border bg-card/20 backdrop-blur-sm">
+            <Card className="border bg-card">
               <CardHeader>
-                <CardTitle className="text-xl text-neon-green flex items-center gap-2">
+                <CardTitle className="text-xl text-foreground flex items-center gap-2">
                   <Trophy className="w-6 h-6" />
                   {t('game:end.rankings.title')}
                 </CardTitle>
@@ -165,7 +163,7 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
                             {company.name}
                           </span>
                         </div>
-                        <span className="font-mono text-right">
+                        <span className="text-right">
                           {company.bankrupt ? t('ui:value.bankrupt') : formatCurrency(company.value)}
                           <span className="block text-xs text-muted-foreground">{formatPercent(company.marketShare)} {t('game:end.marketShare')}</span>
                         </span>
@@ -180,7 +178,7 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
 
           {/* Custom Chips Showcase */}
           {customChipsCount > 0 && (
-            <Card className="retro-border bg-card/20 backdrop-blur-sm mb-8">
+            <Card className="border bg-card mb-8">
               <CardHeader>
                 <CardTitle className="text-xl text-purple-400 flex items-center gap-2">
                   <Cpu className="w-6 h-6" />
@@ -210,9 +208,9 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
           )}
 
           {/* Historischer Kontext */}
-          <Card className="retro-border bg-card/20 backdrop-blur-sm mb-8">
+          <Card className="border bg-card mb-8">
             <CardHeader>
-              <CardTitle className="text-xl text-neon-cyan flex items-center gap-2">
+              <CardTitle className="text-xl text-foreground flex items-center gap-2">
                 <Star className="w-6 h-6" />
                 {t('game:end.context.title')}
               </CardTitle>
@@ -228,7 +226,7 @@ export const GameEnd = ({ gameEndCondition, gameState, competitors, onRestart }:
           <div className="text-center">
             <Button 
               onClick={onRestart}
-              className="glow-button text-lg px-8 py-4"
+              className="text-lg px-8 py-4"
               size="lg"
             >
               <DollarSign className="w-5 h-5 mr-2" />

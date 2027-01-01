@@ -81,7 +81,7 @@ export const MachinePreview = ({
       <CaseArtwork caseItem={effectiveCase} view={hasInternals ? 'open' : 'closed'} isGhost={isGhostCase} />
 
       {/* screen status */}
-      <p className="text-center font-mono text-[10px] uppercase tracking-widest">
+      <p className="text-center text-xs uppercase tracking-widest">
         {display ? (
           <span className="text-[hsl(var(--screen-phosphor))]">
             {fullyBuilt ? `${title} ${t('ui:development.workbench.boot.ready')}` : title}
@@ -124,7 +124,7 @@ export const MachinePreview = ({
               >
                 <PixelSprite matrix={matrix} colors={spriteColors(shades, { W: shades.bright })} x={0} y={0} />
               </svg>
-              <span className="w-full truncate text-center font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+              <span className="w-full truncate text-center text-xs uppercase text-muted-foreground">
                 {component?.name ?? t(`ui:development.workbench.slots.${slot}`)}
               </span>
             </button>
@@ -132,7 +132,7 @@ export const MachinePreview = ({
         })}
       </div>
 
-      <p className="text-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+      <p className="text-center text-xs uppercase tracking-widest text-muted-foreground">
         {hasInternals
           ? t('ui:development.workbench.removeHint')
           : t('ui:development.workbench.machineTitle')}

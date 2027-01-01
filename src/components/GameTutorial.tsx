@@ -28,7 +28,7 @@ export const GameTutorial = ({ open, onClose }: GameTutorialProps) => {
     <Dialog open={open} onOpenChange={next => { if (!next) onClose(); }}>
       <DialogContent className="max-w-4xl p-4 sm:p-6">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 pr-10 text-left text-2xl text-neon-green neon-text">
+          <DialogTitle className="flex items-center gap-2 pr-10 text-left text-2xl text-neon-green">
             <Lightbulb className="h-6 w-6 shrink-0" />
             {t('tutorial:title')}
           </DialogTitle>
@@ -38,15 +38,15 @@ export const GameTutorial = ({ open, onClose }: GameTutorialProps) => {
         <div className="min-w-0 space-y-6">
           {/* Spielziel */}
           <div className="space-y-4">
-            <h3 className="text-xl font-bold text-neon-cyan flex items-center gap-2">
+            <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
               <Trophy className="w-5 h-5" />
               {t('tutorial:goals.title')}
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Card className="p-4 bg-accent/10 border-neon-green/30">
+              <Card className="p-4 bg-muted border-neon-green/30">
                 <div className="text-center">
                   <Target className="w-8 h-8 text-neon-green mx-auto mb-2" />
-                  <h4 className="font-bold text-neon-green">{t('tutorial:goals.marketLeader.title')}</h4>
+                  <h4 className="font-bold text-foreground">{t('tutorial:goals.marketLeader.title')}</h4>
                   <p className="text-sm text-muted-foreground">
                     {t('tutorial:goals.marketLeader.description')}
                   </p>
@@ -56,7 +56,7 @@ export const GameTutorial = ({ open, onClose }: GameTutorialProps) => {
                 </div>
               </Card>
               
-              <Card className="p-4 bg-accent/10 border-blue-500/30">
+              <Card className="p-4 bg-muted border-blue-500/30">
                 <div className="text-center">
                   <DollarSign className="w-8 h-8 text-blue-400 mx-auto mb-2" />
                   <h4 className="font-bold text-blue-400">{t('tutorial:goals.wealthy.title')}</h4>
@@ -69,7 +69,7 @@ export const GameTutorial = ({ open, onClose }: GameTutorialProps) => {
                 </div>
               </Card>
               
-              <Card className="p-4 bg-accent/10 border-purple-500/30">
+              <Card className="p-4 bg-muted border-purple-500/30">
                 <div className="text-center">
                   <Cpu className="w-8 h-8 text-purple-400 mx-auto mb-2" />
                   <h4 className="font-bold text-purple-400">{t('tutorial:goals.innovator.title')}</h4>
@@ -86,12 +86,12 @@ export const GameTutorial = ({ open, onClose }: GameTutorialProps) => {
 
           {/* Grundlagen */}
           <div className="space-y-4">
-            <h3 className="text-xl font-bold text-neon-cyan flex items-center gap-2">
+            <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
               <Clock className="w-5 h-5" />
               {t('tutorial:gameplay.title')}
             </h3>
             <div className="space-y-3">
-              <div className="flex items-start gap-3 p-3 bg-accent/10 rounded">
+              <div className="flex items-start gap-3 p-3 bg-muted rounded">
                 <div className="bg-neon-green text-black rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">1</div>
                 <div>
                   <h4 className="font-bold">{t('tutorial:gameplay.step1.title')}</h4>
@@ -101,7 +101,7 @@ export const GameTutorial = ({ open, onClose }: GameTutorialProps) => {
                 </div>
               </div>
               
-              <div className="flex items-start gap-3 p-3 bg-accent/10 rounded">
+              <div className="flex items-start gap-3 p-3 bg-muted rounded">
                 <div className="bg-neon-green text-black rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">2</div>
                 <div>
                   <h4 className="font-bold">{t('tutorial:gameplay.step2.title')}</h4>
@@ -112,7 +112,7 @@ export const GameTutorial = ({ open, onClose }: GameTutorialProps) => {
               </div>
               
               {(['step3', 'production', 'capacity', 'supply', 'family', 'projects', 'step4', 'step5'] as const).map((key, idx) => (
-                <div key={key} className="flex items-start gap-3 p-3 bg-accent/10 rounded">
+                <div key={key} className="flex items-start gap-3 p-3 bg-muted rounded">
                   <div className="bg-neon-green text-black rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">{idx + 3}</div>
                   <div>
                     <h4 className="font-bold">{t(`tutorial:gameplay.${key}.title`)}</h4>
@@ -127,21 +127,21 @@ export const GameTutorial = ({ open, onClose }: GameTutorialProps) => {
 
           {/* Hardware-Entwicklung */}
           <div className="space-y-3">
-            <h3 className="text-xl font-bold text-neon-cyan flex items-center gap-2">
+            <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
               <Wrench className="w-5 h-5" />
               {t('tutorial:hardware.title')}
             </h3>
             <p className="text-sm text-muted-foreground">{t('tutorial:hardware.intro')}</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-accent/10 p-3 rounded">
-                <h4 className="font-bold text-neon-green mb-2">{t('tutorial:hardware.components.title')}</h4>
+              <div className="bg-muted p-3 rounded">
+                <h4 className="font-bold text-foreground mb-2">{t('tutorial:hardware.components.title')}</h4>
                 <ul className="text-sm space-y-1 text-muted-foreground">
                   {(t('tutorial:hardware.components.points', { returnObjects: true }) as string[]).map((p, i) => (
                     <li key={i}>• {p}</li>
                   ))}
                 </ul>
               </div>
-              <div className="bg-accent/10 p-3 rounded">
+              <div className="bg-muted p-3 rounded">
                 <h4 className="font-bold text-yellow-400 mb-2">{t('tutorial:hardware.tip.title')}</h4>
                 <p className="text-sm text-muted-foreground">{t('tutorial:hardware.tip.description')}</p>
               </div>
@@ -150,7 +150,7 @@ export const GameTutorial = ({ open, onClose }: GameTutorialProps) => {
 
           {/* Erfolgsstrategien */}
           <div className="space-y-4">
-            <h3 className="text-xl font-bold text-neon-cyan flex items-center gap-2">
+            <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
               <TrendingUp className="w-5 h-5" />
               {t('tutorial:strategies.title')}
             </h3>
@@ -178,11 +178,11 @@ export const GameTutorial = ({ open, onClose }: GameTutorialProps) => {
 
           {/* Budget-Tipps */}
           <div className="space-y-4">
-            <h3 className="text-xl font-bold text-neon-cyan flex items-center gap-2">
+            <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
               <Users className="w-5 h-5" />
               {t('tutorial:budget.title')}
             </h3>
-            <div className="bg-accent/10 p-4 rounded space-y-2">
+            <div className="bg-muted p-4 rounded space-y-2">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                 <div>
                   <h4 className="font-bold text-green-400">{t('tutorial:budget.marketing.title')}</h4>
@@ -206,14 +206,14 @@ export const GameTutorial = ({ open, onClose }: GameTutorialProps) => {
 
           {/* Personal */}
           <div className="space-y-3">
-            <h3 className="text-xl font-bold text-neon-cyan flex items-center gap-2">
+            <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
               <Users className="w-5 h-5" />
               {t('tutorial:staff.title')}
             </h3>
             <p className="text-sm text-muted-foreground">{t('tutorial:staff.intro')}</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
               {(['engineer', 'marketer', 'researcher', 'support'] as const).map((r) => (
-                <div key={r} className="p-2 bg-accent/10 rounded text-muted-foreground">
+                <div key={r} className="p-2 bg-muted rounded text-muted-foreground">
                   • {t(`tutorial:staff.roles.${r}`)}
                 </div>
               ))}
@@ -223,14 +223,14 @@ export const GameTutorial = ({ open, onClose }: GameTutorialProps) => {
 
           {/* Finanzierung */}
           <div className="space-y-3">
-            <h3 className="text-xl font-bold text-neon-cyan flex items-center gap-2">
+            <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
               <Landmark className="w-5 h-5" />
               {t('tutorial:financing.title')}
             </h3>
             <p className="text-sm text-muted-foreground">{t('tutorial:financing.intro')}</p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
               {(['bootstrap', 'loan', 'vc'] as const).map((o) => (
-                <div key={o} className="p-3 bg-accent/10 rounded text-muted-foreground">
+                <div key={o} className="p-3 bg-muted rounded text-muted-foreground">
                   {t(`tutorial:financing.options.${o}`)}
                 </div>
               ))}
@@ -247,7 +247,7 @@ export const GameTutorial = ({ open, onClose }: GameTutorialProps) => {
 
           {/* Konkurrenz */}
           <div className="space-y-3">
-            <h3 className="text-xl font-bold text-neon-cyan">{t('tutorial:competitors.title')}</h3>
+            <h3 className="text-xl font-bold text-foreground">{t('tutorial:competitors.title')}</h3>
             <p className="text-sm text-muted-foreground">{t('tutorial:competitors.intro')}</p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
               <div className="text-center p-2 bg-blue-500/10 rounded">
@@ -282,7 +282,7 @@ export const GameTutorial = ({ open, onClose }: GameTutorialProps) => {
           </div>
 
           <div className="text-center pt-4">
-            <Button onClick={onClose} className="glow-button px-8">
+            <Button onClick={onClose} className="px-8">
               {t('tutorial:startButton')}
             </Button>
           </div>

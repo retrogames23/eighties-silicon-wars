@@ -21,10 +21,12 @@ const crisisText = (f: Forecast, t: (key: string, options: Record<string, unknow
   return t("forecast.crisis", { names: `${f.crises.map(c => t(`crises.${c}`, {})).join(", ")} (${effects})` });
 };
 
-export const ForecastCard = ({ forecast }: { forecast: Forecast | null }) => {
-  const { t } = useTranslation("reports");
+/** Gibt es etwas, das man vor dem Rundenende wissen muss? */
+export const hasForecastAlert = (f: Forecast): boolean =>
+  f.failure !== "none" || f.production.limitedBy !== null || f.crises.length > 0 || f.supply.market.warning !== null;
 
-  if (!forecast) return null;
+export const ForecastDetails = ({ forecast, wide = false }: { forecast: Forecast; wide?: boolean }) => {
+  const { t } = useTranslation("reports");
   const money = formatCompactCurrency;
   const whole = (n: number) => formatters.number(Math.round(n));
   const fields: [string, Range, (n: number) => string][] = [
@@ -33,15 +35,12 @@ export const ForecastCard = ({ forecast }: { forecast: Forecast | null }) => {
   ];
 
   return (
-    <Card className="retro-border bg-card/50 backdrop-blur-sm p-4 mb-6 text-sm">
-      <h3 className="font-bold text-neon-cyan flex items-center gap-2">
-        <LineChart className="w-4 h-4" />{t("forecast.title", { quarter: formatters.quarter(forecast.quarter, forecast.year) })}
-      </h3>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 my-2">
+    <div className="space-y-2 text-sm">
+      <div className={`grid grid-cols-2 gap-3 ${wide ? "lg:grid-cols-4" : ""}`}>
         {fields.map(([key, range, format]) => (
           <div key={key}>
             <div className="text-muted-foreground text-xs">{t(`forecast.${key}`)}</div>
-            <div className={`font-mono ${range.low < 0 ? "text-red-400" : "text-neon-green"}`}>{rangeText(range, format)}</div>
+            <div className={`font-semibold ${range.low < 0 ? "text-red-400" : ""}`}>{rangeText(range, format)}</div>
           </div>
         ))}
       </div>
@@ -60,11 +59,23 @@ export const ForecastCard = ({ forecast }: { forecast: Forecast | null }) => {
         <details>
           <summary className="cursor-pointer text-muted-foreground">{t("forecast.models")}</summary>
           {forecast.models.map(m => (
-            <div key={m.id} className="flex justify-between gap-3"><span>{m.name}</span><span className="font-mono">{rangeText(m.units, whole)}</span></div>
+            <div key={m.id} className="flex justify-between gap-3"><span>{m.name}</span><span>{rangeText(m.units, whole)}</span></div>
           ))}
         </details>
       )}
-      <p className="text-xs text-muted-foreground mt-1">{t("forecast.hint")}</p>
+    </div>
+  );
+};
+
+/** Aussicht auf der Firmenseite; überall sonst steht sie am Rundenknopf. */
+export const ForecastCard = ({ forecast }: { forecast: Forecast | null }) => {
+  const { t } = useTranslation("reports");
+  return forecast && (
+    <Card className="space-y-3 p-4">
+      <h2 className="flex items-center gap-2 font-semibold">
+        <LineChart className="h-4 w-4" />{t("forecast.title", { quarter: formatters.quarter(forecast.quarter, forecast.year) })}
+      </h2>
+      <ForecastDetails forecast={forecast} wide />
     </Card>
   );
 };

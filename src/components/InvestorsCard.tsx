@@ -40,7 +40,7 @@ export const InvestorsCard = ({ gameState, onChange }: Props) => {
   const holders = shareholders(gameState.vcRounds);
   if (holders.length === 0) return null;
   return (
-    <Card className="retro-border">
+    <Card className="border">
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Handshake className="h-5 w-5" />{t("investors.title")}</CardTitle>
         <p className="text-sm text-muted-foreground">{t("investors.intro")}</p>

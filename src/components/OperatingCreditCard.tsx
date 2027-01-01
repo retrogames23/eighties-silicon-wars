@@ -16,7 +16,7 @@ export const OperatingCreditCard = ({ credit, active, onToggle }: Props) => {
   const { t, i18n } = useTranslation("financing");
   const money = formatCurrency;
   return (
-    <Card className="retro-border">
+    <Card className="border">
       <CardHeader><CardTitle>{t("operating.title")}</CardTitle></CardHeader>
       <CardContent className="space-y-3 text-sm">
         <p className="text-muted-foreground">{t("operating.intro")}</p>

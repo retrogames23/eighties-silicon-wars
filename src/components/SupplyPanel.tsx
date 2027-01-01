@@ -36,9 +36,9 @@ export const SupplyPanel = ({ plan, onChange }: Props) => {
   const order = (supplyPlan: number | undefined) => onChange(g => ({ ...g, supplyPlan }));
 
   return (
-    <Card className="retro-border bg-card/50 backdrop-blur-sm p-6 text-sm space-y-4">
+    <Card className="border bg-card p-6 text-sm space-y-4">
       <div>
-        <h3 className="text-lg font-bold text-primary neon-text flex items-center gap-2"><Cpu className="w-5 h-5" />{t("supply.title")}</h3>
+        <h3 className="text-lg font-bold text-foreground flex items-center gap-2"><Cpu className="w-5 h-5" />{t("supply.title")}</h3>
         <p className="text-muted-foreground">{t("supply.intro")}</p>
       </div>
 
@@ -64,7 +64,7 @@ export const SupplyPanel = ({ plan, onChange }: Props) => {
               <label htmlFor="supply-units">{t("supply.units")}</label>
               <Input
                 id="supply-units" type="number" inputMode="numeric" min={MIN_CONTRACT} max={plan.limit} step={1} value={draft}
-                onChange={e => setDraft(e.target.value)} className="h-11 w-28 font-mono md:h-9"
+                onChange={e => setDraft(e.target.value)} className="h-11 w-28 md:h-9"
               />
               <Button type="submit" size="sm" variant="outline" disabled={!valid || units === plan.signed}>{t("supply.sign")}</Button>
               {plan.recommended > 0 && (

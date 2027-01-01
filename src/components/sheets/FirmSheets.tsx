@@ -3,7 +3,7 @@ import { Facts, Part, Why } from "@/components/desk/List";
 import { Ranking } from "@/components/desk/Ranking";
 import { Sheet } from "@/components/desk/Sheet";
 import { ForecastDetails } from "@/components/ForecastCard";
-import { HeadquartersCanvas } from "@/components/headquarters/HeadquartersCanvas";
+import { HeadquartersCanvas } from "@/components/headquarters/LivingOffice";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useReportText, YearReportView } from "@/components/YearReportView";
@@ -12,6 +12,7 @@ import { formatCompactCurrency, formatCurrency, formatPercent } from "@/lib/form
 import { accountOf } from "@/lib/game/Account";
 import { goalLead, yearGoal } from "@/lib/game/Chronicle";
 import { playerValue, PROFIT_MULTIPLE } from "@/lib/game/CompanyValue";
+import { headquartersOf, STAGES } from "@/lib/game/Headquarters";
 import {
   cancelProject, canStartProject, LEVEL_EFFECT, levelOf, MAX_LEVEL, MEGA_PROJECTS, playerProjectFirm, projectOutlook, startProject, type MegaProjectDef,
 } from "@/lib/game/Projects";
@@ -174,16 +175,19 @@ export const ReportsSheet = () => {
   );
 };
 
-const stageKey = (employees: number) =>
-  employees <= 3 ? "garage" : employees <= 8 ? "firstFloor" : employees <= 15 ? "growing" : employees <= 25 ? "established" : employees <= 40 ? "corporation" : "empire";
-
 export const HeadquartersSheet = () => {
   const { t } = useTranslation(["ui", "desk"]);
-  const { company, year, quarter } = useGame().game;
+  const { game } = useGame();
+  const { stage, workforce, team } = headquartersOf(game);
+  const next = STAGES[STAGES.findIndex(([name]) => name === stage) + 1];
   return (
-    <Sheet title={t("desk:firm.headquarters")} hint={t(`headquarters.stage.${stageKey(company.employees)}`)}>
-      <HeadquartersCanvas employees={company.employees} year={year} quarter={quarter} companyName={company.name} />
-      <p className="text-muted-foreground">{t("headquarters.description")}</p>
+    <Sheet title={t("desk:firm.headquarters")} hint={t(`headquarters.stage.${stage}`)}>
+      <HeadquartersCanvas game={game} />
+      <p>{workforce > team + 1
+        ? t("headquarters.people", { count: workforce, people: formatters.number(workforce), team: team + 1 })
+        : t("headquarters.teamOnly", { count: workforce })}</p>
+      {next && <p className="text-muted-foreground">{t(`headquarters.next.${next[0]}`, { people: formatters.number(next[1]) })}</p>}
+      <Why title={t("headquarters.why")}><p>{t("headquarters.description")}</p></Why>
     </Sheet>
   );
 };

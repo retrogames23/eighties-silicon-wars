@@ -21,15 +21,61 @@
     "areas": "Areas"
   },
   "headquarters": {
-    "description": "Your headquarters grows with every new hire. Floors and rooms unlock automatically — including foosball tables and arcade machines.",
     "stage": {
-      "garage": "Garage startup — the very first steps",
-      "firstFloor": "First real office — the team is growing",
-      "growing": "Growing company — meeting room & kitchen",
-      "established": "Established company — dedicated dev department",
-      "corporation": "Major player — lounge with foosball",
-      "empire": "Empire — executive floor and arcade room"
-    }
+      "garage": "In the garage",
+      "workshop": "Garage with an office built on",
+      "suite": "Rented rooms in an office park",
+      "building": "A building of your own",
+      "headquarters": "Headquarters with its own labs",
+      "campus": "A campus with several buildings"
+    },
+    "view": "{{stage}}, people working here: {{people}}",
+    "people_one": "{{people}} person works here, {{team}} of them on your team.",
+    "people_other": "About {{people}} people work here. {{team}} of them are you and your team; the others work in manufacturing, sales, and administration.",
+    "teamOnly_one": "For now, you work here alone.",
+    "teamOnly_other": "You and your team work here, {{count}} people in all.",
+    "next": {
+      "workshop": "With your first hire, you build an office onto the garage.",
+      "suite": "At about {{people}} people, the company moves into an office park.",
+      "building": "At about {{people}} people, the company moves into a building of its own.",
+      "headquarters": "At about {{people}} people, you add an open-plan office and more technical rooms.",
+      "campus": "At about {{people}} people, it grows into a whole campus."
+    },
+    "why": "Where do these people come from?",
+    "description": "You only hire the key people yourself. Everyone else is covered by unit costs and by the share of revenue every company pays for administration. Their number follows your revenue over the last four quarters and is modeled on real computer companies of the time. Assembly lines, the warehouse, and rooms for major projects appear once you have them. The picture only shows what you have achieved and does not change your numbers.",
+    "you": "You",
+    "fullscreen": "Show in the full window",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "job": {
+      "office": "Administration",
+      "phone": "Sales and support",
+      "code": "Development",
+      "lead": "Management",
+      "bench": "Engineering",
+      "assembly": "Manufacturing",
+      "store": "Shipping",
+      "clean": "Chip production",
+      "reception": "Front desk",
+      "visitor": "Out and about"
+    },
+    "doing": {
+      "walking": "walking through the office",
+      "talking": "telling a story",
+      "listening": "listening",
+      "coffee": "getting coffee",
+      "phoning": "on the phone",
+      "soldering": "soldering a circuit board",
+      "packing": "packing computers",
+      "assembling": "assembling computers",
+      "chips": "working on silicon wafers",
+      "measuring": "testing a circuit",
+      "coding": "writing a program",
+      "reception": "greeting visitors",
+      "typing": "working at the computer"
+    },
+    "working_one": "person",
+    "working_other": "people"
   },
   "account": {
     "labels": {

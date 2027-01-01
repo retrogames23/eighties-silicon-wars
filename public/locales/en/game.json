@@ -24,9 +24,12 @@
     "imprintTitle": "Imprint",
     "imprintLegal": "Information pursuant to § 5 DDG (German Digital Services Act)",
     "licensesTitle": "Open Source Components & Licenses",
-    "licensesDescription": "This game uses the following open source software and fonts.",
+    "licensesDescription": "This game uses the following open-source software, fonts, and 3D models.",
     "librariesHeading": "Libraries",
     "fontsHeading": "Fonts",
+    "modelsHeading": "3D models",
+    "people": "People in the headquarters, based on MakeHuman",
+    "glasses": "Glasses by punkduck, material changed",
     "gameLicenseHeading": "This Game",
     "gameLicenseText": "The source code of this game is licensed under the MIT License and available on GitHub.",
     "viewOnGithub": "View on GitHub"

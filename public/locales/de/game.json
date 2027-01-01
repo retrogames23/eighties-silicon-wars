@@ -24,9 +24,12 @@
     "imprintTitle": "Impressum",
     "imprintLegal": "Angaben gemäß § 5 DDG",
     "licensesTitle": "Freie-Software-Komponenten & Lizenzen",
-    "licensesDescription": "Dieses Spiel verwendet folgende Open-Source-Software und Schriften.",
+    "licensesDescription": "Dieses Spiel verwendet folgende Open-Source-Software, Schriften und 3D-Vorlagen.",
     "librariesHeading": "Bibliotheken",
     "fontsHeading": "Schriften",
+    "modelsHeading": "3D-Vorlagen",
+    "people": "Menschen im Firmensitz nach Vorlagen von MakeHuman",
+    "glasses": "Brille von punkduck, Material geändert",
     "gameLicenseHeading": "Dieses Spiel",
     "gameLicenseText": "Der Quellcode dieses Spiels steht unter der MIT-Lizenz und ist auf GitHub verfügbar.",
     "viewOnGithub": "Auf GitHub ansehen"

@@ -4,15 +4,17 @@ import { GuideCard } from "@/components/desk/GuideCard";
 import { DeskList } from "@/components/desk/DeskList";
 import { Row, Section } from "@/components/desk/List";
 import { useReportText } from "@/components/YearReportView";
-import { HeadquartersBanner } from "@/components/headquarters/HeadquartersCanvas";
+import { HeadquartersBanner } from "@/components/headquarters/LivingOffice";
 import { useGame } from "@/hooks/useGame";
 import { formatCompactCurrency } from "@/lib/formatters";
 import { accountOf } from "@/lib/game/Account";
 import { yearGoal } from "@/lib/game/Chronicle";
+import { headquartersOf } from "@/lib/game/Headquarters";
 import { valueRanking } from "@/lib/game/CompanyValue";
 import { shows } from "@/lib/game/Desk";
 import { PLAYER_ID } from "@/lib/game/Market";
 import { levelOf, MEGA_PROJECTS } from "@/lib/game/Projects";
+import { formatters } from "@/lib/i18n";
 
 /** Der Schreibtisch und darunter die Firma in wenigen Zeilen. */
 export const FirmPage = () => {
@@ -28,12 +30,13 @@ export const FirmPage = () => {
   const projects = MEGA_PROJECTS.map(d => ({ id: d.id, state: game.megaProjects?.[d.id] }));
   const building = projects.filter(p => p.state?.status === "building").map(p => t(`lategame:projects.${p.id}.name`));
   const levels = projects.reduce((s, p) => s + levelOf(p.state), 0);
+  const house = headquartersOf(game);
   const years = game.chronicle?.reports.length ?? 0;
 
   return (
     <>
       <button type="button" onClick={() => open({ kind: "headquarters" })} aria-label={t("desk:firm.headquarters")} className="-mx-4 -mt-4 mb-[-0.75rem] block w-[calc(100%+2rem)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:-mx-9 md:-mt-9 md:w-[calc(100%+4.5rem)]">
-        <HeadquartersBanner employees={game.company.employees} />
+        <HeadquartersBanner game={game} />
       </button>
       <GuideCard />
       <DeskList />
@@ -56,7 +59,7 @@ export const FirmPage = () => {
           />
         )}
         {years > 0 && <Row icon={BookOpen} title={t("desk:firm.reports")} detail={t("desk:firm.reportsCount", { count: years })} onClick={() => open({ kind: "reports" })} />}
-        <Row icon={Building2} title={t("desk:firm.headquarters")} onClick={() => open({ kind: "headquarters" })} />
+        <Row icon={Building2} title={t("desk:firm.headquarters")} detail={t(`ui:headquarters.stage.${house.stage}`)} value={formatters.number(house.workforce)} note={t("ui:headquarters.working", { count: house.workforce })} onClick={() => open({ kind: "headquarters" })} />
       </Section>
     </>
   );

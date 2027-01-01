@@ -195,7 +195,7 @@ const Index = () => {
 
   return (
     <>
-      <TopBar>
+      <TopBar foot={screen === "intro"} desk={screen === "dashboard"}>
         {playing && <CompanyStatus gameState={gameState} />}
         {screen === "dashboard" && (
           <GameMenu

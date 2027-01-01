@@ -32,7 +32,7 @@ export const MarketStep = ({ played, gameState, writing }: { played: PlayedQuart
         [t("story:market.reputation"), `${Math.round(results.reputation)}${points !== 0 ? ` (${points > 0 ? "+" : "−"}${Math.abs(points)})` : ""}`],
       ]} />
 
-      <article className="rounded-sm bg-[#f3eee0] p-4 text-[#1c1a17] shadow-lg md:p-6" aria-label={t("news:title")}>
+      <article className="paper rounded-sm bg-[#f3eee0] p-4 text-[#1c1a17] shadow-lg md:p-6" aria-label={t("news:title")}>
         <header className="border-b-4 border-double border-[#1c1a17] pb-2 text-center">
           <p className="font-serif text-2xl font-bold leading-tight md:text-4xl">{t("news:title")}</p>
           <p className="flex justify-between text-xs"><span>{t("news:issue")} {(year - 1983) * 4 + quarter}</span><span>{t(`news:months.${MONTHS[quarter - 1]}`)} {year}</span></p>

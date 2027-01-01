@@ -11,14 +11,14 @@ export const CompanyStatus = ({ gameState: { company, quarter, year } }: { gameS
   const { t } = useTranslation("ui");
   const Icon = COMPANY_ICONS[company.logo] ?? Building2;
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-2.5">
-      <Icon className="h-6 w-6 shrink-0 text-primary" aria-hidden />
+    <div className="tube display flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-md px-2.5">
+      <Icon className="h-5 w-5 shrink-0 text-primary" aria-hidden />
       <div className="min-w-0 flex-1 leading-tight">
-        <h1 className="truncate font-display text-base">{company.name}</h1>
+        <h1 className="truncate font-display text-sm text-[hsl(var(--strong))]">{company.name}</h1>
         <p className="text-xs text-muted-foreground">{formatters.quarter(quarter, year)}</p>
       </div>
       <div className="shrink-0 text-right leading-tight">
-        <div className={`text-base font-semibold ${company.cash < 0 ? "text-destructive" : ""}`}>{formatCompactCurrency(company.cash)}</div>
+        <div className={`text-lg font-semibold leading-tight ${company.cash < 0 ? "text-destructive" : ""}`}>{formatCompactCurrency(company.cash)}</div>
         <div className="text-xs text-muted-foreground">{t("value.cash")}</div>
       </div>
     </div>

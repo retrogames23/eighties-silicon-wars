@@ -22,4 +22,4 @@ Reviewed on 2027-01-01. Update this page when an item is done.
 | Types | `noUnusedLocals` and `noImplicitReturns` are off; unused code is reported by lint |
 | Bundle | The scripts loaded at the start add up to about 1.2 MB (360 kB compressed) |
 | Translations | AI newspaper articles and events keep the language they were written in when the player switches the language later |
-| Workshop on phones | The design screen is still more than three screens long on a phone and has its own look; it has not been reworked like the other screens |
+| Workshop on phones | The design screen is still more than three screens long on a phone; it has not been reworked like the other screens |

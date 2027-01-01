@@ -126,7 +126,7 @@ export const MachinePreview = ({
               >
                 <PixelSprite matrix={matrix} colors={spriteColors(shades, { W: shades.bright })} x={0} y={0} />
               </svg>
-              <span className="w-full truncate text-center text-xs uppercase text-muted-foreground">
+              <span className="line-clamp-2 w-full break-words text-center font-scene text-xs leading-tight font-medium text-muted-foreground">
                 {label}
               </span>
             </button>

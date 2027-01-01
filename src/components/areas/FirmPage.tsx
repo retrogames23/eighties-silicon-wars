@@ -4,6 +4,7 @@ import { GuideCard } from "@/components/desk/GuideCard";
 import { DeskList } from "@/components/desk/DeskList";
 import { Row, Section } from "@/components/desk/List";
 import { useReportText } from "@/components/YearReportView";
+import { HeadquartersBanner } from "@/components/headquarters/HeadquartersCanvas";
 import { useGame } from "@/hooks/useGame";
 import { formatCompactCurrency } from "@/lib/formatters";
 import { accountOf } from "@/lib/game/Account";
@@ -31,6 +32,9 @@ export const FirmPage = () => {
 
   return (
     <>
+      <button type="button" onClick={() => open({ kind: "headquarters" })} aria-label={t("desk:firm.headquarters")} className="-mx-4 -mt-4 mb-[-0.75rem] block w-[calc(100%+2rem)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:-mx-9 md:-mt-9 md:w-[calc(100%+4.5rem)]">
+        <HeadquartersBanner employees={game.company.employees} />
+      </button>
       <GuideCard />
       <DeskList />
       <Section title={t("desk:firm.title")}>

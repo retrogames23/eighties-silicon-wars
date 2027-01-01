@@ -39,20 +39,20 @@ export const ForecastDetails = ({ forecast, wide = false }: { forecast: Forecast
         {fields.map(([key, range, format]) => (
           <div key={key}>
             <div className="text-muted-foreground text-xs">{t(`forecast.${key}`)}</div>
-            <div className={`font-semibold ${range.low < 0 ? "text-red-400" : ""}`}>{rangeText(range, format)}</div>
+            <div className={`font-semibold ${range.low < 0 ? "text-destructive" : ""}`}>{rangeText(range, format)}</div>
           </div>
         ))}
       </div>
       {forecast.failure !== "none" && (
-        <p className="text-red-400 flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />{t(`forecast.${forecast.failure}`)}</p>
+        <p className="text-destructive flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />{t(`forecast.${forecast.failure}`)}</p>
       )}
       {forecast.production.limitedBy && (
-        <p className="text-red-400 flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />{t(`forecast.limitedBy.${forecast.production.limitedBy}`)}</p>
+        <p className="text-destructive flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />{t(`forecast.limitedBy.${forecast.production.limitedBy}`)}</p>
       )}
       {forecast.production.cost > 0 && <p className="text-muted-foreground">{t("forecast.production", { cost: money(Math.round(forecast.production.cost)) })}</p>}
-      {forecast.crises.length > 0 && <p className="text-yellow-300">{crisisText(forecast, t)}</p>}
+      {forecast.crises.length > 0 && <p className="text-amber">{crisisText(forecast, t)}</p>}
       {forecast.supply.market.warning !== null && (
-        <p className="text-yellow-300">{t("forecast.shortageAhead", { rise: Math.round((forecast.supply.market.warning - 1) * 100) })}</p>
+        <p className="text-amber">{t("forecast.shortageAhead", { rise: Math.round((forecast.supply.market.warning - 1) * 100) })}</p>
       )}
       {forecast.models.length === 0 ? <p className="text-muted-foreground">{t("forecast.noDevice")}</p> : (
         <details>

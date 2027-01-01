@@ -56,6 +56,17 @@ function visibleFloors(tier: Tier, employees: number): number {
   return Math.max(1, Math.min(tier.totalFloors, floors));
 }
 
+/** Schmaler Ausschnitt für den Kopf der Firmenseite; bei hohen Häusern das Erdgeschoss. */
+export const HeadquartersBanner = ({ employees }: { employees: number }) => {
+  const { src, aspect, totalFloors } = pickTier(employees);
+  return (
+    <span aria-hidden className="relative block h-28 overflow-hidden md:h-44">
+      <img src={src} alt="" className="h-full w-full scale-110 object-cover" style={{ objectPosition: aspect > 1 ? "50% 88%" : totalFloors === 1 ? "50% 32%" : "50% 22%" }} />
+      <span className="absolute inset-0 bg-gradient-to-b from-transparent from-40% to-background" />
+    </span>
+  );
+};
+
 export const HeadquartersCanvas = ({ employees, quarter, companyName }: Props) => {
   const tier = pickTier(employees);
   const floors = visibleFloors(tier, employees);

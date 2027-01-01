@@ -127,13 +127,16 @@
   },
   "cast": {
     "charles": {
-      "name": "Charles Whitfield III"
+      "name": "Charles Whitfield III",
+      "line": "Zahlen, bitte. Visionen hat jeder."
     },
     "veronica": {
-      "name": "Veronica „Ronnie“ Sterling"
+      "name": "Veronica „Ronnie“ Sterling",
+      "line": "Überzeug mich. Die Zeit läuft."
     },
     "hiroshi": {
-      "name": "Hiroshi „Hiro“ Tanaka"
+      "name": "Hiroshi „Hiro“ Tanaka",
+      "line": "Wo steht deine Firma in zehn Jahren?"
     }
   }
 }

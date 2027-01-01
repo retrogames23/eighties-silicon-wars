@@ -58,21 +58,21 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
   const { t } = useTranslation();
   const getRatingColor = (rating: Rating | "notApplicable") => {
     switch (rating) {
-      case 'excellent': case 'outstanding': return 'text-green-400';
+      case 'excellent': case 'outstanding': return 'text-neon-green';
       case 'veryGood': case 'good': return 'text-neon-green';
-      case 'satisfactory': return 'text-yellow-400';
+      case 'satisfactory': return 'text-amber';
       case 'sufficient': case 'weak': return 'text-orange-400';
-      case 'poor': return 'text-red-400';
+      case 'poor': return 'text-destructive';
       default: return 'text-muted-foreground';
     }
   };
 
   const getScoreIcon = (score: number) => {
-    if (score >= 90) return <Award className="w-4 h-4 text-yellow-400" />;
-    if (score >= 80) return <CheckCircle className="w-4 h-4 text-green-400" />;
+    if (score >= 90) return <Award className="w-4 h-4 text-amber" />;
+    if (score >= 80) return <CheckCircle className="w-4 h-4 text-neon-green" />;
     if (score >= 70) return <Star className="w-4 h-4 text-neon-cyan" />;
-    if (score >= 60) return <Zap className="w-4 h-4 text-yellow-400" />;
-    return <XCircle className="w-4 h-4 text-red-400" />;
+    if (score >= 60) return <Zap className="w-4 h-4 text-amber" />;
+    return <XCircle className="w-4 h-4 text-destructive" />;
   };
 
   return (
@@ -129,8 +129,8 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                   
                   <div className="flex justify-between items-center">
                     <span>{t('reviews:testReport.priceValue')}:</span>
-                    <span className={` ${testResult.categories.gaming.priceValue >= 80 ? 'text-green-400' : 
-                      testResult.categories.gaming.priceValue >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>
+                    <span className={` ${testResult.categories.gaming.priceValue >= 80 ? 'text-neon-green' : 
+                      testResult.categories.gaming.priceValue >= 60 ? 'text-amber' : 'text-destructive'}`}>
                       {Math.round(testResult.categories.gaming.priceValue)}/100
                     </span>
                   </div>
@@ -171,8 +171,8 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                   
                   <div className="flex justify-between items-center">
                     <span>{t('reviews:testReport.priceValue')}:</span>
-                    <span className={` ${testResult.categories.business.priceValue >= 80 ? 'text-green-400' : 
-                      testResult.categories.business.priceValue >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>
+                    <span className={` ${testResult.categories.business.priceValue >= 80 ? 'text-neon-green' : 
+                      testResult.categories.business.priceValue >= 60 ? 'text-amber' : 'text-destructive'}`}>
                       {Math.round(testResult.categories.business.priceValue)}/100
                     </span>
                   </div>
@@ -213,8 +213,8 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                   
                   <div className="flex justify-between items-center">
                     <span>{t('reviews:testReport.priceValue')}:</span>
-                    <span className={` ${testResult.categories.workstation.priceValue >= 80 ? 'text-green-400' : 
-                      testResult.categories.workstation.priceValue >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>
+                    <span className={` ${testResult.categories.workstation.priceValue >= 80 ? 'text-neon-green' : 
+                      testResult.categories.workstation.priceValue >= 60 ? 'text-amber' : 'text-destructive'}`}>
                       {Math.round(testResult.categories.workstation.priceValue)}/100
                     </span>
                   </div>
@@ -260,24 +260,24 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                   
                   {testResult.compatibility.synergies.length > 0 && (
                     <div className="space-y-2">
-                      <h4 className="font-semibold text-green-400 flex items-center gap-1">
+                      <h4 className="font-semibold text-neon-green flex items-center gap-1">
                         <CheckCircle className="w-4 h-4" />
                         {t('reviews:testReport.synergies')}
                       </h4>
                       {testResult.compatibility.synergies.map((synergy, idx) => (
-                        <p key={idx} className="text-sm text-green-300">• {t(synergy)}</p>
+                        <p key={idx} className="text-sm text-neon-green">• {t(synergy)}</p>
                       ))}
                     </div>
                   )}
                   
                   {testResult.compatibility.bottlenecks.length > 0 && (
                     <div className="space-y-2">
-                      <h4 className="font-semibold text-red-400 flex items-center gap-1">
+                      <h4 className="font-semibold text-destructive flex items-center gap-1">
                         <AlertTriangle className="w-4 h-4" />
                         {t('reviews:testReport.bottlenecks')}
                       </h4>
                       {testResult.compatibility.bottlenecks.map((bottleneck, idx) => (
-                        <p key={idx} className="text-sm text-red-300">• {t(bottleneck)}</p>
+                        <p key={idx} className="text-sm text-destructive">• {t(bottleneck)}</p>
                       ))}
                     </div>
                   )}
@@ -317,9 +317,9 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                     ))}
                     
                     {testResult.buildQuality.caseMatch ? (
-                      <p className="text-sm text-green-400">{t('reviews:testReport.caseFits')}</p>
+                      <p className="text-sm text-neon-green">{t('reviews:testReport.caseFits')}</p>
                     ) : (
-                      <p className="text-sm text-yellow-400">{t('reviews:testReport.caseMismatch')}</p>
+                      <p className="text-sm text-amber">{t('reviews:testReport.caseMismatch')}</p>
                     )}
                   </div>
                 </CardContent>
@@ -337,14 +337,14 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                   <div className="grid grid-cols-2 gap-4">
                     <div className="text-center">
                       <p className="text-sm text-muted-foreground">{t('reviews:testReport.reputation')}</p>
-                      <p className={`font-bold text-lg ${testResult.marketImpact.reputationChange >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                      <p className={`font-bold text-lg ${testResult.marketImpact.reputationChange >= 0 ? 'text-neon-green' : 'text-destructive'}`}>
                         {testResult.marketImpact.reputationChange >= 0 ? '+' : ''}{testResult.marketImpact.reputationChange}
                       </p>
                     </div>
                     
                     <div className="text-center">
                       <p className="text-sm text-muted-foreground">{t('reviews:testReport.salesBoost')}</p>
-                      <p className={`font-bold text-lg ${testResult.marketImpact.expectedSalesBoost >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                      <p className={`font-bold text-lg ${testResult.marketImpact.expectedSalesBoost >= 0 ? 'text-neon-green' : 'text-destructive'}`}>
                         {testResult.marketImpact.expectedSalesBoost >= 0 ? '+' : ''}{formatPercent(testResult.marketImpact.expectedSalesBoost)}
                       </p>
                     </div>

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useGoalValue, useInvestorHelp } from "@/components/InvestorsCard";
+import { InvestorHero } from "@/components/scene/InvestorHero";
 import { toast } from "@/hooks/use-toast";
 import { useGame } from "@/hooks/useGame";
 import {
@@ -127,7 +128,7 @@ export const PitchSheet = () => {
   const goal = firstGoal(gameState, investor);
 
   return (
-    <Sheet title={t("vc.title")} keep={talk !== null}>
+    <Sheet title={t("vc.title")} hero={<InvestorHero id={investor} />} keep={talk !== null}>
       {!talk && !offer && (
         <>
           <fieldset className="space-y-2" disabled={busy}>
@@ -135,7 +136,7 @@ export const PitchSheet = () => {
             {open.map(id => {
               const vc = vcById(id);
               return (
-                <label key={id} className={`flex gap-3 rounded-lg border-2 p-3 cursor-pointer ${id === investor ? vc.accentClass : "border-border"}`}>
+                <label key={id} className={`flex gap-3 rounded-lg border-2 p-3 cursor-pointer ${id === investor ? "bg-accent" : "border-border/20"}`}>
                   <input type="radio" name="investor" className="mt-1" checked={id === investor} onChange={() => setChosen(id)} />
                   <img src={vc.image} alt="" width={64} height={64} loading="lazy" className="w-16 h-16 rounded-md object-cover shrink-0" />
                   <span className="min-w-0">
@@ -152,7 +153,7 @@ export const PitchSheet = () => {
       )}
 
       {offer && (
-        <div className={`flex gap-3 items-start p-3 rounded-lg border-2 ${vcById(investor).accentClass}`}>
+        <div className={`flex gap-3 items-start p-3 rounded-lg border-2 bg-accent`}>
           <img src={vcById(investor).image} alt="" width={64} height={64} className="w-16 h-16 rounded-md object-cover shrink-0" />
           <div className="min-w-0">
             <div className="font-bold">{t(`financing:cast.${investor}.name`)}</div>

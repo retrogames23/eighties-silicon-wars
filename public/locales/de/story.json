@@ -233,7 +233,8 @@
     "chips_other": "Deine {{count}} eigenen Chips",
     "history": "Und was geschah wirklich?",
     "historyText": "Aus kleinen Heimcomputern wurden bis 1992 schnelle Rechner mit viel Speicher. Danach beherrschten IBM-kompatible PCs und Spielkonsolen den Markt. Die Zeit der vielen eigenen Heimcomputer war vorbei.",
-    "again": "Neue Partie"
+    "again": "Neue Partie",
+    "place": "Platz {{rank}}"
   },
   "help": {
     "title": "So geht das Spiel",

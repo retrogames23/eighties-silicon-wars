@@ -42,7 +42,9 @@ const OSS_LIBRARIES: OssItem[] = [
 ];
 
 const FONTS: OssItem[] = [
-  { name: "IBM Plex Sans, IBM Plex Mono", license: "SIL Open Font License 1.1", url: "https://github.com/IBM/plex" },
+  { name: "Share Tech Mono", license: "SIL Open Font License 1.1", url: "https://fonts.google.com/specimen/Share+Tech+Mono" },
+  { name: "Michroma", license: "SIL Open Font License 1.1", url: "https://fonts.google.com/specimen/Michroma" },
+  { name: "Barlow Semi Condensed", license: "SIL Open Font License 1.1", url: "https://github.com/jpt/barlow" },
 ];
 
 export const IntroFooter = () => {
@@ -53,7 +55,7 @@ export const IntroFooter = () => {
   useBackLayer(showLicenses, () => setShowLicenses(false));
 
   return (
-    <footer className="w-full max-w-3xl xl:max-w-5xl 2xl:max-w-6xl mx-auto mt-8 px-4 pb-6 text-xs text-muted-foreground">
+    <footer className="w-full max-w-3xl xl:max-w-5xl 2xl:max-w-6xl mx-auto mt-2 px-2 text-xs text-muted-foreground">
       <div className="flex flex-wrap items-center justify-center gap-x-4 text-center">
         <a
           href="https://buymeacoffee.com/doener"

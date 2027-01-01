@@ -53,7 +53,7 @@ export const MajorityNote = ({ rounds }: { rounds: VcRound[] | undefined }) => {
   );
 };
 
-export const Investor = ({ round, gameState }: { round: VcRound; gameState: GameState }) => {
+export const Investor = ({ round, gameState, portrait = true }: { round: VcRound; gameState: GameState; portrait?: boolean }) => {
   const { t, i18n } = useTranslation("financing");
   const value = useGoalValue();
   const help = useInvestorHelp();
@@ -65,8 +65,8 @@ export const Investor = ({ round, gameState }: { round: VcRound; gameState: Game
   const started = goal && goal.year === gameState.year;
 
   return (
-    <div className="flex gap-3 border-t border-border pt-4 first:border-0 first:pt-0">
-      <img src={vc.image} alt="" width={56} height={56} loading="lazy" className="w-14 h-14 rounded-md object-cover shrink-0" />
+    <div className={`flex gap-3 ${portrait ? "border-t border-border pt-4 first:border-0 first:pt-0" : ""}`}>
+      {portrait && <img src={vc.image} alt="" width={56} height={56} loading="lazy" className="w-14 h-14 rounded-md object-cover shrink-0" />}
       <div className="min-w-0 flex-1 space-y-2">
         <div>
           <span className="font-semibold">{t(`cast.${id}.name`)}</span>{" "}

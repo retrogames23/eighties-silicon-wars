@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Outlook } from "@/components/desk/Outlook";
 import { Button } from "@/components/ui/button";
 import { useGame } from "@/hooks/useGame";
+import { SceneContext } from "@/hooks/useScene";
 
 interface Props {
   title: string;
@@ -15,6 +16,8 @@ interface Props {
   keep?: boolean;
   /** Eigene Fußzeile, etwa ein Eingabefeld. */
   footer?: ReactNode;
+  /** Oberer Rand im Miami-Stil, etwa ein Porträt. Färbt das ganze Blatt ein. */
+  hero?: ReactNode;
   children: ReactNode;
 }
 
@@ -37,7 +40,7 @@ const DecisionFooter = () => {
 const PULL_TO_CLOSE = 90;
 
 /** Ein Blatt: am Handy von unten, auf größeren Bildschirmen rechts. Die Seite dahinter bleibt, wie sie ist. */
-export const Sheet = ({ title, hint, decides = false, keep = false, footer, children }: Props) => {
+export const Sheet = ({ title, hint, decides = false, keep = false, footer, hero, children }: Props) => {
   const { t } = useTranslation("common");
   const { close } = useGame();
   const [pull, setPull] = useState(0);
@@ -54,6 +57,7 @@ export const Sheet = ({ title, hint, decides = false, keep = false, footer, chil
   };
 
   return (
+    <SceneContext value={hero ? "miami" : ""}>
     <DialogPrimitive.Root open onOpenChange={next => { if (!next) close(); }}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60 data-[state=open]:animate-in data-[state=open]:fade-in-0 md:bg-black/40" />
@@ -63,7 +67,8 @@ export const Sheet = ({ title, hint, decides = false, keep = false, footer, chil
           // Den Fokus auf das Blatt selbst, sonst klappt am Handy die Tastatur auf.
           onOpenAutoFocus={e => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}
           style={pull > 0 ? { transform: `translateY(${pull}px)` } : undefined}
-          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[calc(100dvh-var(--bar-top)-0.5rem)] flex-col rounded-t-2xl border-t bg-card shadow-2xl outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom md:left-auto md:top-[var(--bar-top)] md:max-h-none md:w-[28rem] md:rounded-none md:border-l md:border-t-0 md:data-[state=open]:slide-in-from-bottom-0 md:data-[state=open]:slide-in-from-right"
+          data-sheet
+          className={`${hero ? "miami" : ""} fixed inset-x-0 bottom-0 z-50 flex max-h-[calc(100dvh-var(--bar-top)-0.5rem)] flex-col rounded-t-2xl border-t bg-card px-1.5 pb-1.5 text-foreground shadow-2xl outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom md:left-auto md:top-[var(--bar-top)] md:max-h-none md:w-[28rem] md:rounded-none md:border-l md:border-t-0 md:data-[state=open]:slide-in-from-bottom-0 md:data-[state=open]:slide-in-from-right md:pb-5 md:pl-0 md:pr-5 md:pt-4`}
         >
           <div className="shrink-0 touch-none pl-4 pr-1 pt-2 md:touch-auto" {...grip}>
             <div className="mx-auto h-1 w-10 rounded-full bg-muted-foreground/40 md:hidden" />
@@ -77,10 +82,11 @@ export const Sheet = ({ title, hint, decides = false, keep = false, footer, chil
               </DialogPrimitive.Close>
             </div>
           </div>
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 pb-5 pt-1 text-sm">{children}</div>
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 pb-5 pt-1 text-sm">{hero}{children}</div>
           {(decides || footer) && <div className="shrink-0 border-t px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2">{footer ?? <DecisionFooter />}</div>}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
+    </SceneContext>
   );
 };

@@ -1,9 +1,12 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
-import "@fontsource-variable/ibm-plex-sans/wght.css";
-import "@fontsource/ibm-plex-mono/latin-600.css";
+import "@fontsource/share-tech-mono/latin-400.css";
+import "@fontsource/barlow-semi-condensed/latin-500.css";
+import "@fontsource/barlow-semi-condensed/latin-700.css";
+import "@fontsource/barlow-semi-condensed/latin-800-italic.css";
 import "./index.css";
 import "./lib/i18n";
+import { initScreen } from "@/lib/screen";
 import { supabase } from "@/integrations/supabase/client";
 
 /**
@@ -28,4 +31,5 @@ const openMailLink = async () => {
   window.history.replaceState(null, '', url);
 };
 
+initScreen();
 void openMailLink().catch(() => undefined).finally(() => createRoot(document.getElementById("root")!).render(<App />));

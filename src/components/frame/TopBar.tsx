@@ -12,7 +12,7 @@ export const TopBar = ({ children, foot = false, desk = false }: { children?: Re
   const { t } = useTranslation("ui");
   if (foot) return (
     <>
-      <div className="case h-[var(--bar-top)]" aria-hidden />
+      <div className="case sticky top-0 z-[104] h-[var(--bar-top)]" aria-hidden />
       <header data-foot className="case fixed inset-x-0 bottom-0 z-[110] pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex h-[5.25rem] max-w-6xl items-center justify-between gap-3 px-6">
           <span className="font-display text-sm" aria-hidden>Color Monitor</span>

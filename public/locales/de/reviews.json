@@ -21,8 +21,8 @@
     "quality": "Qualität",
     "overallScore": "Gesamtwertung",
     "componentDetails": "Komponenten-Details:",
-    "caseFits": "✓ Gehäuse passt perfekt zur Zielgruppe",
-    "caseMismatch": "⚠ Gehäuse-Design könnte besser zur Hardware passen",
+    "caseFits": "✓ Das Gehäuse gefällt deinen wichtigsten Käufern",
+    "caseMismatch": "⚠ Deine wichtigsten Käufer wünschen sich ein besseres Gehäuse",
     "marketImpact": "Marktauswirkungen",
     "reputation": "Ruf",
     "salesBoost": "Verkaufsbonus",
@@ -57,8 +57,8 @@
       "hardDisk": "Die Festplatte bietet schnellen Zugriff auf Programme und Daten.",
       "floppy": "Mit dem Diskettenlaufwerk lassen sich Daten sichern und austauschen.",
       "noDrive": "Ohne Disketten- oder Festplattenlaufwerk ist Büroarbeit mühsam.",
-      "caseFits": "Das Gehäuse passt perfekt ins Büro.",
-      "caseGamer": "Das Gehäuse im Spiele-Look wirkt im Büro unprofessionell."
+      "caseFits": "Das robuste Gehäuse passt gut ins Büro.",
+      "caseFlimsy": "Das Gehäuse wirkt für ein Büro zu einfach verarbeitet."
     },
     "workstation": {
       "cpuTop": "Der Spitzenprozessor eignet sich für professionelles CAD und technische Berechnungen.",

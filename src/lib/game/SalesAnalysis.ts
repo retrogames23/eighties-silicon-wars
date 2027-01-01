@@ -75,6 +75,7 @@ export const snapshotOf = ({ year, quarter, firms, demand, seed }: MarketInput):
       ...(stock !== undefined && { stock }),
       device: {
         cpu: d.cpu, gpu: d.gpu, ram: d.ram, sound: d.sound, accessories: d.accessories,
+        ...(d.case && { case: { design: d.case.design, quality: d.case.quality } }),
         price: d.price, releaseYear: d.releaseYear, releaseQuarter: d.releaseQuarter,
         family: d.family, familySince: d.familySince,
       } satisfies MarketDevice,

@@ -3,6 +3,7 @@ import { chipText } from '@/utils/chipText';
 import { partName } from '@/utils/partName';
 import { Cpu, Monitor, MemoryStick, Volume2, HardDrive, Package, Tv } from 'lucide-react';
 import type { HardwareComponent } from '@/utils/HardwareManager';
+import { ORDINARY_CASE } from '@/lib/game/Market';
 import { PartTile } from './PartTile';
 import { SLOT_ORDER, slotColor, type SlotType, type WorkbenchCase } from './partTokens';
 
@@ -52,7 +53,10 @@ export const PartsShelf = ({
           name={item.name}
           description={item.description}
           cost={item.price}
-          rating={Math.round((item.quality + item.design) / 2)}
+          ratings={[
+            { label: t('ui:development.workbench.caseDesign'), value: item.design },
+            { label: t('ui:development.workbench.caseQuality'), value: item.quality },
+          ]}
           available={item.available !== false}
           availableYear={item.availableFromYear}
           availableQuarter={item.availableFromQuarter}
@@ -71,7 +75,7 @@ export const PartsShelf = ({
             name={partName(t, component.name)}
             description={component.isCustomChip ? chipText(t, component) : t(component.description)}
             cost={component.cost}
-            rating={component.performance}
+            ratings={[{ value: component.performance }]}
             available={component.available}
             availableYear={component.year}
             availableQuarter={component.quarter}
@@ -108,6 +112,8 @@ export const PartsShelf = ({
           );
         })}
       </div>
+
+      {activeSlot === 'case' && <p className="text-xs text-muted-foreground">{t('ui:development.workbench.caseHint', { ordinary: ORDINARY_CASE })}</p>}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[420px] overflow-y-auto pr-1">
         {tiles}

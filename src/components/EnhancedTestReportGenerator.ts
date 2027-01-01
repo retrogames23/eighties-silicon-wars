@@ -1,6 +1,7 @@
 import { type TestResult } from "./TestReport";
 import { TestScoringMatrix, NO_GPU_TEST_PENALTY, NO_SOUND_TEST_PENALTY } from "@/services/TestScoringMatrix";
 import { EconomyModel } from './EconomyModel';
+import { baseBuyers, caseAspect, MARKET_SEGMENTS, ORDINARY_CASE, soloInterest, type MarketSegment } from '@/lib/game/Market';
 
 export class EnhancedTestReportGenerator {
   
@@ -132,7 +133,7 @@ export class EnhancedTestReportGenerator {
         score: buildQualityResult.score,
         rating: buildQualityResult.rating,
         components: buildQualityResult.components,
-        caseMatch: this.evaluateCaseMatch(model)
+        caseMatch: this.evaluateCaseMatch(model, year, quarter)
       },
       marketImpact,
       finalVerdict
@@ -212,10 +213,10 @@ export class EnhancedTestReportGenerator {
       comments.push('reviews:comments.business.noDrive');
     }
 
-    if (model.case?.type === 'office' && model.case.quality >= 80) {
+    if (model.case?.quality >= ORDINARY_CASE + 15) {
       comments.push('reviews:comments.business.caseFits');
-    } else if (model.case?.type === 'gamer') {
-      comments.push('reviews:comments.business.caseGamer');
+    } else if (model.case?.quality < ORDINARY_CASE) {
+      comments.push('reviews:comments.business.caseFlimsy');
     }
 
     return comments;
@@ -330,36 +331,12 @@ export class EnhancedTestReportGenerator {
     return verdict('weak', `worst.${weakest.key}`);
   }
 
-  private static evaluateCaseMatch(model: any): boolean {
+  /** Gefällt das Gehäuse der Zielgruppe, die das Gerät am meisten kauft? Dieselbe Regel wie im Verkauf. */
+  private static evaluateCaseMatch(model: any, year: number, quarter: number): boolean {
     if (!model.case) return true;
-    
-    const cpuTier = this.getCPUTier(model.cpu);
-    const gpuTier = this.getGPUTier(model.gpu);
-    
-    if (model.case.type === 'gamer') {
-      return gpuTier >= 3 || model.sound !== 'PC Speaker';
-    } else if (model.case.type === 'office') {
-      return cpuTier >= 3 || model.accessories?.some((acc: string) => 
-        acc.includes('Diskette') || acc.includes('Festplatte')
-      );
-    }
-    
-    return true;
-  }
-
-  private static getCPUTier(cpu: string): number {
-    const tiers = {
-      'MOS 6502': 1, 'Zilog Z80': 2, 'Intel 8086': 3,
-      'Motorola 68000': 4, 'Intel 80286': 5, 'Intel 80386': 6, 'Intel 80486': 7
-    };
-    return tiers[cpu as keyof typeof tiers] || 1;
-  }
-
-  private static getGPUTier(gpu: string): number {
-    const tiers = {
-      'MOS VIC': 1, 'TI TMS9918': 2, 'Atari GTIA': 3,
-      'Commodore VIC-II': 4, 'VGA Graphics': 5, 'Super VGA': 6
-    };
-    return tiers[gpu as keyof typeof tiers] || 1;
+    const device = { ...model, releaseYear: year, releaseQuarter: quarter };
+    const buyers = (segment: MarketSegment) => baseBuyers(segment, year, quarter) * soloInterest(device, segment, year, quarter);
+    const main = MARKET_SEGMENTS.reduce((a, b) => (buyers(b) > buyers(a) ? b : a));
+    return model.case[caseAspect(main)] >= ORDINARY_CASE;
   }
 }

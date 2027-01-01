@@ -8,7 +8,8 @@ interface PartTileProps {
   name: string;
   description?: string;
   cost: number;
-  rating: number; // 0-100
+  /** Ein Balken ohne Beschriftung oder mehrere mit Namen und Zahl (0..100). */
+  ratings: { label?: string; value: number }[];
   available: boolean;
   availableYear?: number;
   availableQuarter?: number;
@@ -19,14 +20,14 @@ interface PartTileProps {
   onHoverEnd: () => void;
 }
 
+const SEGMENTS = 5;
+
 /** Single clickable part card with a mini performance bar and cost chip. */
 export const PartTile = ({
-  slot, name, description, cost, rating, available, availableYear, availableQuarter,
+  slot, name, description, cost, ratings, available, availableYear, availableQuarter,
   selected, highlight, onPick, onHoverStart, onHoverEnd,
 }: PartTileProps) => {
   const { t } = useTranslation(['ui', 'hardware']);
-  const segments = 5;
-  const filled = Math.round((Math.min(100, Math.max(0, rating)) / 100) * segments);
 
   return (
     <button
@@ -48,7 +49,7 @@ export const PartTile = ({
     >
       <div className={`flex items-start justify-between gap-2 ${!available ? 'mt-4' : ''}`}>
         <div className="min-w-0">
-          <span className="block font-semibold text-sm text-foreground truncate">{name}</span>
+          <span className="block font-semibold break-words text-sm text-foreground">{name}</span>
           {description && (
             <span className="block text-xs text-muted-foreground line-clamp-2">{description}</span>
           )}
@@ -59,15 +60,19 @@ export const PartTile = ({
         </span>
       </div>
 
-      <div className="flex items-center gap-1 mt-2">
-        {Array.from({ length: segments }).map((_, i) => (
-          <span
-            key={i}
-            className="h-1.5 flex-1 rounded-sm"
-            style={{ backgroundColor: slotColor(slot, i < filled ? 0.9 : 0.18) }}
-          />
-        ))}
-      </div>
+      {ratings.map(({ label, value }, row) => (
+        <div key={row} className="mt-2 flex items-center gap-1">
+          {label && <span className="w-[5.5rem] shrink-0 text-xs text-muted-foreground">{label}</span>}
+          {Array.from({ length: SEGMENTS }).map((_, i) => (
+            <span
+              key={i}
+              className="h-1.5 flex-1 rounded-sm"
+              style={{ backgroundColor: slotColor(slot, i < Math.round(Math.min(100, Math.max(0, value)) / 100 * SEGMENTS) ? 0.9 : 0.18) }}
+            />
+          ))}
+          {label && <span className="w-7 shrink-0 text-right text-xs">{value}</span>}
+        </div>
+      ))}
 
       {!available && (
         <span className="absolute top-2 right-2 flex items-center gap-1 text-xs text-amber">

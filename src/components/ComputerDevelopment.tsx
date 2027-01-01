@@ -112,7 +112,7 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   const [modelId] = useState(() => newId('model'));
   let suggestedPrice = totalCost > 0
     ? recommendPrice(
-        { ...draftSpec(selectedComponents), releaseYear: currentYear, releaseQuarter: currentQuarter, ...joined },
+        { ...draftSpec(selectedComponents), case: selectedCase ?? undefined, releaseYear: currentYear, releaseQuarter: currentQuarter, ...joined },
         EconomyModel.costPerSale(unitCost, currentYear), currentYear, currentQuarter)
     : 0;
 

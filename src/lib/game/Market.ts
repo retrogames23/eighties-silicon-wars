@@ -5,7 +5,7 @@
 // und "nichts kaufen". Spieler und Rivalen stehen mit denselben Regeln im
 // selben Topf: Was der eine gewinnt, verliert der andere oder der Nichtkauf.
 //
-//   1. Nutzen eines Geräts = Technik − Preis + Alter + Ruf (utility)
+//   1. Nutzen eines Geräts = Technik + Gehäuse − Preis + Alter + Ruf (utility)
 //   2. Geräte derselben Firma teilen sich deren Käufer (kein Vorteil durch Kopien)
 //   3. Bekanntheit entscheidet, wie viele die Firma überhaupt in Betracht ziehen
 //   4. Wer schon ein Gerät einer Familie besitzt, bleibt ihr eher treu (Family.ts)
@@ -24,16 +24,24 @@ export const MARKET_SEGMENTS: MarketSegment[] = ["gamer", "business", "workstati
 
 export const PLAYER_ID = "player";
 
-/** Bauteile, Erscheinungsdatum und Familie — mehr weiß der Markt nicht über ein Gerät. */
+/** Bauteile, Gehäuse, Erscheinungsdatum und Familie — mehr weiß der Markt nicht über ein Gerät. */
 export interface MarketDevice extends FamilyMember {
   cpu: string;
   gpu?: string;
   ram: string;
   sound?: string;
   accessories?: string[];
+  /** Ohne Angabe (Rivalen, sehr alte Spielstände) ein gewöhnliches Gehäuse. */
+  case?: CaseLook;
   price: number;
   releaseYear: number;
   releaseQuarter: number;
+}
+
+/** Aussehen und Verarbeitung des Gehäuses (0..100). */
+export interface CaseLook {
+  design: number;
+  quality: number;
 }
 
 export interface MarketFirm {
@@ -93,10 +101,20 @@ export const usualBuyers = (year: number, quarter: number): Record<MarketSegment
   workstation: yearlyBuyers("workstation", year, quarter),
 });
 
-/** Nutzen ohne Preis und Käufertyp: Alter, Vertrauen und Altlasten der Familie. */
+/** So ist ein gewöhnliches Gehäuse; es nützt und schadet nicht. */
+export const ORDINARY_CASE = 60;
+/** Nutzen je 100 Punkte über dem gewöhnlichen Gehäuse. */
+const CASE_WEIGHT: Record<MarketSegment, number> = { gamer: 0.8, business: 0.8, workstation: 1.2 };
+/** Worauf die Zielgruppe beim Gehäuse achtet: Spieler auf das Aussehen, Büros und Profis auf die Verarbeitung. */
+export const caseAspect = (segment: MarketSegment): keyof CaseLook => segment === "gamer" ? "design" : "quality";
+
+const caseUtility = (d: MarketDevice, segment: MarketSegment): number =>
+  CASE_WEIGHT[segment] * ((d.case?.[caseAspect(segment)] ?? ORDINARY_CASE) - ORDINARY_CASE) / 100;
+
+/** Nutzen ohne Preis und Käufertyp: Gehäuse, Alter, Vertrauen und Altlasten der Familie. */
 function commonUtility(d: MarketDevice, segment: MarketSegment, reputation: number, year: number, quarter: number): number {
   const age = EconomyModel.calculateObsolescenceFactor(d.releaseYear, d.releaseQuarter, year, quarter);
-  let u = Math.log(age) + ((reputation - 50) / 100) * REPUTATION_WEIGHT - familyDrag(d);
+  let u = Math.log(age) + ((reputation - 50) / 100) * REPUTATION_WEIGHT + caseUtility(d, segment) - familyDrag(d);
   if (segment !== "gamer") {
     const trustPrice = EconomyModel.getSegmentMaxPrice(segment, year, quarter) * PRO_TRUST_PRICE;
     if (d.price < trustPrice) u -= 1 - d.price / trustPrice;

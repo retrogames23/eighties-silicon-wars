@@ -1,17 +1,17 @@
 // The painted picture of every chassis, closed and opened (same view, same table).
 import beigeTower from '@/assets/workbench/case-beige-tower.webp';
 import blackDesktop from '@/assets/workbench/case-black-desktop.webp';
-import gamerRgb from '@/assets/workbench/case-gamer-rgb.webp';
+import gameWedge from '@/assets/workbench/case-game-wedge.webp';
 import retroWood from '@/assets/workbench/case-retro-wood.webp';
-import premiumMetal from '@/assets/workbench/case-premium-metal.webp';
+import proWorkstation from '@/assets/workbench/case-pro-workstation.webp';
 import compactMini from '@/assets/workbench/case-compact-mini.webp';
 import beigeBreadbox from '@/assets/workbench/case-beige-breadbox.webp';
 import beigePizzabox from '@/assets/workbench/case-beige-pizzabox.webp';
 import insideBeigeTower from '@/assets/workbench/inside-beige-tower.webp';
 import insideBlackDesktop from '@/assets/workbench/inside-black-desktop.webp';
-import insideGamerRgb from '@/assets/workbench/inside-gamer-rgb.webp';
+import insideGameWedge from '@/assets/workbench/inside-game-wedge.webp';
 import insideRetroWood from '@/assets/workbench/inside-retro-wood.webp';
-import insidePremiumMetal from '@/assets/workbench/inside-premium-metal.webp';
+import insideProWorkstation from '@/assets/workbench/inside-pro-workstation.webp';
 import insideCompactMini from '@/assets/workbench/inside-compact-mini.webp';
 import insideBeigeBreadbox from '@/assets/workbench/inside-beige-breadbox.webp';
 import insideBeigePizzabox from '@/assets/workbench/inside-beige-pizzabox.webp';
@@ -26,9 +26,9 @@ const CASE_ART: Record<string, CaseArt> = {
   'beige-pizzabox': { closed: beigePizzabox, open: insideBeigePizzabox },
   'beige-tower': { closed: beigeTower, open: insideBeigeTower },
   'black-desktop': { closed: blackDesktop, open: insideBlackDesktop },
-  'gamer-rgb': { closed: gamerRgb, open: insideGamerRgb },
+  'game-wedge': { closed: gameWedge, open: insideGameWedge },
   'retro-wood': { closed: retroWood, open: insideRetroWood },
-  'premium-metal': { closed: premiumMetal, open: insidePremiumMetal },
+  'pro-workstation': { closed: proWorkstation, open: insideProWorkstation },
   'compact-mini': { closed: compactMini, open: insideCompactMini },
 };
 

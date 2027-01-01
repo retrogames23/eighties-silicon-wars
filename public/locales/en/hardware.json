@@ -20,28 +20,28 @@
       "description": "Flat office case with floppy drives and the monitor on top"
     },
     "beigeTower": {
-      "name": "Beige Mini Tower",
+      "name": "Beige Tower",
       "description": "The first tower of the 286/386 era for serious office work"
     },
     "blackDesktop": {
       "name": "Black Desktop",
       "description": "Sleek dark desktop case for the office"
     },
-    "gamerRgb": {
-      "name": "LED Gaming Tower",
-      "description": "Stylish gaming case with side window and LED lighting"
-    },
     "retroWood": {
       "name": "Retro Wood Finish",
       "description": "Nostalgic wood-grain case for home computer fans"
     },
-    "premiumMetal": {
-      "name": "Premium Metal",
-      "description": "High-grade all-metal case for professional workstations"
-    },
     "compactMini": {
       "name": "Compact All-in-One",
       "description": "Space-saving case with a built-in screen"
+    },
+    "gameWedge": {
+      "name": "16-Bit Home Computer",
+      "description": "Keyboard case with a built-in floppy drive, made for games"
+    },
+    "proWorkstation": {
+      "name": "Pro Workstation",
+      "description": "Low-profile case with a large monitor for engineering and graphics"
     }
   },
   "descriptions": {

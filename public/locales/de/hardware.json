@@ -20,28 +20,28 @@
       "description": "Flaches Bürogehäuse mit Diskettenlaufwerken, Monitor obendrauf"
     },
     "beigeTower": {
-      "name": "Beige Mini-Tower",
+      "name": "Beiger Tower",
       "description": "Erster Turm der 286/386-Ära für ernsthafte Büroarbeit"
     },
     "blackDesktop": {
       "name": "Schwarzes Desktop",
       "description": "Elegantes dunkles Desktop-Gehäuse für den Bürobereich"
     },
-    "gamerRgb": {
-      "name": "Gaming-Tower mit LED",
-      "description": "Stylisches Gaming-Gehäuse mit Sichtfenster und LED-Beleuchtung"
-    },
     "retroWood": {
       "name": "Holz-Optik Retro",
       "description": "Nostalgisches Gehäuse in Holzoptik für Heimcomputer-Fans"
     },
-    "premiumMetal": {
-      "name": "Premium Metall",
-      "description": "Hochwertiges Vollmetall-Gehäuse für professionelle Workstations"
-    },
     "compactMini": {
       "name": "Compact All-in-One",
       "description": "Platzsparendes Gehäuse mit integriertem Bildschirm"
+    },
+    "gameWedge": {
+      "name": "16-Bit-Heimcomputer",
+      "description": "Tastaturgehäuse mit eingebautem Diskettenlaufwerk, gemacht zum Spielen"
+    },
+    "proWorkstation": {
+      "name": "Profi-Workstation",
+      "description": "Flaches Gehäuse mit großem Monitor für Technik und Grafik"
     }
   },
   "descriptions": {

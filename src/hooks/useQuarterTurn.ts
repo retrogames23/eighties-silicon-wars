@@ -77,10 +77,10 @@ export function useQuarterTurn({ gameState, commit, amend, user, staff, onPlayed
   /** Ereignisse und Artikel der KI. Sie wirken erst ab dem nächsten Quartal; was die Rivalen tun, ist schon entschieden. */
   const write = async (year: number, quarter: number, known: AiWorldEvent[], rivals: Competitor[]) => {
     const [events, rivalPress] = await Promise.all([
-      LivingWorldService.generateQuarterEvents({ year, quarter, known }),
+      LivingWorldService.generateQuarterEvents({ year, quarter, known, language: i18n.language }),
       RivalPressService.write(rivals, t, i18n.language, true),
     ]);
-    return { events, press: [...await LivingWorldService.writeMissingPress(events, [], year, quarter), ...rivalPress] };
+    return { events, press: [...await LivingWorldService.writeMissingPress(events, [], year, quarter, i18n.language), ...rivalPress] };
   };
 
   /** Liefert Ereignisse und Zeitung nach. */

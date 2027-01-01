@@ -86,7 +86,7 @@ export class EnhancedTestReportGenerator {
     const businessComments = this.generateBusinessComments(cpuScores.business, gpuScores.business, ramScores.business, soundScores.business, model);
     const workstationComments = hasWorkstation ? 
       this.generateWorkstationComments(cpuScores.workstation, gpuScores.workstation, ramScores.workstation, soundScores.workstation, model) :
-      ['Workstation-Markt existiert noch nicht in den frühen 80er Jahren'];
+      ['reviews:comments.workstation.tooEarly'];
 
     // Calculate price values
     const gamingPriceValue = this.calculatePriceValue(model.price, 600 + (year - 1983) * 150);
@@ -98,33 +98,33 @@ export class EnhancedTestReportGenerator {
     const marketImpact = this.calculateMarketImpact(overallScore);
 
     // Final verdict
-    const finalVerdict = this.generateFinalVerdict(overallScore, model, gamingScore, businessScore, workstationScore);
+    const finalVerdict = this.generateFinalVerdict(overallScore, gamingScore, businessScore, workstationScore);
 
     return {
       overallScore,
       categories: {
         gaming: {
           score: gamingScore,
-          rating: this.getScoreRating(gamingScore),
+          rating: TestScoringMatrix.getQualityRating(gamingScore),
           comments: gamingComments,
           priceValue: gamingPriceValue
         },
         business: {
           score: businessScore,
-          rating: this.getScoreRating(businessScore),
+          rating: TestScoringMatrix.getQualityRating(businessScore),
           comments: businessComments,
           priceValue: businessPriceValue
         },
         workstation: {
           score: workstationScore,
-          rating: hasWorkstation ? this.getScoreRating(workstationScore) : 'Nicht anwendbar',
+          rating: hasWorkstation ? TestScoringMatrix.getQualityRating(workstationScore) : 'notApplicable',
           comments: workstationComments,
           priceValue: workstationPriceValue
         }
       },
       compatibility: {
         score: compatibilityResult.score,
-        rating: this.getScoreRating(compatibilityResult.score),
+        rating: TestScoringMatrix.getQualityRating(compatibilityResult.score),
         bottlenecks: compatibilityResult.bottlenecks,
         synergies: compatibilityResult.synergies
       },
@@ -143,35 +143,35 @@ export class EnhancedTestReportGenerator {
     const comments: string[] = [];
     
     if (gpu.score >= 90) {
-      comments.push("Exzellente Grafikleistung setzt neue Maßstäbe für Gaming-Computer");
+      comments.push('reviews:comments.gaming.gfxTop');
     } else if (gpu.score >= 70) {
-      comments.push("Sehr gute Grafik-Performance für anspruchsvolle Spiele");
+      comments.push('reviews:comments.gaming.gfxGood');
     } else if (gpu.score >= 50) {
-      comments.push("Solide Grafikdarstellung für die meisten aktuellen Spiele");
+      comments.push('reviews:comments.gaming.gfxFair');
     } else {
-      comments.push("Grafik-Leistung limitiert das Gaming-Potenzial erheblich");
+      comments.push('reviews:comments.gaming.gfxPoor');
     }
 
     if (sound.score >= 80) {
-      comments.push("Hervorragender Sound-Chip bietet beeindruckende Audio-Effekte");
+      comments.push('reviews:comments.gaming.soundTop');
     } else if (sound.score >= 50) {
-      comments.push("Gute Sound-Qualität verbessert das Spielerlebnis spürbar");
+      comments.push('reviews:comments.gaming.soundGood');
     } else {
-      comments.push("Basic Sound-Ausgabe mindert das Gaming-Erlebnis");
+      comments.push('reviews:comments.gaming.soundPoor');
     }
 
     if (cpu.score >= 80) {
-      comments.push("Leistungsstarke CPU ermöglicht flüssige Spiele-Performance");
+      comments.push('reviews:comments.gaming.cpuGood');
     } else if (cpu.score < 50) {
-      comments.push("CPU-Performance könnte bei anspruchsvollen Spielen limitieren");
+      comments.push('reviews:comments.gaming.cpuPoor');
     }
 
     const hasColorMonitor = model.accessories?.includes('RGB Monitor') || 
                            model.accessories?.includes('VGA Monitor');
     if (hasColorMonitor) {
-      comments.push("Farbmonitor ermöglicht brillante visuelle Gaming-Erfahrung");
+      comments.push('reviews:comments.gaming.colour');
     } else {
-      comments.push("Monochrom-Display mindert das visuelle Gaming-Erlebnis");
+      comments.push('reviews:comments.gaming.noColour');
     }
 
     return comments;
@@ -181,21 +181,21 @@ export class EnhancedTestReportGenerator {
     const comments: string[] = [];
     
     if (cpu.score >= 90) {
-      comments.push("Exzellente CPU-Leistung für anspruchsvollste Büro-Anwendungen");
+      comments.push('reviews:comments.business.cpuTop');
     } else if (cpu.score >= 70) {
-      comments.push("Sehr gute Performance für professionelle Software und Tabellenkalkulation");
+      comments.push('reviews:comments.business.cpuGood');
     } else if (cpu.score >= 50) {
-      comments.push("Ausreichende Leistung für Standard-Bürotätigkeiten");
+      comments.push('reviews:comments.business.cpuFair');
     } else {
-      comments.push("CPU-Performance ist für professionelle Anwendungen zu schwach");
+      comments.push('reviews:comments.business.cpuPoor');
     }
 
     if (ram.score >= 85) {
-      comments.push("Großzügiger Arbeitsspeicher ermöglicht effizientes Multitasking");
+      comments.push('reviews:comments.business.ramTop');
     } else if (ram.score >= 60) {
-      comments.push("Ausreichend RAM für die meisten Business-Anwendungen");
+      comments.push('reviews:comments.business.ramGood');
     } else {
-      comments.push("Wenig Arbeitsspeicher limitiert komplexere Programme");
+      comments.push('reviews:comments.business.ramPoor');
     }
 
     const hasStorage = model.accessories?.some((acc: string) => 
@@ -204,18 +204,18 @@ export class EnhancedTestReportGenerator {
     if (hasStorage) {
       const hasHDD = model.accessories?.some((acc: string) => acc.includes('Festplatte'));
       if (hasHDD) {
-        comments.push("Festplatte bietet schnellen Zugriff auf Programme und Datenspeicherung");
+        comments.push('reviews:comments.business.hardDisk');
       } else {
-        comments.push("Diskettenlaufwerk ermöglicht Datenaustausch und -sicherung");
+        comments.push('reviews:comments.business.floppy');
       }
     } else {
-      comments.push("Fehlende Speicherlaufwerke erschweren die praktische Büro-Nutzung");
+      comments.push('reviews:comments.business.noDrive');
     }
 
     if (model.case?.type === 'office' && model.case.quality >= 80) {
-      comments.push("Professionelles Design passt perfekt in Büroumgebungen");
+      comments.push('reviews:comments.business.caseFits');
     } else if (model.case?.type === 'gamer') {
-      comments.push("Gaming-Design wirkt im Bürokontext unprofessionell");
+      comments.push('reviews:comments.business.caseGamer');
     }
 
     return comments;
@@ -225,30 +225,30 @@ export class EnhancedTestReportGenerator {
     const comments: string[] = [];
     
     if (cpu.score >= 90) {
-      comments.push("Spitzen-CPU ermöglicht professionelle CAD- und Engineering-Anwendungen");
+      comments.push('reviews:comments.workstation.cpuTop');
     } else if (cpu.score >= 70) {
-      comments.push("Sehr gute Performance für anspruchsvolle Workstation-Tasks");
+      comments.push('reviews:comments.workstation.cpuGood');
     } else if (cpu.score >= 50) {
-      comments.push("Ausreichend für einfachere professionelle Anwendungen");
+      comments.push('reviews:comments.workstation.cpuFair');
     } else {
-      comments.push("CPU-Leistung reicht nicht für echte Workstation-Nutzung");
+      comments.push('reviews:comments.workstation.cpuPoor');
     }
 
     if (ram.score >= 85) {
-      comments.push("Großzügiger Arbeitsspeicher für komplexeste Berechnungen und große Datenmengen");
+      comments.push('reviews:comments.workstation.ramTop');
     } else if (ram.score >= 60) {
-      comments.push("Ausreichend RAM für mittlere Workstation-Anwendungen");
+      comments.push('reviews:comments.workstation.ramGood');
     } else {
-      comments.push("Zu wenig RAM für professionelle Workstation-Nutzung");
+      comments.push('reviews:comments.workstation.ramPoor');
     }
 
     const hasProfStorage = model.accessories?.some((acc: string) => 
       acc.includes('Festplatte') || acc.includes('SCSI')
     );
     if (hasProfStorage) {
-      comments.push("Professionelle Speicherlösungen für große Projektdateien");
+      comments.push('reviews:comments.workstation.hardDisk');
     } else {
-      comments.push("Fehlende Festplatte limitiert Workstation-Funktionalität massiv");
+      comments.push('reviews:comments.workstation.noHardDisk');
     }
 
     return comments;
@@ -273,24 +273,24 @@ export class EnhancedTestReportGenerator {
 
     let competitorResponse: string;
     if (overallScore >= 85) {
-      competitorResponse = 'Konkurrenten werden mit verstärkten Entwicklungsanstrengungen reagieren';
+      competitorResponse = 'reviews:competitors.strong';
     } else if (overallScore >= 70) {
-      competitorResponse = 'Moderate Reaktionen der Konkurrenz zu erwarten';
+      competitorResponse = 'reviews:competitors.moderate';
     } else {
-      competitorResponse = 'Schwache Bewertung wird Konkurrenten ermutigen';
+      competitorResponse = 'reviews:competitors.weak';
     }
 
     let marketPosition: string;
     if (overallScore >= 90) {
-      marketPosition = 'Marktführer-Potenzial';
+      marketPosition = 'reviews:position.leader';
     } else if (overallScore >= 80) {
-      marketPosition = 'Starke Marktposition';
+      marketPosition = 'reviews:position.strong';
     } else if (overallScore >= 70) {
-      marketPosition = 'Solide Marktchancen';
+      marketPosition = 'reviews:position.solid';
     } else if (overallScore >= 60) {
-      marketPosition = 'Nischensegment';
+      marketPosition = 'reviews:position.niche';
     } else {
-      marketPosition = 'Schwierige Marktlage';
+      marketPosition = 'reviews:position.hard';
     }
 
     return {
@@ -301,18 +301,17 @@ export class EnhancedTestReportGenerator {
     };
   }
 
+  /** Zwei Sätze, die zueinander passen: nach einem Tadel nie ein Lob. */
   private static generateFinalVerdict(
     overallScore: number,
-    model: any,
     gamingScore: number,
     businessScore: number,
     workstationScore: number,
-  ): string {
-    const name = model.name;
+  ): TestResult['finalVerdict'] {
     const scores = [
-      { key: 'gaming', score: gamingScore, label: 'Spiele-Performance', strong: 'Gaming-Enthusiasten kommen voll auf ihre Kosten.' },
-      { key: 'business', score: businessScore, label: 'Büro-Leistung', strong: 'Für professionelle Büro-Anwendungen eine ausgezeichnete Wahl.' },
-      { key: 'workstation', score: workstationScore, label: 'Workstation-Tauglichkeit', strong: 'Als High-End-Workstation für anspruchsvollste Aufgaben uneingeschränkt empfehlenswert.' },
+      { key: 'gaming', score: gamingScore },
+      { key: 'business', score: businessScore },
+      { key: 'workstation', score: workstationScore },
     ];
     const best = scores.reduce((a, b) => (b.score > a.score ? b : a));
     const balanced =
@@ -320,49 +319,15 @@ export class EnhancedTestReportGenerator {
       Math.abs(gamingScore - businessScore) < 10 &&
       gamingScore >= 65 &&
       businessScore >= 65;
+    const verdict = (lead: string, tail: string) => [`reviews:verdict.lead.${lead}`, `reviews:verdict.${tail}`];
 
-    // Single, internally consistent verdict — score bucket determines tone,
-    // specialization sentence must match (never positive after a negative lead).
-    if (overallScore >= 90) {
-      const tail = balanced
-        ? 'Die ausgewogene Leistung macht ihn zum idealen Allrounder.'
-        : best.strong;
-      return `Der ${name} ist ein außergewöhnlicher Computer, der in allen Kategorien überzeugt. ${tail}`;
-    }
-    if (overallScore >= 80) {
-      const tail = balanced
-        ? 'Die ausgewogene Leistung macht ihn zum starken Allrounder.'
-        : best.strong;
-      return `Der ${name} liefert sehr gute Gesamtleistung und ist eine empfehlenswerte Wahl. ${tail}`;
-    }
-    if (overallScore >= 70) {
-      const tail = balanced
-        ? 'Die solide Auslegung macht ihn zum brauchbaren Allrounder.'
-        : `Besonders in der Kategorie ${best.label} zeigt er seine Stärken.`;
-      return `Der ${name} ist ein solider Computer mit ausgewogenen Eigenschaften. ${tail}`;
-    }
-    if (overallScore >= 60) {
-      // No "Allrounder" framing here — the machine has clear weaknesses.
-      const focus = best.score >= 65
-        ? `Am ehesten lohnt er sich für ${best.label.toLowerCase()}.`
-        : 'In allen Disziplinen bleibt deutlich Verbesserungspotenzial.';
-      return `Der ${name} erfüllt die Grundanforderungen, zeigt aber spürbare Schwächen. ${focus}`;
-    }
-    // < 60: only weaknesses, never a positive tail.
-    const weakest = scores.reduce((a, b) => (b.score < a.score ? b : a));
-    return `Der ${name} weist deutliche Schwächen auf und ist nur für sehr eingeschränkte Einsätze geeignet. Vor allem die ${weakest.label.toLowerCase()} enttäuscht — eine Überarbeitung der Komponenten ist dringend zu empfehlen.`;
-  }
-
-
-  private static getScoreRating(score: number): string {
-    if (score >= 95) return 'Exzellent';
-    if (score >= 90) return 'Hervorragend';
-    if (score >= 80) return 'Sehr gut';
-    if (score >= 70) return 'Gut';
-    if (score >= 60) return 'Befriedigend';
-    if (score >= 50) return 'Ausreichend';
-    if (score >= 40) return 'Schwach';
-    return 'Mangelhaft';
+    if (overallScore >= 90) return verdict('exceptional', balanced ? 'tail.allIdeal' : `tail.${best.key}`);
+    if (overallScore >= 80) return verdict('veryGood', balanced ? 'tail.allStrong' : `tail.${best.key}`);
+    if (overallScore >= 70) return verdict('solid', balanced ? 'tail.allSolid' : `best.${best.key}`);
+    if (overallScore >= 60) return verdict('basic', best.score >= 65 ? `best.${best.key}` : 'tail.nothing');
+    // Vor 1987 gibt es keine Workstations, also auch keine Enttäuschung darüber.
+    const weakest = scores.filter(s => s.score > 0 || s.key !== 'workstation').reduce((a, b) => (b.score < a.score ? b : a));
+    return verdict('weak', `worst.${weakest.key}`);
   }
 
   private static evaluateCaseMatch(model: any): boolean {

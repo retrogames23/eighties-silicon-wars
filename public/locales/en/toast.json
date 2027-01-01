@@ -1,40 +1,46 @@
 {
   "auth": {
-    "signOutSuccess": "Successfully signed out",
-    "signOutError": "Error signing out: {{message}}",
-    "loginSuccess": "Successfully logged in!",
-    "loginError": "Login error: {{error}}",
-    "logoutSuccess": "Successfully logged out",
-    "logoutError": "Logout error: {{error}}",
-    "registerSuccess": "Registration successful! Open the link in the confirmation email, then you can log in.",
-    "registerError": "Registration error: {{error}}",
-    "invalidCredentials": "Invalid credentials. Please check email and password.",
-    "emailExists": "This email address is already registered. Please log in.",
+    "signOutSuccess": "Signed out",
+    "signOutError": "Could not sign out. {{error}}",
+    "loginSuccess": "Signed in!",
+    "loginError": "Could not sign in. {{error}}",
+    "registerSuccess": "Account created! Open the link in the confirmation email, then you can sign in.",
+    "registerError": "Could not create the account. {{error}}",
+    "invalidCredentials": "Email or password is wrong.",
+    "emailExists": "This email address is already registered. Please sign in.",
     "passwordTooShort": "Password must be at least 6 characters long",
     "missingFields": "Please enter email and password",
-    "resetEmailSent": "Reset link sent to your email",
-    "resetEmailError": "Error sending reset link: {{error}}",
-    "passwordResetSuccess": "Password reset successfully!",
-    "passwordResetError": "Error resetting password: {{error}}",
-    "passwordMismatch": "Passwords do not match."
+    "resetEmailSent": "The link is on its way to your email address.",
+    "resetEmailError": "Could not send the link. {{error}}",
+    "passwordResetSuccess": "Password changed!",
+    "passwordResetError": "Could not change the password. {{error}}",
+    "passwordMismatch": "Passwords do not match.",
+    "reasons": {
+      "rateLimit": "Too many attempts. Please wait a few minutes.",
+      "notConfirmed": "Your email address is not confirmed yet. Open the link in the confirmation email.",
+      "invalidEmail": "This email address is not valid.",
+      "samePassword": "The new password must be different from the old one.",
+      "weakPassword": "This password is too easy to guess. Please choose another one.",
+      "sessionExpired": "The link has expired. Please request a new one.",
+      "unknown": "The server did not respond as expected. Please try again later."
+    }
   },
   "saveGame": {
     "saved": "Game saved!",
     "loaded": "Game loaded!",
-    "deleted": "Game deleted!",
+    "deleted": "Save deleted!",
     "saveError": "Error saving game",
     "loadError": "Error loading game",
-    "deleteError": "Error deleting game",
-    "loadListError": "Error loading saved games",
+    "deleteError": "Error deleting the save",
+    "loadListError": "Error loading your saves",
     "supabaseNotConfigured": "Supabase is not configured",
-    "loginRequired": "Please log in to manage saved games",
-    "loginRequiredSave": "Please log in to save",
+    "loginRequired": "Please sign in to manage saved games",
+    "loginRequiredSave": "Please sign in to save",
     "autosaveErrorTitle": "Autosave failed",
-    "autosaveErrorDesc": "Save by hand with \"Save Game\" so nothing gets lost."
+    "autosaveErrorDesc": "Save by hand with “Save Game” so nothing gets lost."
   },
   "turn": {
-    "failedTitle": "Could not finish the quarter",
-    "failedDescription": "Please try again."
+    "failedTitle": "Could not finish the quarter"
   },
   "model": {
     "startedDesc_one": "{{name}} is in development. It takes one quarter.",

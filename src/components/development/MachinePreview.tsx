@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { partName } from '@/utils/partName';
 import type { HardwareComponent } from '@/utils/HardwareManager';
 import { REQUIRED_SLOTS, slotColor, type SlotType, type WorkbenchCase } from './partTokens';
 import {
@@ -99,14 +100,15 @@ export const MachinePreview = ({
           const matrix = matrixFor(slot, component);
           const cols = Math.max(...matrix.map((r) => r.length));
           const installed = !!selected[slot];
+          const label = component ? partName(t, component.name) : t(`ui:development.workbench.slots.${slot}`);
 
           return (
             <button
               key={slot}
               type="button"
               onClick={installed ? () => onClearSlot(slot) : () => onSelectSlot?.(slot)}
-              title={component?.name ?? t(`ui:development.workbench.slots.${slot}`)}
-              aria-label={component?.name ?? t(`ui:development.workbench.slots.${slot}`)}
+              title={label}
+              aria-label={label}
               className="flex flex-col items-center gap-1 rounded-sm border p-2 transition-colors disabled:cursor-default"
               style={{
                 borderColor: slotColor(slot, component ? 0.9 : 0.35),
@@ -125,7 +127,7 @@ export const MachinePreview = ({
                 <PixelSprite matrix={matrix} colors={spriteColors(shades, { W: shades.bright })} x={0} y={0} />
               </svg>
               <span className="w-full truncate text-center text-xs uppercase text-muted-foreground">
-                {component?.name ?? t(`ui:development.workbench.slots.${slot}`)}
+                {label}
               </span>
             </button>
           );

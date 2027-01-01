@@ -3,50 +3,6 @@
     "text": "Diese Seite gibt es nicht.",
     "home": "Zurück zum Spiel"
   },
-  "caseSelection": {
-    "title": "Case Auswahl",
-    "description": "Wählen Sie ein Gehäuse für: {{modelName}}",
-    "gamerCases": "Gaming Gehäuse",
-    "officeCases": "Büro Gehäuse",
-    "selected": "{{caseName}} ausgewählt",
-    "confirmCase": "Case bestätigen",
-    "qualityImportant": "Qualität wichtig",
-    "designImportant": "Design wichtig",
-    "cases": {
-      "gamerBasic": {
-        "name": "Standard Tower",
-        "description": "Einfacher beiger Kasten"
-      },
-      "gamerColorful": {
-        "name": "Color Tower",
-        "description": "Bunte Plastik-Front mit LED-Akzenten"
-      },
-      "gamerPremium": {
-        "name": "Neon Master",
-        "description": "Schwarzes Gehäuse mit Neon-Streifen"
-      },
-      "gamerUltimate": {
-        "name": "Crystal Beast",
-        "description": "Durchsichtiges Gehäuse mit RGB-Beleuchtung"
-      },
-      "officeBasic": {
-        "name": "Economy Box",
-        "description": "Günstigstes graues Gehäuse"
-      },
-      "officeStandard": {
-        "name": "Professional",
-        "description": "Solides graues Metallgehäuse"
-      },
-      "officePremium": {
-        "name": "Corporate Elite",
-        "description": "Hochwertiges Gehäuse mit Edelstahl"
-      },
-      "officeUltimate": {
-        "name": "Executive Tower",
-        "description": "Premium Aluminium-Gehäuse"
-      }
-    }
-  },
   "dashboard": {
     "nextTurn": "Nächste Runde",
     "saveGame": "Spiel speichern",
@@ -73,17 +29,10 @@
       "established": "Etabliertes Unternehmen – eigene Entwicklerabteilung",
       "corporation": "Großer Player – Lounge mit Kicker",
       "empire": "Imperium – Chef-Etage und Arcade-Raum"
-    },
-    "roles": {
-      "worker": "Mitarbeiter",
-      "developer": "Entwickler",
-      "manager": "Manager"
     }
   },
   "account": {
     "labels": {
-      "totalIncome": "Gesamteinnahmen",
-      "totalExpenses": "Gesamtausgaben",
       "total": "Gesamt"
     },
     "sections": {
@@ -127,7 +76,7 @@
     "register": "Registrieren",
     "email": "E-Mail",
     "password": "Passwort",
-    "emailPlaceholder": "ihre@email.de",
+    "emailPlaceholder": "deine@email.de",
     "passwordPlaceholder": "Dein Passwort",
     "passwordMinLength": "Mindestens 6 Zeichen",
     "signingIn": "Wird angemeldet...",
@@ -152,38 +101,18 @@
       "unitsSold": "Verkaufte Einheiten",
       "revenue": "Umsatz",
       "developmentCost": "Entwicklungskosten",
-      "profit": "Gewinn",
-      "components": "Komponenten",
       "developmentProgress": "Entwicklungsfortschritt",
-      "release": "Release",
-      "averagePerformance": "Durchschnittliche Leistung",
-      "complexity": "Komplexität",
-      "sellingPrice": "Verkaufspreis",
-      "recommended": "Empfehlung"
+      "release": "Release"
     },
     "status": {
       "discontinued": "Eingestellt"
     },
     "sections": {
-      "newModels": "Neue Modelle",
       "computerDevelopment": "Computer-Entwicklung",
-      "computerConfiguration": "Computer-Konfiguration",
       "backToDashboard": "Zurück"
     },
     "actions": {
-      "developNewModel": "Neues Modell entwickeln",
       "discontinue": "Vom Markt nehmen"
-    },
-    "steps": {
-      "case": "2. Gehäuse",
-      "name": "3. Name",
-      "pricing": "4. Preis"
-    },
-    "descriptions": {
-      "developNewModel": "Entwickeln Sie neue Computer-Modelle um auf dem Markt zu konkurrieren.",
-      "developmentDuration": "Die Entwicklung dauert {{quarters}} Quartal{{plural}} und wird durch das Entwicklungsbudget beschleunigt.",
-      "complexitySimple": "Einfach (1 Quartal)",
-      "complexityMedium": "Mittel (2 Quartale)"
     },
     "components": {
       "cpu": "CPU",
@@ -191,84 +120,10 @@
       "graphics": "Grafik",
       "sound": "Sound"
     },
-    "research": {
-      "status": {
-        "inProgress": "In Entwicklung",
-        "completed": "Abgeschlossen",
-        "cancelled": "Abgebrochen"
-      },
-      "toast": {
-        "projectCompleted": "Projekt abgeschlossen! Exklusive Komponente verfügbar!",
-        "investmentSuccess": "Investition erfolgreich!",
-        "componentAvailable": "Die neue Komponente ist jetzt in der Entwicklung verfügbar",
-        "investmentFailed": "Investition fehlgeschlagen",
-        "error": "Fehler"
-      },
-      "labels": {
-        "developmentBudget": "Entwicklungsbudget",
-        "invested": "investiert",
-        "researchBudget": "Forschungsbudget",
-        "availableResearchPaths": "Verfügbare Forschungspfade",
-        "activeResearchProjects": "Aktive Forschungsprojekte",
-        "exclusiveComponents": "Exklusive Komponenten"
-      },
-      "tabs": {
-        "research": "Forschung",
-        "projects": "Aktive Projekte",
-        "exclusive": "Exklusive Komponenten"
-      },
-      "descriptions": {
-        "developExclusiveComponents": "Entwickeln Sie exklusive Komponenten für Wettbewerbsvorteile",
-        "noActiveProjects": "Keine aktiven Projekte",
-        "startNewProject": "Starten Sie ein neues Forschungsprojekt im \"Forschung\" Tab",
-        "noExclusiveComponents": "Keine exklusiven Komponenten",
-        "completeProjects": "Schließen Sie Forschungsprojekte ab, um exklusive Komponenten zu erhalten"
-      },
-      "errors": {
-        "insufficientBudget": "Unzureichendes Budget",
-        "minimumBudgetRequired": "Mindestens $25,000 Forschungsbudget erforderlich",
-        "invalidAmount": "Ungültiger Betrag",
-        "positiveAmountRequired": "Bitte geben Sie einen positiven Investitionsbetrag ein",
-        "notEnoughBudget": "Nicht genügend Forschungsbudget verfügbar"
-      }
-    },
-    "pricing": {
-      "title": "Verkaufspreis festlegen",
-      "minPrice": "Mindestpreis",
-      "recommended": "Empfohlen",
-      "maxPrice": "Maximaler Preis",
-      "marginPct": "{{pct}}% Marge",
-      "marginPctStandard": "{{pct}}% Marge (Standard)",
-      "applyRecommended": "Empfohlenen Preis übernehmen",
-      "orCustom": "Oder eigenen Preis festlegen:",
-      "analysisTitle": "Preisanalyse",
-      "profitPerUnit": "Gewinn pro Einheit:",
-      "profitMargin": "Gewinnmarge:",
-      "hintBelowMin": "⚠️ Preis unter Mindestmarge – Verlustrisiko!",
-      "hintAggressive": "💡 Aggressiver Preis – mehr Verkäufe, weniger Gewinn",
-      "hintPremium": "🎯 Premium-Preis – weniger Verkäufe, höhere Marge",
-      "hintTooHigh": "⚠️ Sehr hoher Preis – Verkaufsrisiko!"
-    },
-    "nav": {
-      "toCase": "Weiter zu Gehäuse",
-      "toName": "Weiter zu Name",
-      "toPricing": "Weiter zu Preissetzung",
-      "backToCase": "Zurück zu Gehäuse",
-      "backToName": "Zurück zu Name",
-      "testComputer": "Computer testen"
-    },
-    "caseAttrs": {
-      "quality": "Qualität",
-      "design": "Design",
-      "price": "Preis"
-    },
-    "yearSuffix": "(für {{year}})",
-    "expectedTestScore": "Erwarteter Test-Score",
     "workbench": {
       "machineTitle": "Dein Rechner",
       "shelfTitle": "Teile-Regal",
       "statsTitle": "Kennzahlen",
-      "previewAlt": "Live-Ansicht des zusammengebauten Computers",
       "removeHint": "Auf ein Bauteil klicken, um es zu entfernen",
       "nameLabel": "Modellname",
       "namePlaceholder": "z.B. HomeComputer Pro",
@@ -299,7 +154,7 @@
         "tooExpensive": "Die Entwicklung kostet mehr, als auf dem Konto ist.",
         "salesCost": "kostendeckend ab {{cost}} pro Gerät (mit Fertigung, Versand, Vertrieb und Verwaltung)",
         "price": "Preis",
-        "margin": "Marge {{pct}}%",
+        "margin": "Marge {{pct}} %",
         "recommended": "Empfohlen: {{price}}",
         "audience": "Würden kaufen (ohne Konkurrenz)",
         "gamer": "Gamer",
@@ -311,10 +166,7 @@
       },
       "artworkAlt": "Pixel-Grafik des Gehäuses {{name}}",
       "artworkEmpty": "Wähle ein Gehäuse, um deinen Rechner zu sehen",
-      "insideTitle": "Innenansicht",
       "insideAlt": "Innenansicht des Gehäuses {{name}}",
-      "viewOutside": "Außenansicht",
-      "viewInside": "Innenansicht",
       "noDisplay": "Kein Bildschirm"
     }
   },
@@ -384,10 +236,6 @@
     "fire": "Entlassen",
     "hire": "Einstellen",
     "tooExpensive": "Zu teuer",
-    "toasts": {
-      "hireFailed": "Einstellung fehlgeschlagen",
-      "fireFailed": "Entlassung fehlgeschlagen"
-    },
     "specialties": {
       "hardware_logic": "Hardware-Logik",
       "bios___firmware": "BIOS / Firmware",
@@ -418,7 +266,7 @@
     "dailyLimit": "Du hast den Beratern heute schon sehr viele Fragen gestellt. Morgen sind sie wieder für dich da."
   },
   "saveGameManager": {
-    "title": "SPIELSTAND VERWALTUNG",
+    "title": "SPIELSTÄNDE",
     "notConfigured": "SUPABASE NICHT KONFIGURIERT",
     "notConfiguredDesc": "Bitte konfiguriere deine Supabase-Verbindung, um Spielstände zu speichern.",
     "loginRequired": "ANMELDUNG ERFORDERLICH",

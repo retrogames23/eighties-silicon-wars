@@ -34,6 +34,9 @@ jobs:
       - name: Run i18n Lint (German Text Detection)
         run: node scripts/i18n-lint.js
         
+      - name: Check Terms against the Glossary
+        run: node scripts/i18n-glossary-validator.js
+
       - name: Generate Pseudo-Locale
         run: node scripts/i18n-pseudo.js
         continue-on-error: true

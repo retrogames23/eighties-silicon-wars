@@ -1,59 +1,49 @@
 {
   "headlines": {
-    "marketGrowth": "Computer market sees exceptional growth in current quarter",
-    "priceWar": "Price war between manufacturers leads to cheaper home computers",
-    "newSegments": "New target groups discover computers as versatile tools",
-    "retailBoom": "Retailers report significantly increased demand for computer accessories",
-    "softwareProfit": "Software developers profit enormously from expanding computer market",
-    "techBreakthrough": "Breakthrough in processor technology promises significantly faster computers",
-    "graphicsRevolution": "Revolutionary graphics chips to elevate gaming experience to entirely new level",
-    "memoryAdvance": "Memory technology makes computers even more attractive for businesses",
-    "audioQuality": "Audio chips reach quality level of professional music studios",
-    "storageDouble": "New hard drive technology doubles storage capacity at same cost",
-    "competitorExpansion": "Established computer manufacturers announce aggressive expansion plans",
-    "internationalPush": "International corporations increasingly push into German computer market",
-    "mergerRumors": "Merger of two computer manufacturers could fundamentally change market landscape",
-    "newEntrant": "New market entrant promises revolutionary computers at low prices",
-    "tradeAgreements": "International trade agreements promote global technology exchange",
-    "educationReform": "Education reforms provide for increased computer use in schools",
-    "economicBoom": "Economic upswing significantly strengthens demand for office automation",
-    "culturalShift": "Cultural change makes computers symbol of modern lifestyle",
-    "marketStability": "Computer industry continues to show stable growth despite market challenges"
+    "marketGrowth": "Computer market grows faster than expected",
+    "priceWar": "Price war makes home computers cheaper",
+    "newSegments": "More and more people discover the computer",
+    "retailBoom": "Stores report a rush on computer accessories",
+    "softwareProfit": "Software companies cash in on the computer boom",
+    "techBreakthrough": "New manufacturing process promises faster processors",
+    "graphicsRevolution": "New graphics chips thrill gamers",
+    "memoryAdvance": "More memory for less money",
+    "audioQuality": "Sound chips come close to studio quality",
+    "storageDouble": "New hard drives hold twice as much",
+    "competitorExpansion": "Big computer makers expand their factories",
+    "internationalPush": "American and Japanese companies push into Europe",
+    "mergerRumors": "Rumors of a merger between two computer makers",
+    "newEntrant": "Unknown company promises computers at rock-bottom prices",
+    "tradeAgreements": "Trade agreement makes it easier to import parts",
+    "educationReform": "Schools are to get more computers",
+    "economicBoom": "Upswing has offices buying computers",
+    "culturalShift": "The computer becomes a status symbol",
+    "marketStability": "Computer industry keeps growing"
   },
   "content": {
-    "marketGrowth": "Market researchers report an impressive increase in sales figures that exceeds all expectations and makes the industry optimistic.",
-    "priceWar": "Intensifying competition forces computer manufacturers to make drastic price cuts, which benefits consumers but reduces profit margins.",
-    "newSegments": "While computers were primarily used by technology enthusiasts, they are now conquering offices and living rooms of ordinary families.",
-    "retailBoom": "Specialty stores report a surprising boom in printers, diskettes and monitors, reflecting the strong proliferation of home computers.",
-    "softwareProfit": "The growing number of computer owners brings developers dream revenues and drives innovation in all application areas.",
-    "techBreakthrough": "Engineers have developed new manufacturing processes that enable production of processors with higher clock speeds and better energy efficiency.",
-    "graphicsRevolution": "The latest generation of graphics processors promises unprecedented display quality and will take gaming computers to new dimensions.",
-    "memoryAdvance": "New RAM modules with greater capacity and lower prices enable companies to equip more powerful workstations cost-effectively.",
-    "audioQuality": "Advances in digital signal processing produce sound quality that delights even demanding musicians and audiophiles.",
-    "storageDouble": "Revolutionary developments in magnetic data storage promise computers with unprecedented storage capacities for private users and professionals.",
-    "competitorExpansion": "Industry giants invest billions in new production capacities and research to defend their market leadership against emerging competitors.",
-    "internationalPush": "American and Japanese technology companies intensify their efforts to conquer European markets and pressure local manufacturers.",
-    "mergerRumors": "Speculation about an impending takeover causes unrest in the industry and could shift power dynamics in the computer sector.",
-    "newEntrant": "A previously unknown company announces plans to offer computers using innovative production methods that will blow away previous price-performance ratios.",
-    "tradeAgreements": "New diplomatic agreements facilitate import and export of computer components, giving manufacturers better access to worldwide markets.",
-    "educationReform": "Education ministers of various countries plan massive investments in school computers to familiarize students with modern technology early on.",
-    "economicBoom": "The improved economic situation encourages companies to invest in computer technology to optimize workflows and gain competitive advantages.",
-    "culturalShift": "Computers are evolving from niche tools to status symbols of upwardly mobile social classes and shape the self-image of tech-savvy citizens.",
-    "marketStability": "Experts confirm the continuing positive development of the computer market, which proves surprisingly resilient to economic fluctuations."
+    "marketGrowth": "Market researchers report a sharp rise in sales. The industry is looking ahead with confidence.",
+    "priceWar": "Manufacturers are undercutting each other. Buyers are pleased, but profits are shrinking.",
+    "newSegments": "It used to be something for tech fans. Now it is conquering offices and living rooms.",
+    "retailBoom": "Printers, floppy disks and monitors are selling surprisingly well. It shows how many home computers are already in use.",
+    "softwareProfit": "Every computer sold brings new customers for programs. Many young companies are growing rapidly.",
+    "techBreakthrough": "Engineers can now build processors that run faster and use less power.",
+    "graphicsRevolution": "The next generation shows more colors and finer pictures than anything before.",
+    "memoryAdvance": "New memory chips hold more and cost less. Offices benefit most.",
+    "audioQuality": "Even demanding musicians praise the sound of the new chips.",
+    "storageDouble": "The price stays the same. Manufacturers promise space that nobody will fill any time soon.",
+    "competitorExpansion": "The industry giants are investing heavily to keep young rivals at a distance.",
+    "internationalPush": "The corporations want to conquer the European market. Local manufacturers are coming under pressure.",
+    "mergerRumors": "A takeover could shift the balance of power in the industry. Both companies decline to comment.",
+    "newEntrant": "A new kind of production is supposed to push prices down. Experts are skeptical.",
+    "tradeAgreements": "Manufacturers get easier access to parts from around the world and can export more easily.",
+    "educationReform": "Several countries plan to spend heavily so that children learn to use the technology early.",
+    "economicBoom": "The economy is growing, and many companies are buying computers for their offices.",
+    "culturalShift": "Anyone who wants to be modern puts one in the living room.",
+    "marketStability": "Even when the economy wavers, computers continue to sell well."
   },
   "title": "COMPUTER GAZETTE",
   "issue": "Issue",
   "price": "Price: $0.50",
-  "marketImpact": {
-    "title": "MARKET IMPACT",
-    "growth": "Market growth",
-    "pricePressure": "Price pressure"
-  },
-  "techSection": {
-    "impact": "Impact",
-    "growth": "Growth",
-    "pricePressure": "Price pressure"
-  },
   "months": {
     "january": "January",
     "april": "April",
@@ -62,15 +52,15 @@
   },
   "static": {
     "1983q1_world1": {
-      "headline": "Ronald Reagan announces the \"Strategic Defense Initiative\"",
+      "headline": "Ronald Reagan announces the “Strategic Defense Initiative”",
       "content": "President Reagan launches an ambitious space defense program and promises massive investments in high technology that will also benefit the computer industry."
     },
     "1983q1_tech1": {
-      "headline": "IBM PC XT introduced with revolutionary hard drive",
-      "content": "IBM revolutionizes the computer market with the first PC to include an integrated 10 MB hard drive, priced at $4,995."
+      "headline": "IBM introduces the PC XT with a hard drive",
+      "content": "The PC XT is IBM's first PC with a built-in hard drive. It holds 10 MB and costs $4,995."
     },
     "1983q2_competitor1": {
-      "headline": "Apple Lisa computer announced at $9,995",
+      "headline": "Apple launches the Lisa at $9,995",
       "content": "Apple unveils a revolutionary computer with a graphical user interface, but experts doubt success at such an extremely high price point."
     },
     "1983q3_market1": {
@@ -82,8 +72,8 @@
       "content": "The U.S. operation demonstrates the strategic importance of modern communications technology and significantly increases interest in computer systems."
     },
     "1984q1_tech2": {
-      "headline": "Apple Macintosh with revolutionary GUI introduced",
-      "content": "The \"computer for everyone\" with mouse and graphical interface launches at $2,495."
+      "headline": "Apple introduces the Macintosh with a graphical interface",
+      "content": "The “computer for everyone” is operated with a mouse and launches at $2,495."
     },
     "1984q1_world3": {
       "headline": "Winter Olympics in Sarajevo",
@@ -91,7 +81,7 @@
     },
     "1984q2_competitor2": {
       "headline": "IBM PCjr flops on the market",
-      "content": "IBM’s attempt at a home computer fails. Only 240,000 units sold; production discontinued."
+      "content": "IBM's attempt at a home computer fails: sales fall far short of expectations."
     },
     "1984q3_market2": {
       "headline": "Price war in home computers escalates",
@@ -102,36 +92,36 @@
       "content": "Political instability affects global markets and technology investments."
     },
     "1985q1_tech3": {
-      "headline": "Intel 80286 processor revolutionizes PCs",
-      "content": "The 12 MHz processor with 16-bit performance sets new standards for business computers."
+      "headline": "Intel's 80286 powers new PCs",
+      "content": "The 16-bit processor sets new standards for office computers."
     },
     "1985q2_competitor3": {
-      "headline": "Commodore Amiga announced",
-      "content": "Revolutionary 16-bit computer with advanced graphics and multitasking for $1,295."
+      "headline": "Commodore announces the Amiga",
+      "content": "The 16-bit computer with advanced graphics and multitasking is to cost $1,295."
     },
     "1985q3_world5": {
       "headline": "Live Aid concert connects the world",
-      "content": "Satellite technology enables a global live broadcast; interest in communication tech rises."
+      "content": "Satellite technology makes the worldwide live broadcast possible. Interest in communications technology rises."
     },
     "1985q4_market3": {
       "headline": "Software becomes the business",
-      "content": "Lotus 1-2-3 surpasses one million copies sold; software becomes more important than hardware."
+      "content": "Lotus 1-2-3 has sold more than a million copies. Software is becoming more important than hardware."
     },
     "1986q1_world6": {
       "headline": "Challenger disaster shocks the world",
-      "content": "NASA shuttle explodes; questions arise about the reliability of computer-controlled systems."
+      "content": "NASA's space shuttle breaks apart shortly after launch. Many question the reliability of computer-controlled systems."
     },
     "1986q2_tech4": {
       "headline": "CD-ROM technology for computers",
-      "content": "New storage technology with 650 MB capacity opens up new possibilities."
+      "content": "The new storage technology holds 650 MB and opens up new possibilities."
     },
     "1986q3_competitor4": {
-      "headline": "Atari ST computer launches in Europe",
-      "content": "Affordable 16-bit computer with MIDI support for musicians. Price: $799."
+      "headline": "Atari ST launches in Europe",
+      "content": "The affordable 16-bit computer has MIDI ports for musicians and costs $799."
     },
     "1986q4_world7": {
-      "headline": "Chernobyl disaster shakes Europe",
-      "content": "Nuclear accident increases interest in computer-aided safety technology."
+      "headline": "After Chernobyl, Europe asks about safety",
+      "content": "Six months after the reactor accident, interest in computer-aided safety technology is growing."
     }
   }
 }

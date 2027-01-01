@@ -17,7 +17,6 @@ import {
 } from "@/lib/game/Projects";
 import { investorsApprove } from "@/lib/game/Shareholders";
 import { formatters } from "@/lib/i18n";
-import { vcById } from "@/lib/vcCharacters";
 import { StaffService } from "@/services/StaffService";
 
 export const ForecastSheet = () => {
@@ -88,7 +87,7 @@ export const ProjectsSheet = () => {
 };
 
 const Project = ({ def }: { def: MegaProjectDef }) => {
-  const { t, i18n } = useTranslation(["lategame", "desk"]);
+  const { t, i18n } = useTranslation(["lategame", "desk", "financing"]);
   const { game, decide } = useGame();
   const { year, quarter } = game;
   const projects = game.megaProjects ?? {}, firm = playerProjectFirm(game);
@@ -166,7 +165,7 @@ export const ReportsSheet = () => {
           <div className="space-y-3 pb-3">
             <YearReportView report={r} previous={reports[i - 1]} />
             {r.investors.map(g => (
-              <p key={g.investor} className={g.met ? "text-primary" : "text-destructive"}>{t(g.met ? "ui:meeting.met" : "ui:meeting.missed", { name: vcById(g.investor).name })}</p>
+              <p key={g.investor} className={g.met ? "text-primary" : "text-destructive"}>{t(g.met ? "ui:meeting.met" : "ui:meeting.missed", { name: t(`financing:cast.${g.investor}.name`) })}</p>
             ))}
           </div>
         </details>

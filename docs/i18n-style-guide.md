@@ -99,10 +99,9 @@ Each glossary contains:
 ### Common Mistakes
 
 ❌ **AVOID:**
-- "Firma" → ✅ Use "Unternehmen"
-- "Rechner" → ✅ Use "Computer"
-- "Tests" → ✅ Use "Testbericht" or "Test" consistently
-- "Grafik" → ✅ Use "Grafikkarte"
+- "Reputation" → ✅ Use "Ruf"
+- "Unternehmen" for the player's own company → ✅ Use "Firma"
+- "Computer" for a product of the company → ✅ Use "Gerät"
 - Mixed singular/plural → ✅ Be consistent
 
 ---
@@ -146,7 +145,10 @@ Each glossary contains:
 
 ❌ **AVOID:**
 - "firm" → ✅ Use "company"
-- "PC" → ✅ Use "computer" (unless technical context)
+- "round" → ✅ Use "turn" (the button reads "Next Turn")
+- "machine", "device" → ✅ Use "computer" for every product of the company
+- "log in" → ✅ Use "sign in"
+- "mega projects", "big projects" → ✅ Use "major projects"
 - "GPU" → ✅ Use "graphics card" in text, "GPU" in specs
 - British/American mixing → ✅ Use American English consistently
   - ✅ "color", "analyze", "organize"
@@ -321,13 +323,24 @@ Before submitting translations:
 
 ---
 
+## 🧱 Rules for Code
+
+- Game logic returns keys or values, never sentences. `TestReport.tsx`, for example, receives `reviews:…` keys and translates them only when it shows them.
+- Never build a sentence from translated fragments; write one whole sentence per case. Word order and gender differ between languages.
+- Names of parts in the save ("Festplatte 10MB") are identifiers and never change. Show them through `partName()` (`src/utils/partName.ts`).
+- Errors of the sign-in server are always English. Show them through `authError()` (`src/utils/authError.ts`).
+- Edge functions that write text for the player take `language` ("de" or "en") in the request.
+- Account emails contain both languages, because the mail service does not know the player's language.
+
+---
+
 ## 🚨 Common Violations
 
 ### High Priority (Must Fix)
 
 1. **Using avoided synonyms**
-   - ❌ "Firma" in German
-   - ✅ "Unternehmen"
+   - ❌ "Reputation" in German
+   - ✅ "Ruf"
 
 2. **Inconsistent terminology**
    - ❌ "Test" and "Review" interchangeably
@@ -376,7 +389,7 @@ node scripts/i18n-coverage.js
 node scripts/i18n-lint.js
 
 # Run all i18n checks
-node scripts/i18n-coverage.js && node scripts/i18n-lint.js
+node scripts/i18n-coverage.js && node scripts/i18n-lint.js && node scripts/i18n-glossary-validator.js
 ```
 
 ---

@@ -17,7 +17,7 @@
     "stop": "Betriebskredit beenden"
   },
   "loan": {
-    "rateLabel": "Leitzins (Reputation {{reputation}})",
+    "rateLabel": "Leitzins (Ruf {{reputation}})",
     "ratePa": "{{rate}} % p.a.",
     "avgQuarterlyRevenue": "Ø Quartalsumsatz",
     "maxPrincipal": "Maximaler Kreditrahmen",
@@ -30,9 +30,7 @@
     "totalInterest": "Zinsen gesamt",
     "take": "Kredit aufnehmen",
     "toast": {
-      "takenDesc": "{{amount}} zu {{rate}} % p.a.",
-      "errorTitle": "Fehler",
-      "errorDesc": "Kredit konnte nicht angelegt werden."
+      "takenDesc": "{{amount}} zu {{rate}} % p.a."
     },
     "refusals": {
       "quarters": "Mindestens 2 Quartale mit Umsatz nötig",
@@ -126,5 +124,16 @@
     "minorityApproved": "Investoren halten die Mehrheit. Zurzeit vertrauen sie dir und stimmen großen Ausgaben zu.",
     "minorityRefused": "Investoren halten die Mehrheit und verweigern neue Montagelinien und Großprojekte. Erreiche Jahresziele oder kaufe Anteile zurück.",
     "consequence": "{{name}} hält danach noch {{left}} %."
+  },
+  "cast": {
+    "charles": {
+      "name": "Charles Whitfield III"
+    },
+    "veronica": {
+      "name": "Veronica „Ronnie“ Sterling"
+    },
+    "hiroshi": {
+      "name": "Hiroshi „Hiro“ Tanaka"
+    }
   }
 }

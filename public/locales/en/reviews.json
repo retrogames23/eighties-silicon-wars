@@ -1,38 +1,4 @@
 {
-  "rating": {
-    "excellent": "Excellent",
-    "veryGood": "Very Good",
-    "good": "Good",
-    "fair": "Fair",
-    "poor": "Poor"
-  },
-  "summary": {
-    "office": "Office performance: {rating}",
-    "gaming": "Gaming performance: {rating}",
-    "overall": "Overall rating: {rating}"
-  },
-  "performance": {
-    "cpu": "Processor Performance",
-    "memory": "Memory Performance",
-    "graphics": "Graphics Performance",
-    "sound": "Sound Quality"
-  },
-  "adjectives": {
-    "blazingFast": "blazing fast",
-    "impressive": "impressive",
-    "solid": "solid",
-    "adequate": "adequate",
-    "disappointing": "disappointing",
-    "outdated": "outdated"
-  },
-  "report": {
-    "title": "Test Report",
-    "score": "Score",
-    "pros": "Pros",
-    "cons": "Cons",
-    "verdict": "Verdict",
-    "recommendation": "Recommendation"
-  },
   "testReport": {
     "storage": {
       "missing": "Without a drive, games cannot be loaded — 10 points deducted from gaming suitability.",
@@ -62,11 +28,118 @@
     "salesBoost": "Sales Boost",
     "marketPosition": "Market position: ",
     "competitorResponse": "Competitor response: ",
-    "priceRecommendation": "Price Recommendation",
-    "currentPrice": "Current Price",
-    "recommendedPrice": "Recommended Price",
     "verdictTitle": "Verdict",
     "actionRevise": "Revise Computer",
     "actionPublish": "Publish Computer"
+  },
+  "comments": {
+    "gaming": {
+      "gfxTop": "Excellent graphics set a new standard for gaming computers.",
+      "gfxGood": "Very good graphics, even for demanding games.",
+      "gfxFair": "Solid graphics for most current games.",
+      "gfxPoor": "Weak graphics are a big drawback for games.",
+      "soundTop": "The outstanding sound chip delivers impressive effects.",
+      "soundGood": "Good sound makes games noticeably better.",
+      "soundPoor": "Basic sound takes some of the fun out of games.",
+      "cpuGood": "The powerful processor keeps games running smoothly.",
+      "cpuPoor": "The processor may be too slow for demanding games.",
+      "colour": "Games look brilliant on the color monitor.",
+      "noColour": "Without a color monitor, games lose a lot of their appeal."
+    },
+    "business": {
+      "cpuTop": "The excellent processor handles even the most demanding office software.",
+      "cpuGood": "Very good performance for professional software and spreadsheets.",
+      "cpuFair": "Enough performance for everyday office work.",
+      "cpuPoor": "The processor is too weak for office use.",
+      "ramTop": "Plenty of memory, even for large programs.",
+      "ramGood": "Enough memory for most office software.",
+      "ramPoor": "There is not enough memory for larger programs.",
+      "hardDisk": "The hard drive gives fast access to programs and data.",
+      "floppy": "The floppy drive makes it easy to back up and exchange data.",
+      "noDrive": "Office work is a struggle without a floppy or hard drive.",
+      "caseFits": "The case fits perfectly in an office.",
+      "caseGamer": "The gaming-style case looks unprofessional in an office."
+    },
+    "workstation": {
+      "cpuTop": "The top-class processor is fit for professional CAD and engineering work.",
+      "cpuGood": "Very good performance for demanding tasks.",
+      "cpuFair": "Enough performance for simpler professional software.",
+      "cpuPoor": "The processor is not powerful enough for a real workstation.",
+      "ramTop": "Plenty of memory for complex calculations and large amounts of data.",
+      "ramGood": "Enough memory for mid-range tasks.",
+      "ramPoor": "Too little memory for professional tasks.",
+      "hardDisk": "The hard drive has room for large projects.",
+      "noHardDisk": "Without a hard drive, large projects are barely possible.",
+      "tooEarly": "There is no market for workstations yet."
+    }
+  },
+  "synergy": {
+    "top": "Processor, graphics and memory are among the best available today.",
+    "cpuRam": "Processor and memory are well matched.",
+    "cpuGpu": "A strong processor and strong graphics complement each other.",
+    "audioVideo": "Picture and sound are both high quality."
+  },
+  "bottleneck": {
+    "ramLow": "Too little memory holds back the powerful processor.",
+    "ramHigh": "The weak processor cannot make use of this much memory.",
+    "cpuGpu": "Processor and graphics are badly matched."
+  },
+  "competitors": {
+    "strong": "Rivals will step up their development.",
+    "moderate": "Rivals will hardly react.",
+    "weak": "The weak review will encourage rivals."
+  },
+  "position": {
+    "leader": "Could lead the market",
+    "strong": "Strong",
+    "solid": "Solid",
+    "niche": "Niche product",
+    "hard": "Difficult"
+  },
+  "verdict": {
+    "tail": {
+      "gaming": "Gamers in particular get their money's worth.",
+      "business": "It is an excellent choice for the office.",
+      "workstation": "As a workstation it is recommended without reservation.",
+      "allIdeal": "Its balance makes it the ideal all-rounder.",
+      "allStrong": "Its balance makes it a strong all-rounder.",
+      "allSolid": "It is a decent all-rounder.",
+      "nothing": "It needs to improve in every respect."
+    },
+    "lead": {
+      "exceptional": "{{name}} is an exceptional computer.",
+      "veryGood": "{{name}} performs very well and is a recommended choice.",
+      "solid": "{{name}} is a solid computer.",
+      "basic": "{{name}} covers the basics but has noticeable weaknesses.",
+      "weak": "{{name}} has clear weaknesses and suits only a few purposes."
+    },
+    "best": {
+      "gaming": "Its strength is games.",
+      "business": "Its strength is office work.",
+      "workstation": "Its strength is workstation use."
+    },
+    "worst": {
+      "gaming": "It disappoints most in games. Better parts are badly needed.",
+      "business": "It disappoints most in the office. Better parts are badly needed.",
+      "workstation": "It disappoints most as a workstation. Better parts are badly needed."
+    }
+  },
+  "rating": {
+    "excellent": "Excellent",
+    "outstanding": "Outstanding",
+    "veryGood": "Very good",
+    "good": "Good",
+    "satisfactory": "Satisfactory",
+    "sufficient": "Adequate",
+    "weak": "Weak",
+    "poor": "Poor",
+    "notApplicable": "Not applicable"
+  },
+  "parts": {
+    "cpu": "Processor: {{rating}}",
+    "gpu": "Graphics: {{rating}}",
+    "ram": "Memory: {{rating}}",
+    "sound": "Sound: {{rating}}",
+    "case": "Case: {{rating}}"
   }
 }

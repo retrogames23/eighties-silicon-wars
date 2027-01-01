@@ -9,11 +9,11 @@
   "next": {
     "reason": "What caused it?",
     "market": "What happened in the market?",
-    "meeting": "To the annual meeting"
+    "meeting": "Go to the annual meeting"
   },
   "back": "One step back",
-  "skip": "To the desk",
-  "toEnd": "To the final score",
+  "skip": "Back to your desk",
+  "toEnd": "See the final score",
   "continue": "On to {{quarter}}",
   "result": {
     "profit": "This much came in",
@@ -24,7 +24,7 @@
     "sold": "Sold",
     "units": "{{units}} units",
     "price": "at {{price}}",
-    "missed": "{{units}} buyers left empty-handed",
+    "missed": "{{units}} buyers went away empty-handed",
     "stock": "{{units}} still in stock",
     "nothing": "You have no computer on sale yet.",
     "bill": "See the full bill",
@@ -82,8 +82,8 @@
       "down": "Fewer loyal customers bought again"
     },
     "projects": {
-      "up": "Your big projects helped",
-      "down": "Your big projects helped less"
+      "up": "Your major projects helped",
+      "down": "Your major projects helped less"
     },
     "luck": {
       "up": "You were lucky",
@@ -94,8 +94,8 @@
       "down": "{{firm}} took buyers from you"
     },
     "soldOut": {
-      "up": "Fewer buyers left you empty-handed",
-      "down": "More buyers left you empty-handed"
+      "up": "Fewer buyers went away empty-handed",
+      "down": "More buyers went away empty-handed"
     },
     "rivalsSoldOut": {
       "up": "Rivals were sold out, which sent buyers to you",
@@ -125,7 +125,7 @@
     "writing": "The editors are still writing …",
     "top": "Best sellers",
     "total": "All companies together sold {{value}} worth.",
-    "growth": "({{value}} on last quarter)"
+    "growth": "({{value}} vs. last quarter)"
   },
   "guide": {
     "label": "First year, quarter {{quarter}}",
@@ -169,27 +169,27 @@
     },
     "finish": {
       "q1": {
-        "title": "End the round",
+        "title": "End the turn",
         "text": "“Next Turn” lets a quarter pass. Then you see what it brought."
       },
       "q2": {
-        "title": "End the round",
+        "title": "End the turn",
         "text": "The report then shows the result first and the reasons second."
       },
       "q3": {
-        "title": "End the round",
+        "title": "End the turn",
         "text": "Christmas comes next, the strongest quarter of the year."
       },
       "q4": {
         "title": "End your first year",
-        "text": "The annual meeting follows this round. From then on you run the company on your own."
+        "text": "The annual meeting follows this turn. From then on you run the company on your own."
       }
     }
   },
   "ready": {
     "blocked": "Something is missing",
     "warning": "Before you go on",
-    "proceed": "End the round anyway",
+    "proceed": "End the turn anyway",
     "noStaff": {
       "title": "Nobody is hired",
       "text": "Without specialists every budget is wasted."
@@ -239,7 +239,7 @@
     "title": "How the game works",
     "goal": "You run a computer company from 1983 to 1992. At the end the most valuable company wins.",
     "round": {
-      "desk": "Your desk shows what needs a decision. Accept a suggestion or decide differently. Until the round ends you can undo almost everything.",
+      "desk": "Your desk shows what needs a decision. Accept a suggestion or decide differently. Until the turn ends you can undo almost everything.",
       "turn": "“Next Turn” lets a quarter pass. Next to it you see roughly how much money you will have afterwards.",
       "report": "The report shows the result, the reasons and the market. An annual meeting follows every year."
     },
@@ -260,7 +260,7 @@
       },
       "capacity": {
         "title": "Manufacturing",
-        "text": "The contract manufacturer only has the places you reserve one quarter ahead. Reserve more before a new computer or Christmas. At large numbers your own assembly line pays off."
+        "text": "The contract manufacturer only has the slots you reserve one quarter ahead. Reserve more before a new computer or Christmas. At large numbers your own assembly line pays off."
       },
       "supply": {
         "title": "Parts",
@@ -271,7 +271,7 @@
         "text": "A successor costs less to develop, and owners of your computers are more likely to buy it. After a few years the old technology holds you back. Then a fresh start pays off."
       },
       "projects": {
-        "title": "Big projects",
+        "title": "Major projects",
         "text": "From 1985 you can build a dealer network, later also an operating system, a chip factory and your own processors. An estimate shows whether it still pays off by 1992."
       },
       "credit": {

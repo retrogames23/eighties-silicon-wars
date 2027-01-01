@@ -5,14 +5,12 @@ import { useTranslation } from "react-i18next";
 import { RIVALS } from "@/lib/game/CompetitorAI";
 import type { YearEvent, YearGoal, YearReport } from "@/lib/game/Chronicle";
 import type { SalesChange } from "@/lib/game/SalesAnalysis";
-import { vcById } from "@/lib/vcCharacters";
-import type { InvestorId } from "@/lib/game/Investors";
 
 export const firmName = (id: string) => RIVALS.find(r => r.id === id)?.name ?? id;
 
 /** Gemeinsame Schreibweisen für Jahresbericht und Rückblick. */
 export function useReportText() {
-  const { t, i18n } = useTranslation(["reports", "ui", "lategame"]);
+  const { t, i18n } = useTranslation(["reports", "ui", "lategame", "financing"]);
   const money = formatCompactCurrency;
   const count = (n: number) => Math.round(n).toLocaleString(i18n.language);
   const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${count(Math.abs(n))}`;
@@ -26,7 +24,7 @@ export function useReportText() {
       case "device": return t("reports:year.events.device", { name: e.name });
       case "project":
       case "projectDone": return t(`reports:year.events.${e.kind}`, { name: t(`lategame:projects.${e.project}.name`), level: e.level });
-      case "investor": return t("reports:year.events.investor", { name: vcById(e.investor as InvestorId).name, amount: money(e.amount) });
+      case "investor": return t("reports:year.events.investor", { name: t(`financing:cast.${e.investor}.name`), amount: money(e.amount) });
       case "loan": return t("reports:year.events.loan", { amount: money(e.amount) });
       case "line": return t("reports:year.events.line");
       case "rivalGone": return t("reports:year.events.rivalGone", { firm: firmName(e.rival) });

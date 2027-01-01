@@ -3,50 +3,6 @@
     "text": "This page does not exist.",
     "home": "Back to the game"
   },
-  "caseSelection": {
-    "title": "Case Selection",
-    "description": "Choose a case for: {{modelName}}",
-    "gamerCases": "Gaming Cases",
-    "officeCases": "Office Cases",
-    "selected": "{{caseName}} selected",
-    "confirmCase": "Confirm Case",
-    "qualityImportant": "Quality important",
-    "designImportant": "Design important",
-    "cases": {
-      "gamerBasic": {
-        "name": "Standard Tower",
-        "description": "Simple beige case"
-      },
-      "gamerColorful": {
-        "name": "Color Tower",
-        "description": "Colorful plastic front with LED accents"
-      },
-      "gamerPremium": {
-        "name": "Neon Master",
-        "description": "Black case with neon strips"
-      },
-      "gamerUltimate": {
-        "name": "Crystal Beast",
-        "description": "Transparent case with RGB lighting"
-      },
-      "officeBasic": {
-        "name": "Economy Box",
-        "description": "Cheapest gray case"
-      },
-      "officeStandard": {
-        "name": "Professional",
-        "description": "Solid gray metal case"
-      },
-      "officePremium": {
-        "name": "Corporate Elite",
-        "description": "High-quality case with stainless steel"
-      },
-      "officeUltimate": {
-        "name": "Executive Tower",
-        "description": "Premium aluminum case"
-      }
-    }
-  },
   "dashboard": {
     "nextTurn": "Next Turn",
     "saveGame": "Save Game",
@@ -58,7 +14,7 @@
       "financing": "Money"
     },
     "menu": "Menu",
-    "leave": "Back to start",
+    "leave": "Back to start page",
     "difficulty": "Difficulty",
     "cashAfter": "Cash after",
     "forecastAlert": "There are warnings",
@@ -73,17 +29,10 @@
       "established": "Established company — dedicated dev department",
       "corporation": "Major player — lounge with foosball",
       "empire": "Empire — executive floor and arcade room"
-    },
-    "roles": {
-      "worker": "Worker",
-      "developer": "Developer",
-      "manager": "Manager"
     }
   },
   "account": {
     "labels": {
-      "totalIncome": "Total Income",
-      "totalExpenses": "Total Expenses",
       "total": "Total"
     },
     "sections": {
@@ -152,38 +101,18 @@
       "unitsSold": "Units Sold",
       "revenue": "Revenue",
       "developmentCost": "Development Cost",
-      "profit": "Profit",
-      "components": "Components",
       "developmentProgress": "Development Progress",
-      "release": "Release",
-      "averagePerformance": "Average Performance",
-      "complexity": "Complexity",
-      "sellingPrice": "Selling Price",
-      "recommended": "Recommended"
+      "release": "Release"
     },
     "status": {
       "discontinued": "Discontinued"
     },
     "sections": {
-      "newModels": "New Models",
       "computerDevelopment": "Computer Development",
-      "computerConfiguration": "Computer Configuration",
       "backToDashboard": "Back"
     },
     "actions": {
-      "developNewModel": "Develop New Model",
       "discontinue": "Take off the market"
-    },
-    "steps": {
-      "case": "2. Case",
-      "name": "3. Name",
-      "pricing": "4. Pricing"
-    },
-    "descriptions": {
-      "developNewModel": "Develop new computer models to compete in the market.",
-      "developmentDuration": "Development takes {{quarters}} quarter{{plural}} and is accelerated by the development budget.",
-      "complexitySimple": "Simple (1 Quarter)",
-      "complexityMedium": "Medium (2 Quarters)"
     },
     "components": {
       "cpu": "CPU",
@@ -191,84 +120,10 @@
       "graphics": "Graphics",
       "sound": "Sound"
     },
-    "research": {
-      "status": {
-        "inProgress": "In Development",
-        "completed": "Completed",
-        "cancelled": "Cancelled"
-      },
-      "toast": {
-        "projectCompleted": "Project completed! Exclusive component available!",
-        "investmentSuccess": "Investment successful!",
-        "componentAvailable": "The new component is now available in development",
-        "investmentFailed": "Investment failed",
-        "error": "Error"
-      },
-      "labels": {
-        "developmentBudget": "Development Budget",
-        "invested": "invested",
-        "researchBudget": "Research Budget",
-        "availableResearchPaths": "Available Research Paths",
-        "activeResearchProjects": "Active Research Projects",
-        "exclusiveComponents": "Exclusive Components"
-      },
-      "tabs": {
-        "research": "Research",
-        "projects": "Active Projects",
-        "exclusive": "Exclusive Components"
-      },
-      "descriptions": {
-        "developExclusiveComponents": "Develop exclusive components for competitive advantages",
-        "noActiveProjects": "No active projects",
-        "startNewProject": "Start a new research project in the \"Research\" tab",
-        "noExclusiveComponents": "No exclusive components",
-        "completeProjects": "Complete research projects to obtain exclusive components"
-      },
-      "errors": {
-        "insufficientBudget": "Insufficient Budget",
-        "minimumBudgetRequired": "At least $25,000 research budget required",
-        "invalidAmount": "Invalid Amount",
-        "positiveAmountRequired": "Please enter a positive investment amount",
-        "notEnoughBudget": "Not enough research budget available"
-      }
-    },
-    "pricing": {
-      "title": "Set Selling Price",
-      "minPrice": "Minimum Price",
-      "recommended": "Recommended",
-      "maxPrice": "Maximum Price",
-      "marginPct": "{{pct}}% margin",
-      "marginPctStandard": "{{pct}}% margin (standard)",
-      "applyRecommended": "Apply Recommended Price",
-      "orCustom": "Or set custom price:",
-      "analysisTitle": "Price Analysis",
-      "profitPerUnit": "Profit per unit:",
-      "profitMargin": "Profit margin:",
-      "hintBelowMin": "⚠️ Price below minimum margin – risk of loss!",
-      "hintAggressive": "💡 Aggressive price – more sales, lower profit",
-      "hintPremium": "🎯 Premium price – fewer sales, higher margin",
-      "hintTooHigh": "⚠️ Very high price – sales risk!"
-    },
-    "nav": {
-      "toCase": "Continue to Case",
-      "toName": "Continue to Name",
-      "toPricing": "Continue to Pricing",
-      "backToCase": "Back to Case",
-      "backToName": "Back to Name",
-      "testComputer": "Test Computer"
-    },
-    "caseAttrs": {
-      "quality": "Quality",
-      "design": "Design",
-      "price": "Price"
-    },
-    "yearSuffix": "(for {{year}})",
-    "expectedTestScore": "Expected test score",
     "workbench": {
-      "machineTitle": "Your Machine",
+      "machineTitle": "Your Computer",
       "shelfTitle": "Parts Shelf",
       "statsTitle": "Key Figures",
-      "previewAlt": "Live view of the assembled computer",
       "removeHint": "Click a part to remove it",
       "nameLabel": "Model name",
       "namePlaceholder": "e.g. HomeComputer Pro",
@@ -309,12 +164,9 @@
         "ready": "READY.",
         "unnamed": "UNNAMED"
       },
-      "artworkAlt": "Pixel artwork of the {{name}} chassis",
-      "artworkEmpty": "Pick a chassis to see your machine",
-      "insideTitle": "Inside view",
-      "insideAlt": "Inside view of the {{name}} chassis",
-      "viewOutside": "Outside",
-      "viewInside": "Inside",
+      "artworkAlt": "Pixel artwork of the {{name}} case",
+      "artworkEmpty": "Pick a case to see your computer",
+      "insideAlt": "Inside view of the {{name}} case",
       "noDisplay": "No display"
     }
   },
@@ -332,7 +184,7 @@
       "atari": "Home computers with a bit more technology",
       "bluechip": "Conservative: rarely launches, solid balance sheet",
       "garage": "Risk-taking startup: lots of technology, few reserves",
-      "crimson": "Price breaker: copies hits and undercuts them"
+      "crimson": "Price cutter: copies hits and undercuts them"
     },
     "moves": {
       "price_cut": "{{model}} now {{to}}, down from {{from}}",
@@ -353,9 +205,9 @@
         "unknown": "Its target group is buying less from this company."
       },
       "copied": {
-        "player": "The machine is a copy of your bestseller.",
-        "rival": "The machine is a copy of a {{other}} bestseller.",
-        "unknown": "The machine is a copy of a bestseller."
+        "player": "The computer is a copy of your bestseller.",
+        "rival": "The computer is a copy of a {{other}} bestseller.",
+        "unknown": "The computer is a copy of a bestseller."
       },
       "better_profit": "The lower price is meant to bring in more profit.",
       "more_demand": "Demand supports a higher price.",
@@ -363,10 +215,10 @@
       "fresh_start": "The old product family held it back, so the company is starting a new one.",
       "new_technology": "New processors are available.",
       "full_stock": "The warehouse is too full.",
-      "cheaper_units": "Building in-house makes the machines cheaper.",
+      "cheaper_units": "Building in-house makes the computers cheaper.",
       "long_term": "The investment should pay off by 1992.",
       "shortage_ahead": "A parts shortage is coming.",
-      "cheap_parts": "The fixed price is favourable right now.",
+      "cheap_parts": "The fixed price is favorable right now.",
       "unknown_brand": "Too few buyers know the brand.",
       "losses": "Several loss-making quarters in a row.",
       "out_of_money": "The till is empty and no bank will lend any more."
@@ -384,10 +236,6 @@
     "fire": "Fire",
     "hire": "Hire",
     "tooExpensive": "Too expensive",
-    "toasts": {
-      "hireFailed": "Hire failed",
-      "fireFailed": "Termination failed"
-    },
     "specialties": {
       "hardware_logic": "Hardware Logic",
       "bios___firmware": "BIOS / Firmware",
@@ -418,10 +266,10 @@
     "dailyLimit": "You have already asked the advisors a lot of questions today. They will be back for you tomorrow."
   },
   "saveGameManager": {
-    "title": "SAVE GAME MANAGER",
+    "title": "SAVED GAMES",
     "notConfigured": "SUPABASE NOT CONFIGURED",
     "notConfiguredDesc": "Please configure your Supabase connection to save games.",
-    "loginRequired": "LOGIN REQUIRED",
+    "loginRequired": "SIGN-IN REQUIRED",
     "loginRequiredDesc": "Your current game is kept in this browser automatically. With an account you can keep several saves and play on any device.",
     "signInNow": "Sign in now",
     "noAccountHint": "Don't have an account yet? You can register on the sign-in page.",
@@ -429,7 +277,7 @@
     "noSaves": "No saved games",
     "slot": "SLOT",
     "company": "Company",
-    "round": "Round",
+    "round": "Turn",
     "money": "Cash",
     "load": "LOAD",
     "saveNew": "SAVE NEW GAME",
@@ -486,19 +334,19 @@
   },
   "capacity": {
     "title": "Manufacturing",
-    "intro": "A contract manufacturer builds your machines. You reserve its slots one quarter ahead.",
+    "intro": "A contract manufacturer builds your computers. You reserve its slots one quarter ahead.",
     "used": "In use: {{used}} of {{units}} slots",
     "split": "Contractor {{contract}} · own assembly {{own}}",
-    "short": "There is no room this quarter for {{units}} of the planned machines.",
+    "short": "There is no room this quarter for {{units}} of the planned computers.",
     "free": "Up to {{units}} slots are free of charge.",
     "cost": "Cost this quarter: {{total}} (reservation {{reservation}}, upkeep {{upkeep}}, construction {{construction}}).",
     "next": "Slots for next quarter",
     "nextCost": "Fee {{cost}}, even if slots stay empty ({{fee}} per slot above {{free}}).",
     "range": "You can book {{min}} to {{max}}: at most twice your largest reservation of the past year.",
-    "automatic": "The recommendation applies: expected sales plus 20%, as far as you can pay for the machines. A machine you have not designed yet is not included.",
+    "automatic": "The recommendation applies: expected sales plus 20%, as far as you can pay for the computers. A computer you have not designed yet is not included.",
     "manual": "Your reservation applies to next quarter, then the recommendation takes over again.",
     "lines": "Own assembly lines: {{lines}}",
-    "lineInfo": "A line builds {{units}} machines per quarter without the contractor's surcharge ({{surcharge}}% of parts cost) and without a fee. It costs {{cost}}, takes {{quarters}} quarters to build and then needs {{upkeep}} per quarter, even when idle.",
+    "lineInfo": "A line builds {{units}} computers per quarter without the contractor's surcharge ({{surcharge}}% of parts cost) and without a fee. It costs {{cost}}, takes {{quarters}} quarters to build and then needs {{upkeep}} per quarter, even when idle.",
     "payback": "At the sales of the last four quarters, another line would have paid for itself after about {{quarters}} quarters.",
     "noPayback": "At current sales, another line does not pay off.",
     "building": "Under construction: {{list}}",
@@ -511,17 +359,17 @@
   },
   "family": {
     "title": "Product families",
-    "intro": "Devices in a family work with each other. People who own one tend to buy the same family again. The older the first device, the more it holds back its successors.",
-    "empty": "No family yet. Your first device starts one.",
+    "intro": "Computers in a family work with each other. People who own one tend to buy the same family again. The older the first computer, the more it holds back its successors.",
+    "empty": "No family yet. Your first computer starts one.",
     "generation": "Generation {{number}}",
-    "owners": "{{units}} devices in use. {{share}}% of buyers in these target groups already own one.",
+    "owners": "{{units}} computers in use. {{share}}% of buyers in these target groups already own one.",
     "effect": "How much more a successor attracts buyers than a fresh start: loyal customers {{loyalty}}, legacy {{drag}}, together {{total}}.",
     "advice": {
       "continue": "Recommendation: continue this family.",
       "stop": "Recommendation: start afresh. The legacy outweighs the loyal customers."
     },
     "picker": {
-      "title": "Which family does the device belong to?",
+      "title": "Which family does the computer belong to?",
       "fresh": "New family",
       "freshInfo": "No legacy, but no loyal customers either. Full development cost.",
       "successor": "Successor in the “{{name}}” family",
@@ -536,8 +384,8 @@
     "versusList": "{{value}} versus list",
     "spot": "Daily price this quarter: {{value}}",
     "warning": "Suppliers announce a shortage: next quarter the daily price rises by about {{rise}}%, and without a contract there will not be enough parts.",
-    "shortage": "Shortage: you only get parts for {{units}} machines.",
-    "running": "Supply contract: {{units}} machines per quarter, price: {{value}}.",
+    "shortage": "Shortage: you only get parts for {{units}} computers.",
+    "running": "Supply contract: {{units}} computers per quarter, price: {{value}}.",
     "left_one": "It ends with this quarter.",
     "left_other": "It runs for {{count}} more quarters.",
     "none": "No supply contract.",
@@ -549,25 +397,25 @@
       "cheap_parts": "Good price: the fixed price is no higher than list.",
       "none": "No shortage in sight. In the long run, the daily price is slightly cheaper on average."
     },
-    "units": "Machines per quarter",
+    "units": "Computers per quarter",
     "sign": "Sign contract",
     "withdraw": "Withdraw",
     "range": "You can agree on {{min}} to {{max}}.",
     "risk": "If you build nothing, this costs {{cost}} per quarter.",
-    "signed": "Agreed: {{units}} machines per quarter from next quarter.",
+    "signed": "Agreed: {{units}} computers per quarter from next quarter.",
     "bound": "You can sign a new contract in the last quarter of the current one.",
-    "noDevice": "You can sign a contract once a machine is on sale."
+    "noDevice": "You can sign a contract once a computer is on sale."
   },
   "production": {
-    "cost": "Costs {{cost}} ({{each}} per device), due before the sale.",
+    "cost": "Costs {{cost}} ({{each}} per computer), due before the sale.",
     "manual": "Your quantity applies to this quarter only.",
     "limitedBy": {
-      "cash": "Your money only covers {{units}} machines. The operating credit under “Money” can advance more.",
-      "parts": "There are only parts for {{units}} machines. A supply contract under “Parts” secures more from next quarter.",
-      "capacity": "There are only slots for {{units}} machines. Reserve more for next quarter under “Manufacturing”."
+      "cash": "Your money only covers {{units}} computers. The operating credit under “Money” can advance more.",
+      "parts": "There are only parts for {{units}} computers. A supply contract under “Parts” secures more from next quarter.",
+      "capacity": "There are only slots for {{units}} computers. Reserve more for next quarter under “Manufacturing”."
     },
-    "missed": "Sold out: {{units}} buyers may leave empty-handed.",
-    "left": "Expected to remain: {{units}} devices. Storage costs {{rate}}% of their value per quarter.",
+    "missed": "Sold out: {{units}} buyers may go away empty-handed.",
+    "left": "Expected to remain: {{units}} computers. Storage costs {{rate}}% of their value per quarter.",
     "clear": "Clear out now for {{amount}}"
   }
 }

@@ -2,23 +2,11 @@
   "back": "Back",
   "confirm": "Confirm",
   "cancel": "Cancel",
-  "save": "Save",
   "ok": "OK",
-  "success": "Success",
   "help": "Help",
   "quality": "Quality",
   "design": "Design",
   "price": "Price",
-  "units": {
-    "count": "{count, plural, one {# unit} other {# units}}",
-    "money": "{amount, number, ::currency/USD}",
-    "percentage": "{value, number, ::percent}"
-  },
-  "quarter": "{q, selectordinal, one {Q#st} two {Q#nd} few {Q#rd} other {Q#th}} {year}",
-  "time": {
-    "relative": "{value, plural, one {# day ago} other {# days ago}}",
-    "absolute": "{date, date, ::yyyyMMdd}"
-  },
   "close": "Close",
   "notification": "Notification"
 }

@@ -1,5 +1,5 @@
 // Press Writer Edge Function
-// Turns a structured event into an era-appropriate German newspaper article.
+// Turns a structured event into an era-appropriate newspaper article in the player's language.
 
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { admit, MAX_TOKENS } from '../_shared/aiAccess.ts';
@@ -7,19 +7,20 @@ import { admit, MAX_TOKENS } from '../_shared/aiAccess.ts';
 const OPENROUTER_API_KEY = Deno.env.get("OPENROUTER_API_KEY")!;
 
 function eraVoice(year: number): string {
-  if (year < 1985) return "Fachzeitschrift Anfang der 80er, sachlich, leicht technokratisch, Begriffe wie 'Mikrocomputer', 'Heimcomputer', 'Kilobyte'.";
-  if (year < 1995) return "Computer-Wochenzeitung Ende 80er/Anfang 90er, halb-technisch, optimistisch über PC-Boom, MS-DOS und Windows-Aufstieg.";
-  if (year < 2005) return "Dot-com-Ära Online- und Print-Magazin, etwas reißerisch, Begriffe wie 'New Economy', 'World Wide Web', 'Multimedia'.";
-  return "Tech-Blog der späten 2000er, knapper Stil, Online-Tonalität, Web-2.0-Vokabular.";
+  if (year < 1985) return "Trade magazine of the early 80s: factual, slightly technocratic, with period terms for microcomputers, home computers and kilobytes.";
+  if (year < 1995) return "Weekly computer paper of the late 80s and early 90s: semi-technical, optimistic about the PC boom, MS-DOS and the rise of Windows.";
+  if (year < 2005) return "Dot-com era magazine, print and online: a little sensational, with period terms such as New Economy, World Wide Web and multimedia.";
+  return "Tech blog of the late 2000s: concise, online tone, Web 2.0 vocabulary.";
 }
 
-const SYSTEM_PROMPT = `Du bist ein Wirtschafts- und Technik-Journalist für eine fiktive Computer-Industrie-Welt 1975-2010.
-Schreibe einen kurzen Zeitungsartikel auf Deutsch (90-160 Wörter) zu einem gegebenen Ereignis.
-Anforderungen:
-- Keine erfundenen Marken, die zur Era unpassend sind.
-- Keine Zahlen oder Prozentwerte erfinden — wenn vorhanden, übernimm die gelieferten.
-- Sachliche Schlagzeile (max. 90 Zeichen).
-- Nur die Antwort als striktes JSON liefern.`;
+const SYSTEM_PROMPT = `You are a business and technology journalist in a fictional computer-industry world, 1975-2010.
+Write a short newspaper article (90-160 words) about the given event.
+Requirements:
+- Write headline and body entirely in the requested language, idiomatically and with that language's period terms.
+- No invented brands that do not fit the era.
+- Do not invent numbers or percentages; use the ones you are given.
+- Factual headline (max. 90 characters).
+- Return only the answer as strict JSON.`;
 
 const RESPONSE_SCHEMA = {
   name: "press_article",
@@ -54,14 +55,17 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Ältere Fassungen des Spiels senden keine Sprache und erwarten Deutsch.
+    const language = String(body?.language ?? "de").startsWith("en") ? "English" : "German";
     const userPrompt = [
-      `Era-Stimme: ${eraVoice(year)}`,
-      `Quartal: Q${quarter} ${year}.`,
-      `Kategorie: ${event.category ?? "world"}`,
-      `Effekt-Art: ${event.effect_kind ?? "neutral_news"} (Magnitude ${event.magnitude ?? 1}/5)`,
-      `Betroffene Segmente: ${(event.affected_segments ?? []).join(", ") || "—"}`,
-      `Ursprüngliche Kurzfassung: ${event.headline}`,
-      event.body ? `Hintergrund: ${event.body}` : ""
+      `Language: ${language}`,
+      `Era voice: ${eraVoice(year)}`,
+      `Quarter: Q${quarter} ${year}.`,
+      `Category: ${event.category ?? "world"}`,
+      `Kind of effect: ${event.effect_kind ?? "neutral_news"} (magnitude ${event.magnitude ?? 1}/5)`,
+      `Affected segments: ${(event.affected_segments ?? []).join(", ") || "none"}`,
+      `Original summary: ${event.headline}`,
+      event.body ? `Background: ${event.body}` : ""
     ].filter(Boolean).join("\n");
 
     const aiRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {

@@ -24,7 +24,7 @@ Three difficulty levels change starting capital, credit, crises and how well the
 
 - **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS, shadcn/ui
 - **Routing:** React Router (HashRouter)
-- **i18n:** i18next (German fallback, English supported)
+- **i18n:** i18next (German and English; browsers set to any other language start in English)
 - **State:** Local React state; a playthrough lives entirely in `gameState`. The running game is kept in the browser after every change (`src/services/LocalGame.ts`), also without an account. Signed-in players additionally get a save game in their account after every turn and five slots of their own
 - **Backend (Lovable Cloud / Supabase):**
   - Postgres with Row-Level Security. The game writes only `save_games`; the older per-user tables are read once to import legacy saves
@@ -57,7 +57,7 @@ Effective budget throughput scales with the total skill points per role (`Budget
 Seven rival companies live in the save game with their own cash, products, brand awareness and character (`src/lib/game/CompetitorAI.ts`). Every quarter they settle their books and decide on prices, new models, advertising and layoffs by fixed rules — or go bankrupt (`src/lib/game/RivalTurn.ts`). The `competitor-turn` edge function only retells those decisions as newspaper items; without it the game prints fixed texts.
 
 ### Internationalization
-- Two locales: `de` (fallback) and `en`, organized by namespace under `public/locales/`.
+- Two locales: `de` and `en`, organized by namespace under `public/locales/`.
 - Language priority: URL parameter > LocalStorage > Browser.
 - Tooling under `scripts/` for coverage, linting, glossary validation, and pseudo-locale layout testing.
 - CI check via `.github/workflows/i18n-check.yml`. Tests, types, build and balance run in `.github/workflows/tests.yml`.
@@ -117,7 +117,7 @@ bun scripts/sim/playBots.ts                # overview of all automatic players
 ```bash
 node scripts/i18n-coverage.js          # Translation coverage report
 node scripts/i18n-lint.js              # Find hardcoded German text (new cases fail)
-node scripts/i18n-glossary-validator.js # Glossary consistency (currently reports known violations)
+node scripts/i18n-glossary-validator.js # Glossary consistency (one word per thing in all texts)
 node scripts/i18n-pseudo.js            # Generate pseudo-locale for layout testing
 ```
 

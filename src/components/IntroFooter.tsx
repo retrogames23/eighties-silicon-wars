@@ -26,7 +26,6 @@ const OSS_LIBRARIES: OssItem[] = [
   { name: "Tailwind CSS", license: "MIT", url: "https://tailwindcss.com" },
   { name: "tailwindcss-animate", license: "MIT", url: "https://github.com/jamiebuilds/tailwindcss-animate" },
   { name: "tailwind-merge", license: "MIT", url: "https://github.com/dcastil/tailwind-merge" },
-  { name: "IBM Plex Sans / IBM Plex Mono", license: "OFL-1.1", url: "https://github.com/IBM/plex" },
   { name: "Radix UI", license: "MIT", url: "https://www.radix-ui.com" },
   { name: "shadcn/ui", license: "MIT", url: "https://ui.shadcn.com" },
   { name: "Lucide Icons", license: "ISC", url: "https://lucide.dev" },
@@ -34,31 +33,16 @@ const OSS_LIBRARIES: OssItem[] = [
   { name: "next-themes", license: "MIT", url: "https://github.com/pacocoursey/next-themes" },
   { name: "class-variance-authority", license: "Apache-2.0", url: "https://cva.style" },
   { name: "clsx", license: "MIT", url: "https://github.com/lukeed/clsx" },
-  { name: "cmdk", license: "MIT", url: "https://cmdk.paco.me" },
-  { name: "vaul", license: "MIT", url: "https://vaul.emilkowal.ski" },
   { name: "@tanstack/react-query", license: "MIT", url: "https://tanstack.com/query" },
-  { name: "react-hook-form", license: "MIT", url: "https://react-hook-form.com" },
-  { name: "@hookform/resolvers", license: "MIT", url: "https://github.com/react-hook-form/resolvers" },
-  { name: "Zod", license: "MIT", url: "https://zod.dev" },
-  { name: "date-fns", license: "MIT", url: "https://date-fns.org" },
-  { name: "Recharts", license: "MIT", url: "https://recharts.org" },
-  { name: "Embla Carousel", license: "MIT", url: "https://www.embla-carousel.com" },
-  { name: "react-day-picker", license: "MIT", url: "https://react-day-picker.js.org" },
-  { name: "react-resizable-panels", license: "MIT", url: "https://github.com/bvaughn/react-resizable-panels" },
-  { name: "react-swipeable", license: "MIT", url: "https://github.com/FormidableLabs/react-swipeable" },
-  { name: "input-otp", license: "MIT", url: "https://input-otp.rdsx.dev" },
   { name: "i18next", license: "MIT", url: "https://www.i18next.com" },
   { name: "react-i18next", license: "MIT", url: "https://react.i18next.com" },
   { name: "i18next-browser-languagedetector", license: "MIT", url: "https://github.com/i18next/i18next-browser-languageDetector" },
   { name: "i18next-http-backend", license: "MIT", url: "https://github.com/i18next/i18next-http-backend" },
-  { name: "@formatjs/intl-pluralrules", license: "MIT", url: "https://formatjs.io" },
-  { name: "@formatjs/intl-relativetimeformat", license: "MIT", url: "https://formatjs.io" },
   { name: "Supabase JS Client", license: "MIT", url: "https://supabase.com" },
 ];
 
 const FONTS: OssItem[] = [
-  { name: "Inter", license: "SIL Open Font License 1.1", url: "https://rsms.me/inter/" },
-  { name: "JetBrains Mono", license: "SIL Open Font License 1.1", url: "https://www.jetbrains.com/lp/mono/" },
+  { name: "IBM Plex Sans, IBM Plex Mono", license: "SIL Open Font License 1.1", url: "https://github.com/IBM/plex" },
 ];
 
 export const IntroFooter = () => {

@@ -5,7 +5,7 @@ import Backend from 'i18next-http-backend';
 
 // Define supported languages and namespaces
 const SUPPORTED_LANGUAGES = ['de', 'en'] as const;
-const NAMESPACES = ['common', 'ui', 'economy', 'toast', 'news', 'hardware', 'products', 'reviews', 'events', 'charts', 'game', 'company', 'financing', 'lategame', 'desk', 'story'] as const;
+const NAMESPACES = ['common', 'ui', 'economy', 'toast', 'news', 'hardware', 'reviews', 'reports', 'game', 'company', 'financing', 'lategame', 'desk', 'story'] as const;
 
 export type SupportedLanguage = typeof SUPPORTED_LANGUAGES[number];
 
@@ -36,8 +36,8 @@ const customDetector = {
       return browserLang;
     }
     
-    // 4. Fallback to German
-    return 'de';
+    // 4. Wer weder Deutsch noch Englisch eingestellt hat, versteht eher Englisch
+    return 'en';
   },
   cacheUserLanguage(lng: string) {
     localStorage.setItem('i18nextLng', lng);
@@ -50,7 +50,10 @@ const customDetector = {
 
 // Vorleseprogramme und Silbentrennung richten sich nach der Sprache der Seite.
 i18n.on('languageChanged', language => {
-  if (typeof document !== 'undefined') document.documentElement.lang = language;
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = language;
+    document.title = i18n.t('game:meta.title');
+  }
 });
 
 void i18n
@@ -81,7 +84,7 @@ void i18n
       loadPath: '/locales/{{lng}}/{{ns}}.json',
       // Cache-Busting: verhindert, dass veraltete Übersetzungen aus dem
       // HTTP-Cache geladen werden, wenn JSON-Dateien aktualisiert wurden.
-      queryStringParams: { v: import.meta.env.DEV ? String(Date.now()) : '20270101d' },
+      queryStringParams: { v: import.meta.env.DEV ? String(Date.now()) : '20270101e' },
 
       // Lazy loading configuration
       allowMultiLoading: false,
@@ -130,9 +133,5 @@ export const formatters = {
   
   quarter: (quarter: number, year: number) => `Q${quarter} ${year}`
 };
-
-// Language switching utility
-
-// Lazy namespace loading utility  
 
 export default i18n;

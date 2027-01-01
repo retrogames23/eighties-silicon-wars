@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import { authError } from '@/utils/authError';
 
 const recoveryParams = () => new URLSearchParams(window.location.hash.split('?')[1] || '');
 
@@ -46,13 +47,13 @@ export default function ResetPassword() {
         redirectTo: window.location.origin + '/#/reset-password',
       });
       if (error) {
-        toast.error(t('toast:auth.resetEmailError', { error: error.message }));
+        toast.error(t('toast:auth.resetEmailError', { error: authError(t, error) }));
       } else {
         setSent(true);
         toast.success(t('toast:auth.resetEmailSent'));
       }
-    } catch (error: any) {
-      toast.error(t('toast:auth.resetEmailError', { error: error.message }));
+    } catch (error) {
+      toast.error(t('toast:auth.resetEmailError', { error: authError(t, error) }));
     } finally {
       setLoading(false);
     }
@@ -76,13 +77,13 @@ export default function ResetPassword() {
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) {
-        toast.error(t('toast:auth.passwordResetError', { error: error.message }));
+        toast.error(t('toast:auth.passwordResetError', { error: authError(t, error) }));
       } else {
         toast.success(t('toast:auth.passwordResetSuccess'));
         setTimeout(() => navigate('/auth'), 1500);
       }
-    } catch (error: any) {
-      toast.error(t('toast:auth.passwordResetError', { error: error.message }));
+    } catch (error) {
+      toast.error(t('toast:auth.passwordResetError', { error: authError(t, error) }));
     } finally {
       setLoading(false);
     }
@@ -92,7 +93,7 @@ export default function ResetPassword() {
     <div className="min-h-screen flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold">Home Computer Tycoon</CardTitle>
+          <CardTitle className="text-2xl font-bold">Computer Tycoon</CardTitle>
           <CardDescription>
             {isRecoveryMode ? t('ui:auth.setNewPassword') : t('ui:auth.resetPassword')}
           </CardDescription>

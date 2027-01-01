@@ -143,14 +143,15 @@ export class LivingWorldService {
     quarter: number;
     /** Events der Partie (neueste zuletzt) — gegen Wiederholungen. */
     known: AiWorldEvent[];
+    language: string;
   }): Promise<AiWorldEvent[]> {
-    const { year, quarter, known } = params;
+    const { year, quarter, known, language } = params;
     const recentHeadlines = known.slice(-8).map(e => e.headline);
 
     let directorEvents: DirectorEvent[];
     try {
       const { data, error } = await supabase.functions.invoke("world-director", {
-        body: { year, quarter, recentHeadlines },
+        body: { year, quarter, recentHeadlines, language },
       });
       if (error) {
         console.warn("[LivingWorld] director call failed:", error.message);
@@ -184,7 +185,7 @@ export class LivingWorldService {
    * erst wenn der Spieler die Zeitung öffnet. Liefert nur die neuen Artikel.
    */
   static async writeMissingPress(
-    events: AiWorldEvent[], articles: PressArticle[], year: number, quarter: number,
+    events: AiWorldEvent[], articles: PressArticle[], year: number, quarter: number, language: string,
   ): Promise<PressArticle[]> {
     const done = new Set(articles.map(a => a.source_event_id).filter(Boolean));
     const missing = events.filter(e => e.game_year === year && e.game_quarter === quarter && !done.has(e.id));
@@ -194,6 +195,7 @@ export class LivingWorldService {
           body: {
             year,
             quarter,
+            language,
             event: {
               category: ev.category,
               headline: ev.headline,

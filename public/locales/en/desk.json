@@ -1,5 +1,5 @@
 {
-  "title": "To decide",
+  "title": "Decisions to make",
   "open_one": "One open decision",
   "open_other": "{{count}} open decisions",
   "open_zero": "Nothing open",
@@ -49,7 +49,7 @@
     "design": {
       "title": "Design a computer",
       "detail": "Without a computer there is nothing to sell.",
-      "button": "To the workshop"
+      "button": "Go to the workshop"
     },
     "credit": {
       "title": "Arrange an operating credit",
@@ -128,7 +128,7 @@
     "successor": {
       "title": "Design a new computer",
       "detail": "{{name}} has been on sale for {{count}} quarters and is getting old.",
-      "button": "To the workshop"
+      "button": "Go to the workshop"
     },
     "supplyShortage": {
       "title": "Sign a supply contract",
@@ -153,27 +153,27 @@
     "threat": {
       "macintosh": {
         "title": "Apple plans a computer with a mouse",
-        "detail_one": "In one quarter. Workstation customers will get pickier.",
+        "detail_one": "Next quarter. Workstation customers will get pickier.",
         "detail_other": "In {{count}} quarters. Workstation customers will get pickier."
       },
       "sixteenBit": {
         "title": "The 16-bit wave is coming",
-        "detail_one": "In one quarter. 8-bit gaming computers lose their appeal.",
+        "detail_one": "Next quarter. 8-bit gaming computers lose their appeal.",
         "detail_other": "In {{count}} quarters. 8-bit gaming computers lose their appeal."
       },
       "ps2vga": {
         "title": "IBM prepares a new standard",
-        "detail_one": "In one quarter. The office market gets tighter.",
+        "detail_one": "Next quarter. The office market gets tighter.",
         "detail_other": "In {{count}} quarters. The office market gets tighter."
       },
       "multimedia": {
         "title": "The multimedia wave is coming",
-        "detail_one": "In one quarter. Gaming computers without good sound will struggle.",
+        "detail_one": "Next quarter. Gaming computers without good sound will struggle.",
         "detail_other": "In {{count}} quarters. Gaming computers without good sound will struggle."
       },
       "priceWar": {
         "title": "{{firm}} plans a price war",
-        "detail_one": "In one quarter {{segment}}.",
+        "detail_one": "Next quarter {{segment}}.",
         "detail_other": "In {{count}} quarters {{segment}}."
       }
     },
@@ -238,11 +238,11 @@
     "capacityDetail": "{{used}} of {{units}} slots used",
     "lines_one": "one own line",
     "lines_other": "{{count}} own lines",
-    "supplyDetail": "Spot price {{value}}",
+    "supplyDetail": "Daily price {{value}}",
     "supplyContract": "Contract for {{units}} units per quarter",
     "familiesDetail_one": "{{name}}",
     "familiesDetail_other": "{{count}} families",
-    "price": "Retail price",
+    "price": "Selling price",
     "quantity": "Production this quarter",
     "effect": "Expected sales: {{units}}",
     "margin": "Profit per unit: {{amount}}",
@@ -252,7 +252,7 @@
     "profitSoFar": "Profit so far",
     "successor": "Design a successor",
     "nextQuarter": "Not on sale until next quarter. You can already set the price.",
-    "noneNow": "No device on sale right now"
+    "noneNow": "No computer on sale right now"
   },
   "market": {
     "segments": "Target groups",
@@ -297,7 +297,7 @@
     "creditOff": "Not arranged",
     "creditOn": "Arranged",
     "creditLimit": "up to {{limit}}",
-    "loanOffer": "{{rate}} % interest per year",
+    "loanOffer": "{{rate}}% interest per year",
     "loanMax": "up to {{max}}",
     "running": "Loan of {{principal}}",
     "runningDetail": "{{paid}} of {{total}} payments made",
@@ -311,7 +311,7 @@
     "offerOpen": "An offer is on the table",
     "amount": "Loan amount",
     "buyBack": "Buy back shares (percentage points)",
-    "buyBackCost": "Costs {{cost}}, {{premium}} % above value.",
+    "buyBackCost": "Costs {{cost}}, {{premium}}% above value.",
     "buyBackButton": "Buy back for {{cost}}",
     "creditNone": "The bank advances nothing right now"
   },

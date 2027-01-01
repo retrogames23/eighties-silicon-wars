@@ -14,7 +14,7 @@ const __dirname = path.dirname(__filename);
 
 const LOCALES_DIR = path.join(__dirname, '../public/locales');
 const LANGUAGES = ['de', 'en'];
-const NAMESPACES = ['common', 'ui', 'economy', 'toast', 'news', 'hardware', 'reports', 'game', 'company', 'desk', 'story'];
+const NAMESPACES = fs.readdirSync(path.join(LOCALES_DIR, 'de')).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5));
 
 let hasErrors = false;
 let totalKeys = 0;

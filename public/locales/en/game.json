@@ -8,8 +8,6 @@
     "continueGame": "Continue Game",
     "loadGame": "Load Game",
     "noSavedGames": "No saved games found.",
-    "switchToEnglish": "Switch to English",
-    "switchToGerman": "Auf Deutsch umschalten",
     "newGame": "New game"
   },
   "end": {
@@ -27,7 +25,7 @@
     "contact": "Contact",
     "licenses": "Licenses",
     "imprintTitle": "Imprint",
-    "imprintLegal": "Information pursuant to § 5 TMG (German Telemedia Act)",
+    "imprintLegal": "Information pursuant to § 5 DDG (German Digital Services Act)",
     "licensesTitle": "Open Source Components & Licenses",
     "licensesDescription": "This game uses the following open source software and fonts.",
     "librariesHeading": "Libraries",
@@ -35,5 +33,8 @@
     "gameLicenseHeading": "This Game",
     "gameLicenseText": "The source code of this game is licensed under the MIT License and available on GitHub.",
     "viewOnGithub": "View on GitHub"
+  },
+  "meta": {
+    "title": "Computer Tycoon – 1980s Home Computer Business Sim"
   }
 }

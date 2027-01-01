@@ -1,5 +1,6 @@
-import { formatCurrency } from "@/lib/formatters";
+import { formatCurrency, formatPercent } from "@/lib/formatters";
 import { useTranslation } from 'react-i18next';
+import { partName } from '@/utils/partName';
 import { ArrowUp, ArrowDown } from 'lucide-react';
 import type { HardwareComponent } from '@/utils/HardwareManager';
 import { soloInterest } from '@/lib/game/Market';
@@ -53,12 +54,12 @@ export const StatsPanel = ({
   selected, selectedCase, performance, eraScore, familySince, totalCost, unitCost, developmentCost, cash, sellingPrice,
   suggestedPrice, minPrice, maxPrice, currentYear, currentQuarter, delta,
 }: StatsPanelProps) => {
-  const { t } = useTranslation(['ui']);
+  const { t } = useTranslation(['ui', 'hardware']);
 
   const costParts: { slot: SlotType; cost: number; name: string }[] = [
     ...(Object.entries(selected) as [SlotType, HardwareComponent][])
       .filter(([, c]) => !!c)
-      .map(([slot, c]) => ({ slot, cost: c.cost, name: c.name })),
+      .map(([slot, c]) => ({ slot, cost: c.cost, name: partName(t, c.name) })),
     ...(selectedCase ? [{ slot: 'case' as SlotType, cost: selectedCase.price, name: selectedCase.name }] : []),
   ];
 
@@ -179,7 +180,7 @@ export const StatsPanel = ({
                 style={{ width: `${row.value}%`, backgroundColor: slotColor(row.slot, 0.9) }}
               />
             </div>
-            <span className="text-xs w-9 text-right text-muted-foreground">{row.value}%</span>
+            <span className="text-xs w-10 text-right text-muted-foreground">{formatPercent(row.value)}</span>
           </div>
         ))}
       </div>

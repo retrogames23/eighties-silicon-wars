@@ -73,7 +73,7 @@ export const PitchSheet = () => {
 
   const setup = () => ({
     offeredEquityPct: share, proposedValuation: Math.round(v.total * factor), useOfFunds,
-    vcPersona: language === "en" ? vcById(investor).personaEn : vcById(investor).personaDe,
+    vcPersona: vcById(investor).persona[language === "en" ? "en" : "de"],
   });
   const snapshot = (): CompanySnapshot => ({
     companyName: gameState.company.name || t("vc.unnamed"),
@@ -139,7 +139,7 @@ export const PitchSheet = () => {
                   <input type="radio" name="investor" className="mt-1" checked={id === investor} onChange={() => setChosen(id)} />
                   <img src={vc.image} alt="" width={64} height={64} loading="lazy" className="w-16 h-16 rounded-md object-cover shrink-0" />
                   <span className="min-w-0">
-                    <span className="block font-bold">{vc.name}</span>
+                    <span className="block font-bold">{t(`cast.${id}.name`)}</span>
                     <span className="block text-muted-foreground">{t("vc.wants", { goal: t(`investors.kind.${goalKindOf(id)}`) })}</span>
                     <span className="block">{help(id)}</span>
                   </span>
@@ -155,7 +155,7 @@ export const PitchSheet = () => {
         <div className={`flex gap-3 items-start p-3 rounded-lg border-2 ${vcById(investor).accentClass}`}>
           <img src={vcById(investor).image} alt="" width={64} height={64} className="w-16 h-16 rounded-md object-cover shrink-0" />
           <div className="min-w-0">
-            <div className="font-bold">{vcById(investor).name}</div>
+            <div className="font-bold">{t(`financing:cast.${investor}.name`)}</div>
             {offer.feedback && <p className="italic text-muted-foreground">{t("vc.quote", { text: offer.feedback })}</p>}
           </div>
         </div>
@@ -191,8 +191,8 @@ export const PitchSheet = () => {
           <div className="flex flex-wrap gap-2">
             <ConfirmButton
               disabled={busy} className="h-auto min-h-[44px] whitespace-normal"
-              question={t("vc.question", { name: vcById(investor).name, pct: share, amount: money(cash) })}
-              consequence={t("vc.consequence", { name: vcById(investor).name, left: Math.round(100 - equityGivenAway(gameState.vcRounds) - share) })}
+              question={t("vc.question", { name: t(`financing:cast.${investor}.name`), pct: share, amount: money(cash) })}
+              consequence={t("vc.consequence", { name: t(`financing:cast.${investor}.name`), left: Math.round(100 - equityGivenAway(gameState.vcRounds) - share) })}
               action={t("vc.confirm")}
               onConfirm={accept}
             >{t("vc.accept", { amount: money(cash), pct: share })}</ConfirmButton>

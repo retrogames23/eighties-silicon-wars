@@ -38,7 +38,7 @@ export const AnnualMeeting = ({ year, results, gameState }: Props) => {
           <img src={vcById(r.investor).image} alt="" width={48} height={48} className="w-12 h-12 rounded-md object-cover shrink-0" />
           <div className="min-w-0 space-y-1">
             <div className={`font-semibold ${r.met ? "text-neon-green" : "text-red-400"}`}>
-              {t(r.met ? "meeting.met" : "meeting.missed", { name: vcById(r.investor).name })}
+              {t(r.met ? "meeting.met" : "meeting.missed", { name: t(`financing:cast.${r.investor}.name`) })}
             </div>
             <p>{t("meeting.compared", { goal: t(`financing:investors.kind.${r.kind}`), target: value(r.kind, r.target), actual: value(r.kind, r.actual) })}</p>
             <p className="text-muted-foreground">
@@ -55,7 +55,7 @@ export const AnnualMeeting = ({ year, results, gameState }: Props) => {
           <div className="font-semibold">{t("meeting.newGoals", { year: year + 1 })}</div>
           <ul className="list-disc list-inside">
             {holders.filter(h => h.goal).map(h => (
-              <li key={h.id}>{vcById(investorOf(h)).name}: {t(`financing:investors.goals.${h.goal!.kind}`, { target: value(h.goal!.kind, h.goal!.target) })}</li>
+              <li key={h.id}>{t(`financing:cast.${investorOf(h)}.name`)}: {t(`financing:investors.goals.${h.goal!.kind}`, { target: value(h.goal!.kind, h.goal!.target) })}</li>
             ))}
           </ul>
         </div>

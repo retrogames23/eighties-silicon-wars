@@ -7,6 +7,8 @@ import {
 } from "./plan";
 
 const ROOT = "/hq/";
+/** Bei neuen Bildern hochzählen: Sonst trifft ein altes Bild aus dem Browser-Cache auf die neuen Maße. */
+const ART = 2;
 /** Ein Doppelschritt in Metern und das Gehtempo in Metern je Sekunde; passt beides nicht zusammen, rutschen die Füße. */
 const STEP = 1.06, WALK_SPEED = 0.98;
 /** Dauer einer Schleife in Sekunden. */
@@ -68,7 +70,7 @@ const blobs = new Map<string, Promise<Blob>>();
 const fetchBlob = (key: string) => {
   let blob = blobs.get(key);
   if (!blob) {
-    blob = fetch(`${ROOT}${key}.webp`).then(r => { if (!r.ok) throw new Error(key); return r.blob(); });
+    blob = fetch(`${ROOT}${key}.webp?v=${ART}`).then(r => { if (!r.ok) throw new Error(key); return r.blob(); });
     blob.catch(() => blobs.delete(key));
     blobs.set(key, blob);
   }

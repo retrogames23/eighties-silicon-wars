@@ -11,9 +11,10 @@ import { newId, type PressArticle } from "@/lib/game/Playthrough";
 import { PLAYER_ID } from "@/lib/game/Market";
 import type { RivalMove, RivalMoveKind } from "@/lib/game/RivalTurn";
 import { RIVALS } from "@/lib/game/CompetitorAI";
+import { formatCurrency } from "@/lib/formatters";
 
 const dollars = (n: number | undefined, language: string) =>
-  n === undefined ? "" : `$${Math.round(n).toLocaleString(language)}`;
+  n === undefined ? "" : formatCurrency(n, language);
 
 export interface MoveText {
   what: string;

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ForecastCard } from "@/components/ForecastCard";
@@ -28,7 +28,6 @@ import { GameTutorial } from "@/components/GameTutorial";
 import { UserProfile } from "@/components/UserProfile";
 import type { LucideIcon } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useSwipeable } from "react-swipeable";
 import { useTranslation } from "react-i18next";
 import { formatters } from "@/lib/i18n";
 import { 
@@ -106,15 +105,20 @@ interface GameDashboardProps {
   user?: any;
   /** Laufende Quartalsverarbeitung → Button zeigt Ladezustand. */
   isProcessingTurn?: boolean;
-  /** Von außen angeforderter Tab (z.B. aus der Berater-Checkliste). */
-  focusTab?: string | null;
+  /** Der offene Reiter. Er liegt außen, damit er den Besuch in der Werkstatt übersteht. */
+  tab: DashboardTab;
+  onTabChange: (tab: DashboardTab) => void;
   researchStaff?: number;
   onStartMegaProject?: (id: MegaProjectId) => void;
   onCancelMegaProject?: (id: MegaProjectId) => void;
 }
 
-// Reihenfolge der Reiter für das Wischen am Handy
-const tabs = ["account", "development", "market", "management", "financing", "headquarters"];
+export type DashboardTab = "account" | "development" | "market" | "management" | "financing" | "headquarters";
+
+const TABS: { id: DashboardTab; label: string }[] = [
+  { id: "account", label: "overview" }, { id: "development", label: "development" }, { id: "market", label: "market" },
+  { id: "management", label: "management" }, { id: "financing", label: "financing" }, { id: "headquarters", label: "headquarters" },
+];
 
 const COMPANY_ICONS: Record<string, LucideIcon> = { building: Building2, cpu: Cpu, monitor: Monitor, zap: Zap };
 
@@ -133,7 +137,8 @@ export const GameDashboard = ({
   onLoanTaken,
   user,
   isProcessingTurn = false,
-  focusTab = null,
+  tab,
+  onTabChange,
   researchStaff = 0,
   onStartMegaProject,
   onCancelMegaProject,
@@ -141,36 +146,9 @@ export const GameDashboard = ({
   const { t } = useTranslation(['ui', 'common', 'company']);
   const forecast = useForecast(gameState);
   const [showTutorial, setShowTutorial] = useState(false);
-  const [activeTab, setActiveTab] = useState("account");
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const isMobile = useIsMobile();
-  
-  // Development-only render tracking
-
-  // Externe Tab-Anforderung (Berater-Checkliste)
-  useEffect(() => {
-    if (focusTab) setActiveTab(focusTab);
-  }, [focusTab]);
-
-  const navigateToTab = useCallback((direction: 'left' | 'right') => {
-    const currentIndex = tabs.indexOf(activeTab);
-    if (direction === 'left' && currentIndex > 0) {
-      setActiveTab(tabs[currentIndex - 1]);
-    } else if (direction === 'right' && currentIndex < tabs.length - 1) {
-      setActiveTab(tabs[currentIndex + 1]);
-    }
-  }, [activeTab]);
-
-  // Swipe handlers for mobile navigation
-  const swipeHandlers = useSwipeable({
-    onSwipedLeft: () => navigateToTab('right'),
-    onSwipedRight: () => navigateToTab('left'),
-    trackMouse: false, // Only track touch, not mouse
-    trackTouch: true,
-    delta: 50 // Minimum swipe distance
-  });
-  
-  const CompanyIcon = COMPANY_ICONS[gameState.company.logo] ?? Building2;
+    const CompanyIcon = COMPANY_ICONS[gameState.company.logo] ?? Building2;
 
   return (
     <div className={`min-h-screen bg-gradient-crt ${isMobile ? 'mobile-overflow-x-hidden p-4' : 'p-6'}`}>
@@ -179,12 +157,12 @@ export const GameDashboard = ({
         
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <div className={`${isMobile ? 'mobile-header' : 'flex justify-between items-center'} mb-6`}>
+          <div className={`flex justify-between gap-3 ${isMobile ? 'items-start' : 'items-center'} mb-6`}>
             {/* Company Info */}
-            <div className="flex items-center space-x-3">
-              <CompanyIcon className={`${isMobile ? 'w-8 h-8' : 'w-12 h-12'} text-neon-green`} />
-              <div>
-                <h1 className={`${isMobile ? 'text-2xl' : 'text-4xl'} font-bold neon-text text-neon-green`}>
+            <div className="flex min-w-0 items-center space-x-3">
+              <CompanyIcon className={`shrink-0 ${isMobile ? 'w-8 h-8' : 'w-12 h-12'} text-neon-green`} />
+              <div className="min-w-0">
+                <h1 className={`break-words ${isMobile ? 'text-2xl' : 'text-4xl'} font-bold neon-text text-neon-green`}>
                   {gameState.company.name}
                 </h1>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -254,7 +232,9 @@ export const GameDashboard = ({
               <Button
                 variant="outline"
                 onClick={() => setShowMobileMenu(!showMobileMenu)}
-                className="retro-border bg-card/20 hover:bg-card/40 mobile-touch-button"
+                className="retro-border shrink-0 bg-card/20 hover:bg-card/40 mobile-touch-button"
+                aria-label={t('ui:dashboard.menu')}
+                aria-expanded={showMobileMenu}
               >
                 {showMobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </Button>
@@ -290,56 +270,19 @@ export const GameDashboard = ({
                 </Button>
               )}
 
-              {user && (
-                <div className="pt-2 border-t border-border">
-                  <UserProfile user={user} />
-                </div>
-              )}
+              <div className="pt-2 border-t border-border">
+                <UserProfile user={user} />
+              </div>
             </div>
           )}
 
           {/* Tabs */}
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full" {...(isMobile ? swipeHandlers : {})}>
-            <div className={`${isMobile ? 'mobile-tabs' : ''}`}>
-              <TabsList className={`retro-border bg-card/50 backdrop-blur-sm p-1 mb-6 ${isMobile ? 'mobile-tab-list' : ''}`}>
-                <TabsTrigger 
-                  value="account" 
-                  className={`retro-tab ${isMobile ? 'mobile-touch-button text-xs px-3' : ''}`}
-                >
-                  {isMobile ? t('ui:dashboard.tabs.overview').slice(0,4) : t('ui:dashboard.tabs.overview')}
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="development" 
-                  className={`retro-tab ${isMobile ? 'mobile-touch-button text-xs px-3' : ''}`}
-                >
-                  {isMobile ? 'Dev' : t('ui:dashboard.tabs.development')}
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="market" 
-                  className={`retro-tab ${isMobile ? 'mobile-touch-button text-xs px-3' : ''}`}
-                >
-                  {t('ui:dashboard.tabs.market')}
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="management" 
-                  className={`retro-tab ${isMobile ? 'mobile-touch-button text-xs px-3' : ''}`}
-                >
-                  {isMobile ? 'Mgmt' : t('ui:dashboard.tabs.management')}
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="financing" 
-                  className={`retro-tab ${isMobile ? 'mobile-touch-button text-xs px-3' : ''}`}
-                >
-                  {isMobile ? '$' : t('ui:dashboard.tabs.financing')}
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="headquarters" 
-                  className={`retro-tab ${isMobile ? 'mobile-touch-button text-xs px-3' : ''}`}
-                >
-                  {isMobile ? 'HQ' : t('ui:dashboard.tabs.headquarters')}
-                </TabsTrigger>
+          <Tabs value={tab} onValueChange={value => onTabChange(value as DashboardTab)} className="w-full">
+              <TabsList className="retro-border bg-card/50 backdrop-blur-sm p-1 mb-6 grid h-auto w-full grid-cols-3 gap-1 md:inline-flex md:w-auto">
+                {TABS.map(({ id, label }) => (
+                  <TabsTrigger key={id} value={id} className="retro-tab px-3">{t(`ui:dashboard.tabs.${label}`)}</TabsTrigger>
+                ))}
               </TabsList>
-            </div>
 
             <ForecastCard forecast={forecast} />
 
@@ -385,6 +328,7 @@ export const GameDashboard = ({
                 seedKey={gameState.seedSalt ?? ''}
                 onTeamChange={onStaffChange}
               />
+              <div id="budgets" className="scroll-mt-12">
               <CompanyManagement
                 staffAgg={StaffService.aggregate(gameState.staff ?? [])}
                 budget={gameState.budget}
@@ -393,7 +337,7 @@ export const GameDashboard = ({
                 lastQuarterRevenue={gameState.company.monthlyIncome * 3}
                 hasActiveModels={(gameState.models ?? []).some(m => m.status === 'development' || m.status === 'released')}
               />
-
+              </div>
             </TabsContent>
 
             <TabsContent value="financing" className={`${isMobile ? 'space-y-4' : 'space-y-6'}`}>
@@ -433,15 +377,6 @@ export const GameDashboard = ({
                 companyName={gameState.company.name}
               />
             </TabsContent>
-
-            {/* Mobile Navigation Hint */}
-            {isMobile && (
-              <div className="text-center mt-4">
-                <p className="text-xs text-muted-foreground font-mono">
-                  {t('ui:dashboard.mobileNavHint')}
-                </p>
-              </div>
-            )}
           </Tabs>
 
           {/* Mobile Next Turn Button */}
@@ -476,7 +411,7 @@ export const GameDashboard = ({
         </div>
       </div>
       
-      {showTutorial && <GameTutorial onClose={() => setShowTutorial(false)} />}
+      <GameTutorial open={showTutorial} onClose={() => setShowTutorial(false)} />
     </div>
   );
 };

@@ -1,5 +1,6 @@
 // Betriebskredit: Rahmen, Zins und ob er in diesem Quartal gebraucht wird.
 
+import { formatCurrency } from "@/lib/formatters";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
@@ -13,7 +14,7 @@ interface Props {
 
 export const OperatingCreditCard = ({ credit, active, onToggle }: Props) => {
   const { t, i18n } = useTranslation("financing");
-  const money = (n: number) => `$${Math.round(n).toLocaleString(i18n.language)}`;
+  const money = formatCurrency;
   return (
     <Card className="retro-border">
       <CardHeader><CardTitle>{t("operating.title")}</CardTitle></CardHeader>

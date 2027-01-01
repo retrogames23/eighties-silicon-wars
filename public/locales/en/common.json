@@ -1,7 +1,7 @@
 {
   "back": "Back",
   "confirm": "Confirm",
-  "cancel": "Cancel", 
+  "cancel": "Cancel",
   "save": "Save",
   "ok": "OK",
   "loading": "Loading...",
@@ -20,5 +20,7 @@
   "time": {
     "relative": "{value, plural, one {# day ago} other {# days ago}}",
     "absolute": "{date, date, ::yyyyMMdd}"
-  }
+  },
+  "close": "Close",
+  "notification": "Notification"
 }

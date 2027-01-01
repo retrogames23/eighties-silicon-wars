@@ -26,7 +26,7 @@
     "maxPrincipal": "Maximaler Kreditrahmen:",
     "notEligible": "Nicht kreditwürdig: {{reason}}",
     "reasonFallback": "Bonität unzureichend",
-    "amount": "Kreditsumme: ${{amount}}",
+    "amount": "Kreditsumme: {{amount}}",
     "term": "Laufzeit (Quartale)",
     "termOption": "{{q}} Q",
     "quarterlyPayment": "Quartalsrate:",
@@ -35,15 +35,15 @@
     "take": "Kredit aufnehmen",
     "toast": {
       "takenTitle": "Kredit aufgenommen",
-      "takenDesc": "${{amount}} zu {{rate}} % p.a.",
+      "takenDesc": "{{amount}} zu {{rate}} % p.a.",
       "errorTitle": "Fehler",
       "errorDesc": "Kredit konnte nicht angelegt werden."
     },
     "active": {
       "title": "Aktive Kredite",
-      "summary": "${{principal}} @ {{rate}} %",
-      "progress": "{{paid}}/{{total}} Raten · ${{outstanding}} offen",
-      "rate": "Rate: ${{amount}}",
+      "summary": "{{principal}} @ {{rate}} %",
+      "progress": "{{paid}}/{{total}} Raten · {{outstanding}} offen",
+      "rate": "Rate: {{amount}}",
       "defaults": "{{count}}/3 Ausfälle"
     },
     "refusals": {
@@ -51,7 +51,10 @@
       "reputation": "Ruf zu niedrig (mindestens 30)",
       "debt": "Bestehende Schulden zu hoch",
       "revenue": "Kein Umsatz nachgewiesen"
-    }
+    },
+    "question": "Kredit über {{amount}} aufnehmen?",
+    "consequence_one": "Du zahlst {{payment}} in einem Quartal zurück, davon {{interest}} Zinsen.",
+    "consequence_other": "Du zahlst {{count}} Quartale lang je {{payment}} zurück. Die Zinsen betragen zusammen {{interest}}."
   },
   "vc": {
     "title": "Neuer Investor",
@@ -98,7 +101,10 @@
       "noTrust": "Deine Investoren vertrauen dir zu wenig. So steigt niemand Neues ein.",
       "tooMuch": "Mehr als 75 % der Firma kannst du nicht verkaufen.",
       "worthless": "Die Schulden übersteigen Wert und Aussichten der Firma. So investiert niemand."
-    }
+    },
+    "question": "{{pct}} % der Firma für {{amount}} an {{name}} verkaufen?",
+    "consequence": "{{name}} redet danach mit und setzt dir ein Jahresziel. Dir bleiben {{left}} % der Firma. Zurückkaufen kannst du nur mit Aufschlag.",
+    "confirm": "Anteile verkaufen"
   },
   "investors": {
     "title": "Deine Investoren",
@@ -121,7 +127,7 @@
       "technology": "am Jahresende ein Gerät mit Leistung {{target}} oder mehr im Verkauf"
     },
     "value": {
-      "profit": "${{n}}",
+      "profit": "{{n}}",
       "share": "{{n}} %",
       "technology": "{{n}}"
     },
@@ -130,11 +136,13 @@
       "veronica": "Beitrag: Handelskontakte machen deine Geräte {{pct}} % zugkräftiger.",
       "hiroshi": "Beitrag: Chiphersteller in Japan liefern Teile {{pct}} % billiger."
     },
-    "buyback": "Anteile zurückkaufen: {{points}} % der Firma für ${{cost}} (Aufschlag {{premium}} %)",
+    "buyback": "Anteile zurückkaufen: {{points}} % der Firma für {{cost}} (Aufschlag {{premium}} %)",
     "buy": "Zurückkaufen",
     "tooExpensive": "Zu wenig Geld",
     "losesHelp": "Unter {{min}} % endet der Beitrag dieses Investors.",
     "minorityApproved": "Investoren halten die Mehrheit. Zurzeit vertrauen sie dir und stimmen großen Ausgaben zu.",
-    "minorityRefused": "Investoren halten die Mehrheit und verweigern neue Montagelinien und Großprojekte. Erreiche Jahresziele oder kaufe Anteile zurück."
+    "minorityRefused": "Investoren halten die Mehrheit und verweigern neue Montagelinien und Großprojekte. Erreiche Jahresziele oder kaufe Anteile zurück.",
+    "question": "{{points}} % der Firma für {{cost}} zurückkaufen?",
+    "consequence": "{{name}} hält danach noch {{left}} %."
   }
 }

@@ -1,3 +1,4 @@
+import { formatCurrency, formatPercent } from "@/lib/formatters";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -5,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Cpu, Monitor, Zap, TrendingUp, Plus } from "lucide-react";
 import type { ComputerModel } from '@/types/ComputerModel';
 import { ModelStatusGuard } from '@/services/ModelStatusGuard';
+import { ConfirmButton } from '@/components/ConfirmButton';
+import { clearanceValue } from '@/lib/game/Production';
 import { PriceEditor } from '@/components/PriceEditor';
 import { CapacityPanel } from '@/components/CapacityPanel';
 import type { GameState } from '@/lib/game/NewGame';
@@ -13,7 +16,7 @@ import { FamilyPanel } from '@/components/FamilyPanel';
 import { ProductionEditor } from '@/components/ProductionEditor';
 import type { Forecast } from '@/lib/game/Forecast';
 import { useTranslation } from 'react-i18next';
-import { useEconomyTranslation } from '@/utils/i18nHelpers';
+import { formatters } from '@/lib/i18n';
 
 interface DevelopmentTabProps {
   gameState: GameState;
@@ -32,7 +35,6 @@ interface DevelopmentTabProps {
 
 export const DevelopmentTab = ({ gameState, onOperations, models, onDevelopNewModel, onDiscontinueModel, onPriceChange, forecast, onProductionChange, onClearStock, year, quarter }: DevelopmentTabProps) => {
   const { t } = useTranslation(['ui', 'common']);
-  const { formatCurrency } = useEconomyTranslation();
   
   // Use ModelStatusGuard to exclude development models from statistics
   const totalRevenue = ModelStatusGuard.calculateTotalRevenue(models);
@@ -89,7 +91,7 @@ export const DevelopmentTab = ({ gameState, onOperations, models, onDevelopNewMo
             <div>
               <p className="text-sm text-muted-foreground">{t('ui:development.labels.unitsSold')}</p>
               <p className="text-2xl font-bold text-neon-cyan neon-text font-mono">
-                {totalUnitsSold.toLocaleString()}
+                {formatters.number(totalUnitsSold)}
               </p>
             </div>
             <Zap className="w-6 h-6 text-neon-cyan" />
@@ -147,10 +149,10 @@ export const DevelopmentTab = ({ gameState, onOperations, models, onDevelopNewMo
           </Card>
         ) : (
           models.map((model) => (
-            <Card key={model.id} className="retro-border bg-card/50 backdrop-blur-sm p-6">
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
+            <Card key={model.id} className="retro-border bg-card/50 backdrop-blur-sm p-4 sm:p-6">
+              <div className="mb-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2">
                     <h4 className="text-lg font-bold text-primary">{model.displayName || model.name}</h4>
                     {model.revision > 1 && (
                       <Badge variant="outline" className="text-xs">
@@ -164,23 +166,23 @@ export const DevelopmentTab = ({ gameState, onOperations, models, onDevelopNewMo
                   
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-4">
                     <div>
-                      <span className="text-muted-foreground">{t('ui:development.components.cpu')}:</span>
-                      <span className="ml-2 text-primary font-medium">{model.cpu}</span>
+                      <span className="text-muted-foreground">{t('ui:development.components.cpu')}</span>
+                      <span className="block break-words text-primary font-medium">{model.cpu}</span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground">{t('ui:development.components.memory')}:</span>
-                      <span className="ml-2 text-primary font-medium">{model.ram}</span>
+                      <span className="text-muted-foreground">{t('ui:development.components.memory')}</span>
+                      <span className="block break-words text-primary font-medium">{model.ram}</span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground">{t('ui:development.labels.price')}:</span>
-                      <span className="ml-2 text-neon-cyan font-mono font-bold">
+                      <span className="text-muted-foreground">{t('ui:development.labels.price')}</span>
+                      <span className="block break-words text-neon-cyan font-mono font-bold">
                         {formatCurrency(model.price)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground">{t('ui:development.labels.sales')}:</span>
-                      <span className="ml-2 text-neon-green font-mono font-bold">
-                        {model.unitsSold.toLocaleString()}
+                      <span className="text-muted-foreground">{t('ui:development.labels.sales')}</span>
+                      <span className="block break-words text-neon-green font-mono font-bold">
+                        {formatters.number(model.unitsSold)}
                       </span>
                     </div>
                   </div>
@@ -206,7 +208,7 @@ export const DevelopmentTab = ({ gameState, onOperations, models, onDevelopNewMo
                       <div className="flex justify-between items-center mb-2">
                         <span className="text-sm text-muted-foreground">{t('ui:development.labels.developmentProgress')}</span>
                         <span className="text-sm font-mono text-amber-400">
-                          {model.developmentProgress.toFixed(1)}%
+                          {formatPercent(model.developmentProgress)}
                         </span>
                       </div>
                       <Progress 
@@ -217,18 +219,20 @@ export const DevelopmentTab = ({ gameState, onOperations, models, onDevelopNewMo
                   )}
                 </div>
 
-                <div className="flex gap-2 ml-4">
-                  {model.status === 'released' && onDiscontinueModel && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => onDiscontinueModel(model.id)}
-                      className="text-red-400 border-red-400/50 hover:bg-red-400/10"
-                    >
-                      {t('ui:development.actions.discontinue')}
-                    </Button>
-                  )}
-                </div>
+                {model.status === 'released' && onDiscontinueModel && (
+                  <ConfirmButton
+                    variant="outline" destructive
+                    className="min-h-[44px] w-full border-red-400/50 text-red-400 hover:bg-red-400/10 sm:w-auto"
+                    question={t('ui:development.discontinue.question', { name: model.displayName || model.name })}
+                    consequence={t(model.stock ? 'ui:development.discontinue.consequenceStock' : 'ui:development.discontinue.consequence', {
+                      units: formatters.number(model.stock ?? 0), amount: formatCurrency(clearanceValue([model])),
+                    })}
+                    action={t('ui:development.actions.discontinue')}
+                    onConfirm={() => onDiscontinueModel(model.id)}
+                  >
+                    {t('ui:development.actions.discontinue')}
+                  </ConfirmButton>
+                )}
               </div>
 
               {/* Zusätzliche Details für Released/Discontinued Modelle */}
@@ -241,29 +245,29 @@ export const DevelopmentTab = ({ gameState, onOperations, models, onDevelopNewMo
                 <div className="border-t border-border pt-4 mt-4">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                     <div>
-                      <span className="text-muted-foreground">{t('ui:development.labels.developmentCost')}:</span>
-                      <span className="ml-2 font-mono text-red-400">
+                      <span className="text-muted-foreground">{t('ui:development.labels.developmentCost')}</span>
+                      <span className="block break-words font-mono text-red-400">
                         {formatCurrency(model.developmentCost)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground">{t('ui:development.labels.revenue')}:</span>
-                      <span className="ml-2 font-mono text-neon-cyan">
+                      <span className="text-muted-foreground">{t('ui:development.labels.revenue')}</span>
+                      <span className="block break-words font-mono text-neon-cyan">
                         {formatCurrency(lifetimeRevenue)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground">{t('ui:development.labels.release')}:</span>
-                      <span className="ml-2 font-medium">
+                      <span className="text-muted-foreground">{t('ui:development.labels.release')}</span>
+                      <span className="block break-words font-medium">
                         Q{model.releaseQuarter}/{model.releaseYear}
                       </span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground">ROI:</span>
-                      <span className={`ml-2 font-mono font-bold ${
+                      <span className="text-muted-foreground">ROI</span>
+                      <span className={`block font-mono font-bold ${
                         (roi ?? 0) >= 0 ? 'text-neon-green' : 'text-red-400'
                       }`}>
-                        {roi !== null ? `${roi.toFixed(1)}%` : 'N/A'}
+                        {roi !== null ? formatPercent(roi) : 'N/A'}
                       </span>
                     </div>
                   </div>

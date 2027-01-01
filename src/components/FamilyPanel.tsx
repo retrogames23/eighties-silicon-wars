@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { familyOutlook, type Owners } from "@/lib/game/Family";
 import { usualBuyers } from "@/lib/game/Market";
 import type { ComputerModel } from "@/types/ComputerModel";
-import { signedPercent } from "@/utils/i18nHelpers";
+import { formatSignedPercent } from "@/lib/formatters";
 
 interface Props {
   models: ComputerModel[];
@@ -35,7 +35,7 @@ export const FamilyPanel = ({ models, owners, year, quarter, onDevelop }: Props)
             <div className="font-semibold">{f.name} <span className="text-muted-foreground font-normal">· {t("family.generation", { number: f.generation })}</span></div>
             {f.generation > 1 && <p className="text-muted-foreground">{t("family.latest", { name: f.latest })}</p>}
             <p>{t("family.owners", { units: f.owners.toLocaleString(i18n.language), share: share.format(f.share * 100) })}</p>
-            <p className="text-muted-foreground">{t("family.effect", { loyalty: signedPercent(f.loyalty), drag: signedPercent(f.drag), total: signedPercent(f.total) })}</p>
+            <p className="text-muted-foreground">{t("family.effect", { loyalty: formatSignedPercent(f.loyalty), drag: formatSignedPercent(f.drag), total: formatSignedPercent(f.total) })}</p>
             <p className={f.total >= 0 ? "text-neon-green" : "text-yellow-300"}>{t(f.total >= 0 ? "family.advice.continue" : "family.advice.stop")}</p>
           </div>
           <Button variant="outline" size="sm" className="shrink-0 min-h-[44px]" onClick={() => onDevelop(f.id)}>{t("family.develop")}</Button>

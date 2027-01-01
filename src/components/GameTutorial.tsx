@@ -1,4 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -11,34 +12,30 @@ import {
   Lightbulb,
   Trophy,
   Wrench,
-  Landmark,
-  X
+  Landmark
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 interface GameTutorialProps {
+  open: boolean;
   onClose: () => void;
 }
 
-export const GameTutorial = ({ onClose }: GameTutorialProps) => {
+export const GameTutorial = ({ open, onClose }: GameTutorialProps) => {
   const { t } = useTranslation(['tutorial']);
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 pt-12">
-      <Card className="retro-border bg-card/95 backdrop-blur-sm max-w-4xl w-full max-h-[80vh] overflow-y-auto">
-        <CardHeader className="pb-4">
-          <div className="flex justify-between items-center">
-            <CardTitle className="text-2xl text-neon-green neon-text flex items-center gap-2">
-              <Lightbulb className="w-6 h-6" />
-              {t('tutorial:title')}
-            </CardTitle>
-            <Button variant="ghost" size="icon" onClick={onClose}>
-              <X className="w-5 h-5" />
-            </Button>
-          </div>
-        </CardHeader>
-        
-        <CardContent className="space-y-6">
+    <Dialog open={open} onOpenChange={next => { if (!next) onClose(); }}>
+      <DialogContent className="max-w-4xl p-4 sm:p-6">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 pr-10 text-left text-2xl text-neon-green neon-text">
+            <Lightbulb className="h-6 w-6 shrink-0" />
+            {t('tutorial:title')}
+          </DialogTitle>
+          <DialogDescription className="sr-only">{t('tutorial:goals.title')}</DialogDescription>
+        </DialogHeader>
+
+        <div className="min-w-0 space-y-6">
           {/* Spielziel */}
           <div className="space-y-4">
             <h3 className="text-xl font-bold text-neon-cyan flex items-center gap-2">
@@ -289,8 +286,8 @@ export const GameTutorial = ({ onClose }: GameTutorialProps) => {
               {t('tutorial:startButton')}
             </Button>
           </div>
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 };

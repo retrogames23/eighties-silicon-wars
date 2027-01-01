@@ -1,5 +1,7 @@
 // Produktion eines Geräts für dieses Quartal: Menge, Kosten, Lager und was die Prognose dazu sagt.
 
+import { ConfirmButton } from "@/components/ConfirmButton";
+import { formatCurrency } from "@/lib/formatters";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +26,7 @@ export const ProductionEditor = ({ model, plan, limitedBy, onChange, onClearStoc
   useEffect(() => setDraft(String(plan.wanted)), [plan.wanted]);
 
   const count = (n: number) => Math.round(n).toLocaleString(i18n.language);
-  const money = (n: number) => `$${count(n)}`;
+  const money = formatCurrency;
   const quantity = parseQuantity(draft);
   const automatic = model.productionPlan === undefined;
   const clearance = clearanceValue([model]);
@@ -37,7 +39,7 @@ export const ProductionEditor = ({ model, plan, limitedBy, onChange, onClearStoc
     >
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor={id} className="text-muted-foreground">{t("production.label")}</label>
-        <Input id={id} type="number" min={0} step={1} value={draft} onChange={e => setDraft(e.target.value)} className="w-28 h-9 font-mono" />
+        <Input id={id} type="number" inputMode="numeric" min={0} step={1} value={draft} onChange={e => setDraft(e.target.value)} className="h-11 w-28 font-mono md:h-9" />
         <Button type="submit" size="sm" variant="outline" disabled={quantity === null || quantity === plan.wanted}>{t("production.apply")}</Button>
         <Button type="button" size="sm" variant="ghost" disabled={automatic} onClick={() => onChange(null)}>
           {t("production.recommended", { units: count(plan.recommended) })}
@@ -53,7 +55,13 @@ export const ProductionEditor = ({ model, plan, limitedBy, onChange, onClearStoc
       {plan.stock > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <span>{t("production.stock", { units: count(plan.stock) })}</span>
-          <Button type="button" size="sm" variant="outline" onClick={onClearStock}>{t("production.clear", { amount: money(clearance) })}</Button>
+          <ConfirmButton
+            type="button" size="sm" variant="outline"
+            question={t("production.clearQuestion", { units: count(plan.stock), amount: money(clearance) })}
+            consequence={t("production.clearConsequence")}
+            action={t("production.clearAction")}
+            onConfirm={onClearStock}
+          >{t("production.clear", { amount: money(clearance) })}</ConfirmButton>
         </div>
       )}
     </form>

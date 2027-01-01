@@ -1,5 +1,7 @@
 // Neuer Investor: Wahl, berechnetes Angebot und ein Gespräch, das den Preis etwas verschiebt.
 
+import { ConfirmButton } from "@/components/ConfirmButton";
+import { formatCurrency } from "@/lib/formatters";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, Loader2, TrendingUp } from "lucide-react";
@@ -39,7 +41,7 @@ export const PitchCard = ({ gameState, onChange }: Props) => {
   const help = useInvestorHelp();
   const open = openInvestors(gameState.vcRounds);
   const block = pitchBlock(gameState);
-  const money = (n: number) => `$${Math.round(n).toLocaleString(i18n.language)}`;
+  const money = formatCurrency;
 
   // Ein bewertetes Gespräch dieses Quartals liegt noch als Angebot auf dem Tisch.
   const offer = (gameState.vcRounds ?? []).find(r => r.status === "in_progress" && r.negotiated_valuation_multiplier !== null
@@ -163,7 +165,7 @@ export const PitchCard = ({ gameState, onChange }: Props) => {
             </fieldset>
             <div>
               <Label id="pitch-share">{t("vc.share", { pct: share })}</Label>
-              <Slider aria-labelledby="pitch-share" className="py-3" disabled={busy} min={MIN_STAKE_PER_ROUND} max={most} value={[share]} onValueChange={x => setPct(x[0])} />
+              <Slider aria-labelledby="pitch-share" disabled={busy} min={MIN_STAKE_PER_ROUND} max={most} value={[share]} onValueChange={x => setPct(x[0])} />
             </div>
           </>
         )}
@@ -210,7 +212,13 @@ export const PitchCard = ({ gameState, onChange }: Props) => {
               : t("investors.goalLater", { goal: t(`investors.kind.${goalKindOf(investor)}`) })}</p>
             {equityGivenAway(gameState.vcRounds) + share > 50 && <p className="text-yellow-300">{t("vc.majorityWarning")}</p>}
             <div className="flex flex-wrap gap-2">
-              <Button onClick={accept} disabled={busy}>{t("vc.accept", { amount: money(cash), pct: share })}</Button>
+              <ConfirmButton
+                disabled={busy} className="h-auto min-h-[44px] whitespace-normal"
+                question={t("vc.question", { name: vcById(investor).name, pct: share, amount: money(cash) })}
+                consequence={t("vc.consequence", { name: vcById(investor).name, left: Math.round(100 - equityGivenAway(gameState.vcRounds) - share) })}
+                action={t("vc.confirm")}
+                onConfirm={accept}
+              >{t("vc.accept", { amount: money(cash), pct: share })}</ConfirmButton>
               {offer && <Button variant="outline" onClick={decline}>{t("vc.decline")}</Button>}
             </div>
             {!offer && (

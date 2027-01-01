@@ -1,6 +1,6 @@
 {
   "back": "Zurück",
-  "confirm": "Bestätigen", 
+  "confirm": "Bestätigen",
   "cancel": "Abbrechen",
   "save": "Speichern",
   "ok": "OK",
@@ -9,7 +9,7 @@
   "success": "Erfolg",
   "help": "Hilfe",
   "quality": "Qualität",
-  "design": "Design", 
+  "design": "Design",
   "price": "Preis",
   "units": {
     "count": "{count, plural, one {# Einheit} other {# Einheiten}}",
@@ -20,5 +20,7 @@
   "time": {
     "relative": "{value, plural, one {vor # Tag} other {vor # Tagen}}",
     "absolute": "{date, date, ::yyyyMMdd}"
-  }
+  },
+  "close": "Schließen",
+  "notification": "Meldung"
 }

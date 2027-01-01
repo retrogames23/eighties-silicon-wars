@@ -182,6 +182,8 @@ export const CompanyManagement = memo<CompanyManagementProps>(({
               {/* Slider */}
               <div className="space-y-2">
                 <Slider
+                  aria-label={t('economy:budget.sliderLabel', { area: t(`economy:budget.${area}`) })}
+                  valueText={formatCurrency(state.currentBudget)}
                   value={[state.currentBudget]}
                   max={sliderMax}
                   step={1_000}
@@ -189,13 +191,13 @@ export const CompanyManagement = memo<CompanyManagementProps>(({
                   onValueChange={(v) => updateArea(area, v[0] ?? 0)}
                 />
                 <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
-                  <span>$0</span>
+                  <span>{formatCurrency(0)}</span>
                   <span>{formatCurrency(sliderMax)}</span>
                 </div>
               </div>
 
               {/* Saturation hint */}
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <Badge
                   variant="outline"
                   className={

@@ -1,5 +1,6 @@
 // Ein Geschäftsjahr: Zahlen, Jahresziel, Gründe und Entscheidungen. Für Hauptversammlung und Archiv.
 
+import { formatCompactCurrency, formatPercent } from "@/lib/formatters";
 import { useTranslation } from "react-i18next";
 import { RIVALS } from "@/lib/game/CompetitorAI";
 import type { YearEvent, YearGoal, YearReport } from "@/lib/game/Chronicle";
@@ -12,9 +13,7 @@ export const firmName = (id: string) => RIVALS.find(r => r.id === id)?.name ?? i
 /** Gemeinsame Schreibweisen für Jahresbericht und Rückblick. */
 export function useReportText() {
   const { t, i18n } = useTranslation(["reports", "ui", "lategame"]);
-  const money = (n: number) => new Intl.NumberFormat(i18n.language, {
-    style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1,
-  }).format(n);
+  const money = formatCompactCurrency;
   const count = (n: number) => Math.round(n).toLocaleString(i18n.language);
   const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${count(Math.abs(n))}`;
   /** Über ein Jahr zählt die Richtung: „Ausverkaufte Geräte +500“ hieße sonst das Gegenteil. */
@@ -41,8 +40,8 @@ const tone = (n: number) => n > 0 ? "text-green-400" : n < 0 ? "text-red-400" : 
 const TOP_CAUSES = 5;
 
 export const YearReportView = ({ report: r, previous }: { report: YearReport; previous?: YearReport }) => {
-  const { t, i18n, money, count, signed, cause, goal, event } = useReportText();
-  const percent = `${r.share.toLocaleString(i18n.language, { maximumFractionDigits: 1 })} %`;
+  const { t, money, count, signed, cause, goal, event } = useReportText();
+  const percent = formatPercent(r.share);
   const top = r.changes.slice(0, TOP_CAUSES);
   const rest = r.changes.slice(TOP_CAUSES).reduce((s, c) => s + c.units, 0);
   const rows: [string, string][] = [

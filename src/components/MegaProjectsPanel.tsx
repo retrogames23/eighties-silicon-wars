@@ -1,3 +1,4 @@
+import { formatCompactCurrency } from "@/lib/formatters";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -54,9 +55,7 @@ export function MarketThreatsCard({ year, quarter, priceWars, rivalsFightBack }:
 
 export function MegaProjectsPanel({ year, quarter, cash, researchStaff, projects, firm, approved, onStart, onCancel }: Props) {
   const { t, i18n } = useTranslation("lategame");
-  const money = (n: number) => new Intl.NumberFormat(i18n.language, {
-    style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1,
-  }).format(n);
+  const money = formatCompactCurrency;
   /** Schätzungen auf zwei Stellen, damit sie nicht genauer aussehen, als sie sind. */
   const roughly = (n: number) => money(Number(n.toPrecision(2)));
   const pct = (n: number) => (n * 100).toLocaleString(i18n.language, { maximumFractionDigits: 1 });

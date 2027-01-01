@@ -49,16 +49,16 @@
   },
   "dashboard": {
     "nextTurn": "Next Turn",
-    "mobileNavHint": "← Swipe to navigate →",
     "saveGame": "Save Game",
     "tabs": {
-      "overview": "Overview",
-      "development": "Development",
+      "overview": "Company",
+      "development": "Computers",
       "market": "Market",
-      "management": "Management",
-      "financing": "Financing",
-      "headquarters": "Headquarters"
-    }
+      "management": "Team",
+      "financing": "Money",
+      "headquarters": "HQ"
+    },
+    "menu": "Menu"
   },
   "headquarters": {
     "title": "Company Headquarters",
@@ -196,7 +196,7 @@
     },
     "actions": {
       "developNewModel": "Develop New Model",
-      "discontinue": "Discontinue",
+      "discontinue": "Take off the market",
       "startDevelopment": "Start Development"
     },
     "steps": {
@@ -344,6 +344,11 @@
       "viewOutside": "Outside",
       "viewInside": "Inside",
       "noDisplay": "No display"
+    },
+    "discontinue": {
+      "question": "Take {{name}} off the market?",
+      "consequence": "The machine is no longer built or sold. This cannot be undone.",
+      "consequenceStock": "The machine is no longer built or sold. The {{units}} in stock go at once for {{amount}}. This cannot be undone."
     }
   },
   "competitors": {
@@ -432,7 +437,6 @@
     "skill": "Skill",
     "morale": "Morale",
     "since": "since",
-    "perQ": "$/Q",
     "roles": {
       "engineer": "Engineer",
       "marketer": "Marketing",
@@ -441,10 +445,10 @@
     },
     "toasts": {
       "notEnoughCash": "Not enough cash",
-      "tooExpensiveDesc": "{{name}} asks for ${{salary}} / quarter — too expensive.",
+      "tooExpensiveDesc": "{{name}} asks for {{salary}} per quarter. You do not have enough cash.",
       "hireFailed": "Hire failed",
       "hired": "{{name}} is on board",
-      "hiredDesc": "{{role}} · Skill {{skill}} · ${{salary}} / Q",
+      "hiredDesc": "{{role}} · Skill {{skill}} · {{salary}} per quarter",
       "fireFailed": "Termination failed",
       "fired": "{{name}} is leaving the company"
     },
@@ -469,7 +473,10 @@
       "sound_synthesis": "Sound Synthesis",
       "memory_tech": "Memory Tech",
       "networking": "Networking"
-    }
+    },
+    "salary": "{{amount}} per quarter",
+    "fireQuestion": "Fire {{name}}?",
+    "fireConsequence": "You save {{salary}} per quarter and lose skill {{skill}}. This cannot be undone."
   },
   "advisor": {
     "buttonLabel": "Advisors",
@@ -498,7 +505,7 @@
     "notConfigured": "SUPABASE NOT CONFIGURED",
     "notConfiguredDesc": "Please configure your Supabase connection to save games.",
     "loginRequired": "LOGIN REQUIRED",
-    "loginRequiredDesc": "Sign in to save and load games. The game then also saves automatically after every turn.",
+    "loginRequiredDesc": "Your current game is kept in this browser automatically. With an account you can keep several saves and play on any device.",
     "signInNow": "Sign in now",
     "noAccountHint": "Don't have an account yet? You can register on the sign-in page.",
     "savedGames": "SAVED GAMES",
@@ -514,12 +521,11 @@
     "allSlotsFull": "All 5 save slots are full. Delete a save to create a new one.",
     "defaultName": "Save {{slot}}",
     "auto": "AUTO",
-    "autoHint": "The game saves automatically after every turn. A new game replaces this save, so copy it to a slot of your own first."
-  },
-  "payroll": {
-    "title": "Payroll {{quarter}}",
-    "booked_one": "{{amount}} in salaries booked for one employee.",
-    "booked_other": "{{amount}} in salaries booked for {{count}} employees."
+    "autoHint": "The game saves automatically after every turn. A new game replaces this save, so copy it to a slot of your own first.",
+    "deleteLabel": "Delete {{name}}",
+    "deleteQuestion": "Delete the save “{{name}}”?",
+    "deleteConsequence": "The save is then gone for good.",
+    "deleteAction": "Delete"
   },
   "music": {
     "on": "Turn music and sounds on",
@@ -590,7 +596,10 @@
     "tooExpensive": "Not enough money ({{cost}})",
     "refused": "Investors refuse",
     "cancel": "Cancel order",
-    "close": "Close a line without proceeds"
+    "close": "Close a line without proceeds",
+    "closeQuestion": "Close one assembly line?",
+    "closeConsequence": "You lose {{units}} slots per quarter and get nothing for the line. A new one costs {{cost}}.",
+    "closeAction": "Close line"
   },
   "family": {
     "title": "Product families",
@@ -651,13 +660,16 @@
     "automatic": "The quantity follows the recommendation.",
     "manual": "Your quantity applies to this quarter only.",
     "limitedBy": {
-      "cash": "Your money only covers {{units}} machines. The operating credit under “Financing” can advance more.",
+      "cash": "Your money only covers {{units}} machines. The operating credit under “Money” can advance more.",
       "parts": "There are only parts for {{units}} machines. A supply contract under “Parts” secures more from next quarter.",
       "capacity": "There are only slots for {{units}} machines. Reserve more for next quarter under “Manufacturing”."
     },
     "missed": "Sold out: {{units}} buyers may leave empty-handed.",
-    "left": "Expected to remain: {{units}} devices. Storage costs {{rate}} % of their value per quarter.",
+    "left": "Expected to remain: {{units}} devices. Storage costs {{rate}}% of their value per quarter.",
     "stock": "In stock: {{units}}",
-    "clear": "Clear out now for {{amount}}"
+    "clear": "Clear out now for {{amount}}",
+    "clearQuestion": "Clear out {{units}} machines for {{amount}}?",
+    "clearConsequence": "Your stock is empty afterwards. A normal sale earns more per machine, but costs storage until then.",
+    "clearAction": "Clear out"
   }
 }

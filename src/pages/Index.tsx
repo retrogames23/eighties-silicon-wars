@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import { AnnualMeeting } from "@/components/AnnualMeeting";
 import { CompanySetup, type CompanySetupData } from "@/components/CompanySetup";
 import { ComputerDevelopment } from "@/components/ComputerDevelopment";
 import { DashboardAdvisor } from "@/components/DashboardAdvisor";
-import { GameDashboard } from "@/components/GameDashboard";
+import { GameDashboard, type DashboardTab } from "@/components/GameDashboard";
 import { GameEnd } from "@/components/GameEnd";
 import { GameIntro } from "@/components/GameIntro";
 import { Newspaper } from "@/components/Newspaper";
@@ -13,6 +14,7 @@ import type { NewsEvent } from "@/data/NewsEvents";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { useCompanyActions } from "@/hooks/useCompanyActions";
 import { useLoadGame } from "@/hooks/useLoadGame";
+import { useLocalGame } from "@/hooks/useLocalGame";
 import { useQuarterTurn, type PlayedQuarter } from "@/hooks/useQuarterTurn";
 import type { GoalResult } from "@/lib/game/Investors";
 import type { MarketReport } from "@/lib/game/MarketReport";
@@ -20,6 +22,7 @@ import { createNewGame, type GameState } from "@/lib/game/NewGame";
 import type { ReadinessTab } from "@/lib/game/TurnReadiness";
 import type { GameEndCondition } from "@/lib/game/types";
 import { LivingWorldService } from "@/services/LivingWorldService";
+import { readLocalGame } from "@/services/LocalGame";
 import { mergePress } from "@/services/QuarterNews";
 import { StaffService } from "@/services/StaffService";
 import type { ComputerModel } from "@/types/ComputerModel";
@@ -45,12 +48,20 @@ const Index = () => {
   const [annualMeeting, setAnnualMeeting] = useState<{ year: number; results: GoalResult[] } | null>(null);
   const [showSaveManager, setShowSaveManager] = useState(false);
   const [advisorOpen, setAdvisorOpen] = useState(false);
-  const [focusTab, setFocusTab] = useState<string | null>(null);
+  const [tab, setTab] = useState<DashboardTab>("account");
   const [startFamily, setStartFamily] = useState<string | undefined>();
 
   const staff = useMemo(() => StaffService.aggregate(gameState.staff), [gameState.staff]);
   // Modelle speichern nur Bauteil-Namen; eigene Chips müssen darüber auffindbar sein.
   HardwareManager.setCustomChips(gameState.customChips);
+
+  // Erst die Schlusswertung beendet die Partie: Wer im letzten Bericht neu lädt, kommt noch zu ihr.
+  const playing = screen === "dashboard" || screen === "development" || screen === "quarter-results";
+  useLocalGame(gameState, playing ? "running" : screen === "game-end" ? "over" : "none", user?.id ?? null);
+  const localGame = useMemo(() => playing ? null : readLocalGame(user?.id ?? null), [playing, user]);
+
+  // Jeder Bildschirm beginnt oben; sonst übernimmt er die Scrollposition des vorigen.
+  useEffect(() => { void window.scrollTo(0, 0); }, [screen]);
 
   const actions = useCompanyActions(gameState, setGameState);
   const turn = useQuarterTurn({
@@ -59,6 +70,7 @@ const Index = () => {
     onPlayed: (quarter, end) => {
       if (end) setGameEnd(end);
       if (quarter) setPlayed(quarter);
+      setTab("account");
       setScreen(quarter ? "quarter-results" : "game-end");
     },
   });
@@ -70,12 +82,13 @@ const Index = () => {
     setPaper(null);
     setAnnualMeeting(null);
     turn.reset();
+    setTab("account");
     setGameState(state);
     setScreen(next);
     setShowSaveManager(false);
   };
 
-  const { loadGame, continueGame } = useLoadGame(user, state => openGame(state, "dashboard"));
+  const { loadGame, continueGame } = useLoadGame(user, localGame, state => openGame(state, "dashboard"));
 
   const handleCompanySetup = ({ difficulty, name, logo }: CompanySetupData) =>
     openGame(createNewGame(difficulty, { name, logo }), "dashboard");
@@ -90,9 +103,12 @@ const Index = () => {
     setScreen("dashboard");
   };
 
-  const handleNavigateTab = (tab: ReadinessTab) => {
-    setFocusTab(tab);
-    window.setTimeout(() => setFocusTab(null), 100);
+  /** Sprung aus der Checkliste. Die Budgets stehen im Reiter „Team“ unter den Bewerbungen. */
+  const handleNavigateTab = (target: ReadinessTab) => {
+    flushSync(() => setTab(target === "budgets" ? "management" : target));
+    const budgets = target === "budgets" && document.getElementById("budgets");
+    if (budgets) budgets.scrollIntoView();
+    else window.scrollTo(0, 0);
   };
 
   /** Fehlende Artikel lassen angemeldete Spieler jetzt schreiben; ohne sie erscheint die Zeitung trotzdem. */
@@ -133,13 +149,20 @@ const Index = () => {
           <GameIntro
             onComplete={() => setScreen("company-setup")}
             user={user}
+            localGame={localGame?.state ?? null}
             onContinueGame={continueGame}
             onOpenLoadManager={() => setShowSaveManager(true)}
           />
         );
 
       case "company-setup":
-        return <CompanySetup onSetupComplete={handleCompanySetup} />;
+        return (
+          <CompanySetup
+            onSetupComplete={handleCompanySetup}
+            onBack={() => setScreen("intro")}
+            runningCompany={localGame?.state.company.name}
+          />
+        );
 
       case "dashboard":
         return (
@@ -158,7 +181,8 @@ const Index = () => {
             onStaffChange={actions.setStaff}
             onLoanTaken={actions.takeLoan}
             isProcessingTurn={turn.isProcessing}
-            focusTab={focusTab}
+            tab={tab}
+            onTabChange={setTab}
             researchStaff={staff.byRole?.researcher ?? 0}
             onStartMegaProject={actions.startMegaProject}
             onCancelMegaProject={actions.cancelMegaProject}

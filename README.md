@@ -25,7 +25,7 @@ Three difficulty levels change starting capital, credit, crises and how well the
 - **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS, shadcn/ui
 - **Routing:** React Router (HashRouter)
 - **i18n:** i18next (German fallback, English supported)
-- **State:** Local React state; a playthrough lives entirely in `gameState` and is stored as a save game (login required to save)
+- **State:** Local React state; a playthrough lives entirely in `gameState`. The running game is kept in the browser after every change (`src/services/LocalGame.ts`), also without an account. Signed-in players additionally get a save game in their account after every turn and five slots of their own
 - **Backend (Lovable Cloud / Supabase):**
   - Postgres with Row-Level Security. The game writes only `save_games`; the older per-user tables are read once to import legacy saves
   - Edge Functions: `advisor-chat`, `vc-pitch`, `competitor-turn`, `world-director`, `press-write` (all require a login), `auth-email-hook`, `preview-transactional-email`

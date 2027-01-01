@@ -80,7 +80,7 @@ export const AdvisorCompanion = ({
   activeModelsCount, competitorAvgMarketShare,
   readiness = null, checklistOpen = false, onCloseChecklist, onProceedAnyway, onNavigateTab,
 }: AdvisorCompanionProps) => {
-  const { t, i18n } = useTranslation(['advisor', 'economy']);
+  const { t, i18n } = useTranslation(['advisor', 'economy', 'common']);
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>(
@@ -99,10 +99,28 @@ export const AdvisorCompanion = ({
 
   const showChecklist = Boolean(checklistOpen && readiness && (readiness.blockers.length > 0 || readiness.warnings.length > 0));
 
-  // Rundencheckliste öffnet den Berater automatisch.
+  // Die Checkliste zeigt sich nur für sich: Ist sie erledigt, verschwindet der Berater wieder.
+  const visible = open || showChecklist;
+  const panelRef = useRef<HTMLDivElement>(null);
+  const close = () => {
+    onCloseChecklist?.();
+    setOpen(false);
+  };
+
   useEffect(() => {
-    if (checklistOpen) setOpen(true);
-  }, [checklistOpen]);
+    if (showChecklist) panelRef.current?.focus();
+  }, [showChecklist]);
+  useEffect(() => {
+    if (!visible) return;
+    const onKey = (e: KeyboardEvent) => {
+      // Ein Dialog darüber schließt sich zuerst.
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('[role="dialog"][aria-modal], [role="alertdialog"], [data-radix-popper-content-wrapper]')) return;
+      onCloseChecklist?.();
+      setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [visible, onCloseChecklist]);
 
   // Auto-scroll chat
   useEffect(() => {
@@ -371,8 +389,11 @@ export const AdvisorCompanion = ({
 
   return (
     <div className="fixed bottom-24 right-4 z-40 flex flex-col items-end gap-2 pointer-events-none md:bottom-4">
-      {open && (
-        <Card className="pointer-events-auto retro-border bg-card/95 backdrop-blur-sm p-4 w-[min(92vw,22rem)] shadow-2xl animate-in fade-in slide-in-from-bottom-2">
+      {visible && (
+        <Card
+          ref={panelRef} id="advisor-panel" role="dialog" aria-label={t('advisor:companion.name')} tabIndex={-1}
+          className="pointer-events-auto retro-border bg-card/95 backdrop-blur-sm p-4 w-[min(92vw,22rem)] max-h-[calc(100dvh-13rem)] overflow-y-auto shadow-2xl outline-none animate-in fade-in slide-in-from-bottom-2 md:max-h-[calc(100dvh-8rem)]"
+        >
           <div className="flex items-start justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
               <img
@@ -393,14 +414,9 @@ export const AdvisorCompanion = ({
               </div>
             </div>
             <button
-              onClick={() => {
-                // Auch den Checklisten-Zustand in der Parent-Komponente schließen,
-                // sonst bleibt checklistOpen=true und "Nächste Runde" reagiert nicht erneut.
-                onCloseChecklist?.();
-                setOpen(false);
-              }}
-              className="text-muted-foreground hover:text-primary"
-              aria-label="close"
+              onClick={close}
+              className="-mr-3 -mt-3 flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground hover:text-primary"
+              aria-label={t('common:close')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -418,7 +434,7 @@ export const AdvisorCompanion = ({
                 {[...readiness.blockers, ...readiness.warnings].map((issue: ReadinessIssue) => (
                   <li
                     key={issue.id}
-                    className="flex items-start gap-2 text-xs border rounded-md p-2 bg-muted/30"
+                    className="flex items-start gap-2 text-sm border rounded-md p-2 bg-muted/30"
                   >
                     <span
                       className={`mt-0.5 w-2 h-2 rounded-full shrink-0 ${issue.severity === 'blocker' ? 'bg-destructive' : 'bg-amber'}`}
@@ -431,7 +447,7 @@ export const AdvisorCompanion = ({
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-6 px-2 text-[10px]"
+                        className="-my-2 -mr-2 shrink-0 px-2 text-xs underline underline-offset-4"
                         onClick={() => {
                           onNavigateTab(issue.tab);
                           onCloseChecklist?.();
@@ -461,14 +477,14 @@ export const AdvisorCompanion = ({
           <div className="flex gap-1 mb-3 text-xs">
             <button
               onClick={() => setMode('tips')}
-              className={`px-2 py-1 rounded ${mode !== 'chat' ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`min-h-[44px] rounded px-3 text-sm ${mode !== 'chat' ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:text-foreground'}`}
             >
               <Lightbulb className="w-3 h-3 inline mr-1" />
               {t('advisor:companion.tabs.tips')}
             </button>
             <button
               onClick={() => setMode('chat')}
-              className={`px-2 py-1 rounded ${mode === 'chat' ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`min-h-[44px] rounded px-3 text-sm ${mode === 'chat' ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:text-foreground'}`}
             >
               <MessageCircle className="w-3 h-3 inline mr-1" />
               {t('advisor:companion.tabs.chat')}
@@ -495,7 +511,7 @@ export const AdvisorCompanion = ({
                   <Button size="sm" onClick={advanceTour}>
                     {tourStep + 1 >= tourSteps.length
                       ? t('advisor:companion.dismiss')
-                      : <ArrowRight className="w-4 h-4" />}
+                      : <>{t('advisor:companion.next')}<ArrowRight className="w-4 h-4" /></>}
                   </Button>
                 ) : activeTip ? (
                   <>
@@ -565,13 +581,13 @@ export const AdvisorCompanion = ({
                     }
                   }}
                   disabled={sending}
-                  className="h-8 text-xs"
+                  className="h-11 md:h-9"
                 />
                 <Button
                   size="sm"
                   onClick={sendChat}
                   disabled={sending || !draft.trim()}
-                  className="h-8 px-2"
+                  className="px-3"
                   aria-label={t('advisor:companion.chat.send')}
                 >
                   {sending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
@@ -584,9 +600,11 @@ export const AdvisorCompanion = ({
 
       {/* Floating avatar button — replaces Sparkles with Dilbert-style cartoon */}
       <button
-        onClick={() => setOpen(o => !o)}
+        onClick={() => visible ? close() : setOpen(true)}
         className="pointer-events-auto relative w-16 h-16 rounded-full bg-card border-2 border-primary/50 shadow-lg flex items-center justify-center hover:scale-105 transition-transform overflow-hidden"
-        aria-label="advisor"
+        aria-label={t('advisor:companion.name')}
+        aria-expanded={visible}
+        aria-controls="advisor-panel"
       >
         <img
           src={advisorImg}
@@ -596,7 +614,7 @@ export const AdvisorCompanion = ({
           className="w-full h-full object-cover object-top"
           loading="lazy"
         />
-        {hasBubble && !open && (
+        {hasBubble && !visible && (
           <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber border-2 border-background animate-pulse" />
         )}
       </button>

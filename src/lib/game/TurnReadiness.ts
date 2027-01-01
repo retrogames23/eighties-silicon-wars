@@ -13,7 +13,7 @@ import type { StaffRole } from "@/services/StaffService";
 export type ReadinessSeverity = "blocker" | "warning";
 
 /** Ziel-Tab im Dashboard, zu dem der Hinweis springen kann. */
-export type ReadinessTab = "account" | "development" | "market" | "management" | "financing";
+export type ReadinessTab = "budgets" | "development" | "market" | "management" | "financing";
 
 export interface ReadinessIssue {
   id: string;
@@ -54,10 +54,10 @@ export interface TurnReadinessResult {
 const LEARNING_PHASE_QUARTERS = 4;
 
 const AREA_TAB: Record<BudgetArea, ReadinessTab> = {
-  marketing: "account",
-  development: "account",
-  research: "account",
-  support: "account",
+  marketing: "budgets",
+  development: "budgets",
+  research: "budgets",
+  support: "budgets",
 };
 
 function elapsedQuarters(input: TurnReadinessInput): number {
@@ -100,10 +100,10 @@ export function evaluateTurnReadiness(input: TurnReadinessInput): TurnReadinessR
 
   // --- Warnungen ---
   if (released > 0 && (input.budget.marketing ?? 0) <= 0) {
-    push("noMarketingBudget", "warning", "account");
+    push("noMarketingBudget", "warning", "budgets");
   }
   if (inDevelopment > 0 && (input.budget.development ?? 0) <= 0) {
-    push("noDevelopmentBudget", "warning", "account");
+    push("noDevelopmentBudget", "warning", "budgets");
   }
 
   (Object.keys(AREA_TO_ROLE) as BudgetArea[]).forEach((area) => {
@@ -128,7 +128,7 @@ export function evaluateTurnReadiness(input: TurnReadinessInput): TurnReadinessR
     }
   }
   if (input.supportCoverage !== undefined && input.supportCoverage < 0.6) {
-    push("lowSupportCoverage", "warning", "account", { pct: Math.round(input.supportCoverage * 100) });
+    push("lowSupportCoverage", "warning", "budgets", { pct: Math.round(input.supportCoverage * 100) });
   }
 
   const outflow = input.quarterlyOutflow ?? 0;

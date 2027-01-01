@@ -9,7 +9,8 @@
     "loadGame": "Laden",
     "noSavedGames": "Kein Spielstand gefunden.",
     "switchToEnglish": "Switch to English",
-    "switchToGerman": "Auf Deutsch umschalten"
+    "switchToGerman": "Auf Deutsch umschalten",
+    "newGame": "Neues Spiel"
   },
   "end": {
     "title": "SPIELENDE",

@@ -1,5 +1,6 @@
 // Was am Markt tatsächlich verkauft wurde — alle Zahlen aus der letzten Runde.
 
+import { formatCurrency, formatPercent } from "@/lib/formatters";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTranslation } from "react-i18next";
 import { Cpu, DollarSign, TrendingUp } from "lucide-react";
@@ -18,7 +19,7 @@ interface MarketTabProps {
 export const MarketTab = ({ reports, analysis }: MarketTabProps) => {
   const { t } = useTranslation(["economy", "reports"]);
   const report = reports.at(-1);
-  const money = (n: number) => `$${formatters.number(Math.round(n))}`;
+  const money = formatCurrency;
   const count = (n: number) => formatters.number(n);
 
   if (!report) return <p className="text-muted-foreground">{t("economy:market.noData")}</p>;
@@ -28,7 +29,7 @@ export const MarketTab = ({ reports, analysis }: MarketTabProps) => {
     { key: "totalMarket", icon: DollarSign, value: money(report.value), note: t("economy:market.estimatedMarketVolume", { units: count(report.units) }) },
     {
       key: "growth", icon: TrendingUp,
-      value: growth === null ? "–" : `${growth >= 0 ? "+" : "−"}${formatters.number(Math.abs(Math.round(growth * 1000) / 10))} %`,
+      value: growth === null ? "–" : `${growth >= 0 ? "+" : ""}${formatPercent(growth * 100)}`,
       note: t(growth === null ? "economy:market.noGrowth" : "economy:market.yearlyGrowth"),
     },
     { key: "avgPrice", icon: Cpu, value: report.units > 0 ? money(report.value / report.units) : "–", note: t("economy:market.averagePrice") },

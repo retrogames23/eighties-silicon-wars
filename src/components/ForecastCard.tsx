@@ -1,36 +1,31 @@
 // Prognose fürs laufende Quartal.
 
+import { formatCompactCurrency, formatSignedPercent } from "@/lib/formatters";
 import { Card } from "@/components/ui/card";
 import { AlertTriangle, LineChart } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatters } from "@/lib/i18n";
 import type { Forecast, Range } from "@/lib/game/Forecast";
 
-const compactMoney = (language: string) => {
-  const format = new Intl.NumberFormat(language, { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
-  return (n: number) => format.format(n);
-};
-
 export const rangeText = ({ low, high }: Range, format: (n: number) => string): string =>
   format(low) === format(high) ? format(low) : `${format(low)} – ${format(high)}`;
 
-const percent = (n: number) => `${n > 0 ? "+" : "−"}${Math.abs(Math.round(n * 100))} %`;
 
 /** Namen der laufenden Krisen mit ihrer Wirkung. */
 const crisisText = (f: Forecast, t: (key: string, options: Record<string, unknown>) => string): string => {
   const effects = [
-    Math.round(f.crisisEffect.demand * 100) !== 0 && t("forecast.demand", { value: percent(f.crisisEffect.demand) }),
-    Math.round(f.crisisEffect.parts * 100) !== 0 && t("forecast.parts", { value: percent(f.crisisEffect.parts) }),
+    Math.round(f.crisisEffect.demand * 100) !== 0 && t("forecast.demand", { value: formatSignedPercent(f.crisisEffect.demand) }),
+    Math.round(f.crisisEffect.parts * 100) !== 0 && t("forecast.parts", { value: formatSignedPercent(f.crisisEffect.parts) }),
     Math.round(f.crisisEffect.supply * 100) !== 0 && t("forecast.supply", {}),
   ].filter(Boolean).join(", ");
   return t("forecast.crisis", { names: `${f.crises.map(c => t(`crises.${c}`, {})).join(", ")} (${effects})` });
 };
 
 export const ForecastCard = ({ forecast }: { forecast: Forecast | null }) => {
-  const { t, i18n } = useTranslation("reports");
+  const { t } = useTranslation("reports");
 
   if (!forecast) return null;
-  const money = compactMoney(i18n.language);
+  const money = formatCompactCurrency;
   const whole = (n: number) => formatters.number(Math.round(n));
   const fields: [string, Range, (n: number) => string][] = [
     ["units", forecast.units, whole], ["revenue", forecast.revenue, money],

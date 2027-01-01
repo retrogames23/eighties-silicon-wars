@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useTranslation } from "react-i18next";
 import { adviseFamily, SUCCESSOR_COST, type FamilyOutlook } from "@/lib/game/Family";
-import { signedPercent } from "@/utils/i18nHelpers";
+import { formatSignedPercent } from "@/lib/formatters";
 
 interface Props {
   families: FamilyOutlook[];
@@ -21,7 +21,7 @@ export const FamilyPicker = ({ families, value, onChange }: Props) => {
       id: f.id as string | null, label: t("family.picker.successor", { name: f.name }),
       info: t("family.picker.successorInfo", {
         saving: Math.round((1 - SUCCESSOR_COST) * 100),
-        loyalty: signedPercent(f.loyalty), drag: signedPercent(f.drag), total: signedPercent(f.total),
+        loyalty: formatSignedPercent(f.loyalty), drag: formatSignedPercent(f.drag), total: formatSignedPercent(f.total),
       }),
     })),
     { id: null, label: t("family.picker.fresh"), info: t("family.picker.freshInfo") },

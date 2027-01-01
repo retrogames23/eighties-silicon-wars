@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { 
   ArrowLeft,
@@ -48,6 +48,7 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   const [modelName, setModelName] = useState('');
   const [sellingPrice, setSellingPrice] = useState(0);
   const [currentStep, setCurrentStep] = useState<'build' | 'testreport'>('build');
+  useEffect(() => { void window.scrollTo(0, 0); }, [currentStep]);
   const [developedModel, setDevelopedModel] = useState<ComputerModel | null>(null);
 
 

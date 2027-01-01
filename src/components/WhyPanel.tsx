@@ -5,6 +5,7 @@
  * Auswirkungen auf Preis und Nachfrage. Macht die KI-Welt nachvollziehbar.
  */
 
+import { formatSignedPercent } from "@/lib/formatters";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { TrendingUp, TrendingDown, Minus, Sparkles } from "lucide-react";
@@ -28,11 +29,6 @@ function effectIcon(kind: string) {
   if (kind === "demand_up" || kind === "price_up" || kind === "tech_unlock") return TrendingUp;
   if (kind === "demand_down" || kind === "price_down") return TrendingDown;
   return Minus;
-}
-
-function pct(n: number) {
-  const v = Math.round(n * 100);
-  return v >= 0 ? `+${v}%` : `${v}%`;
 }
 
 export const WhyPanel = ({ events, upcoming = false }: WhyPanelProps) => {
@@ -74,10 +70,10 @@ export const WhyPanel = ({ events, upcoming = false }: WhyPanelProps) => {
               </div>
               <div className="flex flex-wrap gap-2 text-xs">
                 {priceDelta !== 0 && (
-                  <Badge variant="secondary">{t("whyPanel.price", { value: pct(priceDelta) })}</Badge>
+                  <Badge variant="secondary">{t("whyPanel.price", { value: formatSignedPercent(priceDelta) })}</Badge>
                 )}
                 {demandDelta !== 0 && (
-                  <Badge variant="secondary">{t("whyPanel.demand", { value: pct(demandDelta) })}</Badge>
+                  <Badge variant="secondary">{t("whyPanel.demand", { value: formatSignedPercent(demandDelta) })}</Badge>
                 )}
                 {(ev.affected_segments ?? []).map(s => (
                   <Badge key={s} variant="outline" className="text-xs">{s}</Badge>

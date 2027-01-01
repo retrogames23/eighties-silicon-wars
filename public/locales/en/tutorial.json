@@ -125,7 +125,7 @@
   },
   "staff": {
     "title": "👥 Staff & Roles",
-    "intro": "In the Management tab you build a team from 4 roles. The skill in each role decides how much budget in its area takes full effect.",
+    "intro": "In the “Team” tab you build a team from 4 roles. The skill in each role decides how much budget in its area takes full effect.",
     "roles": {
       "engineer": "Engineers — put the development budget to work",
       "marketer": "Marketers — put the marketing budget to work",
@@ -149,7 +149,7 @@
   },
   "competitors": {
     "title": "🏆 Your Competition",
-    "intro": "Seven rivals with their own cash compete for the same buyers. Every buyer compares the technology, price, brand and age of all machines — or buys nothing. A better rival machine therefore costs you customers, and vice versa. Every quarter they settle their books and decide on prices, advertising and new machines — the Market tab shows what they do and why. Those who run out of money go bankrupt. On Normal and Hard the strongest rival of a target group starts a price war once your market share reaches 35%.",
+    "intro": "Seven rivals with their own cash compete for the same buyers. Every buyer compares the technology, price, brand and age of all machines — or buys nothing. A better rival machine therefore costs you customers, and vice versa. Every quarter they settle their books and decide on prices, advertising and new machines — the “Market” tab shows what they do and why. Those who run out of money go bankrupt. On Normal and Hard the strongest rival of a target group starts a price war once your market share reaches 35%.",
     "apple": { "name": "Apple", "focus": "Premium, Business" },
     "commodore": { "name": "Commodore", "focus": "Mass market, Gamer" },
     "ibm": { "name": "IBM", "focus": "Expensive, Professional" },

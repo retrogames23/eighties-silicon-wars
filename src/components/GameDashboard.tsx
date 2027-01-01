@@ -103,20 +103,20 @@ export const GameDashboard = ({
         value={tab} onValueChange={value => openTab(value as DashboardTab)}
         className="md:grid md:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_23rem]"
       >
-        <aside className="fixed inset-x-0 bottom-0 z-30 flex flex-col-reverse border-t bg-card pb-[env(safe-area-inset-bottom)] md:sticky md:inset-auto md:top-[var(--bar-top)] md:h-[calc(100vh-var(--bar-top))] md:flex-col md:self-start md:border-r md:border-t-0">
+        <aside className="case fixed inset-x-0 bottom-0 z-30 flex flex-col pb-[env(safe-area-inset-bottom)] md:sticky md:inset-auto md:top-[var(--bar-top)] md:h-[calc(100vh-var(--bar-top))] md:self-start">
           <TabsList
             aria-label={t("ui:dashboard.areas")}
-            className="grid h-auto grid-cols-5 gap-0 rounded-none border-t bg-transparent p-0 md:flex md:flex-1 md:flex-col md:items-stretch md:justify-start md:gap-1 md:overflow-y-auto md:border-t-0 md:p-3 md:[@media(max-height:30rem)]:gap-0 md:[@media(max-height:30rem)]:py-0"
+            className="nav-tube bg-[hsl(30_58%_8%)] text-[hsl(33_67%_58%)] grid h-14 grid-cols-5 gap-0 rounded-none border-t px-1.5 pb-1.5 pt-0 md:h-auto md:bg-transparent md:text-foreground md:flex md:flex-1 md:flex-col md:items-stretch md:justify-start md:gap-1 md:overflow-y-auto md:border-t-0 md:p-3 md:[@media(max-height:30rem)]:gap-0 md:[@media(max-height:30rem)]:py-0"
           >
             {TABS.map(({ id, label, icon: Icon }, i) => (
               <TabsTrigger
                 key={id} value={id} onClick={() => tab === id && window.scrollTo(0, 0)}
-                className="min-h-[52px] flex-col gap-1 rounded-none px-0 py-1.5 text-xs data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none md:min-h-[44px] md:[@media(max-height:30rem)]:min-h-0 md:[@media(max-height:30rem)]:flex-1 md:flex-row md:justify-start md:gap-3 md:rounded-md md:px-3 md:text-sm md:data-[state=active]:bg-muted"
+                className="min-h-[48px] flex-col gap-0.5 rounded-sm px-0 py-1 text-xs data-[state=active]:bg-accent data-[state=active]:text-[hsl(var(--strong))] data-[state=active]:shadow-none md:min-h-[44px] md:[@media(max-height:30rem)]:min-h-0 md:[@media(max-height:30rem)]:flex-1 md:flex-row md:justify-start md:gap-3 md:rounded-md md:px-3 md:text-sm md:data-[state=active]:bg-secondary"
               >
                 <span className="relative">
                   <Icon className="h-5 w-5" aria-hidden />
                   {id === "account" && waiting > 0 && (
-                    <span className="absolute -right-3 -top-1.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-amber px-1 text-[13px] font-semibold leading-none text-black" aria-hidden>{waiting}</span>
+                    <span className="absolute -right-3 -top-1.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-[#ffd24a] px-1 text-[13px] font-semibold leading-none text-black" aria-hidden>{waiting}</span>
                   )}
                 </span>
                 <span>{t(`ui:dashboard.tabs.${label}`)}{id === "account" && waiting > 0 && <span className="sr-only">, {t("desk:open", { count: waiting })}</span>}</span>
@@ -128,11 +128,11 @@ export const GameDashboard = ({
         </aside>
 
         {/* Während der Abrechnung steht der Stand fest; eine Entscheidung ginge verloren. */}
-        <div inert={busy} className="mx-auto w-full max-w-3xl p-4 pb-[calc(var(--bar-bottom)+1rem)] md:p-6">
+        <div inert={busy} className="mx-auto w-full max-w-3xl p-4 pb-[calc(var(--bar-bottom)+1rem)] md:p-9">
           {TABS.map(({ id, page: Page }) => <TabsContent key={id} value={id} className="mt-0 space-y-5"><Page /></TabsContent>)}
         </div>
 
-        <aside inert={busy} className="hidden border-l p-5 xl:sticky xl:top-[var(--bar-top)] xl:block xl:h-[calc(100vh-var(--bar-top))] xl:self-start xl:overflow-y-auto">
+        <aside inert={busy} className="hidden border-l p-6 pt-9 xl:sticky xl:top-[var(--bar-top)] xl:block xl:pr-10 xl:h-[calc(100vh-var(--bar-top))] xl:self-start xl:overflow-y-auto">
           <SidePanel withDesk={tab !== "account"} />
         </aside>
       </Tabs>

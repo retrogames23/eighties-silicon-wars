@@ -219,7 +219,7 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   const canFinish = canProceedToPricing && sellingPrice > 0 && developmentCost <= cash;
 
   return (
-    <div className="min-h-screen p-4 md:p-6">
+    <div className="min-h-screen p-4 pb-8 md:p-9">
       <div>
                 <div className="max-w-7xl mx-auto">
           {/* Header */}

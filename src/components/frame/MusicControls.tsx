@@ -1,28 +1,29 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Knob } from "@/components/frame/Knob";
 import { Button } from "@/components/ui/button";
 import { PLAYLIST, getMusicState, initMusic, skipTrack, subscribeMusic, toggleMusic } from "@/lib/musicPlayer";
 
 const useMusic = () => useSyncExternalStore(subscribeMusic, getMusicState);
 
 /** Schalter in der Kopfzeile; bleibt auch bedienbar, wenn ein Fenster offen ist. */
-export const MusicButton = () => {
+export const MusicButton = ({ label: caption }: { label?: string }) => {
   const { t } = useTranslation("ui");
   const { playing } = useMusic();
   useEffect(initMusic, []);
   const label = t(playing ? "music.off" : "music.on");
 
   return (
-    <Button
-      data-music-toggle variant="ghost" size="icon" onClick={toggleMusic} title={label} aria-label={label} aria-pressed={playing}
-      className="pointer-events-auto md:h-11 md:w-11"
+    <Knob
+      data-music-toggle label={caption} onClick={toggleMusic} title={label} aria-label={label} aria-pressed={playing}
+      className="pointer-events-auto"
       // Ein offener Dialog soll sich durch den Musikknopf nicht schließen.
       onPointerDown={e => e.stopPropagation()}
       onMouseDown={e => e.preventDefault()}
     >
-      {playing ? <Volume2 className="!size-5" /> : <VolumeX className="!size-5 text-muted-foreground" />}
-    </Button>
+      {playing ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4 opacity-60" />}
+    </Knob>
   );
 };
 

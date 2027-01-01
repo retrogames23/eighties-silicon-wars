@@ -33,7 +33,7 @@ export function useReportText() {
   return { t, i18n, money, count, signed, cause, goal, event };
 }
 
-const tone = (n: number) => n > 0 ? "text-green-400" : n < 0 ? "text-red-400" : "";
+const tone = (n: number) => n > 0 ? "text-neon-green" : n < 0 ? "text-destructive" : "";
 /** So viele Gründe einzeln, der Rest zusammengefasst — die Summe geht immer auf. */
 const TOP_CAUSES = 5;
 
@@ -55,7 +55,7 @@ export const YearReportView = ({ report: r, previous }: { report: YearReport; pr
   return (
     <div className="space-y-4 text-sm">
       {r.goal && (
-        <p className={`rounded-md border p-3 font-semibold ${r.goal.met ? "text-neon-green" : "text-yellow-300"}`}>
+        <p className={`rounded-md border p-3 font-semibold ${r.goal.met ? "text-neon-green" : "text-amber"}`}>
           {t(r.goal.met ? "year.goalMet" : "year.goalMissed", { goal: goal(r.goal) })}
         </p>
       )}
@@ -76,7 +76,7 @@ export const YearReportView = ({ report: r, previous }: { report: YearReport; pr
             <span>{label}</span><span className={`${tone(units)}`}>{signed(units)}</span>
           </div>
         ))}
-        {r.missed > 0 && <p className="text-yellow-300">{t("year.missed", { units: count(r.missed) })}</p>}
+        {r.missed > 0 && <p className="text-amber">{t("year.missed", { units: count(r.missed) })}</p>}
       </div>
 
       {r.events.length > 0 && (

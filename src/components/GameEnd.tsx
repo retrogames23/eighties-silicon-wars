@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Figures, Row, Section, Why } from "@/components/desk/List";
 import { GameReview } from "@/components/GameReview";
+import { Sunset } from "@/components/scene/Sunset";
 import { Button } from "@/components/ui/button";
 import { formatCompactCurrency, formatCurrency, formatPercent } from "@/lib/formatters";
 import { valueRanking } from "@/lib/game/CompanyValue";
@@ -30,8 +31,12 @@ export const GameEnd = ({ gameEndCondition: { outcome, bankruptcy, finalResults 
     [t("story:end.devices"), String(gameState.models.length)],
   ];
 
+  const triumph = !bankruptcy && rank > 0 && rank <= 3;
+
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4 md:p-8">
+    <div className={triumph ? "miami min-h-screen bg-background" : ""}>
+    <div className="mx-auto max-w-2xl space-y-6 p-4 pb-8 md:p-8">
+      {triumph && <Sunset top><p className="text-5xl font-extrabold italic leading-none md:text-6xl">{t("story:end.place", { rank })}</p></Sunset>}
       <div className="space-y-2">
         <p className="text-sm text-muted-foreground">{t("story:end.label")}</p>
         <h1 className={`text-2xl font-semibold leading-snug md:text-3xl ${bankruptcy ? "text-destructive" : rank <= 3 ? "text-primary" : ""}`}>
@@ -63,6 +68,7 @@ export const GameEnd = ({ gameEndCondition: { outcome, bankruptcy, finalResults 
       </div>
 
       <Button className="h-12 w-full text-base font-semibold md:h-12" onClick={onRestart}>{t("story:end.again")}</Button>
+    </div>
     </div>
   );
 };

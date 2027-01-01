@@ -14,7 +14,7 @@ export const SalesAnalysisDetails = ({ analysis }: { analysis: SalesAnalysis }) 
   const { t, i18n } = useTranslation(["reports", "ui"]);
   const count = (n: number) => formatters.number(n);
   const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${count(Math.abs(n))}`;
-  const tone = (n: number) => n > 0 ? "text-green-400" : n < 0 ? "text-red-400" : "";
+  const tone = (n: number) => n > 0 ? "text-neon-green" : n < 0 ? "text-destructive" : "";
   const { before, after, changes, segments, moves, crises, endedCrises } = analysis;
 
   const detail = (c: SalesChange): string => {
@@ -68,7 +68,7 @@ export const SalesAnalysisDetails = ({ analysis }: { analysis: SalesAnalysis }) 
                     <span>{t(`analysis.${key}`)}</span><span className={`${key === "own" ? "text-neon-green" : ""}`}>{count(n)}</span>
                   </div>
                 ))}
-                {f.missed > 0 && <div className="text-xs text-yellow-300">{t("analysis.missed", { units: count(f.missed) })}</div>}
+                {f.missed > 0 && <div className="text-xs text-amber">{t("analysis.missed", { units: count(f.missed) })}</div>}
                 {f.lost.map(l => (
                   <div key={l.rival} className="text-xs text-muted-foreground border-t border-border/50 pt-1">
                     <span className="text-foreground">{t("analysis.lostTo", { firm: firmName(l.rival), units: count(l.units) })}</span>{" "}

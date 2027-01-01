@@ -2,53 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+@font-face {
+  /* Breite Schrift für Namen, Überschriften und große Zahlen; verkleinert, damit deutsche Wörter in die Zeile passen. */
+  font-family: "Michroma";
+  src: url("@fontsource/michroma/files/michroma-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+  size-adjust: 84%;
+}
 
+/*
+ * Das Spiel läuft auf einem Farbmonitor von 1984. Vier Oberflächen, jede mit denselben Farbnamen:
+ * Bildröhre (Standard und .tube), Gehäuse (.case) und die Szenen im Miami-Stil (.miami).
+ */
 @layer base {
   :root {
-    /* Ruhige, dunkle Flächen; Grün ist die eine Farbe fürs Handeln. */
     /* Feste Leisten: oben auf jeder Seite, unten nur am Handy im Spiel (Navigation und Rundenknopf). */
-    --bar-top: calc(3rem + 1px + env(safe-area-inset-top, 0px));
-    --bar-bottom: calc(7.25rem + env(safe-area-inset-bottom, 0px));
-
-    --background: 220 18% 8%;
-    --foreground: 210 15% 91%;
-
-    --card: 220 16% 12%;
-    --card-foreground: 210 15% 91%;
-
-    --popover: 220 16% 14%;
-    --popover-foreground: 210 15% 91%;
-
-    --primary: 138 52% 58%;
-    --primary-foreground: 150 40% 7%;
-
-    --secondary: 220 14% 24%;
-    --secondary-foreground: 210 15% 91%;
-
-    --muted: 220 14% 18%;
-    --muted-foreground: 215 11% 68%;
-
-    --accent: 220 14% 22%;
-    --accent-foreground: 210 15% 95%;
-
-    --destructive: 2 72% 66%;
-    --destructive-foreground: 0 40% 8%;
-
-    --border: 220 12% 25%;
-    --input: 220 12% 32%;
-    --ring: 138 52% 58%;
-
-    --radius: 0.5rem;
-
-    /* Retro specific colors - softened */
-    --neon-green: 138 52% 58%;
-    --neon-cyan: 196 42% 72%;
-    --neon-magenta: 280 32% 74%;
-    --amber: 42 78% 64%;
-    --terminal-green: 138 35% 60%;
+    --bar-top: calc(3.25rem + env(safe-area-inset-top, 0px));
+    --bar-turn: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+    --bar-bottom: calc(3.5rem + var(--bar-turn));
+    /* Auf der Startseite liegt die Leiste des Gehäuses unten (TopBar mit foot). */
+    --bar-foot: 0px;
+    --radius: 0.375rem;
 
     /* Hardware workbench part categories */
     --part-cpu: 0 65% 62%;
@@ -68,10 +42,103 @@ All colors MUST be HSL.
     --case-mini: 210 12% 55%;
 
     /* Pixel machine preview */
-    --pcb: 150 45% 16%;
-    --pcb-trace: 150 40% 34%;
-    --pcb-pad: 45 70% 62%;
     --screen-phosphor: 140 85% 72%;
+  }
+
+  :root:has([data-foot]) {
+    --bar-top: calc(0.25rem + env(safe-area-inset-top, 0px));
+    --bar-foot: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Bernstein auf Schwarzbraun. --strong ist die hellere Stufe: Die Schrift hat nur einen Schnitt, Wichtiges leuchtet. */
+  :root,
+  .tube {
+    --background: 30 68% 5%;
+    --foreground: 35 100% 71%;
+    --strong: 38 100% 86%;
+
+    --card: 30 58% 8%;
+    --card-foreground: 35 100% 71%;
+    --popover: 30 55% 10%;
+    --popover-foreground: 35 100% 71%;
+
+    --primary: 36 100% 68%;
+    --primary-foreground: 29 80% 6%;
+    --secondary: 31 58% 19%;
+    --secondary-foreground: 38 100% 86%;
+    --muted: 30 52% 14%;
+    --muted-foreground: 33 67% 58%;
+    --accent: 31 55% 17%;
+    --accent-foreground: 38 100% 88%;
+    --destructive: 8 100% 68%;
+    --destructive-foreground: 8 60% 7%;
+
+    --border: 31 60% 24%;
+    --input: 32 58% 38%;
+    --ring: 38 100% 86%;
+
+    /* Ein Farbmonitor: Grün, Türkis und Gelb stehen für gut, Hinweis und Vorsicht. */
+    --neon-green: 88 62% 62%;
+    --neon-cyan: 186 62% 68%;
+    --neon-magenta: 322 75% 75%;
+    --amber: 52 100% 64%;
+    --terminal-green: 88 62% 62%;
+  }
+
+  /* Beiges Kunststoffgehäuse: Leisten, Knöpfe, Rundentaste. */
+  .case {
+    --background: 43 38% 80%;
+    --foreground: 42 25% 20%;
+    --strong: 42 30% 14%;
+    --card: 43 38% 80%;
+    --card-foreground: 42 25% 20%;
+    --primary: 14 76% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 42 28% 68%;
+    --secondary-foreground: 42 30% 14%;
+    --muted: 42 30% 72%;
+    --muted-foreground: 42 22% 27%;
+    --accent: 42 28% 71%;
+    --accent-foreground: 42 30% 14%;
+    --destructive: 6 75% 36%;
+    --border: 42 22% 60%;
+    --input: 42 20% 45%;
+    --ring: 14 76% 36%;
+    --amber: 14 76% 42%;
+    color: hsl(var(--foreground));
+    font-family: theme("fontFamily.scene");
+    background: linear-gradient(180deg, #e3d9c0, #cabd9c);
+  }
+
+  /* Menschen und große Momente: dieselbe Röhre, volle Farbe. */
+  .miami {
+    --background: 0 0% 100%;
+    --foreground: 247 55% 14%;
+    --strong: 247 55% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 247 55% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 247 55% 14%;
+    --primary: 328 100% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 196 80% 84%;
+    --secondary-foreground: 247 55% 14%;
+    --muted: 196 70% 92%;
+    --muted-foreground: 247 22% 36%;
+    --accent: 52 100% 82%;
+    --accent-foreground: 247 55% 14%;
+    --destructive: 356 85% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 247 55% 14%;
+    --input: 247 55% 14%;
+    --ring: 328 100% 40%;
+    --neon-green: 152 90% 24%;
+    --neon-cyan: 200 90% 30%;
+    --amber: 18 95% 36%;
+    color: hsl(var(--foreground));
+    font-family: theme("fontFamily.scene");
+    text-shadow: none;
+    color-scheme: light;
   }
 }
 
@@ -92,5 +159,177 @@ All colors MUST be HSL.
     padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
     /* Ziffern gleicher Breite: Beträge stehen untereinander und springen beim Ändern nicht. */
     font-variant-numeric: tabular-nums;
+    font-synthesis: none;
+  }
+
+  input[type="radio"],
+  input[type="checkbox"] {
+    accent-color: hsl(var(--primary));
+  }
+
+  h1,
+  h2 {
+    @apply font-display;
+  }
+
+  /* Hervorheben heißt auf der Röhre: heller. Auf farbigen Flächen bleibt die Farbe der Fläche. */
+  .font-medium,
+  .font-semibold,
+  .font-bold {
+    color: hsl(var(--strong));
+  }
+
+  .btn .font-semibold,
+  .btn .font-medium {
+    color: inherit;
+  }
+
+  .miami h1,
+  .miami h2,
+  .miami h3 {
+    font-family: theme("fontFamily.scene");
+    font-style: italic;
+    font-weight: 800;
+  }
+
+  .miami .font-semibold,
+  .miami .font-bold,
+  .case .font-semibold {
+    font-weight: 700;
+  }
+}
+
+@layer components {
+  /* Die Bildröhre liegt über allem außer den Leisten und fängt keine Tipps ab. */
+  .glass {
+    --case-w: 0px;
+    --bezel-w: 6px;
+    --curve: 20px;
+    @apply pointer-events-none fixed inset-x-0 z-[105] overflow-hidden;
+    top: var(--bar-top);
+    bottom: var(--bar-foot);
+  }
+
+  .glass::before,
+  .glass::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--case-w) + var(--bezel-w));
+    border-radius: var(--curve);
+  }
+
+  .glass::before {
+    box-shadow: 0 0 0 var(--bezel-w) #1d1912, 0 0 0 8rem #d6caad;
+  }
+
+  .glass::after {
+    background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.11) 0 1px, transparent 1px 3px);
+    box-shadow: inset 0 0 44px rgb(0 0 0 / 0.55), inset 0 0 2px 1px rgb(255 217 160 / 0.2);
+  }
+
+  /* Auf hellem Grund fallen Bildzeilen stärker auf. */
+  :root:has(.miami) .glass::after {
+    background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.045) 0 1px, transparent 1px 3px);
+    box-shadow: inset 0 0 26px rgb(0 0 0 / 0.3);
+  }
+
+  .no-scan .glass::after {
+    background: none;
+    box-shadow: none;
+  }
+
+  :root:has([data-foot]) .glass {
+    --case-w: 10px;
+    --bezel-w: 11px;
+    --curve: 34px;
+  }
+
+  /* Im Spiel liegt die Rundentaste am Handy unter der Röhre. Ein offenes Blatt nutzt die ganze Höhe. */
+  .glass-desk {
+    bottom: var(--bar-turn);
+  }
+
+  :root:has([data-sheet]) .glass-desk {
+    bottom: 0;
+  }
+
+  @media (min-width: 768px) {
+    .glass {
+      --case-w: 8px;
+      --bezel-w: 10px;
+      --curve: 30px;
+    }
+
+    .glass-desk {
+      bottom: 0;
+      left: 13rem;
+    }
+  }
+
+  /* Die Navigation gehört am Handy zum Bildschirm, am Rechner zum Gehäuse. */
+  @media (max-width: 767.98px) {
+    .nav-tube {
+      --accent: 31 58% 19%;
+      --strong: 38 100% 86%;
+      --border: 31 60% 24%;
+      font-family: theme("fontFamily.sans");
+    }
+  }
+
+  /* Gedrucktes: die Zeitung auf der Röhre, dunkel auf hell. */
+  .paper {
+    --strong: 36 10% 10%;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  .glow {
+    text-shadow: 0 0 10px hsl(33 100% 58% / 0.45);
+  }
+
+  /* Anzeige im Gehäuse */
+  .display {
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+    box-shadow: inset 0 2px 6px #000, 0 1px 0 rgb(255 255 255 / 0.55);
+    font-family: theme("fontFamily.sans");
+  }
+
+  .knob {
+    color: #f4ecd6;
+    background: radial-gradient(circle at 35% 28%, #77705d, #27241c 70%);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.45), 0 0 0 3px #b8ab8b;
+  }
+
+  .case .btn-key {
+    background: linear-gradient(180deg, #cf4a20, #b73913);
+    box-shadow: 0 3px 0 #7d260b, 0 6px 10px rgb(0 0 0 / 0.3), inset 0 1px 0 #ffb394;
+  }
+
+  .case .btn-key:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #7d260b, inset 0 1px 0 #ffb394;
+  }
+
+  .miami .btn {
+    border: 2px solid hsl(var(--border));
+    border-radius: 0;
+    transform: skewX(-6deg);
+    box-shadow: 3px 3px 0 hsl(var(--border));
+    font-style: italic;
+    font-weight: 800;
+  }
+
+  .miami .btn-key {
+    background: #ffe23d;
+    color: hsl(var(--foreground));
+  }
+
+  .miami .btn-key:hover {
+    background: #fff07a;
+  }
+
+  .miami .btn-plain {
+    border-color: transparent;
+    box-shadow: none;
   }
 }

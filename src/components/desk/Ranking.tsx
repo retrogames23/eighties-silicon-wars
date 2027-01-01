@@ -11,7 +11,7 @@ export const Ranking = () => {
   return (
     <ol className="space-y-1.5 text-sm">
       {valueRanking(game, game.competitors).map((c, i) => (
-        <li key={c.id} className={`flex justify-between gap-2 ${c.id === PLAYER_ID ? "font-semibold text-primary" : c.bankrupt ? "text-muted-foreground line-through" : ""}`}>
+        <li key={c.id} className={`flex justify-between gap-2 ${c.id === PLAYER_ID ? "font-semibold text-[hsl(var(--strong))]" : c.bankrupt ? "text-muted-foreground line-through" : ""}`}>
           <span className="truncate">{i + 1}. {c.name}</span>
           <span className="whitespace-nowrap">{c.bankrupt ? t("value.bankrupt") : formatCompactCurrency(c.value)}</span>
         </li>

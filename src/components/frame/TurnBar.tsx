@@ -16,7 +16,7 @@ export const TurnBar = ({ forecast, busy, onNextTurn, onDetails }: Props) => {
   const { t } = useTranslation("ui");
 
   return (
-    <div className="flex items-center gap-1.5 p-2 md:flex-col md:items-stretch md:border-t md:p-3">
+    <div className="flex h-[4.25rem] items-center gap-1.5 px-2 pb-1 md:h-auto md:flex-col md:items-stretch md:gap-3 md:p-3 md:pb-5">
       <button
         type="button" onClick={onDetails} disabled={!forecast}
         className="min-h-[44px] min-w-0 flex-1 rounded-md px-2 text-left hover:bg-muted"

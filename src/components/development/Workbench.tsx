@@ -72,13 +72,13 @@ export const Workbench = (props: WorkbenchProps) => {
 
       {/* Live machine — sticky on mobile so it stays visible while picking parts */}
       <Card className="border bg-card order-1 lg:order-2 lg:col-span-4">
-        <CardHeader className="pb-2">
+        <CardHeader className="px-3 pb-2 sm:px-6">
           <CardTitle className="text-foreground flex items-center gap-2 text-base">
             <MonitorSmartphone className="w-4 h-4" />
             {t('ui:development.workbench.machineTitle')}
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 px-3 sm:px-6">
           <MachinePreview
             selected={props.selected}
             selectedCase={props.selectedCase}

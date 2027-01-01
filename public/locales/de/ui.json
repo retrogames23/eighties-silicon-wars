@@ -418,5 +418,11 @@
     "missed": "Ausverkauft: {{units}} Käufer könnten leer ausgehen.",
     "left": "Übrig bleiben voraussichtlich {{units}} Geräte. Das Lager kostet je Quartal {{rate}} % seines Werts.",
     "clear": "Sofort verramschen für {{amount}}"
+  },
+  "screen": {
+    "sound": "Ton",
+    "lines": "Bild",
+    "linesOff": "Bildzeilen ausschalten",
+    "linesOn": "Bildzeilen einschalten"
   }
 }

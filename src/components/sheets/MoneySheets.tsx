@@ -4,6 +4,7 @@ import { Facts, Why } from "@/components/desk/List";
 import { Sheet } from "@/components/desk/Sheet";
 import { Stepper } from "@/components/desk/Stepper";
 import { Investor, MajorityNote } from "@/components/InvestorsCard";
+import { InvestorHero } from "@/components/scene/InvestorHero";
 import { Button } from "@/components/ui/button";
 import { useGame } from "@/hooks/useGame";
 import { formatCurrency } from "@/lib/formatters";
@@ -105,9 +106,9 @@ export const InvestorSheet = ({ id }: { id: string }) => {
   const affordable = cost <= game.company.cash;
   const percent = (n: number) => n.toLocaleString(i18n.language, { maximumFractionDigits: 1 });
   return (
-    <Sheet title={t(`financing:cast.${investorOf(round)}.name`)} decides>
+    <Sheet title={t(`financing:cast.${investorOf(round)}.name`)} hero={<InvestorHero id={investorOf(round)} />} decides>
       <MajorityNote rounds={game.vcRounds} />
-      <Investor round={round} gameState={game} />
+      <Investor round={round} gameState={game} portrait={false} />
       <section className="space-y-2 border-t pt-4">
         {stake <= 1 ? <h3 className="font-semibold">{t("desk:money.buyBack")}</h3>
           : <Stepper label={t("desk:money.buyBack")} value={Math.ceil(points)} min={1} max={Math.ceil(stake)} step={1} onChange={setWanted} />}

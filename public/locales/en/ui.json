@@ -418,5 +418,11 @@
     "missed": "Sold out: {{units}} buyers may go away empty-handed.",
     "left": "Expected to remain: {{units}} computers. Storage costs {{rate}}% of their value per quarter.",
     "clear": "Clear out now for {{amount}}"
+  },
+  "screen": {
+    "sound": "Sound",
+    "lines": "Picture",
+    "linesOff": "Turn scan lines off",
+    "linesOn": "Turn scan lines on"
   }
 }

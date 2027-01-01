@@ -28,7 +28,7 @@ export interface ComputerCase {
   available: boolean;
 }
 
-/** Historically ordered catalog: early beige boxes first, towers much later. */
+/** Historically ordered catalog: every case can be built before the game ends in 1992. */
 export const COMPUTER_CASE_DEFS: ComputerCaseDef[] = [
   {
     id: 'beige-breadbox',
@@ -86,6 +86,17 @@ export const COMPUTER_CASE_DEFS: ComputerCaseDef[] = [
     availableFromQuarter: 1,
   },
   {
+    id: 'game-wedge',
+    nameKey: 'hardware:cases.gameWedge.name',
+    descriptionKey: 'hardware:cases.gameWedge.description',
+    type: 'gamer',
+    quality: 85,
+    design: 90,
+    price: 200,
+    availableFromYear: 1987,
+    availableFromQuarter: 1,
+  },
+  {
     id: 'beige-tower',
     nameKey: 'hardware:cases.beigeTower.name',
     descriptionKey: 'hardware:cases.beigeTower.description',
@@ -97,25 +108,14 @@ export const COMPUTER_CASE_DEFS: ComputerCaseDef[] = [
     availableFromQuarter: 1,
   },
   {
-    id: 'premium-metal',
-    nameKey: 'hardware:cases.premiumMetal.name',
-    descriptionKey: 'hardware:cases.premiumMetal.description',
+    id: 'pro-workstation',
+    nameKey: 'hardware:cases.proWorkstation.name',
+    descriptionKey: 'hardware:cases.proWorkstation.description',
     type: 'office',
     quality: 95,
     design: 85,
     price: 300,
-    availableFromYear: 1994,
-    availableFromQuarter: 1,
-  },
-  {
-    id: 'gamer-rgb',
-    nameKey: 'hardware:cases.gamerRgb.name',
-    descriptionKey: 'hardware:cases.gamerRgb.description',
-    type: 'gamer',
-    quality: 85,
-    design: 90,
-    price: 200,
-    availableFromYear: 1997,
+    availableFromYear: 1989,
     availableFromQuarter: 1,
   },
 ];

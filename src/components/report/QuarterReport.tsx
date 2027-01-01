@@ -10,6 +10,7 @@ import { ReasonStep } from "@/components/report/ReasonStep";
 import { ResultStep } from "@/components/report/ResultStep";
 import { Button } from "@/components/ui/button";
 import { useBackLayer } from "@/hooks/useBackLayer";
+import { SceneContext } from "@/hooks/useScene";
 import type { PlayedQuarter } from "@/hooks/useQuarterTurn";
 import type { GameState } from "@/lib/game/NewGame";
 import { formatters } from "@/lib/i18n";
@@ -61,7 +62,8 @@ export const QuarterReport = ({ played, gameState, writing, isFinal, onDone }: P
 
   const title = formatters.quarter(quarter, year);
   return (
-    <div onKeyDown={keys} className="fixed inset-x-0 bottom-0 top-[var(--bar-top)] z-50 flex flex-col bg-background">
+    <SceneContext value={step === "meeting" ? "miami" : ""}>
+    <div onKeyDown={keys} className={`${step === "meeting" ? "miami" : ""} fixed inset-x-0 bottom-0 top-[var(--bar-top)] z-50 flex flex-col bg-background text-foreground`}>
       <div ref={top} tabIndex={-1} role="region" aria-label={t(`steps.${step}`, { year })} className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none">
         <div key={step} className="mx-auto w-full max-w-2xl space-y-5 p-4 animate-in fade-in slide-in-from-right-4 md:p-8">
           <p className="text-sm text-muted-foreground">{title} · {t("progress", { at: at + 1, of: steps.length })}</p>
@@ -71,7 +73,7 @@ export const QuarterReport = ({ played, gameState, writing, isFinal, onDone }: P
           {step === "meeting" && <AnnualMeeting year={year} results={played.results.investorGoals ?? []} gameState={gameState} />}
         </div>
       </div>
-      <div className="shrink-0 border-t bg-card pb-[env(safe-area-inset-bottom)]">
+      <div className="shrink-0 border-t bg-card px-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:pb-5">
         <div className="mx-auto flex max-w-2xl items-center gap-2 p-3 md:px-8">
           {at > 0
             ? <Button variant="outline" size="icon" className="h-12 w-12 shrink-0 md:h-12 md:w-12" onClick={() => setAt(at - 1)} aria-label={t("back")}><ChevronLeft className="!size-5" /></Button>
@@ -83,5 +85,6 @@ export const QuarterReport = ({ played, gameState, writing, isFinal, onDone }: P
         </div>
       </div>
     </div>
+    </SceneContext>
   );
 };

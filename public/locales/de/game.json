@@ -1,9 +1,6 @@
 {
   "intro": {
-    "title": "COMPUTER TYCOON",
-    "description": "Wir schreiben das Jahr 1983. Du stehst am Beginn einer Revolution. Computer sind nicht mehr nur raumfüllende Maschinen für Wissenschaftler und Konzerne. Sie werden zum Teil des Alltags - für Gamer, Heimanwender und Unternehmen.",
-    "question": "Wirst du der nächste Steve Jobs oder Jack Tramiel?",
-    "prompt": "> SYSTEM BEREIT. DRÜCKE START UM DEINE REISE ZU BEGINNEN...",
+    "short": "Wir schreiben das Jahr 1983. Du hast eine Garage, eine Idee und sieben Konkurrenten. Wirst du der nächste Steve Jobs oder Jack Tramiel?",
     "button": "Spiel starten",
     "continueGame": "Weiterspielen",
     "loadGame": "Laden",

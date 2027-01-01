@@ -14,7 +14,7 @@ export default {
     },
     extend: {
       // Der Platz unter der Kopfzeile (TopBar)
-      minHeight: { screen: 'calc(100vh - var(--bar-top))' },
+      minHeight: { screen: 'calc(100vh - var(--bar-top) - var(--bar-foot))' },
       // Kleinste Schrift im Spiel: 13 px
       fontSize: { xs: ['0.8125rem', { lineHeight: '1.15rem' }] },
       colors: {
@@ -100,9 +100,11 @@ export default {
         "accordion-up": "accordion-up 0.2s ease-out",
       },
       fontFamily: {
-        sans: ["IBM Plex Sans Variable", "system-ui", "sans-serif"],
-        // Nur für Namen und Titel
-        display: ["IBM Plex Mono", "ui-monospace", "monospace"],
+        sans: ["Share Tech Mono", "ui-monospace", "Menlo", "monospace"],
+        // Namen, Überschriften, große Zahlen
+        display: ["Michroma", "system-ui", "sans-serif"],
+        // Gehäuse und Szenen im Miami-Stil
+        scene: ["Barlow Semi Condensed", "system-ui", "sans-serif"],
       },
     },
   },

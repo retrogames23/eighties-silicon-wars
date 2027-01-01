@@ -233,7 +233,8 @@
     "chips_other": "Your {{count}} own chips",
     "history": "And what really happened?",
     "historyText": "By 1992 small home computers had become fast machines with lots of memory. After that, IBM-compatible PCs and games consoles ruled the market. The age of many different home computers was over.",
-    "again": "New game"
+    "again": "New game",
+    "place": "Rank {{rank}}"
   },
   "help": {
     "title": "How the game works",

@@ -1,7 +1,6 @@
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WorkbenchCase } from '../partTokens';
-import { layoutFor } from './caseLayouts';
+import { caseArt } from './caseArt';
 
 export type StageView = 'closed' | 'open';
 
@@ -10,22 +9,19 @@ interface CaseArtworkProps {
   view: StageView;
   /** True while only previewing a hovered case. */
   isGhost?: boolean;
-  /** Overlay layer (installed parts, sockets, screen state). */
-  children?: ReactNode;
 }
 
 /**
- * High-resolution 16-bit artwork stage of the chosen chassis.
+ * Painted picture of the chosen chassis.
  * Purely presentational — it mirrors the selected case, no game logic.
  */
-export const CaseArtwork = ({ caseItem, view, isGhost = false, children }: CaseArtworkProps) => {
+export const CaseArtwork = ({ caseItem, view, isGhost = false }: CaseArtworkProps) => {
   const { t } = useTranslation('ui');
-  const layout = caseItem ? layoutFor(caseItem.id) : null;
-  const src = layout ? layout[view] : null;
+  const src = caseItem ? caseArt(caseItem.id)[view] : null;
 
   return (
     <div className="relative overflow-hidden rounded-md border bg-background/60">
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_35%,hsl(var(--neon-cyan)/0.14),transparent_65%)]" />
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_35%,hsl(var(--primary)/0.1),transparent_65%)]" />
       {src ? (
         <div className="relative">
           <img
@@ -37,13 +33,12 @@ export const CaseArtwork = ({ caseItem, view, isGhost = false, children }: CaseA
                 : 'development.workbench.artworkAlt',
               { name: caseItem?.name ?? '' }
             )}
-            width={1200}
-            height={896}
-            className={`relative block w-full h-auto object-contain animate-fade-in [image-rendering:pixelated] ${
+            width={1152}
+            height={864}
+            className={`relative block w-full h-auto object-contain animate-fade-in ${
               isGhost ? 'opacity-50' : 'opacity-100'
             }`}
           />
-          <div className="absolute inset-0">{children}</div>
         </div>
       ) : (
         <div className="relative flex aspect-[4/3] items-center justify-center px-4 text-center">

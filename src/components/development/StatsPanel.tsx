@@ -4,8 +4,9 @@ import { partName } from '@/utils/partName';
 import { ArrowUp, ArrowDown } from 'lucide-react';
 import type { HardwareComponent } from '@/utils/HardwareManager';
 import { activeSegments } from '@/lib/game/Review';
-import type { MarketDevice } from '@/lib/game/Market';
+import type { MarketDevice, MarketSegment } from '@/lib/game/Market';
 import type { MarketView } from '@/lib/game/MarketView';
+import { GUI_YEAR } from '@/lib/game/ParadigmEvents';
 import { EconomyModel } from '@/components/EconomyModel';
 import { slotColor, type SlotType, type WorkbenchCase } from './partTokens';
 
@@ -58,7 +59,7 @@ export const StatsPanel = ({
   selected, selectedCase, performance, eraScore, device, market, totalCost, unitCost, developmentCost, cash, sellingPrice,
   suggestedPrice, minPrice, maxPrice, delta,
 }: StatsPanelProps) => {
-  const { t } = useTranslation(['ui', 'hardware', 'reports']);
+  const { t } = useTranslation(['ui', 'hardware', 'reports', 'reviews']);
 
   const costParts: { slot: SlotType; cost: number; name: string }[] = [
     ...(Object.entries(selected) as [SlotType, HardwareComponent][])
@@ -74,9 +75,17 @@ export const StatsPanel = ({
     ? Math.min(1, Math.max(0, (sellingPrice - minPrice) / (maxPrice - minPrice)))
     : 0;
 
+  /** Was diese Käufer stört, und ein Jahr im Voraus, was sie bald stören wird. */
+  const notesFor = (segment: MarketSegment): string[] => {
+    const reasons = (year: number) => EconomyModel.appealBreakdown(device, segment, year, market.quarter).deductions;
+    const now = reasons(market.year).map(d => t(`reviews:deduction.${d.reason}`));
+    const soon = market.year === GUI_YEAR - 1 && reasons(GUI_YEAR).some(d => d.reason === 'gui');
+    return soon ? [...now, t('ui:development.workbench.stats.fromGuiYear', { reason: t('reviews:deduction.gui') })] : now;
+  };
+
   // Dieselben Regeln wie im Verkauf, mit der Konkurrenz von heute.
   const audiences = activeSegments(market.year, market.quarter).map(segment => ({
-    segment, value: totalCost > 0 && sellingPrice > 0 ? Math.round(100 * market.interest(device, segment)) : 0,
+    segment, notes: selected.cpu && selected.memory ? notesFor(segment) : [], value: totalCost > 0 && sellingPrice > 0 ? Math.round(100 * market.interest(device, segment)) : 0,
   }));
 
   return (
@@ -161,7 +170,8 @@ export const StatsPanel = ({
       <div className="space-y-2">
         <span className="text-xs text-muted-foreground">{t('ui:development.workbench.stats.audience')}</span>
         {audiences.map(row => (
-          <div key={row.segment} className="flex items-center gap-2">
+          <div key={row.segment}>
+          <div className="flex items-center gap-2">
             <span className="text-xs w-24 shrink-0 text-muted-foreground">{t(`reports:segments.${row.segment}`)}</span>
             <div className="flex-1 h-2 rounded bg-muted/20 overflow-hidden">
               <div
@@ -170,6 +180,8 @@ export const StatsPanel = ({
               />
             </div>
             <span className="text-xs w-10 text-right text-muted-foreground">{formatPercent(row.value)}</span>
+          </div>
+          {row.notes.map(note => <p key={note} className="text-xs text-amber mt-1">{note}</p>)}
           </div>
         ))}
       </div>

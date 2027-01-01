@@ -57,7 +57,7 @@ export interface DifficultyProfile {
   aiReleaseCadenceQuarters: number;
   /**
    * Wie gründlich Rivalen ein neues Gerät planen: "careful" vergleicht einige
-   * Varianten, "thorough" auch andere Ausstattungen und mehr Preise.
+   * Varianten, "thorough" mehr Preise.
    */
   rivalPlanning: "careful" | "thorough";
   /** Stärke der Rivalen: Budget für Bauteile und Preisnachlass (1 = neutral). */
@@ -147,7 +147,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     aiReleaseCadenceQuarters: 5,
     rivalPlanning: "careful",
     aiAggression: 1.0,
-    rivalCapital: 1.4,
+    rivalCapital: 1.8,
     crisisMagnitudeMultiplier: 1.4,
     crisisCalendar: CRISES_NORMAL,
   },
@@ -168,8 +168,8 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     aiReleaseCadenceQuarters: 4,
     rivalPlanning: "thorough",
     aiAggression: 1.2,
-    rivalCapital: 1.75,
-    crisisMagnitudeMultiplier: 1.8,
+    rivalCapital: 3.8,
+    crisisMagnitudeMultiplier: 1.5,
     crisisCalendar: CRISES_HARD,
   },
 };

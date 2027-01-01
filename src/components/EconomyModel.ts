@@ -19,12 +19,12 @@
 import { HardwareManager } from "@/utils/HardwareManager";
 import {
   getParadigmMaxPriceMultiplier,
-  getParadigmDeductions,
+  guiDeduction,
   type Segment,
 } from "@/lib/game/ParadigmEvents";
 
 export type AppealPart = 'cpu' | 'gpu' | 'ram' | 'sound' | 'storage' | 'display';
-export type AppealDeduction = 'expectation' | 'gui' | 'noGpu' | 'noSound' | 'noStorage' | 'oldStorage';
+export type AppealDeduction = 'gui' | 'noGpu' | 'noSound' | 'noStorage' | 'oldStorage';
 export interface AppealBreakdown {
   /** Sockel, den jedes Gerät bekommt. */
   base: number;
@@ -33,12 +33,19 @@ export interface AppealBreakdown {
   deductions: { reason: AppealDeduction; points: number }[];
 }
 
-/** Wie wichtig jeder Zielgruppe ein Bauteil ist (Summe je 1). */
+/**
+ * Wie wichtig jeder Zielgruppe ein Bauteil ist (Summe je 1). Büros und Profis ist Sound egal.
+ * Profis zeichnen und konstruieren am Bildschirm, Spieler freuen sich über einen guten.
+ */
 const APPEAL_WEIGHTS: Record<Segment, Partial<Record<AppealPart, number>>> = {
-  gamer:       { cpu: 0.20, gpu: 0.35, ram: 0.15, sound: 0.20, storage: 0.10 },
-  business:    { cpu: 0.30, gpu: 0.05, ram: 0.31, sound: 0.05, storage: 0.15, display: 0.14 },
-  workstation: { cpu: 0.35, gpu: 0.10, ram: 0.30, sound: 0.05, storage: 0.20 },
+  gamer:       { cpu: 0.19, gpu: 0.33, ram: 0.14, sound: 0.19, storage: 0.08, display: 0.07 },
+  business:    { cpu: 0.30, gpu: 0.05, ram: 0.31, storage: 0.18, display: 0.16 },
+  workstation: { cpu: 0.32, gpu: 0.12, ram: 0.26, storage: 0.14, display: 0.16 },
 };
+/** Spieler ohne Bildschirm nehmen den Fernseher. */
+const TV_PERFORMANCE = 50;
+/** Für Spieler zählt bei der CD-ROM, wie viel Spiel daraufpasst; Büros können darauf nichts speichern. */
+const CD_ROM_GAMER_PERFORMANCE = 100;
 
 // Preisverfall-Konstanten pro Komponententyp (pro Quartal)
 export const PRICE_DECAY_RATES = {
@@ -85,9 +92,6 @@ export const NO_STORAGE_PRO_APPEAL_PENALTY = 15;
 export const NO_STORAGE_GAMER_APPEAL_PENALTY = 10;
 /** From this year on, a cassette drive alone no longer satisfies gamers. */
 export const GAMER_FLOPPY_REQUIRED_YEAR = 1986;
-
-const STORAGE_ACCESSORIES = ['Kassettenlaufwerk', 'Diskettenlaufwerk 5.25"', 'Diskettenlaufwerk 3.5"',
-  'Festplatte 5MB', 'Festplatte 10MB', 'Festplatte 20MB', 'CD-ROM Drive'];
 
 export class EconomyModel {
 
@@ -260,9 +264,13 @@ export class EconomyModel {
       gpu: model.gpu ? (HardwareManager.getComponentByGPU(model.gpu)?.performance ?? 10) : 0,
       ram: HardwareManager.getComponentByRAM(model.ram)?.performance ?? 10,
       sound: HardwareManager.getComponentBySound(model.sound)?.performance ?? 5,
-      storage: this.guessAccessoryPerformance(model, 'storage'),
-      display: this.guessAccessoryPerformance(model, 'display'),
+      storage: this.accessoryPerformance(model, 'storage'),
+      display: this.accessoryPerformance(model, 'display'),
     };
+    if (segment === 'gamer') {
+      perf.display = Math.max(TV_PERFORMANCE, perf.display);
+      if (model.accessories?.includes?.('CD-ROM Drive')) perf.storage = CD_ROM_GAMER_PERFORMANCE;
+    }
     // "Stand der Technik": 100 %-Maßstab, dem die Erwartungen der Käufer folgen.
     const sota = this.getSotaPerformance(year, quarter);
     const parts = (Object.keys(weights) as AppealPart[]).map(part => ({
@@ -273,9 +281,7 @@ export class EconomyModel {
 
     const deductions: AppealBreakdown['deductions'] = [];
     const deduct = (reason: AppealDeduction, points: number) => { if (points > 0) deductions.push({ reason, points }); };
-    const { expectation, gui } = getParadigmDeductions(segment as Segment, year, quarter, perf.ram, perf.gpu);
-    deduct('expectation', expectation);
-    deduct('gui', gui);
+    deduct('gui', guiDeduction(segment as Segment, year, perf.ram, perf.gpu));
     if (segment === 'gamer') {
       // Gamers shun machines without a graphics chip and want sound.
       if (!model.gpu) deduct('noGpu', NO_GPU_GAMER_APPEAL_PENALTY);
@@ -320,36 +326,23 @@ export class EconomyModel {
     return sota;
   }
 
-  /** Storage/Display kommen aus model.accessories (Strings). Heuristik via HardwareManager. */
+  /** Hat das Gerät irgendein Laufwerk? */
   static hasStorage(model: { accessories?: unknown }): boolean {
-    return Array.isArray(model.accessories) && model.accessories.some((a) => STORAGE_ACCESSORIES.includes(a as string));
+    return Array.isArray(model.accessories) && model.accessories.some((a) => HardwareManager.getAccessory(a as string)?.type === 'storage');
   }
 
   /** Gamers accept a cassette until 1985; from 1986 they expect a floppy or better. */
   static hasGamerStorage(model: { accessories?: unknown }, year: number): boolean {
     if (!Array.isArray(model.accessories)) return false;
     return model.accessories.some((a) =>
-      STORAGE_ACCESSORIES.includes(a as string) && (year < GAMER_FLOPPY_REQUIRED_YEAR || a !== 'Kassettenlaufwerk'));
+      HardwareManager.getAccessory(a as string)?.type === 'storage' && (year < GAMER_FLOPPY_REQUIRED_YEAR || a !== 'Kassettenlaufwerk'));
   }
 
-  static guessAccessoryPerformance(model: any, type: 'storage' | 'display'): number {
-    if (!model.accessories || !Array.isArray(model.accessories)) return 15;
-    const candidates = (type === 'storage'
-      ? ['Kassettenlaufwerk', 'Diskettenlaufwerk 5.25"', 'Diskettenlaufwerk 3.5"',
-         'Festplatte 5MB', 'Festplatte 10MB', 'Festplatte 20MB', 'CD-ROM Drive']
-      : ['RF Modulator', 'Composite Monitor', 'RGB Monitor',
-         'EGA Monitor', 'VGA Monitor', 'Multisync Monitor']);
-    const present = model.accessories.filter((a: string) => candidates.includes(a));
-    // No drive at all scores below even a cassette drive.
-    if (present.length === 0) return type === 'storage' ? 0 : 15;
-    // Performance-Score grob aus dem HardwareManager-Baseline (gleiche Reihenfolge → steigend).
-    const ranks: Record<string, number> = {
-      'Kassettenlaufwerk': 10, 'Diskettenlaufwerk 5.25"': 35, 'Diskettenlaufwerk 3.5"': 50,
-      'Festplatte 5MB': 60, 'Festplatte 10MB': 65, 'Festplatte 20MB': 70, 'CD-ROM Drive': 55,
-      'RF Modulator': 15, 'Composite Monitor': 35, 'RGB Monitor': 65,
-      'EGA Monitor': 75, 'VGA Monitor': 85, 'Multisync Monitor': 95,
-    };
-    return Math.max(...present.map((p: string) => ranks[p] ?? 15));
+  /** Bestes Laufwerk oder bester Bildschirm. Gar kein Laufwerk zählt noch weniger als eine Kassette. */
+  private static accessoryPerformance(model: { accessories?: unknown }, type: 'storage' | 'display'): number {
+    const names = Array.isArray(model.accessories) ? model.accessories as string[] : [];
+    const found = names.map(n => HardwareManager.getAccessory(n)).filter(a => a?.type === type).map(a => a!.performance);
+    return found.length > 0 ? Math.max(...found) : type === 'storage' ? 0 : 15;
   }
 
   static getSegmentMaxPrice(segment: string, year: number, quarter: number = 1): number {

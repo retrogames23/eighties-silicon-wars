@@ -15,8 +15,7 @@
     "publish": "In Entwicklung geben"
   },
   "deduction": {
-    "expectation": "Käufer erwarten jetzt Programme mit grafischer Oberfläche",
-    "gui": "Zu wenig Speicher oder Grafik für grafische Oberflächen",
+    "gui": "Zu schwach für grafische Oberflächen: 512 KB Speicher und EGA-Grafik nötig",
     "noGpu": "Kein Grafikchip",
     "noSound": "Kein Sound",
     "noStorage": "Kein Laufwerk",

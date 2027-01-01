@@ -122,6 +122,10 @@
     "1986q4_world7": {
       "headline": "After Chernobyl, Europe asks about safety",
       "content": "Six months after the reactor accident, interest in computer-aided safety technology is growing."
+    },
+    "1988q2_gui": {
+      "headline": "Offices want windows and a mouse",
+      "content": "From 1989, companies and professionals expect graphical interfaces to run. That takes a computer with at least 512 KB of memory and EGA graphics."
     }
   }
 }

@@ -15,8 +15,7 @@
     "publish": "Start development"
   },
   "deduction": {
-    "expectation": "Buyers now expect software with a graphical interface",
-    "gui": "Not enough memory or graphics for graphical interfaces",
+    "gui": "Too weak for graphical interfaces: needs 512 KB of memory and EGA graphics",
     "noGpu": "No graphics chip",
     "noSound": "No sound",
     "noStorage": "No drive",

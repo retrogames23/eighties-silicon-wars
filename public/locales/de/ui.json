@@ -203,7 +203,8 @@
         "price": "Preis",
         "margin": "Marge {{pct}} %",
         "recommended": "Empfohlen (ohne Konkurrenz): {{price}}",
-        "audience": "Würden zu diesem Preis kaufen, wenn sie dich kennen"
+        "audience": "Würden zu diesem Preis kaufen, wenn sie dich kennen",
+        "fromGuiYear": "Ab 1989: {{reason}}"
       },
       "boot": {
         "ready": "BEREIT.",

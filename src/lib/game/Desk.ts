@@ -52,7 +52,7 @@ const AREAS = Object.keys(AREA_TO_ROLE) as BudgetArea[];
 const areaOf = (role: StaffRole) => AREAS.find(a => AREA_TO_ROLE[a] === role)!;
 const END = quarterIndex(1992, 4);
 /** Kleinere Abweichungen von der Empfehlung sind keine Entscheidung wert. */
-const PRICE_GAP = 0.03;
+const PRICE_GAP = 0.05;
 const BUDGET_GAP = 0.15;
 /** Weniger Vorteil ist den Tipp nicht wert ($ im Quartal). */
 const MIN_GAIN = 500;

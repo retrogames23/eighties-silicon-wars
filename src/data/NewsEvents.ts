@@ -139,6 +139,14 @@ export const NEWS_EVENTS: Omit<NewsEvent, 'headline' | 'content'>[] = [
     quarter: 4,
     year: 1986,
     category: 'world'
+  },
+
+  // Ankündigung der Regel aus ParadigmEvents (GUI_YEAR)
+  {
+    id: '1988q2_gui',
+    quarter: 2,
+    year: 1988,
+    category: 'tech'
   }
 ];
 

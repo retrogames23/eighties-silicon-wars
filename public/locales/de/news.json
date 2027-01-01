@@ -122,6 +122,10 @@
     "1986q4_world7": {
       "headline": "Nach Tschernobyl fragt Europa nach Sicherheit",
       "content": "Ein halbes Jahr nach dem Reaktorunfall wächst das Interesse an computergestützter Sicherheitstechnik."
+    },
+    "1988q2_gui": {
+      "headline": "Büros wollen Fenster und Maus",
+      "content": "Ab 1989 erwarten Firmen und Profis, dass grafische Oberflächen laufen. Dafür braucht ein Computer mindestens 512 KB Speicher und EGA-Grafik."
     }
   }
 }

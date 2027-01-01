@@ -1,5 +1,6 @@
 // Eigene Chips aus der Forschung.
 import type { CustomChip } from "@/lib/game/types";
+import { HardwareManager } from "@/utils/HardwareManager";
 
 // Custom Hardware Development durch kumulative Forschungsausgaben
 export function attemptCustomChip(
@@ -24,7 +25,7 @@ export function attemptCustomChip(
 
   // Custom Chips sind deutlich besser im Preis/Leistungsverhältnis
   const maturity = Math.min(1, totalResearchSpent / 1_000_000);
-  const marketEquivalent = bestMarketHardware(chipType, year);
+  const marketEquivalent = bestMarketHardware(chipType, year, quarter);
   const customPerformance = Math.round(marketEquivalent.performance * (1.1 + maturity * 0.15)); // 10–25 % mehr Leistung
   const customCost = Math.round(marketEquivalent.cost * (0.85 - maturity * 0.1)); // 15–25 % günstiger
 
@@ -42,31 +43,11 @@ export function attemptCustomChip(
   return customChip;
 }
 
-export function bestMarketHardware(type: string, year: number): { performance: number; cost: number } {
-  // Beste verfügbare Markt-Hardware für Vergleich
-  const hardwareData = {
-    gpu: {
-      1983: { performance: 25, cost: 45 },
-      1984: { performance: 35, cost: 70 },
-      1985: { performance: 45, cost: 120 },
-      1986: { performance: 55, cost: 180 },
-      1987: { performance: 70, cost: 250 },
-      1988: { performance: 80, cost: 300 }
-    },
-    sound: {
-      1983: { performance: 25, cost: 35 },
-      1984: { performance: 45, cost: 80 },
-      1985: { performance: 35, cost: 50 },
-      1986: { performance: 60, cost: 120 },
-      1987: { performance: 75, cost: 150 },
-      1988: { performance: 85, cost: 180 }
-    }
-  };
-
-  const typeData = hardwareData[type as keyof typeof hardwareData];
-  const yearData = typeData?.[year as keyof typeof typeData] || typeData?.[1988] || { performance: 50, cost: 100 };
-
-  return yearData;
+/** Das beste Teil am Markt zu diesem Zeitpunkt, mit seinem damaligen Preis. */
+export function bestMarketHardware(type: string, year: number, quarter: number): { performance: number; cost: number } {
+  return HardwareManager.getAvailableComponents(year, quarter, [])
+    .filter(c => c.type === type && c.available)
+    .reduce((best, c) => c.performance > best.performance ? c : best, { performance: 1, cost: 1 });
 }
 
 /** Name eines neuen Chips — eindeutig, weil Modelle ihre Teile über den Namen finden. */

@@ -1,12 +1,16 @@
 // Zentrale Hardware-Verwaltung - Single Source of Truth
 import { type CustomChip } from "@/lib/game/types";
+import { PARTS, partPrice, type PartType } from "@/data/hardwareParts";
 
 export interface HardwareComponent {
   id: string;
   name: string;
-  type: 'cpu' | 'gpu' | 'memory' | 'sound' | 'storage' | 'display';
+  type: PartType;
   performance: number;
+  /** Einkaufspreis im abgefragten Quartal. */
   cost: number;
+  /** Einkaufspreis beim Erscheinen. */
+  launchCost: number;
   description: string;
   year: number;
   quarter?: number;
@@ -15,63 +19,9 @@ export interface HardwareComponent {
   exclusiveToPlayer?: boolean;
 }
 
-export class HardwareManager {
-  private static readonly BASE_COMPONENTS = {
-    cpu: [
-      { name: 'MOS 6502', performance: 15, cost: 25, descriptionKey: 'mos6502', year: 1983, quarter: 1 },
-      { name: 'Zilog Z80', performance: 20, cost: 35, descriptionKey: 'zilogZ80', year: 1983, quarter: 1 },
-      { name: 'Intel 8086', performance: 35, cost: 85, descriptionKey: 'intel8086', year: 1984, quarter: 1 },
-      { name: 'Motorola 68000', performance: 45, cost: 120, descriptionKey: 'motorola68000', year: 1984, quarter: 2 },
-      { name: 'Intel 80286', performance: 65, cost: 200, descriptionKey: 'intel80286', year: 1985, quarter: 1 },
-      { name: 'Intel 80386', performance: 85, cost: 350, descriptionKey: 'intel80386', year: 1986, quarter: 1 },
-      { name: 'Intel 80486', performance: 100, cost: 500, descriptionKey: 'intel80486', year: 1988, quarter: 1 }
-    ],
-    gpu: [
-      { name: 'MOS VIC', performance: 10, cost: 15, descriptionKey: 'mosVic', year: 1983, quarter: 1 },
-      { name: 'TI TMS9918', performance: 25, cost: 45, descriptionKey: 'tiTms9918', year: 1983, quarter: 2 },
-      { name: 'Atari GTIA', performance: 30, cost: 60, descriptionKey: 'atariGtia', year: 1984, quarter: 1 },
-      { name: 'Commodore VIC-II', performance: 35, cost: 70, descriptionKey: 'commodoreVicII', year: 1984, quarter: 3 },
-      { name: 'EGA Graphics', performance: 45, cost: 120, descriptionKey: 'egaGraphics', year: 1985, quarter: 4 },
-      { name: 'VGA Graphics', performance: 55, cost: 180, descriptionKey: 'vgaGraphics', year: 1986, quarter: 2 },
-      { name: 'Super VGA', performance: 70, cost: 250, descriptionKey: 'superVga', year: 1987, quarter: 2 }
-    ],
-    memory: [
-      { name: '4KB RAM', performance: 5, cost: 20, descriptionKey: '4kbRam', year: 1983, quarter: 1 },
-      { name: '16KB RAM', performance: 15, cost: 60, descriptionKey: '16kbRam', year: 1983, quarter: 1 },
-      { name: '64KB RAM', performance: 35, cost: 150, descriptionKey: '64kbRam', year: 1984, quarter: 1 },
-      { name: '256KB RAM', performance: 55, cost: 300, descriptionKey: '256kbRam', year: 1985, quarter: 1 },
-      { name: '512KB RAM', performance: 70, cost: 500, descriptionKey: '512kbRam', year: 1986, quarter: 1 },
-      { name: '1MB RAM', performance: 85, cost: 800, descriptionKey: '1mbRam', year: 1987, quarter: 1 },
-      { name: '2MB RAM', performance: 95, cost: 1200, descriptionKey: '2mbRam', year: 1988, quarter: 1 }
-    ],
-    sound: [
-      { name: 'PC Speaker', performance: 5, cost: 5, descriptionKey: 'pcSpeaker', year: 1983, quarter: 1 },
-      { name: 'AY-3-8910', performance: 25, cost: 35, descriptionKey: 'ay38910', year: 1983, quarter: 4 },
-      { name: 'SID 6581', performance: 45, cost: 80, descriptionKey: 'sid6581', year: 1984, quarter: 3 },
-      { name: 'Yamaha YM2149', performance: 35, cost: 50, descriptionKey: 'yamahaYm2149', year: 1985, quarter: 3 },
-      { name: 'AdLib Sound', performance: 60, cost: 120, descriptionKey: 'adlibSound', year: 1986, quarter: 2 },
-      { name: 'Sound Blaster', performance: 75, cost: 150, descriptionKey: 'soundBlaster', year: 1987, quarter: 1 },
-      { name: 'Sound Blaster Pro', performance: 90, cost: 200, descriptionKey: 'soundBlasterPro', year: 1989, quarter: 3 }
-    ],
-    storage: [
-      { name: 'Kassettenlaufwerk', performance: 10, cost: 40, descriptionKey: 'cassetteDrive', year: 1983, quarter: 1 },
-      { name: 'Diskettenlaufwerk 5.25"', performance: 35, cost: 150, descriptionKey: 'floppy525', year: 1983, quarter: 3 },
-      { name: 'Diskettenlaufwerk 3.5"', performance: 50, cost: 120, descriptionKey: 'floppy35', year: 1985, quarter: 3 },
-      { name: 'Festplatte 5MB', performance: 60, cost: 550, descriptionKey: 'hardDrive5mb', year: 1985, quarter: 2 },
-      { name: 'Festplatte 10MB', performance: 72, cost: 500, descriptionKey: 'hardDrive10mb', year: 1986, quarter: 3 },
-      { name: 'Festplatte 20MB', performance: 85, cost: 450, descriptionKey: 'hardDrive20mb', year: 1987, quarter: 2 },
-      { name: 'CD-ROM Drive', performance: 55, cost: 600, descriptionKey: 'cdRomDrive', year: 1986, quarter: 4 }
-    ],
-    display: [
-      { name: 'RF Modulator', performance: 15, cost: 25, descriptionKey: 'rfModulator', year: 1983, quarter: 1 },
-      { name: 'Composite Monitor', performance: 35, cost: 200, descriptionKey: 'compositeMonitor', year: 1983, quarter: 4 },
-      { name: 'RGB Monitor', performance: 65, cost: 500, descriptionKey: 'rgbMonitor', year: 1984, quarter: 4 },
-      { name: 'EGA Monitor', performance: 75, cost: 600, descriptionKey: 'egaMonitor', year: 1985, quarter: 4 },
-      { name: 'VGA Monitor', performance: 85, cost: 750, descriptionKey: 'vgaMonitor', year: 1987, quarter: 1 },
-      { name: 'Multisync Monitor', performance: 95, cost: 1200, descriptionKey: 'multisyncMonitor', year: 1988, quarter: 2 }
-    ]
-  };
+interface KnownPart { performance: number; cost: number; year: number; quarter: number }
 
+export class HardwareManager {
   /**
    * Holt alle verfügbaren Hardware-Komponenten basierend auf Jahr, Quartal und Custom Chips
    */
@@ -84,17 +34,18 @@ export class HardwareManager {
     let componentId = 0;
 
     // Historische Hardware (verfügbar für alle basierend auf Timeline)
-    Object.entries(this.BASE_COMPONENTS).forEach(([type, hardwareList]) => {
+    (Object.entries(PARTS) as [PartType, typeof PARTS[PartType]][]).forEach(([type, hardwareList]) => {
       hardwareList.forEach(hw => {
         const isTimeAvailable = (currentYear > hw.year) || 
-                               (currentYear === hw.year && currentQuarter >= (hw.quarter || 1));
+                               (currentYear === hw.year && currentQuarter >= hw.quarter);
         
         components.push({
           id: `hw-${componentId++}`,
           name: hw.name,
-          type: type as HardwareComponent['type'],
+          type,
           performance: hw.performance,
-          cost: hw.cost,
+          cost: partPrice(type, hw.cost, hw, currentYear, currentQuarter),
+          launchCost: hw.cost,
           description: `hardware:descriptions.${hw.descriptionKey}`,
           year: hw.year,
           quarter: hw.quarter,
@@ -112,7 +63,8 @@ export class HardwareManager {
         name: this.customChipDisplayName(chip),
         type: chip.type as HardwareComponent['type'],
         performance: chip.performance,
-        cost: chip.cost,
+        cost: partPrice(chip.type as PartType, chip.cost, { year: chip.developedYear, quarter: chip.developedQuarter }, currentYear, currentQuarter),
+        launchCost: chip.cost,
         description: '',
         year: chip.developedYear,
         quarter: chip.developedQuarter,
@@ -127,7 +79,7 @@ export class HardwareManager {
 
   /** Schlüssel der Texte zu einem Bauteil. Eigene Chips haben keinen. */
   static partKey(name: string): string | undefined {
-    return Object.values(this.BASE_COMPONENTS).flat().find(c => c.name === name)?.descriptionKey;
+    return Object.values(PARTS).flat().find(c => c.name === name)?.descriptionKey;
   }
 
   /** Anzeigename eigener Chips — so steht er auch im gebauten Modell. */
@@ -145,75 +97,58 @@ export class HardwareManager {
     this.customChips = chips ?? [];
   }
 
-  private static findPart(type: 'cpu' | 'gpu' | 'memory' | 'sound', name: string): { performance: number; cost: number } | null {
-    const hit = this.BASE_COMPONENTS[type].find(c => c.name === name)
-      ?? this.customChips.find(c => c.type === type && this.customChipDisplayName(c) === name);
-    return hit ? { performance: hit.performance, cost: hit.cost } : null;
+  private static findPart(type: 'cpu' | 'gpu' | 'memory' | 'sound', name: string): KnownPart | null {
+    const part = PARTS[type].find(c => c.name === name);
+    if (part) return part;
+    const chip = this.customChips.find(c => c.type === type && this.customChipDisplayName(c) === name);
+    return chip ? { performance: chip.performance, cost: chip.cost, year: chip.developedYear, quarter: chip.developedQuarter } : null;
   }
 
-  /**
-   * Holt Hardware-Komponente für Preiskalkulationen
-   */
-  static getComponentByCPU(cpu: string): { performance: number; cost: number } | null {
+  /** `cost` ist der Preis beim Erscheinen; den heutigen nennt `calculateModelCost`. */
+  static getComponentByCPU(cpu: string): KnownPart | null {
     return this.findPart('cpu', cpu);
   }
 
-  static getComponentByGPU(gpu: string): { performance: number; cost: number } | null {
+  static getComponentByGPU(gpu: string): KnownPart | null {
     return this.findPart('gpu', gpu);
   }
 
-  static getComponentByRAM(ram: string): { performance: number; cost: number } | null {
+  static getComponentByRAM(ram: string): KnownPart | null {
     return this.findPart('memory', ram);
   }
 
-  static getComponentBySound(sound: string): { performance: number; cost: number } | null {
+  static getComponentBySound(sound: string): KnownPart | null {
     return this.findPart('sound', sound);
   }
 
   /** Laufwerk oder Bildschirm nach Name. */
-  static getAccessory(name: string): { type: 'storage' | 'display'; performance: number; cost: number } | null {
+  static getAccessory(name: string): KnownPart & { type: 'storage' | 'display' } | null {
     for (const type of ['storage', 'display'] as const) {
-      const hit = this.BASE_COMPONENTS[type].find(c => c.name === name);
-      if (hit) return { type, performance: hit.performance, cost: hit.cost };
+      const hit = PARTS[type].find(c => c.name === name);
+      if (hit) return { ...hit, type };
     }
     return null;
   }
 
-  /**
-   * Berechnet Gesamtkosten eines Computer-Modells
-   */
+  /** Materialkosten eines Geräts zu den Preisen dieses Quartals: dieselben, die das Teile-Regal zeigt. */
   static calculateModelCost(model: {
     cpu: string;
-    gpu: string; 
+    gpu?: string;
     ram: string;
     sound: string;
     accessories?: string[];
     case?: { price: number };
-  }): number {
-    let totalCost = 0;
-
-    // CPU
-    const cpuData = this.getComponentByCPU(model.cpu);
-    totalCost += cpuData?.cost || 50;
-
-    // GPU  
-    const gpuData = this.getComponentByGPU(model.gpu);
-    totalCost += gpuData?.cost || 30;
-
-    // RAM
-    const ramData = this.getComponentByRAM(model.ram);
-    totalCost += ramData?.cost || 40;
-
-    // Sound
-    const soundData = this.getComponentBySound(model.sound);
-    totalCost += soundData?.cost || 5;
-
-    // Laufwerke und Bildschirme
-    for (const name of model.accessories ?? []) totalCost += this.getAccessory(name)?.cost ?? 50;
-
-    // Case
-    totalCost += model.case?.price || 80;
-
-    return totalCost;
+  }, year: number, quarter: number): number {
+    const price = (type: PartType, part: KnownPart | null) => part ? partPrice(type, part.cost, part, year, quarter) : 0;
+    let total = price('cpu', this.getComponentByCPU(model.cpu))
+      + price('gpu', model.gpu ? this.getComponentByGPU(model.gpu) : null)
+      + price('memory', this.getComponentByRAM(model.ram))
+      + price('sound', this.getComponentBySound(model.sound))
+      + (model.case?.price || 80);
+    for (const name of model.accessories ?? []) {
+      const part = this.getAccessory(name);
+      total += part ? price(part.type, part) : 50;
+    }
+    return total;
   }
 }

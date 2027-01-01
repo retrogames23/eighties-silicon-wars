@@ -94,7 +94,7 @@ describe("Rivalen mit Lager", () => {
   });
 
   it("ausverkaufte Rivalen sind in der Verkaufsanalyse eine eigene Ursache, und die Summe stimmt", () => {
-    const device = { cpu: "MOS 6502", gpu: "MOS VIC", ram: "16KB RAM", sound: "PC Speaker", price: 400, releaseYear: 1983, releaseQuarter: 1 };
+    const device = { cpu: "MOS 6502", gpu: "Commodore VIC-II", ram: "64KB RAM", sound: "SID 6581", price: 400, releaseYear: 1983, releaseQuarter: 1 };
     const firm = (id: string, stock?: number): MarketFirm => ({
       id, awareness: 0.6, reputation: { gamer: 50, business: 50, workstation: 50 },
       devices: [{ id: "d", device, ...(stock !== undefined && { stock }) }],

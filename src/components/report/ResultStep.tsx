@@ -16,7 +16,7 @@ const Note = ({ note }: { note: TurnNote }) => {
   const { event } = useReportText();
   const Icon = ICONS[note.tone];
   const text = note.kind === "event" ? event(note.event)
-    : note.kind === "chip" ? t("story:notes.chip", { name: note.chip.name, text: chipText(t, { ...note.chip, year: note.chip.developedYear }) })
+    : note.kind === "chip" ? t("story:notes.chip", { name: note.chip.name, text: chipText(t, { ...note.chip, year: note.chip.developedYear, quarter: note.chip.developedQuarter, launchCost: note.chip.cost }) })
     : t(`story:notes.${note.kind}`, { ...note });
   return <li className="flex gap-2.5"><Icon className={`mt-0.5 h-5 w-5 shrink-0 ${COLORS[note.tone]}`} aria-hidden />{text}</li>;
 };

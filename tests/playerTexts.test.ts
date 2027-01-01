@@ -13,9 +13,9 @@ const translator = async (lang: string) => {
 
 describe("Texte in beiden Sprachen", () => {
   it("beschreibt eigene Chips in der Sprache des Spielers", async () => {
-    const chip = { type: "gpu", year: 1983, performance: 28, cost: 38 };
-    expect(chipText(await translator("de"), chip)).toBe("Eigener Grafikchip von 1983, 33 % mehr Leistung fürs Geld als am Markt");
-    expect(chipText(await translator("en"), chip)).toBe("Your own graphics chip from 1983, 33% more performance for the money than the market");
+    const chip = { type: "gpu", year: 1983, quarter: 4, performance: 42, launchCost: 22 };
+    expect(chipText(await translator("de"), chip)).toBe("Eigener Grafikchip von 1983, 31 % mehr Leistung fürs Geld als am Markt");
+    expect(chipText(await translator("en"), chip)).toBe("Your own graphics chip from 1983, 31% more performance for the money than the market");
   });
 
   it("nennt jeden Grund für einen abgelehnten Kredit", async () => {

@@ -41,7 +41,7 @@ const order = (g: any, quantity: number) => ({ ...g, models: withProduction(g.mo
 describe("Markt mit begrenztem Vorrat", () => {
   it("verkauft höchstens den Vorrat und davon dann alles", () => {
     const wanted = sold(market([firm("ich", [["a", 400]]), firm("er", [["b", 400]])]), "ich");
-    for (const stock of [0, 1, 7, 500, wanted - 1]) {
+    for (const stock of [0, 1, 7, 150, wanted - 1]) {
       expect(sold(market([firm("ich", [["a", 400, stock]]), firm("er", [["b", 400]])]), "ich")).toBe(stock);
     }
     expect(sold(market([firm("ich", [["a", 400, wanted + 5]]), firm("er", [["b", 400]])]), "ich")).toBe(wanted);
@@ -171,7 +171,7 @@ describe("In der echten Runde", () => {
     expect(f.models[0].produced).toBe(q.modelResults[0].produced);
     expect(f.models[0].left.high).toBeGreaterThan(0);
     expect(f.models[0].missed.high).toBeGreaterThan(0);
-    const other = (await GameMechanics.processQuarterTurn(g, undefined, { luck: () => 0.9 })).quarterResults;
+    const other = (await GameMechanics.processQuarterTurn(g, undefined, { luck: () => 0.6 })).quarterResults;
     expect(other.totalUnitsSold).not.toBe(q.totalUnitsSold);
     expect(other.modelResults[0].recommended).toBe(q.modelResults[0].recommended);
   });

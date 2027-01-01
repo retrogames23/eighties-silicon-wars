@@ -22,14 +22,14 @@ export function reportQuarter(gameState: TurnState, turn: Turn, next: Next) {
   } = turn.plan;
   const {
     unitHistory, scale, quarterlyExpenses, totalGrossProfit, totalProfit, loanRun, loanCashOut,
-    netCashFlow, developmentSpent, loanInterest, stockBookValue, stockChange, clearanceIncome,
+    netCashFlow, developmentSpent, loanInterest, stockBookValue, stockChange, clearanceIncome, chipFee,
   } = turn.accounts;
   const {
     newMarketShare, marketShareChange, newPriceWar, newReputation, reputationChange,
     newSegmentReputation,
   } = turn.standing;
   const { outstandingDebt, triggeredBankruptcy, emergencyLoanGranted } = turn.solvency;
-  const { meeting, orderOutcome } = next;
+  const { meeting, orderOutcome, pactOutcome, pactEnded } = next;
 
   return {
     totalRevenue,
@@ -39,6 +39,8 @@ export function reportQuarter(gameState: TurnState, turn: Turn, next: Next) {
     modelResults,
     /** Gelieferter Großauftrag, und wie die Anfrage dieses Quartals ausging. */
     bigOrder, orderOutcome,
+    /** Wie ein Abkommen ausging, welcher Vertrag endet, und einmaliges Geld für einen Chip. */
+    pactOutcome, pactEnded, chipFee,
     profitMargin: totalRevenue > 0 ? (totalProfit / totalRevenue) * 100 : 0,
     expenses: { ...quarterlyExpenses, loanPayments: loanCashOut },
     licenseIncome: megaFx.licenseIncome,

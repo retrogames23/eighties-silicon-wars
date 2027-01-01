@@ -30,6 +30,8 @@ const useItemText = () => {
     for (const k of ROUNDED) if (typeof p[k] === "number") p[k] = formatCompactCurrency(Number(p[k].toPrecision(2)));
     for (const k of ["units", "stock", "sold", "produced", "wanted"]) if (typeof p[k] === "number") p[k] = formatters.number(p[k]);
     if (p.client) p.client = t(`desk:order.clients.${p.client}.name`);
+    if (p.maker) p.maker = t(`desk:pact.makers.${p.maker}.name`);
+    if (p.chip) p.chip = t(`desk:pact.type.${p.chip}`);
     if (p.role) p.role = t(`desk:roles.${p.role}`);
     if (p.area) p.area = t(`economy:budget.${p.area}`);
     if (p.project) p.project = t(`lategame:projects.${p.project}.name`);

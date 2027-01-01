@@ -5,7 +5,8 @@
     "revenue": {
       "title": "Revenue",
       "total": "Total revenue",
-      "licenses": "License income"
+      "licenses": "License income",
+      "chipFee": "License for your chip"
     },
     "expenses": {
       "title": "Expenses",
@@ -28,7 +29,8 @@
       "partsShortfall": "Unused contract parts",
       "creditInterest": "Operating credit interest",
       "storage": "Storage",
-      "orderPenalty": "Big order penalty"
+      "orderPenalty": "Big order penalty",
+      "chipPurchase": "Chip bought from a rival"
     }
   },
   "market": {

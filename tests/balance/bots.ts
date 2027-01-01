@@ -1,6 +1,7 @@
 // Automatische Spieler auf der ECHTEN Quartalsberechnung (kein Nachbau).
 // Benutzt von strategies.test.ts und scripts/sim/playBots.ts.
 
+import { answerPact, knownChips, PACT_ANSWERS, pactOutlook, partsShelf, type PactAnswer } from "@/lib/game/Pacts";
 import { GameMechanics, type GameEndCondition } from "@/lib/game";
 import { DIFFICULTY_PROFILES, type DifficultyId } from "@/lib/game/Difficulty";
 import { emptyPlaythrough } from "@/lib/game/Playthrough";
@@ -52,7 +53,7 @@ export function newGame(difficulty: DifficultyId, seedSalt = "bots"): Game {
 }
 
 export function available(g: Game, type: HardwareComponent["type"], maxCost = Infinity): HardwareComponent[] {
-  return HardwareManager.getAvailableComponents(g.year, g.quarter, g.customChips)
+  return partsShelf(g)
     .filter(c => c.type === type && c.available && c.cost <= maxCost)
     .sort((a, b) => b.performance - a.performance);
 }
@@ -155,6 +156,7 @@ export async function playGame(bot: Bot, difficulty: DifficultyId, seedSalt?: st
   let lowestFirstYearCash = minCash;
   const quarters: any[] = [];
   for (let turn = 0; turn < 60; turn++) {
+    HardwareManager.setCustomChips(knownChips(g));
     await bot.play(g, turn);
     const r = await GameMechanics.processQuarterTurn(g, []);
     quarters.push({ year: g.year, quarter: g.quarter, ...r.quarterResults });
@@ -164,6 +166,7 @@ export async function playGame(bot: Bot, difficulty: DifficultyId, seedSalt?: st
       year: g.quarter === 4 ? g.year + 1 : g.year,
       totalRevenue: g.totalRevenue + (r.quarterResults?.totalRevenue ?? 0),
     };
+    HardwareManager.setCustomChips(knownChips(g));
     // Wie im Spiel: Geräte mit Preisziel bekommen ihren neuen Preis (AdvanceGame.ts).
     g = followGoals(g);
     minCash = Math.min(minCash, g.company.cash);
@@ -219,6 +222,15 @@ export async function weighOrder(g: Game): Promise<void> {
   const l = look(), sure = worth(l.gain, l), more = l.chance * worth(l.gainMore, l);
   Object.assign(g, answerOrder(g, Math.max(sure, more) <= 0 ? "decline" : more > sure ? "more" : "accept"));
 }
+/** Beantwortet ein Abkommen nach der Schätzung auf dem Blatt: das, was am meisten bringt. */
+export function weighPact(g: Game): void {
+  const offer = g.pacts?.offer;
+  if (!offer) return;
+  const o = pactOutlook(g, offer);
+  const worth: Record<PactAnswer, number> = { accept: o.accept, more: o.chance * o.more, buy: offer.kind === "chip" && offer.price * 3 > g.company.cash ? -Infinity : o.buy, decline: o.decline };
+  Object.assign(g, answerPact(g, PACT_ANSWERS[offer.kind].reduce((a, b) => worth[b] > worth[a] ? b : a)));
+}
+const alwaysPact = (answer: PactAnswer) => (g: Game): void => { Object.assign(g, answerPact(g, answer)); };
 const always = (answer: OrderAnswer) => (g: Game): void => { Object.assign(g, answerOrder(g, answer)); };
 
 /** Setzt den Preis aller Geräte jedes Quartal neu. */
@@ -248,6 +260,8 @@ interface Plan {
   family?: keyof typeof FAMILY_CHOICES;
   /** Antwort auf Großaufträge; ohne Angabe wird jeder durchgerechnet. */
   orders?: (g: Game) => void | Promise<void>;
+  /** Antwort auf Abkommen; ohne Angabe wird jedes durchgerechnet. */
+  pacts?: (g: Game) => void;
   /** Letztes Wort nach allen anderen Entscheidungen. */
   finally?: (g: Game) => void | Promise<void>;
 }
@@ -276,7 +290,7 @@ const bestFor = (segments: MarketSegment[]) => (g: Game): (HardwareComponent | u
 };
 
 /** Führt eine Firma nach Plan: Team, regelmäßig neue Geräte, empfohlene Budgets. */
-const firm = ({ cap, every, parts = allround, price, goal = "profit", housing = () => CASE, jumps, family = "advice", orders = weighOrder, finally: last }: Plan): Bot["play"] => async (g, turn) => {
+const firm = ({ cap, every, parts = allround, price, goal = "profit", housing = () => CASE, jumps, family = "advice", orders = weighOrder, pacts = weighPact, finally: last }: Plan): Bot["play"] => async (g, turn) => {
   // Das Team wächst erst, wenn die Kasse es trägt.
   staffUp(g, ALL, g.company.cash > 1_000_000 ? 2 : 1);
   // Reicht das Geld nicht, wird im nächsten Quartal wieder gefragt.
@@ -297,6 +311,7 @@ const firm = ({ cap, every, parts = allround, price, goal = "profit", housing = 
   if (age === every - 1) bookForLaunch(g);
   g.budget = recommended(g);
   await orders(g);
+  pacts(g);
   return last?.(g);
 };
 
@@ -314,7 +329,7 @@ const TOP: Plan = { cap: () => Infinity, every: 4, parts: withMonitor };
 /** Baut jedes Gerät mit dem Schnellbau der Werkbank. */
 export const quickBuilder = (kind: PresetKind): Bot => ({
   name: `Schnellbau: ${kind}`,
-  play: firm({ ...TOP, parts: g => quickBuild(kind, HardwareManager.getAvailableComponents(g.year, g.quarter, g.customChips),
+  play: firm({ ...TOP, parts: g => quickBuild(kind, partsShelf(g),
     [{ ...CASE, available: true }], { cash: g.company.cash, year: g.year, quarter: g.quarter }).parts }),
 });
 
@@ -389,9 +404,12 @@ export const TECH_LEADER: Bot = { name: "Technikführer: beste Teile, jährlich 
 
 
 /** Spielt nach Muster: immer die besten Teile und die Empfehlung, Anfragen bleiben liegen. */
-export const PATTERN: Bot = { name: "Muster: beste Teile, keine Großaufträge", play: firm({ ...TOP, orders: () => {} }) };
-/** Nimmt jeden Großauftrag ungeprüft an. */
-export const YES_TO_ALL: Bot = { name: "Nimmt jeden Großauftrag an", play: firm({ ...TOP, orders: always("accept") }) };
+export const PATTERN: Bot = { name: "Muster: beste Teile, lehnt alles ab", play: firm({ ...TOP, orders: () => {}, pacts: () => {} }) };
+/** Nimmt jeden Großauftrag und jedes Abkommen ungeprüft an. */
+export const YES_TO_ALL: Bot = { name: "Sagt zu allem ja", play: firm({ ...TOP, orders: always("accept"), pacts: alwaysPact("accept") }) };
+
+/** Wägt Großaufträge ab, nimmt oder lehnt Abkommen aber immer gleich. */
+export const withPacts = (answer: PactAnswer): Bot => ({ name: `Abkommen immer: ${answer}`, play: firm({ ...TOP, pacts: alwaysPact(answer) }) });
 
 /** Firmen bezahlen Rechenleistung, Speicher und einen guten Monitor. */
 export const OFFICE: Bot = {

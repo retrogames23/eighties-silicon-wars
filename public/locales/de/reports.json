@@ -5,7 +5,8 @@
     "revenue": {
       "title": "Einnahmen",
       "total": "Gesamtumsatz",
-      "licenses": "Lizenzeinnahmen"
+      "licenses": "Lizenzeinnahmen",
+      "chipFee": "Lizenz für deinen Chip"
     },
     "expenses": {
       "title": "Ausgaben",
@@ -28,7 +29,8 @@
       "partsShortfall": "Nicht gebrauchte Vertragsteile",
       "creditInterest": "Zinsen Betriebskredit",
       "storage": "Lagerkosten",
-      "orderPenalty": "Vertragsstrafe Großauftrag"
+      "orderPenalty": "Vertragsstrafe Großauftrag",
+      "chipPurchase": "Chip eines Rivalen gekauft"
     }
   },
   "market": {

@@ -49,6 +49,14 @@
       "lost": "Too expensive: the customer walks away ({{client}}).",
       "lostRival": "Too expensive: {{name}} gets the big order ({{client}}).",
       "goneRival": "{{name}} delivers the big order you didn't want ({{client}})."
+    },
+    "pact": {
+      "supplier": "The contract with {{maker}} is now in force: parts are cheaper, new computers get only these processors.",
+      "supplierEnd": "The contract with {{maker}} has ended. You are free to choose any processor again.",
+      "licence": "{{name}} pays you {{amount}} next quarter for a license to your chip {{chip}}.",
+      "licenceLost": "Too expensive: {{name}} passes on your chip {{chip}}.",
+      "chip": "The chip {{chip}} from {{name}} is ready in your workshop.",
+      "taken": "{{name}} now uses the chip {{chip}} that you didn't want."
     }
   },
   "reason": {

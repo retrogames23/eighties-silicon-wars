@@ -136,7 +136,7 @@ describe("Großaufträge", () => {
 
   it("jede Antwort ist manchmal die beste", async () => {
     const answers: Record<string, number> = { accept: 0, more: 0, decline: 0 };
-    for (const seed of ["s0", "s1", "s2", "s3"]) {
+    for (const seed of ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"]) {
       for (const q of (await playGame(TECH_LEADER, "normal", seed)).quarters) if (q.orderOutcome) answers[q.orderOutcome.answer]++;
     }
     const all = answers.accept + answers.more + answers.decline;

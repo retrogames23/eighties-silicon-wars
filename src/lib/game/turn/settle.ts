@@ -105,9 +105,12 @@ export function settleAccounts(gameState: TurnState, setup: Setup, sales: Sales,
     creditInterest: creditUse.interest,
     partsShortfall: shortfall,
     orderPenalty: bigOrder?.penalty ?? 0,
+    chipPurchase: Math.max(0, -(gameState.pacts?.payment ?? 0)),
     overdraftInterest: Math.round(Math.max(0, -company.cash) * OVERDRAFT_RATE_PER_QUARTER),
   };
-  const totalPeriodExpenses = Object.values(quarterlyExpenses).reduce((sum, exp) => sum + exp, 0) - quarterlyExpenses.productCosts - megaFx.licenseIncome;
+  // Einmaliges Geld für einen Chip: Es liegt in der Kasse, zählt aber nicht als Gewinn, mit dem die Firma weiter rechnen kann.
+  const chipFee = Math.max(0, gameState.pacts?.payment ?? 0);
+  const totalPeriodExpenses = Object.values(quarterlyExpenses).reduce((sum, exp) => sum + exp, 0) - quarterlyExpenses.productCosts - megaFx.licenseIncome - chipFee;
   const totalExpensesForReporting = Math.round(totalProductCosts + totalPeriodExpenses);
 
   // 7. Kasse = Umsatz − Herstellung und Versand − Periodenkosten.
@@ -135,14 +138,14 @@ export function settleAccounts(gameState: TurnState, setup: Setup, sales: Sales,
   const stockChange = stockBookValue - (gameState.stockBookValue ?? 0);
   const clearanceIncome = gameState.clearanceIncome ?? 0;
   const profitHistory = addProfit(
-    gameState.profitHistory, totalProfit - developmentSpent - loanInterest + stockChange + clearanceIncome,
+    gameState.profitHistory, totalProfit - chipFee - developmentSpent - loanInterest + stockChange + clearanceIncome,
   );
 
   return {
     rivalUnitHistory, modelsAfterSales, unitHistory, scale, quarterlyExpenses, totalPeriodExpenses,
     totalExpensesForReporting, totalGrossProfit, totalProfit, cashAfterOps, loanRun, loans,
     loanCashOut, outstandingDebt, netCashFlow, developmentSpent, loanInterest, stockBookValue,
-    stockChange, clearanceIncome, profitHistory,
+    stockChange, clearanceIncome, profitHistory, chipFee,
   };
 }
 

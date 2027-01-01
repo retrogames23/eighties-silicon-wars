@@ -20,6 +20,7 @@ import { useTimeline } from "@/hooks/useTimeline";
 import { withModel } from "@/lib/game/Desk";
 import { guideStep } from "@/lib/game/Guide";
 import { goalOffers } from "@/lib/game/PriceGoals";
+import { knownChips, partsShelf } from "@/lib/game/Pacts";
 import { marketView } from "@/lib/game/MarketView";
 import { createNewGame, type GameState } from "@/lib/game/NewGame";
 import type { GameEndCondition } from "@/lib/game/types";
@@ -48,7 +49,7 @@ const Index = () => {
 
   const staff = useMemo(() => StaffService.aggregate(gameState.staff), [gameState.staff]);
   // Modelle speichern nur Bauteil-Namen; eigene Chips müssen darüber auffindbar sein.
-  HardwareManager.setCustomChips(gameState.customChips);
+  HardwareManager.setCustomChips(knownChips(gameState));
 
   const offersOn = useCallback((device: Parameters<typeof goalOffers>[1]) => goalOffers(gameState, device), [gameState]);
   const market = useMemo(() => screen === "development" ? marketView(gameState) : null, [screen, gameState]);
@@ -173,7 +174,7 @@ const Index = () => {
             onModelComplete={handleModelComplete}
             currentYear={gameState.year}
             currentQuarter={gameState.quarter}
-            customChips={gameState.customChips || []}
+            shelf={partsShelf(gameState)}
             market={market!}
             offersOn={offersOn}
             brandImage={gameState.company.brandImage}

@@ -11,7 +11,7 @@ import type { GoalPrice, PriceGoal } from '@/lib/game/PriceGoals';
 import type { MarketView } from '@/lib/game/MarketView';
 import { rateParts, reviewDevice } from '@/lib/game/Review';
 import { newId } from '@/lib/game/Playthrough';
-import { HardwareManager, type HardwareComponent } from "@/utils/HardwareManager";
+import type { HardwareComponent } from "@/utils/HardwareManager";
 import { useBackLayer } from '@/hooks/useBackLayer';
 import { useTranslation } from 'react-i18next';
 import { Workbench } from './development/Workbench';
@@ -52,7 +52,8 @@ interface ComputerDevelopmentProps {
   startFamily?: string;
   currentYear: number;
   currentQuarter: number;
-  customChips: any[];
+  /** Alle Bauteile dieses Quartals, samt eigener und fremder Chips. */
+  shelf: HardwareComponent[];
   /** Der heutige Markt mit allen Rivalen. */
   market: MarketView;
   /** Preise, Absatz und Gewinn je Preisziel für einen Entwurf. */
@@ -65,7 +66,7 @@ interface ComputerDevelopmentProps {
   cash: number;
 }
 
-export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, currentQuarter, customChips, cash, models, owners, startFamily, draft: saved, onDraft, market, offersOn, order, brandImage }: ComputerDevelopmentProps) => {
+export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, currentQuarter, shelf: allComponents, cash, models, owners, startFamily, draft: saved, onDraft, market, offersOn, order, brandImage }: ComputerDevelopmentProps) => {
   const { t } = useTranslation(['hardware', 'common']);
   const computerCases = getComputerCases(t, currentYear, currentQuarter);
   
@@ -78,9 +79,6 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   useEffect(() => { void window.scrollTo(0, 0); }, [currentStep]);
   const [developedModel, setDevelopedModel] = useState<ComputerModel | null>(null);
 
-
-  // Lade verfügbare Komponenten über zentralen HardwareManager
-  const allComponents = HardwareManager.getAvailableComponents(currentYear, currentQuarter, customChips);
 
   const families = familyOutlook(models, owners, usualBuyers(currentYear, currentQuarter), currentYear, currentQuarter);
   const [family, setFamily] = useState<string | null>(() => draft ? draft.family : startFamily ?? adviseFamily(families));

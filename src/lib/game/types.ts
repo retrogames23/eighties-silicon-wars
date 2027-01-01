@@ -48,6 +48,11 @@ export interface Competitor {
   projects?: MegaProjects;
   /** Großauftrag, den die Firma in diesem Quartal liefert (siehe BigOrders.ts). */
   bigOrder?: RivalOrder;
+  /** Fremde Chips, die die Firma verbauen darf, und Zahlungen aus Abkommen in diesem Quartal (siehe Pacts.ts). */
+  chips?: CustomChip[];
+  deals?: number;
+  /** Davon einmalig: Wie beim Spieler zählt das zur Kasse, aber nicht zum laufenden Gewinn. */
+  dealsOnce?: number;
   /** Modellnummer des neuesten Geräts. */
   generation?: number;
   /** Anteile aller Firmen in der Hauptzielgruppe im letzten Quartal (0..1). */
@@ -87,6 +92,9 @@ export interface CustomChip {
   developedYear: number;
   developedQuarter: number;
   exclusiveToPlayer: boolean;
+  /** Abgabe je Gerät an den Rivalen, von dem der Chip stammt (siehe Pacts.ts). */
+  royalty?: number;
+  from?: string;
 }
 
 export interface GameEndCondition {

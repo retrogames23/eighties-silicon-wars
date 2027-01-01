@@ -4,6 +4,8 @@ import * as CapacityRules from "@/lib/game/Capacity";
 import { advanceOwners, familyOf } from "@/lib/game/Family";
 import { annualMeeting, type GoalResult } from "@/lib/game/Investors";
 import * as Market from "@/lib/game/Market";
+import type { GameState } from "@/lib/game/NewGame";
+import { advancePacts, royalties, withGifts } from "@/lib/game/Pacts";
 import { reportMarket } from "@/lib/game/MarketReport";
 import { runRivalTurn } from "@/lib/game/RivalTurn";
 import { snapshotOf } from "@/lib/game/SalesAnalysis";
@@ -18,13 +20,13 @@ export function nextState(gameState: TurnState, turn: Turn) {
   } = turn.setup;
   const {
     totalRevenue, relevantModels, newBrandAwareness, competitors, capacity, firms, marketInput,
-    market, bigOrder,
+    market, bigOrder, production,
   } = turn.sales;
   const { booking, signed } = turn.plan;
   const {
     rivalUnitHistory, modelsAfterSales, unitHistory, scale, quarterlyExpenses,
     totalExpensesForReporting, totalProfit, loanCashOut, netCashFlow, stockBookValue, stockChange,
-    profitHistory,
+    profitHistory, chipFee,
   } = turn.accounts;
   const { newMarketShare, newPriceWar, newReputation, newSegmentReputation } = turn.standing;
   const { loans, cashAfterOps, outstandingDebt, emergencyLoanGranted } = turn.solvency;
@@ -32,11 +34,14 @@ export function nextState(gameState: TurnState, turn: Turn) {
   // 8c. Rivalen rechnen ab und entscheiden fürs nächste Quartal.
   const priceWars = [...prevPriceWars, ...(newPriceWar ? [newPriceWar] : [])].slice(-6);
   const { bigOrders, outcome, rivalOrder } = advanceOrders({ ...gameState, competitors }, unitHistory);
-  const nextCompetitors = runRivalTurn({
-    rivals: competitors, firms, market, profile: diff, year: gameState.year, quarter: gameState.quarter,
+  // Abgaben auf fremde Chips gehen an die Rivalen, von denen sie stammen.
+  const paid = royalties(gameState, relevantModels.map(m => ({ gpu: m.gpu, sound: m.sound, units: production.units.get(m.id)! })));
+  const { pacts, outcome: pactOutcome, gifts, ended: pactEnded } = advancePacts({ ...gameState, models: modelsAfterSales, competitors, unitHistory } as GameState, !!bigOrders.offer);
+  const nextCompetitors = withGifts(runRivalTurn({
+    rivals: withGifts(competitors, [...paid].map(([rival, amount]) => ({ rival, amount }))), firms, market, profile: diff, year: gameState.year, quarter: gameState.quarter,
     parts, demand: marketInput.demand, priceWars, priceWarDampen: megaFx.priceWarDampen,
     unitHistory: rivalUnitHistory,
-  }).map(c => c.id === rivalOrder?.rival && c.status !== "bankrupt" ? { ...c, bigOrder: { units: rivalOrder.units, price: rivalOrder.price, cost: rivalOrder.cost } } : c);
+  }).map(c => c.id === rivalOrder?.rival && c.status !== "bankrupt" ? { ...c, bigOrder: { units: rivalOrder.units, price: rivalOrder.price, cost: rivalOrder.cost } } : c), gifts);
 
   // 8d. Nachvollziehbarkeit: Marktbericht und Markt dieses Quartals (Auswertung: SalesAnalysis.ts).
   const marketReport = reportMarket(marketInput, market, { ...company, id: Market.PLAYER_ID }, competitors, relevantModels, gameState.marketReports);
@@ -66,6 +71,7 @@ export function nextState(gameState: TurnState, turn: Turn) {
     supply: Supply.advanceContract(gameState.supply, signed),
     supplyPlan: undefined,
     bigOrders,
+    pacts,
     marketReports: [...(gameState.marketReports ?? []), marketReport].slice(-4),
     marketSnapshot,
     lastSupportCoverage: scale.supportCoverage,
@@ -84,10 +90,11 @@ export function nextState(gameState: TurnState, turn: Turn) {
 
       outstandingDebt,
       monthlyIncome: Math.round(totalRevenue / 3),
-      monthlyExpenses: Math.round((totalExpensesForReporting + loanCashOut) / 3),
+      monthlyExpenses: Math.round((totalExpensesForReporting + chipFee + loanCashOut) / 3),
       quarterlyProfit: totalProfit,
       quarterlyRevenue: totalRevenue,
       orderIncome: bigOrder?.revenue ?? 0,
+      chipFee,
       lastQuarterExpenses: { ...quarterlyExpenses, loanPayments: loanCashOut },
       lastQuarterCostOfSales: Math.round(quarterlyExpenses.productCosts - stockChange),
       lastQuarterNetCashFlow: netCashFlow,
@@ -103,7 +110,7 @@ export function nextState(gameState: TurnState, turn: Turn) {
     meeting = held.results;
   }
 
-  return { nextCompetitors, updatedGameState, marketReport, meeting, orderOutcome: outcome };
+  return { nextCompetitors, updatedGameState, marketReport, meeting, orderOutcome: outcome, pactOutcome, pactEnded };
 }
 
 export type Next = ReturnType<typeof nextState>;

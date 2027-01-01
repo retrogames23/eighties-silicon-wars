@@ -21,8 +21,8 @@
     "quality": "Quality",
     "overallScore": "Overall Score",
     "componentDetails": "Component Details:",
-    "caseFits": "✓ Case fits the target audience perfectly",
-    "caseMismatch": "⚠ Case design could match the hardware better",
+    "caseFits": "✓ Your most important buyers like the case",
+    "caseMismatch": "⚠ Your most important buyers want a better case",
     "marketImpact": "Market Impact",
     "reputation": "Reputation",
     "salesBoost": "Sales Boost",
@@ -57,8 +57,8 @@
       "hardDisk": "The hard drive gives fast access to programs and data.",
       "floppy": "The floppy drive makes it easy to back up and exchange data.",
       "noDrive": "Office work is a struggle without a floppy or hard drive.",
-      "caseFits": "The case fits perfectly in an office.",
-      "caseGamer": "The gaming-style case looks unprofessional in an office."
+      "caseFits": "The sturdy case suits an office well.",
+      "caseFlimsy": "The case feels too flimsy for an office."
     },
     "workstation": {
       "cpuTop": "The top-class processor is fit for professional CAD and engineering work.",

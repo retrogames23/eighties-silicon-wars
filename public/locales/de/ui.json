@@ -165,10 +165,13 @@
         "ready": "BEREIT.",
         "unnamed": "NAMENLOS"
       },
-      "artworkAlt": "Pixel-Grafik des Gehäuses {{name}}",
+      "artworkAlt": "Bild des Gehäuses {{name}}",
       "artworkEmpty": "Wähle ein Gehäuse, um deinen Rechner zu sehen",
       "insideAlt": "Innenansicht des Gehäuses {{name}}",
-      "noDisplay": "Kein Bildschirm"
+      "noDisplay": "Kein Bildschirm",
+      "caseDesign": "Design",
+      "caseQuality": "Verarbeitung",
+      "caseHint": "Spieler achten auf das Design, Büros und Profis auf die Verarbeitung. {{ordinary}} ist gewöhnlich, mehr verkauft besser."
     }
   },
   "competitors": {

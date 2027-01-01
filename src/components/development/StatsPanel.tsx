@@ -78,6 +78,7 @@ export const StatsPanel = ({
     ram: selected.memory?.name ?? '',
     sound: selected.sound?.name,
     accessories: [selected.storage?.name, selected.display?.name].filter((n): n is string => !!n),
+    case: selectedCase ?? undefined,
     price: sellingPrice, releaseYear: currentYear, releaseQuarter: currentQuarter, familySince,
   };
   const fit = (segment: 'gamer' | 'business') =>

@@ -165,10 +165,13 @@
         "ready": "READY.",
         "unnamed": "UNNAMED"
       },
-      "artworkAlt": "Pixel artwork of the {{name}} case",
+      "artworkAlt": "Picture of the {{name}} case",
       "artworkEmpty": "Pick a case to see your computer",
       "insideAlt": "Inside view of the {{name}} case",
-      "noDisplay": "No display"
+      "noDisplay": "No display",
+      "caseDesign": "Design",
+      "caseQuality": "Build quality",
+      "caseHint": "Gamers care about design, offices and professionals about build quality. {{ordinary}} is ordinary, more sells better."
     }
   },
   "competitors": {

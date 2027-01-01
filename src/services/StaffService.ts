@@ -58,6 +58,8 @@ const FIRST_NAMES = [
   "David","Barbara","Richard","Susan","Joseph","Jessica","Thomas","Sarah","Charles","Karen",
   "Christopher","Nancy","Daniel","Lisa","Matthew","Betty","Anthony","Margaret","Mark","Sandra",
 ];
+/** In FIRST_NAMES wechseln sich Männer- und Frauennamen ab. */
+export const isWomansName = (name: string): boolean => FIRST_NAMES.indexOf(name.split(" ")[0]) % 2 === 1;
 const LAST_NAMES = [
   "Smith","Johnson","Williams","Brown","Jones","Garcia","Miller","Davis","Rodriguez","Martinez",
   "Hernandez","Lopez","Wilson","Anderson","Thomas","Taylor","Moore","Jackson","Martin","Lee",

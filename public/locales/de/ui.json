@@ -21,15 +21,61 @@
     "areas": "Bereiche"
   },
   "headquarters": {
-    "description": "Deine Zentrale wächst mit jedem neuen Mitarbeitenden. Neue Etagen und Räume werden automatisch freigeschaltet – inklusive Kicker und Arcade-Automaten.",
     "stage": {
-      "garage": "Garagen-Startup – die ersten Schritte",
-      "firstFloor": "Erstes echtes Büro – das Team wächst",
-      "growing": "Wachsendes Unternehmen – Meetingraum & Küche",
-      "established": "Etabliertes Unternehmen – eigene Entwicklerabteilung",
-      "corporation": "Großer Player – Lounge mit Kicker",
-      "empire": "Imperium – Chef-Etage und Arcade-Raum"
-    }
+      "garage": "In der Garage",
+      "workshop": "Garage mit angebautem Büro",
+      "suite": "Gemietete Räume im Gewerbepark",
+      "building": "Eigenes Gebäude",
+      "headquarters": "Firmensitz mit eigener Technik",
+      "campus": "Firmengelände mit mehreren Gebäuden"
+    },
+    "view": "{{stage}}, Beschäftigte: {{people}}",
+    "people_one": "{{people}} Person arbeitet hier, {{team}} davon in deinem Team.",
+    "people_other": "Rund {{people}} Leute arbeiten hier. {{team}} davon sind du und dein Team, die anderen arbeiten in Fertigung, Vertrieb und Verwaltung.",
+    "teamOnly_one": "Noch arbeitest du hier allein.",
+    "teamOnly_other": "Hier arbeiten du und dein Team, zusammen {{count}} Leute.",
+    "next": {
+      "workshop": "Mit der ersten Einstellung baust du ein Büro an die Garage an.",
+      "suite": "Ab etwa {{people}} Leuten zieht die Firma in einen Gewerbepark.",
+      "building": "Ab etwa {{people}} Leuten bezieht die Firma ein eigenes Gebäude.",
+      "headquarters": "Ab etwa {{people}} Leuten kommen Großraumbüro und weitere Technikräume dazu.",
+      "campus": "Ab etwa {{people}} Leuten wird daraus ein ganzes Firmengelände."
+    },
+    "why": "Woher kommen diese Leute?",
+    "description": "Du stellst nur die Schlüsselkräfte selbst ein. Alle anderen stecken in den Stückkosten und im Verwaltungsanteil, den jede Firma vom Umsatz zahlt. Ihre Zahl folgt deinem Umsatz der letzten vier Quartale und richtet sich nach echten Computerfirmen der Zeit. Montagebänder, Lager und Räume für Großprojekte siehst du, sobald du sie hast. Das Bild zeigt nur, was du erreicht hast, und ändert nichts an deinen Zahlen.",
+    "you": "Du",
+    "fullscreen": "Im ganzen Fenster zeigen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "job": {
+      "office": "Verwaltung",
+      "phone": "Vertrieb und Kundendienst",
+      "code": "Entwicklung",
+      "lead": "Leitung",
+      "bench": "Technik",
+      "assembly": "Fertigung",
+      "store": "Versand",
+      "clean": "Chipfertigung",
+      "reception": "Empfang",
+      "visitor": "Unterwegs im Haus"
+    },
+    "doing": {
+      "walking": "geht durchs Haus",
+      "talking": "erzählt etwas",
+      "listening": "hört zu",
+      "coffee": "holt sich Kaffee",
+      "phoning": "telefoniert",
+      "soldering": "lötet an einer Platine",
+      "packing": "packt Geräte ein",
+      "assembling": "baut Geräte zusammen",
+      "chips": "arbeitet an Siliziumscheiben",
+      "measuring": "misst eine Schaltung durch",
+      "coding": "schreibt ein Programm",
+      "reception": "empfängt Besuch",
+      "typing": "arbeitet am Rechner"
+    },
+    "working_one": "Person",
+    "working_other": "Leute"
   },
   "account": {
     "labels": {

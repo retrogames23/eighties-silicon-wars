@@ -47,6 +47,24 @@ const FONTS: OssItem[] = [
   { name: "Barlow Semi Condensed", license: "SIL Open Font License 1.1", url: "https://github.com/jpt/barlow" },
 ];
 
+const Credits = ({ items }: { items: OssItem[] }) => (
+  <ul className="space-y-1">
+    {items.map((item) => (
+      <li key={item.name} className="flex flex-wrap gap-x-2">
+        <a
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-foreground hover:text-primary hover:underline"
+        >
+          {item.name}
+        </a>
+        <span className="text-muted-foreground">— {item.license}</span>
+      </li>
+    ))}
+  </ul>
+);
+
 export const IntroFooter = () => {
   const { t } = useTranslation(["game"]);
   const [showImpressum, setShowImpressum] = useState(false);
@@ -164,42 +182,24 @@ export const IntroFooter = () => {
                 <h3 className="font-semibold text-foreground mb-2">
                   {t("game:footer.librariesHeading")}
                 </h3>
-                <ul className="space-y-1">
-                  {OSS_LIBRARIES.map((item) => (
-                    <li key={item.name} className="flex flex-wrap gap-x-2">
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-foreground hover:text-primary hover:underline"
-                      >
-                        {item.name}
-                      </a>
-                      <span className="text-muted-foreground">— {item.license}</span>
-                    </li>
-                  ))}
-                </ul>
+                <Credits items={OSS_LIBRARIES} />
               </section>
 
               <section>
                 <h3 className="font-semibold text-foreground mb-2">
                   {t("game:footer.fontsHeading")}
                 </h3>
-                <ul className="space-y-1">
-                  {FONTS.map((item) => (
-                    <li key={item.name} className="flex flex-wrap gap-x-2">
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-foreground hover:text-primary hover:underline"
-                      >
-                        {item.name}
-                      </a>
-                      <span className="text-muted-foreground">— {item.license}</span>
-                    </li>
-                  ))}
-                </ul>
+                <Credits items={FONTS} />
+              </section>
+
+              <section>
+                <h3 className="font-semibold text-foreground mb-2">
+                  {t("game:footer.modelsHeading")}
+                </h3>
+                <Credits items={[
+                  { name: t("game:footer.people"), license: "CC0 1.0", url: "https://static.makehumancommunity.org/about/license.html" },
+                  { name: t("game:footer.glasses"), license: "CC BY 3.0", url: "https://creativecommons.org/licenses/by/3.0/" },
+                ]} />
               </section>
             </div>
           </ScrollArea>

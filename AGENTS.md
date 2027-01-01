@@ -40,4 +40,5 @@
 - Advice about the situation is a desk item (Desk.ts), what stops a round is the sheet `ReadinessSheet`. The advisors only talk when the player opens them (`AdvisorSheet`); nothing floats over the game or opens by itself.
 - The guided first year (Guide.ts) shows only the next step. A lesson is done when the game state says so, or when its sheet was opened (`guideSeen`); it must stay possible in its quarter, otherwise `applies` drops it.
 - Money and salaries are shown per quarter everywhere, never per month.
+- The headquarters (docs/headquarters.md) only shows the state of the game: workforce and rooms are derived in `Headquarters.ts`, never stored and never read by the simulation. Everything in it must fit the year shown, and a new room or figure needs its pictures in `public/hq/` (tests/headquarters.test.ts).
 - Many files are no longer reachable from the app (docs/technical-status.md). Check that a file is imported before changing it.

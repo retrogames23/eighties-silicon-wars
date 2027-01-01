@@ -16,6 +16,7 @@ import {
   bestProject, canStartProject, levelOf, MAX_LEVEL, MEGA_PROJECTS, playerProjectFirm, projectDef, startProject, type MegaProjectId,
 } from "@/lib/game/Projects";
 import { discontinue, withProduction } from "@/lib/game/Production";
+import { quickBuild, type PresetKind } from "@/lib/game/QuickBuild";
 import { recommendBudget, type Budget } from "@/lib/game/BudgetRules";
 import { LoanService } from "@/services/LoanService";
 import { calculateLoanOffer } from "@/types/financing";
@@ -254,6 +255,13 @@ const MID_RANGE: Plan = { cap: rising(80, 60), every: 4, parts: withMonitor };
 
 /** Baut die teuersten Geräte. */
 const TOP: Plan = { cap: () => Infinity, every: 4, parts: withMonitor };
+
+/** Baut jedes Gerät mit dem Schnellbau der Werkbank. */
+export const quickBuilder = (kind: PresetKind): Bot => ({
+  name: `Schnellbau: ${kind}`,
+  play: firm({ ...TOP, parts: g => quickBuild(kind, HardwareManager.getAvailableComponents(g.year, g.quarter, g.customChips),
+    [{ ...CASE, available: true }], { cash: g.company.cash, year: g.year, quarter: g.quarter }).parts }),
+});
 
 const starter = (g: Game) => [best(g, "cpu"), best(g, "gpu"), best(g, "memory"), best(g, "sound"), best(g, "storage")];
 

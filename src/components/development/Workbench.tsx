@@ -12,7 +12,8 @@ import { PartsShelf } from './PartsShelf';
 import { sfx } from '@/lib/sfx';
 import { MachinePreview } from './MachinePreview';
 import { StatsPanel } from './StatsPanel';
-import { QuickBuildPresets, type PresetKind } from './QuickBuildPresets';
+import type { PresetKind } from '@/lib/game/QuickBuild';
+import { QuickBuildPresets } from './QuickBuildPresets';
 import { REQUIRED_SLOTS, type SlotType, type WorkbenchCase } from './partTokens';
 
 interface WorkbenchProps {
@@ -24,6 +25,7 @@ interface WorkbenchProps {
   onPickCase: (item: WorkbenchCase) => void;
   onClearSlot: (slot: SlotType) => void;
   onApplyPreset: (kind: PresetKind) => void;
+  savedFor: number | null;
   modelName: string;
   onModelNameChange: (value: string) => void;
   sellingPrice: number;
@@ -71,7 +73,7 @@ export const Workbench = (props: WorkbenchProps) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* Zuerst der kürzeste Weg zu einem fertigen Gerät. */}
-      <div className="lg:col-span-12"><QuickBuildPresets onApply={props.onApplyPreset} /></div>
+      <div className="lg:col-span-12"><QuickBuildPresets onApply={props.onApplyPreset} savedFor={props.savedFor} /></div>
 
       {/* Live machine — sticky on mobile so it stays visible while picking parts */}
       <Card className="border bg-card order-1 lg:order-2 lg:col-span-4">

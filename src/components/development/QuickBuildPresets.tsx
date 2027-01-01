@@ -2,13 +2,15 @@ import { useTranslation } from 'react-i18next';
 import { Coins, Scale, Rocket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-export type PresetKind = 'budget' | 'balanced' | 'highend';
+import type { PresetKind } from '@/lib/game/QuickBuild';
 
 interface QuickBuildPresetsProps {
   onApply: (kind: PresetKind) => void;
+  /** So viele Geräte kann die Kasse bauen, wenn der Schnellbau ihretwegen sparen musste. */
+  savedFor: number | null;
 }
 
-export const QuickBuildPresets = ({ onApply }: QuickBuildPresetsProps) => {
+export const QuickBuildPresets = ({ onApply, savedFor }: QuickBuildPresetsProps) => {
   const { t } = useTranslation(['ui']);
   const presets: { kind: PresetKind; icon: typeof Coins }[] = [
     { kind: 'budget', icon: Coins },
@@ -33,6 +35,11 @@ export const QuickBuildPresets = ({ onApply }: QuickBuildPresetsProps) => {
           {t(`ui:development.workbench.presets.${kind}`)}
         </Button>
       ))}
+      {savedFor !== null && (
+        <p role="status" className="basis-full text-sm text-muted-foreground">
+          {t('ui:development.workbench.presets.saved', { count: savedFor })}
+        </p>
+      )}
     </div>
   );
 };

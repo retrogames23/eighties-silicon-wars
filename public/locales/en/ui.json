@@ -191,7 +191,9 @@
         "label": "Quick build:",
         "budget": "Budget",
         "balanced": "Balanced",
-        "highend": "High-End"
+        "highend": "High-End",
+        "saved_one": "Adjusted to your cash: after development, you can still afford to build {{count, number}} computer.",
+        "saved_other": "Adjusted to your cash: after development, you can still afford to build {{count, number}} computers."
       },
       "stats": {
         "performance": "Performance",

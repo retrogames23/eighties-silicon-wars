@@ -15,7 +15,7 @@ import { useBackLayer } from '@/hooks/useBackLayer';
 import { useTranslation } from 'react-i18next';
 import { Workbench } from './development/Workbench';
 import type { SlotType } from './development/partTokens';
-import type { PresetKind } from './development/QuickBuildPresets';
+import { quickBuild, type PresetKind } from '@/lib/game/QuickBuild';
 import { getComputerCases } from '@/data/computerCases';
 
 
@@ -118,16 +118,22 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
     setSellingPrice(suggestedPrice);
   }
 
+  /** Größe der ersten Serie, wenn der Schnellbau der Kasse wegen sparen musste; gilt, bis jemand selbst umbaut. */
+  const [savedFor, setSavedFor] = useState<number | null>(null);
+
   const handleCaseSelection = (computerCase: any) => {
+    setSavedFor(null);
     setSelectedCase(computerCase);
   };
 
   /** Jeder Steckplatz fasst ein Teil: Ein anderes ersetzt es, ein zweiter Klick nimmt es heraus. */
-  const toggleComponent = (component: HardwareComponent) =>
+  const toggleComponent = (component: HardwareComponent) => {
+    setSavedFor(null);
     setSelectedComponents(prev => {
       const others = prev.filter(c => c.type !== component.type);
       return prev.some(c => c.id === component.id) ? others : [...others, component];
     });
+  };
 
   // --- Workbench helpers (presentation only, no game logic changes) ---
   const selectedBySlot = selectedComponents.reduce((acc, comp) => {
@@ -136,6 +142,7 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   }, {} as Partial<Record<SlotType, HardwareComponent>>);
 
   const clearSlot = (slot: SlotType) => {
+    setSavedFor(null);
     if (slot === 'case') {
       setSelectedCase(null);
       return;
@@ -144,32 +151,13 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   };
 
   const applyPreset = (kind: PresetKind) => {
-    const pick = (type: HardwareComponent['type']) => {
-      const options = allComponents
-        .filter(c => c.type === type && c.available)
-        .sort((a, b) => a.performance - b.performance);
-      if (options.length === 0) return undefined;
-      if (kind === 'budget') return options[0];
-      if (kind === 'highend') return options[options.length - 1];
-      return options[Math.ceil((options.length - 1) / 2)];
-    };
-
-    const picked = (['cpu', 'gpu', 'memory', 'sound', 'storage'] as HardwareComponent['type'][])
-      .map(pick)
-      .filter((c): c is HardwareComponent => !!c);
-    setSelectedComponents(picked);
-
-    const caseOptions = computerCases.filter(c => c.available).sort((a, b) => a.price - b.price);
-    if (caseOptions.length === 0) return;
-    const caseItem = kind === 'budget'
-      ? caseOptions[0]
-      : kind === 'highend'
-        ? caseOptions[caseOptions.length - 1]
-        : caseOptions[Math.floor((caseOptions.length - 1) / 2)];
-    setSelectedCase(caseItem);
+    const built = quickBuild(kind, allComponents, computerCases, { cash, year: currentYear, quarter: currentQuarter, successor: joined !== null });
+    setSelectedComponents(built.parts);
+    setSavedFor(built.limited ? built.run : null);
+    if (!built.case) return;
+    setSelectedCase(built.case);
     setSellingPrice(0);
   };
-
 
   const startDevelopment = () => {
     if (!modelName.trim() || !selectedCase || sellingPrice === 0) return;
@@ -229,6 +217,7 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
               onPickCase={handleCaseSelection}
               onClearSlot={clearSlot}
               onApplyPreset={applyPreset}
+              savedFor={savedFor}
               modelName={modelName}
               onModelNameChange={setModelName}
               sellingPrice={sellingPrice}

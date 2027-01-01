@@ -15,9 +15,9 @@ export const GameReview = ({ gameState, won }: { gameState: GameState; won: bool
   const mistake = items.find(i => i.amount < 0);
 
   return (
-    <Card className="retro-border bg-card/20 backdrop-blur-sm mb-8">
+    <Card className="border bg-card mb-8">
       <CardHeader>
-        <CardTitle className="text-xl text-neon-green flex items-center gap-2"><History className="w-6 h-6" />{t("review.title")}</CardTitle>
+        <CardTitle className="text-xl text-foreground flex items-center gap-2"><History className="w-6 h-6" />{t("review.title")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-8 text-sm">
         {since && (since.year > 1983 || since.quarter > 1) && (
@@ -26,7 +26,7 @@ export const GameReview = ({ gameState, won }: { gameState: GameState; won: bool
 
         {items.length > 0 && (
           <section className="space-y-3">
-            <h3 className="font-semibold text-neon-cyan">{t("review.decisions")}</h3>
+            <h3 className="font-semibold text-foreground">{t("review.decisions")}</h3>
             {items.map(i => (
               <div key={i.kind} data-review={i.kind} className="flex justify-between gap-4">
                 <div className="min-w-0">
@@ -35,7 +35,7 @@ export const GameReview = ({ gameState, won }: { gameState: GameState; won: bool
                     {t(`review.items.${i.kind}.text`, { units: count(i.units ?? 0), got: money(i.got ?? 0), paid: money(i.paid ?? 0) })}
                   </p>
                 </div>
-                <span className={`font-mono whitespace-nowrap ${tone(i.amount)}`}>{plus(i.amount)}</span>
+                <span className={`whitespace-nowrap ${tone(i.amount)}`}>{plus(i.amount)}</span>
               </div>
             ))}
           </section>
@@ -43,7 +43,7 @@ export const GameReview = ({ gameState, won }: { gameState: GameState; won: bool
 
         {rival && (
           <section className="space-y-1">
-            <h3 className="font-semibold text-neon-cyan">{t(won ? "review.leadTitle" : "review.gapTitle", { firm: firmName(rival.id) })}</h3>
+            <h3 className="font-semibold text-foreground">{t(won ? "review.leadTitle" : "review.gapTitle", { firm: firmName(rival.id) })}</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-xs sm:text-sm">
                 <thead>
@@ -54,7 +54,7 @@ export const GameReview = ({ gameState, won }: { gameState: GameState; won: bool
                 </thead>
                 <tbody>
                   {rival.parts.map(p => (
-                    <tr key={p.part} className="text-right font-mono">
+                    <tr key={p.part} className="text-right">
                       <th className="text-left font-normal font-sans text-muted-foreground">{t(`review.parts.${p.part}`)}</th>
                       <td className="px-1 sm:px-2">{money(p.own)}</td><td className="px-1 sm:px-2">{money(p.other)}</td>
                       <td className={tone(p.own - p.other)}>{plus(p.own - p.other)}</td>
@@ -68,7 +68,7 @@ export const GameReview = ({ gameState, won }: { gameState: GameState; won: bool
 
         {reports.length > 0 && (
           <section className="space-y-2">
-            <h3 className="font-semibold text-neon-cyan">{t("review.years")}</h3>
+            <h3 className="font-semibold text-foreground">{t("review.years")}</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-xs sm:text-sm">
                 <thead>
@@ -79,7 +79,7 @@ export const GameReview = ({ gameState, won }: { gameState: GameState; won: bool
                 </thead>
                 <tbody>
                   {reports.map(r => (
-                    <tr key={r.year} className="text-right font-mono">
+                    <tr key={r.year} className="text-right">
                       <td className="text-left">{r.year}</td><td className="px-1 sm:px-2">{money(r.revenue)}</td>
                       <td className={`px-1 sm:px-2 ${r.profit < 0 ? "text-red-400" : ""}`}>{money(r.profit)}</td>
                       <td className="px-1 sm:px-2">{money(r.value)}</td><td className="px-1 sm:px-2">{r.rank}</td>

@@ -55,10 +55,19 @@
       "development": "Computers",
       "market": "Market",
       "management": "Team",
-      "financing": "Money",
-      "headquarters": "HQ"
+      "financing": "Money"
     },
-    "menu": "Menu"
+    "menu": "Menu",
+    "leave": "Back to start",
+    "difficulty": "Difficulty",
+    "cashAfter": "Cash after",
+    "forecastAlert": "There are warnings",
+    "areas": "Areas",
+    "sections": {
+      "overview": "Overview",
+      "projects": "Projects",
+      "history": "History"
+    }
   },
   "headquarters": {
     "title": "Company Headquarters",
@@ -91,7 +100,8 @@
       "monthlyProfit": "Monthly Profit",
       "totalIncome": "Total Income",
       "totalExpenses": "Total Expenses",
-      "total": "Total"
+      "total": "Total",
+      "debt": "Debt"
     },
     "sections": {
       "income": "Income",
@@ -192,7 +202,7 @@
       "newModelDevelopment": "Develop New Computer Model",
       "computerDevelopment": "Computer Development",
       "computerConfiguration": "Computer Configuration",
-      "backToDashboard": "Back to Dashboard"
+      "backToDashboard": "Back"
     },
     "actions": {
       "developNewModel": "Develop New Model",

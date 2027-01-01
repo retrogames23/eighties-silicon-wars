@@ -93,13 +93,13 @@ export default function EmployeesPanel({ year, quarter, cash, team, seedKey, onT
   return (
     <div className="space-y-4">
       {/* Aggregat-Karte */}
-      <Card className="retro-border bg-card/60 backdrop-blur-sm">
+      <Card className="border bg-card/60">
         <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm font-mono">
+          <CardTitle className="flex items-center gap-2 text-sm">
             <Users className="h-4 w-4" /> {t("ui:employees.title")} — {agg.headcount} {t("ui:employees.headcountSuffix")}
           </CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono">
+        <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <Stat label={t("ui:employees.salariesPerQ")} value={formatCurrency(agg.totalSalary)} />
           <Stat label={t("ui:employees.moraleAvg")} value={formatPercent(agg.averageMorale)} />
           {(Object.keys(AREA_TO_ROLE) as BudgetArea[]).map(area => {
@@ -113,18 +113,18 @@ export default function EmployeesPanel({ year, quarter, cash, team, seedKey, onT
               />
             );
           })}
-          <p className="col-span-2 md:col-span-4 text-[11px] text-muted-foreground">{t("ui:employees.capacityHint")}</p>
+          <p className="col-span-2 md:col-span-4 text-xs text-muted-foreground">{t("ui:employees.capacityHint")}</p>
         </CardContent>
       </Card>
 
       {/* Team */}
-      <Card className="retro-border bg-card/60 backdrop-blur-sm">
+      <Card className="border bg-card/60">
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-mono">{t("ui:employees.currentTeam")}</CardTitle>
+          <CardTitle className="text-sm">{t("ui:employees.currentTeam")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {team.length === 0 && (
-            <p className="text-xs text-muted-foreground font-mono">{t("ui:employees.emptyTeam")}</p>
+            <p className="text-xs text-muted-foreground">{t("ui:employees.emptyTeam")}</p>
           )}
           {team.map(s => (
             <Person
@@ -145,7 +145,7 @@ export default function EmployeesPanel({ year, quarter, cash, team, seedKey, onT
 
       {/* Hiring hint — surface roles the player hasn't covered yet */}
       {missingRoles.length > 0 && (
-        <div className="rounded-md border border-amber/40 bg-amber/10 px-3 py-2 text-xs font-mono text-amber-foreground">
+        <div className="rounded-md border border-amber/40 bg-amber/10 px-3 py-2 text-xs text-amber-foreground">
           <span className="font-semibold">{t("ui:employees.hiringHint", { defaultValue: "Empfohlen jetzt einstellen:" })}</span>{" "}
           {missingRoles.map((m, i) => (
             <span key={m.role}>
@@ -156,15 +156,15 @@ export default function EmployeesPanel({ year, quarter, cash, team, seedKey, onT
       )}
 
       {/* Bewerber-Pool */}
-      <Card className="retro-border bg-card/60 backdrop-blur-sm">
+      <Card className="border bg-card/60">
         <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm font-mono">
+          <CardTitle className="flex items-center gap-2 text-sm">
             <Briefcase className="h-4 w-4" /> {t("ui:employees.applications")} Q{quarter}/{year}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {candidates.length === 0 && (
-            <p className="text-xs text-muted-foreground font-mono">{t("ui:employees.noCandidates")}</p>
+            <p className="text-xs text-muted-foreground">{t("ui:employees.noCandidates")}</p>
           )}
           {candidates.map(c => {
             const tooExpensive = cash < c.salary_per_quarter;
@@ -193,13 +193,13 @@ function Person({ person, details, children }: { person: StaffMember | Candidate
       <div className="flex min-w-0 items-start gap-3">
         <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
         <div className="min-w-0">
-          <div className="font-mono text-sm">{person.name}</div>
+          <div className="text-sm">{person.name}</div>
           <div className="text-xs text-muted-foreground">{details.join(" · ")}</div>
         </div>
       </div>
       <div className="flex items-center justify-between gap-3 sm:shrink-0">
         <div className="text-sm leading-snug sm:text-right">
-          <div className="font-mono text-[13px]">{t("ui:employees.salary", { amount: formatCurrency(person.salary_per_quarter) })}</div>
+          <div className="text-[13px]">{t("ui:employees.salary", { amount: formatCurrency(person.salary_per_quarter) })}</div>
           <div className="text-xs text-muted-foreground">
             {t("ui:employees.skill")} {person.skill}{"morale" in person && ` · ${t("ui:employees.morale")} ${person.morale}`}
           </div>
@@ -213,10 +213,10 @@ function Person({ person, details, children }: { person: StaffMember | Candidate
 function Stat({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
   return (
     <div className="rounded-md border border-border/60 bg-background/40 p-2">
-      <div className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+      <div className="flex items-center gap-1 text-xs uppercase text-muted-foreground">
         {icon}{label}
       </div>
-      <div className="text-sm font-mono text-foreground mt-0.5 flex items-center gap-1">
+      <div className="text-sm text-foreground mt-0.5 flex items-center gap-1">
         <TrendingUp className="h-3 w-3 text-primary/60" />{value}
       </div>
     </div>

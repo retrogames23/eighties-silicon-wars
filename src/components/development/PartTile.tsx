@@ -39,7 +39,7 @@ export const PartTile = ({
       onBlur={onHoverEnd}
       className={`relative w-full min-h-[44px] text-left p-3 rounded-lg border transition-all
         ${!available
-          ? 'border-border/40 bg-muted/10 opacity-50 cursor-not-allowed'
+          ? 'border-border/40 bg-muted/10 opacity-70 cursor-not-allowed'
           : selected
             ? 'border-neon-green bg-neon-green/10 shadow-[0_0_12px_hsl(var(--neon-green)/0.25)]'
             : 'border-terminal-green/30 bg-card/10 hover:border-terminal-green/60 hover:bg-card/30'}
@@ -50,10 +50,13 @@ export const PartTile = ({
         <div className="min-w-0">
           <span className="block font-semibold text-sm text-foreground truncate">{name}</span>
           {description && (
-            <span className="block text-[11px] text-muted-foreground line-clamp-2">{description}</span>
+            <span className="block text-xs text-muted-foreground line-clamp-2">{description}</span>
           )}
         </div>
-        <span className="shrink-0 text-xs font-mono text-amber">{formatCurrency(cost)}</span>
+        <span className="flex shrink-0 items-center gap-1 text-xs text-amber">
+          {selected && available && <Check className="h-4 w-4 text-neon-green" />}
+          {formatCurrency(cost)}
+        </span>
       </div>
 
       <div className="flex items-center gap-1 mt-2">
@@ -67,14 +70,9 @@ export const PartTile = ({
       </div>
 
       {!available && (
-        <span className="absolute top-2 right-2 flex items-center gap-1 text-[10px] text-amber">
+        <span className="absolute top-2 right-2 flex items-center gap-1 text-xs text-amber">
           <Lock className="w-3 h-3" />
           {t('hardware:availability.availableAt', { year: availableYear, quarter: availableQuarter || 1 })}
-        </span>
-      )}
-      {selected && available && (
-        <span className="absolute top-2 right-2 text-neon-green">
-          <Check className="w-4 h-4" />
         </span>
       )}
     </button>

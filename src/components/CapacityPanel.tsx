@@ -38,9 +38,9 @@ export const CapacityPanel = ({ gameState, plan, onChange }: Props) => {
   const nextYear = gameState.quarter === 4 ? year + 1 : year;
 
   return (
-    <Card className="retro-border bg-card/50 backdrop-blur-sm p-6 text-sm space-y-4">
+    <Card className="border bg-card p-6 text-sm space-y-4">
       <div>
-        <h3 className="text-lg font-bold text-primary neon-text flex items-center gap-2"><Factory className="w-5 h-5" />{t("capacity.title")}</h3>
+        <h3 className="text-lg font-bold text-foreground flex items-center gap-2"><Factory className="w-5 h-5" />{t("capacity.title")}</h3>
         <p className="text-muted-foreground">{t("capacity.intro")}</p>
       </div>
 
@@ -64,7 +64,7 @@ export const CapacityPanel = ({ gameState, plan, onChange }: Props) => {
           <label htmlFor="capacity-booking">{t("capacity.next")}</label>
           <Input
             id="capacity-booking" type="number" inputMode="numeric" min={FREE_SLOTS} max={plan.limit} step={1} value={draft}
-            onChange={e => setDraft(e.target.value)} className="h-11 w-28 font-mono md:h-9"
+            onChange={e => setDraft(e.target.value)} className="h-11 w-28 md:h-9"
           />
           <Button type="submit" size="sm" variant="outline" disabled={!valid || slots === plan.booking}>{t("capacity.book")}</Button>
           <Button type="button" size="sm" variant="ghost" disabled={automatic} onClick={() => onChange(g => withBooking(g, null))}>

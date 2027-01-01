@@ -55,10 +55,19 @@
       "development": "Geräte",
       "market": "Markt",
       "management": "Team",
-      "financing": "Geld",
-      "headquarters": "Zentrale"
+      "financing": "Geld"
     },
-    "menu": "Menü"
+    "menu": "Menü",
+    "leave": "Zur Startseite",
+    "difficulty": "Schwierigkeit",
+    "cashAfter": "Kasse danach",
+    "forecastAlert": "Achtung, es gibt Hinweise",
+    "areas": "Bereiche",
+    "sections": {
+      "overview": "Überblick",
+      "projects": "Projekte",
+      "history": "Chronik"
+    }
   },
   "headquarters": {
     "title": "Unternehmenszentrale",
@@ -91,7 +100,8 @@
       "monthlyProfit": "Gewinn (monatlich)",
       "totalIncome": "Gesamteinnahmen",
       "totalExpenses": "Gesamtausgaben",
-      "total": "Gesamt"
+      "total": "Gesamt",
+      "debt": "Schulden"
     },
     "sections": {
       "income": "Einnahmen",
@@ -192,7 +202,7 @@
       "newModelDevelopment": "Neues Computer-Modell entwickeln",
       "computerDevelopment": "Computer-Entwicklung",
       "computerConfiguration": "Computer-Konfiguration",
-      "backToDashboard": "Zurück zum Dashboard"
+      "backToDashboard": "Zurück"
     },
     "actions": {
       "developNewModel": "Neues Modell entwickeln",

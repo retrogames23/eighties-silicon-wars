@@ -126,7 +126,7 @@ export const PitchCard = ({ gameState, onChange }: Props) => {
 
   if (block && !offer) {
     return (
-      <Card className="retro-border">
+      <Card className="border">
         <CardHeader><CardTitle className="flex items-center gap-2"><TrendingUp className="h-5 w-5" />{t("vc.title")}</CardTitle></CardHeader>
         <CardContent className="flex items-start gap-2 text-sm">
           <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />{t(`vc.block.${block}`)}
@@ -138,7 +138,7 @@ export const PitchCard = ({ gameState, onChange }: Props) => {
   const goal = firstGoal(gameState, investor);
 
   return (
-    <Card className="retro-border">
+    <Card className="border">
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><TrendingUp className="h-5 w-5" />{t("vc.title")}</CardTitle>
         <p className="text-sm text-muted-foreground">{t("vc.intro", { change: Math.round(RATCHET * 100), min: ACTIVE_STAKE })}</p>
@@ -202,10 +202,10 @@ export const PitchCard = ({ gameState, onChange }: Props) => {
                 ...(Math.abs(factor - 1) > 0.004 ? [["trust", `× ${factor.toFixed(2)}`]] : []),
                 ...(offer ? [["talk", `× ${multiplier.toFixed(2)}`]] : []),
               ] as [string, string][]).map(([k, amount]) => (
-                <div key={k} className="flex justify-between gap-2"><dt className="text-muted-foreground">{t(`vc.price.${k}`)}</dt><dd className="font-mono whitespace-nowrap">{amount}</dd></div>
+                <div key={k} className="flex justify-between gap-2"><dt className="text-muted-foreground">{t(`vc.price.${k}`)}</dt><dd className="whitespace-nowrap">{amount}</dd></div>
               ))}
               <div className="flex justify-between gap-2 border-t border-border pt-1 font-bold">
-                <dt>{t("vc.price.cash", { pct: share })}</dt><dd className="font-mono whitespace-nowrap">{money(cash)}</dd>
+                <dt>{t("vc.price.cash", { pct: share })}</dt><dd className="whitespace-nowrap">{money(cash)}</dd>
               </div>
             </dl>
             <p>{goal ? t("vc.firstGoal", { year: goal.year, goal: t(`investors.goals.${goal.kind}`, { target: goalValue(goal.kind, goal.target) }) })

@@ -40,7 +40,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
         variant="outline" 
         size="sm"
         onClick={() => navigate('/auth', { state: { from: location.pathname + location.search + location.hash } })}
-        className="font-mono"
+       
       >
         <UserIcon className="w-4 h-4 mr-2" />
         {t('ui:auth.signIn')}
@@ -51,7 +51,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="font-mono">
+        <Button variant="outline" size="sm">
           <UserIcon className="w-4 h-4 mr-2" />
           {user.email?.split('@')[0]}
         </Button>
@@ -61,15 +61,15 @@ export const UserProfile = ({ user }: UserProfileProps) => {
           <CardContent className="p-4">
             <div className="space-y-3">
               <div className="text-sm">
-                <p className="font-mono text-muted-foreground">{t('ui:auth.signedInAs')}</p>
-                <p className="font-mono text-primary truncate">{user.email}</p>
+                <p className="text-muted-foreground">{t('ui:auth.signedInAs')}</p>
+                <p className="text-primary truncate">{user.email}</p>
               </div>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handleSignOut}
                 disabled={loading}
-                className="w-full font-mono"
+                className="w-full"
               >
                 <LogOut className="w-4 h-4 mr-2" />
                 {loading ? t('ui:auth.signingOut') : t('ui:auth.signOut')}

@@ -56,16 +56,16 @@ export const RivalsPanel = ({ rivals }: { rivals: Competitor[] }) => {
               </div>
               {f.status !== 'bankrupt' && (
                 <div className="grid grid-cols-2 gap-x-3 text-xs sm:block sm:whitespace-nowrap sm:text-right">
-                  <div>{t('ui:competitors.market')}: <span className="font-mono">{formatPercent(f.marketShare)}</span></div>
-                  <div>{t('ui:competitors.reputation')}: <span className="font-mono">{Math.round(f.reputation)}</span></div>
+                  <div>{t('ui:competitors.market')}: <span>{formatPercent(f.marketShare)}</span></div>
+                  <div>{t('ui:competitors.reputation')}: <span>{Math.round(f.reputation)}</span></div>
                   {f.cash !== undefined && (
-                    <div>{t('ui:competitors.value')}: <span className="font-mono text-neon-cyan">{millions(rivalValue(f))}</span></div>
+                    <div>{t('ui:competitors.value')}: <span className="text-neon-cyan">{millions(rivalValue(f))}</span></div>
                   )}
                   {f.cash !== undefined && (
-                    <div>{t('ui:competitors.cash')}: <span className={`font-mono ${f.cash < 0 ? 'text-red-400' : ''}`}>{millions(f.cash)}</span></div>
+                    <div>{t('ui:competitors.cash')}: <span className={`${f.cash < 0 ? 'text-red-400' : ''}`}>{millions(f.cash)}</span></div>
                   )}
                   {f.books && (
-                    <div>{t('ui:competitors.profit')}: <span className={`font-mono ${f.books.profit < 0 ? 'text-red-400' : ''}`}>{millions(f.books.profit)}</span></div>
+                    <div>{t('ui:competitors.profit')}: <span className={`${f.books.profit < 0 ? 'text-red-400' : ''}`}>{millions(f.books.profit)}</span></div>
                   )}
                 </div>
               )}
@@ -100,14 +100,14 @@ export const RivalsPanel = ({ rivals }: { rivals: Competitor[] }) => {
             })}
             {f.models.map(m => (
               <div key={m.name} className="flex flex-wrap items-center justify-between gap-x-2 text-xs">
-                <span className="min-w-0 break-words font-mono">{m.name}</span>
+                <span className="min-w-0 break-words">{m.name}</span>
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
                   <span>{t('ui:competitors.units', { units: m.unitsSold.toLocaleString(i18n.language) })}</span>
                   {m.soldOut
                     ? <span className="text-yellow-300">{t('ui:competitors.soldOut')}</span>
                     : (m.stock ?? 0) > 0 && <span>{t('ui:competitors.stock', { units: m.stock!.toLocaleString(i18n.language) })}</span>}
-                  <span className="font-mono">{formatCurrency(m.price)}</span>
-                  <Badge variant="outline" className="text-[10px]">{t('ui:competitors.performance')} {m.performance}</Badge>
+                  <span>{formatCurrency(m.price)}</span>
+                  <Badge variant="outline" className="text-xs">{t('ui:competitors.performance')} {m.performance}</Badge>
                   <span>Q{m.releaseQuarter}/{m.releaseYear}</span>
                 </span>
               </div>

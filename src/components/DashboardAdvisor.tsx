@@ -5,6 +5,7 @@ import type { ReadinessTab, TurnReadinessResult } from "@/lib/game/TurnReadiness
 import type { StaffAggregate } from "@/services/StaffService";
 
 interface Props {
+  slot: HTMLElement | null;
   gameState: GameState;
   staff: StaffAggregate;
   readiness: TurnReadinessResult | null;
@@ -18,7 +19,7 @@ interface Props {
 
 /** Berater auf dem Dashboard: die Figur am Rand und das große Gesprächsfenster. */
 export const DashboardAdvisor = ({
-  gameState, staff, readiness, checklistOpen, onCloseChecklist, onProceedAnyway, onNavigateTab, chatOpen, onCloseChat,
+  slot, gameState, staff, readiness, checklistOpen, onCloseChecklist, onProceedAnyway, onNavigateTab, chatOpen, onCloseChat,
 }: Props) => {
   const { company, budget, quarter, year, competitors } = gameState;
   const models = gameState.models ?? [];
@@ -27,6 +28,7 @@ export const DashboardAdvisor = ({
   return (
     <>
       <AdvisorCompanion
+        slot={slot}
         budget={budget}
         staffAgg={staff}
         cash={company.cash}

@@ -24,7 +24,7 @@ export const CaseArtwork = ({ caseItem, view, isGhost = false, children }: CaseA
   const src = layout ? layout[view] : null;
 
   return (
-    <div className="relative overflow-hidden rounded-md retro-border bg-background/60">
+    <div className="relative overflow-hidden rounded-md border bg-background/60">
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_35%,hsl(var(--neon-cyan)/0.14),transparent_65%)]" />
       {src ? (
         <div className="relative">
@@ -47,7 +47,7 @@ export const CaseArtwork = ({ caseItem, view, isGhost = false, children }: CaseA
         </div>
       ) : (
         <div className="relative flex aspect-[4/3] items-center justify-center px-4 text-center">
-          <p className="text-xs text-muted-foreground font-mono">
+          <p className="text-xs text-muted-foreground">
             {t('development.workbench.artworkEmpty')}
           </p>
         </div>

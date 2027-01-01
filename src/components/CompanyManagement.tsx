@@ -72,15 +72,15 @@ export const CompanyManagement = memo<CompanyManagementProps>(({
   return (
     <div className="space-y-6">
       {/* Header summary card */}
-      <Card className="retro-border bg-card/50 backdrop-blur-sm p-5">
+      <Card className="border bg-card p-5">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h3 className="text-xl font-bold text-primary neon-text">{t('economy:budget.title')}</h3>
+            <h3 className="text-xl font-bold text-foreground">{t('economy:budget.title')}</h3>
             <p className="text-sm text-muted-foreground mt-1">{t('economy:budget.subtitle')}</p>
           </div>
           <div className="text-right">
             <p className="text-xs uppercase text-muted-foreground">{t('economy:budget.totalOutflow')}</p>
-            <p className="text-2xl font-bold font-mono text-neon-green neon-text">
+            <p className="text-2xl font-bold text-neon-green">
               {formatCurrency(summary.totalOutflow)}
             </p>
             <p className="text-xs text-muted-foreground">
@@ -94,7 +94,7 @@ export const CompanyManagement = memo<CompanyManagementProps>(({
       </Card>
 
       {/* Personnel card (read-only) */}
-      <Card className="retro-border bg-card/50 backdrop-blur-sm p-4">
+      <Card className="border bg-card p-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Users className="w-6 h-6 text-neon-cyan" />
@@ -111,7 +111,7 @@ export const CompanyManagement = memo<CompanyManagementProps>(({
             </div>
           </div>
           <div className="text-right">
-            <p className="text-xl font-mono font-bold text-neon-cyan neon-text">
+            <p className="text-xl font-bold text-neon-cyan">
               {formatCurrency(agg.totalSalary)}
             </p>
             {onOpenTeam && (
@@ -136,22 +136,22 @@ export const CompanyManagement = memo<CompanyManagementProps>(({
           );
 
           return (
-            <Card key={area} className="retro-border bg-card/50 backdrop-blur-sm p-5 space-y-4">
+            <Card key={area} className="border bg-card p-5 space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
                   <Icon className={`w-6 h-6 ${meta.color} shrink-0 mt-0.5`} />
                   <div>
-                    <h4 className="font-bold text-primary">{t(`economy:budget.${area}`)}</h4>
+                    <h4 className="font-bold text-foreground">{t(`economy:budget.${area}`)}</h4>
                     <p className="text-xs text-muted-foreground">
                       {t(`economy:budget.areaDesc${area.charAt(0).toUpperCase() + area.slice(1)}`)}
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className={`text-lg font-mono font-bold ${meta.color} neon-text`}>
+                  <p className={`text-lg font-bold ${meta.color}`}>
                     {formatCurrency(state.currentBudget)}
                   </p>
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-xs">
                     {t('economy:budget.efficiency', { pct: state.efficiencyPct })}
                   </Badge>
                 </div>
@@ -190,7 +190,7 @@ export const CompanyManagement = memo<CompanyManagementProps>(({
                   disabled={!state.hasGate}
                   onValueChange={(v) => updateArea(area, v[0] ?? 0)}
                 />
-                <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
+                <div className="flex justify-between text-xs text-muted-foreground">
                   <span>{formatCurrency(0)}</span>
                   <span>{formatCurrency(sliderMax)}</span>
                 </div>

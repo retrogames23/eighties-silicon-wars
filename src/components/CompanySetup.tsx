@@ -59,16 +59,14 @@ export const CompanySetup = ({ onSetupComplete, onBack, runningCompany }: Compan
   };
 
   return (
-    <div className="min-h-screen bg-gradient-crt p-6 flex items-center justify-center">
-      <div className="crt-screen">
-        <div className="scanline" />
-
-        <Card className="retro-border bg-card/80 backdrop-blur-sm p-8 max-w-3xl w-full">
+    <div className="min-h-screen p-6 flex items-center justify-center">
+      <div>
+                <Card className="border bg-card/80 p-8 max-w-3xl w-full">
           <div className="text-center mb-8">
-            <h1 className="text-3xl sm:text-4xl font-bold neon-text text-neon-green mb-4">
+            <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
               {t('company:title')}
             </h1>
-            <p className="text-neon-cyan font-mono">
+            <p className="text-neon-cyan">
               {t('company:subtitle')}
             </p>
             {runningCompany && (
@@ -88,7 +86,7 @@ export const CompanySetup = ({ onSetupComplete, onBack, runningCompany }: Compan
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 placeholder={t('company:namePlaceholder')}
-                className="text-lg p-4 retro-border bg-background/50"
+                className="text-lg p-4 border bg-background/50"
               />
             </div>
 
@@ -107,10 +105,10 @@ export const CompanySetup = ({ onSetupComplete, onBack, runningCompany }: Compan
                       aria-pressed={selectedLogo === logo.id}
                       aria-label={logo.name}
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedLogo(logo.id); } }}
-                      className={`retro-border p-6 cursor-pointer transition-all hover:bg-card/70 ${
+                      className={`border p-6 cursor-pointer transition-all hover:bg-card/70 ${
                         selectedLogo === logo.id
                           ? 'bg-primary/20 border-neon-green shadow-lg'
-                          : 'bg-card/50'
+                          : 'bg-card'
                       }`}
                       onClick={() => setSelectedLogo(logo.id)}
                     >
@@ -144,8 +142,8 @@ export const CompanySetup = ({ onSetupComplete, onBack, runningCompany }: Compan
                       aria-pressed={selected}
                       onClick={() => setDifficulty(id)}
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDifficulty(id); } }}
-                      className={`retro-border p-5 cursor-pointer transition-all hover:bg-card/70 ${
-                        selected ? 'bg-primary/20 border-neon-green shadow-lg' : 'bg-card/50'
+                      className={`border p-5 cursor-pointer transition-all hover:bg-card/70 ${
+                        selected ? 'bg-primary/20 border-neon-green shadow-lg' : 'bg-card'
                       }`}
                     >
                       <div className="flex items-center gap-3 mb-3">
@@ -157,7 +155,7 @@ export const CompanySetup = ({ onSetupComplete, onBack, runningCompany }: Compan
                       <p className="text-sm text-muted-foreground mb-3">
                         {t(`company:difficulty.${id}.tagline`)}
                       </p>
-                      <ul className="text-xs space-y-1 font-mono text-muted-foreground">
+                      <ul className="text-xs space-y-1 text-muted-foreground">
                         <li>{t('company:difficulty.startingCash')}: {formatCurrency(profile.startingCash)}</li>
                         <li>
                           {t('company:difficulty.rivals.label')}:{' '}
@@ -181,7 +179,7 @@ export const CompanySetup = ({ onSetupComplete, onBack, runningCompany }: Compan
               <Button
                 onClick={handleSubmit}
                 disabled={!companyName.trim()}
-                className="glow-button px-8 py-4 text-lg"
+                className="px-8 py-4 text-lg"
                 size="lg"
               >
                 <ChevronRight className="w-5 h-5 mr-2" />

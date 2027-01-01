@@ -53,7 +53,7 @@ export const WhyPanel = ({ events, upcoming = false }: WhyPanelProps) => {
           const priceDelta = (fx?.price_multiplier ?? 1) - 1;
           const demandDelta = fx?.demand_delta ?? 0;
           return (
-            <div key={ev.id} className="border rounded-md p-3 bg-card/50">
+            <div key={ev.id} className="border rounded-md p-3 bg-card">
               <div className="flex items-start justify-between gap-3 mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">

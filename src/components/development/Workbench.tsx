@@ -68,9 +68,9 @@ export const Workbench = (props: WorkbenchProps) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* Live machine — sticky on mobile so it stays visible while picking parts */}
-      <Card className="retro-border bg-card/20 backdrop-blur-sm order-1 lg:order-2 lg:col-span-4">
+      <Card className="border bg-card order-1 lg:order-2 lg:col-span-4">
         <CardHeader className="pb-2">
-          <CardTitle className="text-neon-cyan flex items-center gap-2 text-base">
+          <CardTitle className="text-foreground flex items-center gap-2 text-base">
             <MonitorSmartphone className="w-4 h-4" />
             {t('ui:development.workbench.machineTitle')}
           </CardTitle>
@@ -100,19 +100,19 @@ export const Workbench = (props: WorkbenchProps) => {
               {t('ui:development.workbench.priceLabel')}
             </Label>
             <div className="flex items-center gap-2">
-              <span className="text-terminal-green font-mono">$</span>
+              <span className="text-terminal-green">$</span>
               <Input
                 id="wb-price"
                 type="number"
                 value={props.sellingPrice || ''}
                 onChange={(e) => props.onPriceChange(parseInt(e.target.value) || 0)}
                 placeholder={props.suggestedPrice.toString()}
-                className="bg-background border-terminal-green/30 focus:border-terminal-green font-mono"
+                className="bg-background border-terminal-green/30 focus:border-terminal-green"
               />
               <Button
                 size="sm"
                 variant="outline"
-                className="retro-border bg-card/20 shrink-0 min-h-[44px]"
+                className="border bg-card shrink-0 min-h-[44px]"
                 onClick={() => props.onPriceChange(props.suggestedPrice)}
               >
                 {t('ui:development.workbench.useRecommended')}
@@ -123,7 +123,7 @@ export const Workbench = (props: WorkbenchProps) => {
           <Button
             onClick={props.onFinish}
             disabled={!props.canFinish}
-            className="w-full glow-button min-h-[44px]"
+            className="w-full min-h-[44px]"
           >
             <Zap className="w-4 h-4 mr-2" />
             {t('ui:development.workbench.buildButton')}
@@ -139,9 +139,9 @@ export const Workbench = (props: WorkbenchProps) => {
       </Card>
 
       {/* Parts shelf */}
-      <Card className="retro-border bg-card/20 backdrop-blur-sm order-2 lg:order-1 lg:col-span-5">
+      <Card className="border bg-card order-2 lg:order-1 lg:col-span-5">
         <CardHeader className="pb-2">
-          <CardTitle className="text-neon-cyan flex items-center gap-2 text-base">
+          <CardTitle className="text-foreground flex items-center gap-2 text-base">
             <Wrench className="w-4 h-4" />
             {t('ui:development.workbench.shelfTitle')}
           </CardTitle>
@@ -163,9 +163,9 @@ export const Workbench = (props: WorkbenchProps) => {
       </Card>
 
       {/* Stats */}
-      <Card className="retro-border bg-card/20 backdrop-blur-sm order-3 lg:col-span-3">
+      <Card className="border bg-card order-3 lg:col-span-3">
         <CardHeader className="pb-2">
-          <CardTitle className="text-neon-cyan flex items-center gap-2 text-base">
+          <CardTitle className="text-foreground flex items-center gap-2 text-base">
             <Gauge className="w-4 h-4" />
             {t('ui:development.workbench.statsTitle')}
           </CardTitle>

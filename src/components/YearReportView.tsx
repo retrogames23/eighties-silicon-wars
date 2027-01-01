@@ -64,7 +64,7 @@ export const YearReportView = ({ report: r, previous }: { report: YearReport; pr
       <div className="space-y-1">
         {rows.map(([label, amount]) => (
           <div key={label} className="flex justify-between gap-3">
-            <span className="text-muted-foreground">{label}</span><span className="font-mono text-right">{amount}</span>
+            <span className="text-muted-foreground">{label}</span><span className="text-right">{amount}</span>
           </div>
         ))}
       </div>
@@ -75,7 +75,7 @@ export const YearReportView = ({ report: r, previous }: { report: YearReport; pr
         <p className="text-muted-foreground">{t(r.quarters === 4 ? "year.why" : "year.whyPartial", { before: count(r.unitsBefore), after: count(r.unitsAfter) })}</p>
         {[...top.map(c => [cause(c), c.units] as const), ...(rest !== 0 ? [[t("year.otherCauses"), rest] as const] : [])].map(([label, units]) => (
           <div key={label} className="flex justify-between gap-3">
-            <span>{label}</span><span className={`font-mono ${tone(units)}`}>{signed(units)}</span>
+            <span>{label}</span><span className={`${tone(units)}`}>{signed(units)}</span>
           </div>
         ))}
         {r.missed > 0 && <p className="text-yellow-300">{t("year.missed", { units: count(r.missed) })}</p>}
@@ -85,7 +85,7 @@ export const YearReportView = ({ report: r, previous }: { report: YearReport; pr
         <div>
           <div className="font-semibold">{t("year.eventsTitle")}</div>
           <ul className="list-disc list-inside">
-            {r.events.map((e, i) => <li key={i}><span className="font-mono text-muted-foreground">Q{e.quarter}</span> {event(e)}</li>)}
+            {r.events.map((e, i) => <li key={i}><span className="text-muted-foreground">Q{e.quarter}</span> {event(e)}</li>)}
           </ul>
         </div>
       )}

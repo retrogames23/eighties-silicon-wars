@@ -38,29 +38,29 @@ export const MarketTab = ({ reports, analysis }: MarketTabProps) => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold neon-text text-neon-green">{t("economy:market.marketAnalysis")}</h2>
-        <p className="text-neon-cyan font-mono">
+        <h2 className="text-3xl font-bold text-foreground">{t("economy:market.marketAnalysis")}</h2>
+        <p className="text-neon-cyan">
           {t("economy:market.currentMarketSituation", { quarter: formatters.quarter(report.quarter, report.year) })}
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {cards.map(({ key, icon: Icon, value, note }) => (
-          <Card key={key} className="retro-border bg-card/80 backdrop-blur-sm">
+          <Card key={key} className="border bg-card/80">
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg text-neon-green flex items-center gap-2"><Icon className="w-5 h-5" />{t(`economy:market.${key}`)}</CardTitle>
+              <CardTitle className="text-lg text-foreground flex items-center gap-2"><Icon className="w-5 h-5" />{t(`economy:market.${key}`)}</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold font-mono text-neon-cyan">{value}</div>
+              <div className="text-3xl font-bold text-neon-cyan">{value}</div>
               <p className="text-sm text-muted-foreground mt-1">{note}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <Card className="retro-border bg-card/80 backdrop-blur-sm">
+      <Card className="border bg-card/80">
         <CardHeader>
-          <CardTitle className="text-xl text-neon-green">{t("economy:market.segments")}</CardTitle>
+          <CardTitle className="text-xl text-foreground">{t("economy:market.segments")}</CardTitle>
           <CardDescription>{t("economy:market.segmentsDescription")}</CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 lg:grid-cols-3 gap-4 text-sm">
@@ -72,10 +72,10 @@ export const MarketTab = ({ reports, analysis }: MarketTabProps) => {
             ];
             return (
               <div key={s} className="p-4 border rounded-lg space-y-1">
-                <h4 className="font-semibold text-neon-cyan">{t(`reports:segments.${s}`)}</h4>
+                <h4 className="font-semibold text-foreground">{t(`reports:segments.${s}`)}</h4>
                 {r.buyers === 0 ? <p className="text-muted-foreground">{t("economy:market.empty")}</p> : rows.map(([key, value]) => (
                   <div key={key} className="flex justify-between gap-2">
-                    <span className="text-muted-foreground">{t(`economy:market.${key}`)}</span><span className="font-mono">{value}</span>
+                    <span className="text-muted-foreground">{t(`economy:market.${key}`)}</span><span>{value}</span>
                   </div>
                 ))}
                 {r.bestseller && (

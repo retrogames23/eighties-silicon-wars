@@ -100,11 +100,11 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
     <div className="space-y-6">
       {/* Übersicht */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        <Card className="retro-border bg-card/50 backdrop-blur-sm p-4">
+        <Card className="border bg-card p-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">{t('ui:account.labels.accountBalance')}</p>
-              <p className="text-xl font-bold text-neon-green neon-text font-mono">
+              <p className="text-xl font-bold text-neon-green">
                 {formatCurrency(gameState.company.cash)}
               </p>
             </div>
@@ -112,11 +112,11 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
           </div>
         </Card>
 
-        <Card className="retro-border bg-card/50 backdrop-blur-sm p-4">
+        <Card className="border bg-card p-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">{t('ui:account.labels.monthlyIncome')}</p>
-              <p className="text-xl font-bold text-neon-cyan neon-text font-mono">
+              <p className="text-xl font-bold text-neon-cyan">
                 {formatCurrency(totalIncome)}
               </p>
             </div>
@@ -124,11 +124,11 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
           </div>
         </Card>
 
-        <Card className="retro-border bg-card/50 backdrop-blur-sm p-4">
+        <Card className="border bg-card p-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">{t('ui:account.labels.monthlyExpenses')}</p>
-              <p className="text-xl font-bold text-red-400 font-mono">
+              <p className="text-xl font-bold text-red-400">
                 {formatCurrency(totalExpenses)}
               </p>
             </div>
@@ -136,22 +136,22 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
           </div>
         </Card>
 
-        <Card className="retro-border bg-card/50 backdrop-blur-sm p-4">
+        <Card className="border bg-card p-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">{t('ui:account.labels.monthlyProfit')}</p>
-              <p className={`text-xl font-bold font-mono ${monthlyProfit >= 0 ? 'text-neon-green neon-text' : 'text-red-400'}`}>
+              <p className={`text-xl font-bold ${monthlyProfit >= 0 ? 'text-neon-green ' : 'text-red-400'}`}>
                 {formatCurrency(monthlyProfit)}
               </p>
             </div>
             <Calculator className="w-6 h-6 text-muted-foreground" />
           </div>
         </Card>
-        <Card className="retro-border bg-card/50 backdrop-blur-sm p-4">
+        <Card className="border bg-card p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Schulden</p>
-              <p className={`text-xl font-bold font-mono ${outstandingDebt > 0 ? 'text-orange-400' : 'text-muted-foreground'}`}>
+              <p className="text-sm text-muted-foreground">{t('ui:account.labels.debt')}</p>
+              <p className={`text-xl font-bold ${outstandingDebt > 0 ? 'text-orange-400' : 'text-muted-foreground'}`}>
                 {formatCurrency(Math.round(outstandingDebt))}
               </p>
             </div>
@@ -159,15 +159,15 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
           </div>
         </Card>
 
-        <Card className="retro-border bg-card/50 backdrop-blur-sm p-4">
+        <Card className="border bg-card p-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">{t('financing:stats.founderRemaining')}</p>
-              <p className="text-xl font-bold text-neon-magenta neon-text font-mono">
+              <p className="text-xl font-bold text-neon-magenta">
                 {formatPercent(100 - equityGiven)}
               </p>
               {equityGiven > 0 && (
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {t('financing:stats.equityGiven')}: {formatPercent(equityGiven)}
                 </p>
               )}
@@ -180,8 +180,8 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
       {/* Detaillierte Aufschlüsselung */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Einnahmen */}
-        <Card className="retro-border bg-card/50 backdrop-blur-sm p-6">
-          <h3 className="text-xl font-bold text-neon-cyan neon-text mb-4 flex items-center">
+        <Card className="border bg-card p-6">
+          <h3 className="text-xl font-bold text-foreground mb-4 flex items-center">
             <TrendingUp className="w-5 h-5 mr-2" />
             {t('ui:account.sections.income')}
           </h3>
@@ -192,7 +192,7 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
                   <p className="font-medium text-primary">{item.name}</p>
                   <p className="text-sm text-muted-foreground">{item.category}</p>
                 </div>
-                <p className="font-mono text-neon-cyan font-semibold">
+                <p className="text-neon-cyan font-semibold">
                   {formatCurrency(item.amount)}
                 </p>
               </div>
@@ -200,7 +200,7 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
             <div className="border-t border-border pt-4">
               <div className="flex justify-between items-center font-bold">
                 <span className="text-primary">{t('ui:account.labels.total')}</span>
-                <span className="font-mono text-neon-cyan neon-text">
+                <span className="text-neon-cyan">
                   {formatCurrency(totalIncome)}
                 </span>
               </div>
@@ -209,7 +209,7 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
         </Card>
 
         {/* Ausgaben */}
-        <Card className="retro-border bg-card/50 backdrop-blur-sm p-6">
+        <Card className="border bg-card p-6">
           <h3 className="text-xl font-bold text-red-400 mb-4 flex items-center">
             <TrendingDown className="w-5 h-5 mr-2" />
             {t('ui:account.sections.expenses')}
@@ -221,7 +221,7 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
                   <p className="font-medium text-primary">{item.name}</p>
                   <p className="text-sm text-muted-foreground">{item.category}</p>
                 </div>
-                <p className="font-mono text-red-400 font-semibold">
+                <p className="text-red-400 font-semibold">
                   {formatCurrency(-item.amount)}
                 </p>
               </div>
@@ -229,7 +229,7 @@ export const CompanyAccount = memo<CompanyAccountProps>(({ gameState }) => {
             <div className="border-t border-border pt-4">
               <div className="flex justify-between items-center font-bold">
                 <span className="text-primary">{t('ui:account.labels.total')}</span>
-                <span className="font-mono text-red-400">
+                <span className="text-red-400">
                   {formatCurrency(-totalExpenses)}
                 </span>
               </div>

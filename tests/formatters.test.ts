@@ -11,6 +11,7 @@ test('Beträge folgen der Sprache und kommen ohne Cent aus', () => {
   expect(formatCurrency(-300, 'en')).toBe('−$300');
   expect(formatCurrency(-0.2, 'en')).toBe('$0');
   expect(plain(formatCompactCurrency(-3771, 'de'))).toBe('−3.771 $');
+  expect(formatCompactCurrency(409_053, 'en')).toBe('$409,053');
   expect(plain(formatCompactCurrency(90_400_000, 'de'))).toBe('90,4 Mio. $');
 });
 

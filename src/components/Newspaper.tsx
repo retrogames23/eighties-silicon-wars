@@ -80,10 +80,10 @@ export const Newspaper = ({
         {/* Newspaper Header */}
         <div className="border-b-4 border-black pb-4 mb-6">
           <div className="text-center">
-            <DialogTitle className="text-6xl font-bold font-serif tracking-wider mb-2">
+            <DialogTitle className="text-6xl font-bold font-serif mb-2">
               {t('title')}
             </DialogTitle>
-            <div className="flex justify-between items-center text-sm font-mono border-t-2 border-b-2 border-black py-1">
+            <div className="flex justify-between items-center text-sm border-t-2 border-b-2 border-black py-1">
               <span>{t('issue')} #{(year - 1983) * 4 + quarter}</span>
               <span className="font-bold text-lg">{getMonthName(quarter)} {year}</span>
               <span>{t('price')}</span>
@@ -128,11 +128,11 @@ export const Newspaper = ({
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between border-b border-gray-300 pb-1">
                     <span className="font-semibold">{t('marketOverview.totalMarket')}:</span>
-                    <span className="font-mono">{formatCompactCurrency(marketData.value)}</span>
+                    <span>{formatCompactCurrency(marketData.value)}</span>
                   </div>
                   <div className="flex justify-between border-b border-gray-300 pb-1">
                     <span className="font-semibold">{t('marketOverview.growth')}:</span>
-                    <span className={`font-mono ${(marketData.growth ?? 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                    <span className={`${(marketData.growth ?? 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                       {marketData.growth === null ? '–' : `${marketData.growth > 0 ? '+' : ''}${formatPercent(marketData.growth * 100)}`}
                     </span>
                   </div>
@@ -141,7 +141,7 @@ export const Newspaper = ({
                     {marketData.top.slice(0, 3).map((computer, index) => (
                       <div key={index} className="flex justify-between text-xs py-1 border-b border-gray-200">
                         <span>{index + 1}. {computer.name}</span>
-                        <span className="font-mono">{formatUnits(computer.units)}</span>
+                        <span>{formatUnits(computer.units)}</span>
                       </div>
                     ))}
                   </div>
@@ -204,12 +204,12 @@ export const Newspaper = ({
 
         {/* Footer */}
         <div className="mt-8 border-t-4 border-black pt-4 text-center space-y-3">
-          <div className="text-xs font-mono border border-black inline-block px-4 py-1">
+          <div className="text-xs border border-black inline-block px-4 py-1">
             {t('footer.info')}
           </div>
           <Button 
             onClick={onClose}
-            className="px-8 py-2 bg-black text-white hover:bg-gray-800 font-mono border-2 border-black"
+            className="px-8 py-2 bg-black text-white hover:bg-gray-800 border-2 border-black"
           >
             {t('footer.close')}
           </Button>

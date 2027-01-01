@@ -97,7 +97,7 @@ export const HeadquartersCanvas = ({ employees, quarter, companyName }: Props) =
       )}
       {companyName && (
         <div className="absolute left-1/2 -translate-x-1/2 bottom-[2%] px-3 py-1 bg-black/70 border border-amber-400/60 rounded-sm">
-          <span className="font-mono text-[10px] sm:text-xs uppercase tracking-widest text-amber-300">
+          <span className="text-xs sm:text-xs uppercase tracking-widest text-amber-300">
             {companyName.slice(0, 20)}
           </span>
         </div>

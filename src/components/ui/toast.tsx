@@ -14,8 +14,8 @@ const ToastViewport = React.forwardRef<
   <ToastPrimitives.Viewport
     ref={ref}
     className={cn(
-      // Über dem Rundenknopf und dem Berater: Oben läge die Meldung auf der Kopfzeile und dem Berichtsanfang.
-      "pointer-events-none fixed bottom-20 right-0 z-[100] flex max-h-screen w-full flex-col p-4 md:max-w-[420px]",
+      // Über den unteren Leisten: Oben läge die Meldung auf dem Anfang der Seite.
+      "pointer-events-none fixed bottom-[var(--bar-bottom)] right-0 z-[100] flex max-h-screen w-full flex-col p-3 md:bottom-0 md:max-w-[420px] md:p-4",
       className,
     )}
     {...props}

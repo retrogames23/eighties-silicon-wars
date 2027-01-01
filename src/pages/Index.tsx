@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { AnnualMeeting } from "@/components/AnnualMeeting";
+import { CompanyStatus } from "@/components/frame/CompanyStatus";
+import { GameMenu } from "@/components/frame/GameMenu";
+import { TopBar } from "@/components/frame/TopBar";
 import { CompanySetup, type CompanySetupData } from "@/components/CompanySetup";
-import { ComputerDevelopment } from "@/components/ComputerDevelopment";
+import { ComputerDevelopment, type Draft } from "@/components/ComputerDevelopment";
 import { DashboardAdvisor } from "@/components/DashboardAdvisor";
 import { GameDashboard, type DashboardTab } from "@/components/GameDashboard";
 import { GameEnd } from "@/components/GameEnd";
@@ -12,6 +15,7 @@ import { QuarterResults } from "@/components/QuarterResults";
 import { SaveGameManager } from "@/components/SaveGameManager";
 import type { NewsEvent } from "@/data/NewsEvents";
 import { useAuthUser } from "@/hooks/useAuthUser";
+import { useBackLayer } from "@/hooks/useBackLayer";
 import { useCompanyActions } from "@/hooks/useCompanyActions";
 import { useLoadGame } from "@/hooks/useLoadGame";
 import { useLocalGame } from "@/hooks/useLocalGame";
@@ -22,7 +26,7 @@ import { createNewGame, type GameState } from "@/lib/game/NewGame";
 import type { ReadinessTab } from "@/lib/game/TurnReadiness";
 import type { GameEndCondition } from "@/lib/game/types";
 import { LivingWorldService } from "@/services/LivingWorldService";
-import { readLocalGame } from "@/services/LocalGame";
+import { readLocalGame, writeLocalGame } from "@/services/LocalGame";
 import { mergePress } from "@/services/QuarterNews";
 import { StaffService } from "@/services/StaffService";
 import type { ComputerModel } from "@/types/ComputerModel";
@@ -50,6 +54,8 @@ const Index = () => {
   const [advisorOpen, setAdvisorOpen] = useState(false);
   const [tab, setTab] = useState<DashboardTab>("account");
   const [startFamily, setStartFamily] = useState<string | undefined>();
+  const [advisorSlot, setAdvisorSlot] = useState<HTMLDivElement | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
 
   const staff = useMemo(() => StaffService.aggregate(gameState.staff), [gameState.staff]);
   // Modelle speichern nur Bauteil-Namen; eigene Chips müssen darüber auffindbar sein.
@@ -83,6 +89,7 @@ const Index = () => {
     setAnnualMeeting(null);
     turn.reset();
     setTab("account");
+    setDraft(null);
     setGameState(state);
     setScreen(next);
     setShowSaveManager(false);
@@ -100,6 +107,7 @@ const Index = () => {
 
   const handleModelComplete = (model: ComputerModel) => {
     actions.addModel(model);
+    setDraft(null);
     setScreen("dashboard");
   };
 
@@ -142,6 +150,24 @@ const Index = () => {
     setPlayed(null);
   };
 
+  /** Zur Startseite. Sie liest den Stand aus dem Browser, also muss der letzte Handgriff schon dort stehen. */
+  const leaveGame = () => {
+    if (turn.isProcessing) return;
+    writeLocalGame(gameState, user?.id ?? null);
+    setScreen("intro");
+  };
+
+  // „Zurück“ führt von außen nach innen: Startseite, Firma, anderer Bereich oder Werkstatt, Fenster.
+  useBackLayer(screen === "company-setup", () => setScreen("intro"));
+  useBackLayer(playing, leaveGame);
+  useBackLayer(playing && tab !== "account", () => setTab("account"));
+  useBackLayer(screen === "development", () => setScreen("dashboard"));
+  useBackLayer(screen === "quarter-results", () => void handleContinueFromResults());
+  useBackLayer(paper !== null, () => setPaper(null));
+  useBackLayer(annualMeeting !== null, () => setAnnualMeeting(null));
+  useBackLayer(showSaveManager, () => setShowSaveManager(false));
+  useBackLayer(advisorOpen, () => setAdvisorOpen(false));
+
   const renderScreen = () => {
     switch (screen) {
       case "intro":
@@ -167,8 +193,8 @@ const Index = () => {
       case "dashboard":
         return (
           <GameDashboard
-            user={user}
             gameState={gameState}
+            advisorSlot={setAdvisorSlot}
             onNextTurn={turn.start}
             onBudgetChange={actions.setBudget}
             onDevelopNewModel={handleDevelopNewModel}
@@ -177,7 +203,6 @@ const Index = () => {
             onProductionChange={actions.setProduction}
             onClearStock={actions.clearStock}
             onOperations={setGameState}
-            onOpenSaveManager={() => setShowSaveManager(true)}
             onStaffChange={actions.setStaff}
             onLoanTaken={actions.takeLoan}
             isProcessingTurn={turn.isProcessing}
@@ -192,6 +217,8 @@ const Index = () => {
       case "development":
         return (
           <ComputerDevelopment
+            draft={draft}
+            onDraft={setDraft}
             onBack={() => setScreen("dashboard")}
             onModelComplete={handleModelComplete}
             currentYear={gameState.year}
@@ -232,6 +259,12 @@ const Index = () => {
 
   return (
     <>
+      <TopBar>
+        {playing && <CompanyStatus gameState={gameState} />}
+        {screen === "dashboard" && (
+          <GameMenu user={user} difficulty={gameState.difficulty} onOpenSaves={() => setShowSaveManager(true)} onLeave={leaveGame} />
+        )}
+      </TopBar>
       {renderScreen()}
       {/* Während der Berechnung nichts verändern lassen — es ginge beim Übernehmen verloren. */}
       {turn.isProcessing && <div className="fixed inset-0 z-[60] cursor-wait" aria-hidden="true" />}
@@ -259,6 +292,7 @@ const Index = () => {
 
       {screen === "dashboard" && (
         <DashboardAdvisor
+          slot={advisorSlot}
           gameState={gameState}
           staff={staff}
           readiness={turn.readiness}

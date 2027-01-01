@@ -1,15 +1,16 @@
-// Floating advisor "Norm Klemmler" — 80s-style Dilbert-ish consultant companion.
-// Bottom-right fixed avatar with: contextual tips, intro tour (incl. financing modes),
-// and freeform chat backed by the advisor-chat edge function (consultant_80s persona).
-// State persists in localStorage.
+// Berater Norm Klemmler: Tipps zur Lage, Einführung und freies Gespräch (advisor-chat, consultant_80s).
+// Sein Bild sitzt neben dem Rundenknopf (slot, siehe TurnBar), sein Fenster öffnet sich darüber.
+// Was weggeklickt wurde, merkt sich der Browser.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { X, MessageCircle, Loader2, Send, Lightbulb, ArrowRight } from 'lucide-react';
+import { useBackLayer } from '@/hooks/useBackLayer';
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency } from '@/lib/formatters';
 import { supabase } from '@/integrations/supabase/client';
@@ -25,6 +26,8 @@ import {
 import type { ReadinessIssue, ReadinessTab, TurnReadinessResult } from '@/lib/game/TurnReadiness';
 
 interface AdvisorCompanionProps {
+  /** Platz seines Bildes neben dem Rundenknopf. */
+  slot: HTMLElement | null;
   staffAgg: StaffAggregate;
   budget: Budget;
   cash: number;
@@ -75,6 +78,7 @@ function saveDismissed(s: Set<string>) {
 }
 
 export const AdvisorCompanion = ({
+  slot,
   budget, staffAgg: agg, cash, lastQuarterRevenue, hasActiveModels,
   companyName, quarter, year, reputation, marketShare,
   activeModelsCount, competitorAvgMarketShare,
@@ -106,6 +110,8 @@ export const AdvisorCompanion = ({
     onCloseChecklist?.();
     setOpen(false);
   };
+
+  useBackLayer(visible, close);
 
   useEffect(() => {
     if (showChecklist) panelRef.current?.focus();
@@ -388,11 +394,11 @@ export const AdvisorCompanion = ({
   };
 
   return (
-    <div className="fixed bottom-24 right-4 z-40 flex flex-col items-end gap-2 pointer-events-none md:bottom-4">
+    <>
       {visible && (
         <Card
           ref={panelRef} id="advisor-panel" role="dialog" aria-label={t('advisor:companion.name')} tabIndex={-1}
-          className="pointer-events-auto retro-border bg-card/95 backdrop-blur-sm p-4 w-[min(92vw,22rem)] max-h-[calc(100dvh-13rem)] overflow-y-auto shadow-2xl outline-none animate-in fade-in slide-in-from-bottom-2 md:max-h-[calc(100dvh-8rem)]"
+          className="fixed inset-x-2 bottom-[calc(var(--bar-bottom)+0.5rem)] z-40 max-h-[calc(100dvh-var(--bar-top)-var(--bar-bottom)-1rem)] overflow-y-auto p-4 shadow-2xl outline-none animate-in fade-in slide-in-from-bottom-2 md:bottom-3 md:left-[13.75rem] md:right-auto md:max-h-[calc(100dvh-var(--bar-top)-1.5rem)] md:w-96"
         >
           <div className="flex items-start justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
@@ -405,10 +411,10 @@ export const AdvisorCompanion = ({
                 loading="lazy"
               />
               <div className="leading-tight">
-                <div className="text-xs font-bold text-primary uppercase tracking-wide">
+                <div className="text-xs font-bold text-primary uppercase">
                   {t('advisor:companion.name')}
                 </div>
-                <div className="text-[10px] text-muted-foreground">
+                <div className="text-xs text-muted-foreground">
                   {t('advisor:companion.subtitle')}
                 </div>
               </div>
@@ -598,27 +604,23 @@ export const AdvisorCompanion = ({
         </Card>
       )}
 
-      {/* Floating avatar button — replaces Sparkles with Dilbert-style cartoon */}
-      <button
-        onClick={() => visible ? close() : setOpen(true)}
-        className="pointer-events-auto relative w-16 h-16 rounded-full bg-card border-2 border-primary/50 shadow-lg flex items-center justify-center hover:scale-105 transition-transform overflow-hidden"
-        aria-label={t('advisor:companion.name')}
-        aria-expanded={visible}
-        aria-controls="advisor-panel"
-      >
-        <img
-          src={advisorImg}
-          alt="Norm Klemmler"
-          width={64}
-          height={64}
-          className="w-full h-full object-cover object-top"
-          loading="lazy"
-        />
-        {hasBubble && !visible && (
-          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber border-2 border-background animate-pulse" />
-        )}
-      </button>
-    </div>
+      {slot && createPortal(
+        <button
+          type="button"
+          onClick={() => visible ? close() : setOpen(true)}
+          className="relative h-11 w-11 rounded-full border bg-muted hover:border-primary"
+          aria-label={t('advisor:companion.name')}
+          aria-expanded={visible}
+          aria-controls="advisor-panel"
+        >
+          <img src={advisorImg} alt="" width={44} height={44} className="h-full w-full rounded-full object-cover object-top" />
+          {hasBubble && !visible && (
+            <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-card bg-amber" />
+          )}
+        </button>,
+        slot,
+      )}
+    </>
   );
 };
 

@@ -13,8 +13,10 @@ export default {
       },
     },
     extend: {
-			// Platz für die Musikleiste oben (MusicToggle)
-			minHeight: { screen: 'calc(100vh - 2.5rem)' },
+      // Der Platz unter der Kopfzeile (TopBar)
+      minHeight: { screen: 'calc(100vh - var(--bar-top))' },
+      // Kleinste Schrift im Spiel: 13 px
+      fontSize: { xs: ['0.8125rem', { lineHeight: '1.15rem' }] },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -69,16 +71,6 @@ export default {
           case: "hsl(var(--part-case))",
         },
 
-        sidebar: {
-          DEFAULT: "hsl(var(--sidebar-background))",
-          foreground: "hsl(var(--sidebar-foreground))",
-          primary: "hsl(var(--sidebar-primary))",
-          "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
-          accent: "hsl(var(--sidebar-accent))",
-          "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
-          border: "hsl(var(--sidebar-border))",
-          ring: "hsl(var(--sidebar-ring))",
-        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -102,50 +94,15 @@ export default {
             height: "0",
           },
         },
-        "glow-pulse": {
-          "0%, 100%": {
-            boxShadow: "0 0 20px currentColor",
-          },
-          "50%": {
-            boxShadow: "0 0 30px currentColor, 0 0 40px currentColor",
-          },
-        },
-        "scanline": {
-          "0%": {
-            transform: "translateY(-100%)",
-          },
-          "100%": {
-            transform: "translateY(100vh)",
-          },
-        },
-        "flicker": {
-          "0%, 100%": { opacity: "1" },
-          "50%": { opacity: "0.95" },
-        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "glow-pulse": "glow-pulse 2s ease-in-out infinite",
-        "scanline": "scanline 3s linear infinite",
-        "flicker": "flicker 0.15s infinite linear",
       },
       fontFamily: {
-        mono: ["Courier New", "monospace"],
-        retro: ["Courier New", "Monaco", "Consolas", "monospace"],
-      },
-      boxShadow: {
-        "glow-green": "var(--glow-green)",
-        "glow-cyan": "var(--glow-cyan)", 
-        "glow-magenta": "var(--glow-magenta)",
-      },
-      textShadow: {
-        neon: "var(--text-shadow-neon)",
-      },
-      backgroundImage: {
-        "gradient-retro": "var(--gradient-retro)",
-        "gradient-terminal": "var(--gradient-terminal)", 
-        "gradient-crt": "var(--gradient-crt)",
+        sans: ["IBM Plex Sans Variable", "system-ui", "sans-serif"],
+        // Nur für Namen und Titel
+        display: ["IBM Plex Mono", "ui-monospace", "monospace"],
       },
     },
   },

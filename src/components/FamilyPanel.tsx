@@ -23,9 +23,9 @@ export const FamilyPanel = ({ models, owners, year, quarter, onDevelop }: Props)
   const families = familyOutlook(models, owners, usualBuyers(year, quarter), year, quarter);
   const share = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 });
   return (
-    <Card className="retro-border bg-card/50 backdrop-blur-sm p-6 text-sm space-y-4">
+    <Card className="border bg-card p-6 text-sm space-y-4">
       <div>
-        <h3 className="text-lg font-bold text-primary neon-text flex items-center gap-2"><Users className="w-5 h-5" />{t("family.title")}</h3>
+        <h3 className="text-lg font-bold text-foreground flex items-center gap-2"><Users className="w-5 h-5" />{t("family.title")}</h3>
         <p className="text-muted-foreground">{t("family.intro")}</p>
       </div>
       {families.length === 0 && <p className="text-muted-foreground">{t("family.empty")}</p>}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Coffee, Heart, Mail, FileText, Scale } from "lucide-react";
+import { useBackLayer } from "@/hooks/useBackLayer";
 import { useTranslation } from "react-i18next";
 import {
   Dialog,
@@ -25,6 +26,7 @@ const OSS_LIBRARIES: OssItem[] = [
   { name: "Tailwind CSS", license: "MIT", url: "https://tailwindcss.com" },
   { name: "tailwindcss-animate", license: "MIT", url: "https://github.com/jamiebuilds/tailwindcss-animate" },
   { name: "tailwind-merge", license: "MIT", url: "https://github.com/dcastil/tailwind-merge" },
+  { name: "IBM Plex Sans / IBM Plex Mono", license: "OFL-1.1", url: "https://github.com/IBM/plex" },
   { name: "Radix UI", license: "MIT", url: "https://www.radix-ui.com" },
   { name: "shadcn/ui", license: "MIT", url: "https://ui.shadcn.com" },
   { name: "Lucide Icons", license: "ISC", url: "https://lucide.dev" },
@@ -63,28 +65,30 @@ export const IntroFooter = () => {
   const { t } = useTranslation(["game"]);
   const [showImpressum, setShowImpressum] = useState(false);
   const [showLicenses, setShowLicenses] = useState(false);
+  useBackLayer(showImpressum, () => setShowImpressum(false));
+  useBackLayer(showLicenses, () => setShowLicenses(false));
 
   return (
-    <footer className="w-full max-w-3xl xl:max-w-5xl 2xl:max-w-6xl mx-auto mt-8 px-4 pb-6 text-xs text-muted-foreground/80 font-mono">
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center">
+    <footer className="w-full max-w-3xl xl:max-w-5xl 2xl:max-w-6xl mx-auto mt-8 px-4 pb-6 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-center gap-x-4 text-center">
         <a
           href="https://buymeacoffee.com/doener"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 hover:text-primary transition-colors"
+          className="inline-flex min-h-[44px] items-center gap-1 hover:text-primary transition-colors"
         >
           <Coffee className="w-3 h-3" />
           {t("game:footer.buyMeCoffee")}
         </a>
 
-        <span className="inline-flex items-center gap-1">
+        <span className="inline-flex min-h-[44px] items-center gap-1">
           <Heart className="w-3 h-3 text-primary" />
           {t("game:footer.builtWith")}{" "}
           <a
             href="https://lovable.dev/invite/LN0I260"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-primary transition-colors underline-offset-2 hover:underline"
+            className="inline-flex min-h-[44px] items-center hover:text-primary transition-colors underline-offset-2 hover:underline"
           >
             Lovable
           </a>
@@ -93,7 +97,7 @@ export const IntroFooter = () => {
         <button
           type="button"
           onClick={() => setShowImpressum(true)}
-          className="inline-flex items-center gap-1 hover:text-primary transition-colors"
+          className="inline-flex min-h-[44px] items-center gap-1 hover:text-primary transition-colors"
         >
           <FileText className="w-3 h-3" />
           {t("game:footer.imprint")}
@@ -101,7 +105,7 @@ export const IntroFooter = () => {
 
         <a
           href="mailto:stephan.doerner@posteo.de"
-          className="inline-flex items-center gap-1 hover:text-primary transition-colors"
+          className="inline-flex min-h-[44px] items-center gap-1 hover:text-primary transition-colors"
         >
           <Mail className="w-3 h-3" />
           {t("game:footer.contact")}
@@ -110,7 +114,7 @@ export const IntroFooter = () => {
         <button
           type="button"
           onClick={() => setShowLicenses(true)}
-          className="inline-flex items-center gap-1 hover:text-primary transition-colors"
+          className="inline-flex min-h-[44px] items-center gap-1 hover:text-primary transition-colors"
         >
           <Scale className="w-3 h-3" />
           {t("game:footer.licenses")}
@@ -119,7 +123,7 @@ export const IntroFooter = () => {
 
       {/* Impressum Dialog */}
       <Dialog open={showImpressum} onOpenChange={setShowImpressum}>
-        <DialogContent className="font-mono">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("game:footer.imprintTitle")}</DialogTitle>
             <DialogDescription>
@@ -144,7 +148,7 @@ export const IntroFooter = () => {
 
       {/* Licenses Dialog */}
       <Dialog open={showLicenses} onOpenChange={setShowLicenses}>
-        <DialogContent className="font-mono max-w-2xl">
+        <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t("game:footer.licensesTitle")}</DialogTitle>
             <DialogDescription>
@@ -154,7 +158,7 @@ export const IntroFooter = () => {
           <ScrollArea className="h-[60vh] pr-4">
             <div className="space-y-6 text-sm">
               <section>
-                <h3 className="font-semibold text-primary mb-2">
+                <h3 className="font-semibold text-foreground mb-2">
                   {t("game:footer.gameLicenseHeading")}
                 </h3>
                 <p className="text-muted-foreground mb-2">
@@ -164,14 +168,14 @@ export const IntroFooter = () => {
                   href="https://github.com/retrogames23/eighties-silicon-wars"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary hover:underline inline-flex items-center gap-1"
+                  className="text-primary hover:underline inline-flex min-h-[44px] items-center gap-1"
                 >
                   {t("game:footer.viewOnGithub")} — MIT License
                 </a>
               </section>
 
               <section>
-                <h3 className="font-semibold text-primary mb-2">
+                <h3 className="font-semibold text-foreground mb-2">
                   {t("game:footer.librariesHeading")}
                 </h3>
                 <ul className="space-y-1">
@@ -192,7 +196,7 @@ export const IntroFooter = () => {
               </section>
 
               <section>
-                <h3 className="font-semibold text-primary mb-2">
+                <h3 className="font-semibold text-foreground mb-2">
                   {t("game:footer.fontsHeading")}
                 </h3>
                 <ul className="space-y-1">

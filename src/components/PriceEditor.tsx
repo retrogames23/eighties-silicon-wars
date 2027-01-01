@@ -37,7 +37,7 @@ export const PriceEditor = ({ model, year, quarter, costFactor, onChange }: Prop
     >
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor={id} className="text-muted-foreground">{t("price.label")}</label>
-        <Input id={id} type="number" inputMode="numeric" min={1} step={1} value={draft} onChange={e => setDraft(e.target.value)} className="h-11 w-28 font-mono md:h-9" />
+        <Input id={id} type="number" inputMode="numeric" min={1} step={1} value={draft} onChange={e => setDraft(e.target.value)} className="h-11 w-28 md:h-9" />
         <Button type="submit" size="sm" variant="outline" disabled={price === null || price === model.price}>{t("price.apply")}</Button>
         <Button type="button" size="sm" variant="ghost" disabled={recommended === model.price} onClick={() => onChange(recommended)}>
           {t("price.recommended", { price: money(recommended) })}

@@ -51,12 +51,12 @@ export const SalesAnalysisCard = ({ analysis }: { analysis: SalesAnalysis }) => 
                   {t(`analysis.causes.${c.cause}`, { firm: c.rival && firmName(c.rival) })}
                   {detail(c) && <span className="block text-xs text-muted-foreground">{detail(c)}</span>}
                 </span>
-                <span className={`font-mono whitespace-nowrap ${tone(c.units)}`}>{signed(c.units)}</span>
+                <span className={`whitespace-nowrap ${tone(c.units)}`}>{signed(c.units)}</span>
               </div>
             ))}
             <div className="flex justify-between border-t border-border pt-2 font-semibold">
               <span>{t("analysis.total")}</span>
-              <span className={`font-mono ${tone(after - before)}`}>{signed(after - before)}</span>
+              <span className={`${tone(after - before)}`}>{signed(after - before)}</span>
             </div>
           </div>
         )}
@@ -73,7 +73,7 @@ export const SalesAnalysisCard = ({ analysis }: { analysis: SalesAnalysis }) => 
                   <div className="text-xs text-muted-foreground">{t("analysis.buyers", { formatted: count(f.buyers) })}</div>
                   {([["own", f.own], ["others", elsewhere], ["nothing", f.nothing], ["unaware", f.unaware]] as const).map(([key, n]) => (
                     <div key={key} className="flex justify-between gap-2">
-                      <span>{t(`analysis.${key}`)}</span><span className={`font-mono ${key === "own" ? "text-neon-green" : ""}`}>{count(n)}</span>
+                      <span>{t(`analysis.${key}`)}</span><span className={`${key === "own" ? "text-neon-green" : ""}`}>{count(n)}</span>
                     </div>
                   ))}
                   {f.missed > 0 && <div className="text-xs text-yellow-300">{t("analysis.missed", { units: count(f.missed) })}</div>}

@@ -35,8 +35,8 @@ export const CompanyValueCard = ({ gameState, competitors }: Props) => {
   ];
 
   return (
-    <Card className="retro-border bg-card/50 backdrop-blur-sm p-6">
-      <h3 className="text-xl font-bold text-neon-green neon-text flex items-center">
+    <Card className="border bg-card p-6">
+      <h3 className="text-xl font-bold text-foreground flex items-center">
         <Trophy className="w-5 h-5 mr-2" />{t("value.title")}
       </h3>
       <p className="text-sm text-muted-foreground mb-4">{t("value.goal")}</p>
@@ -50,11 +50,11 @@ export const CompanyValueCard = ({ gameState, competitors }: Props) => {
         <div className="space-y-1">
           {steps.map(([label, amount]) => (
             <div key={label} className="flex justify-between gap-2">
-              <span className="text-muted-foreground">{label}</span><span className="font-mono whitespace-nowrap">{amount}</span>
+              <span className="text-muted-foreground">{label}</span><span className="whitespace-nowrap">{amount}</span>
             </div>
           ))}
           <div className="flex justify-between gap-2 border-t border-border pt-2 font-bold">
-            <span>{t("value.total")}</span><span className="font-mono text-neon-green">{money(value.total)}</span>
+            <span>{t("value.total")}</span><span className="text-neon-green">{money(value.total)}</span>
           </div>
           <p className="text-muted-foreground pt-1">{t("value.rank", { rank, of: ranking.length })}</p>
         </div>
@@ -62,7 +62,7 @@ export const CompanyValueCard = ({ gameState, competitors }: Props) => {
           {ranking.map((c, i) => (
             <li key={c.id} className={`flex justify-between gap-2 ${c.id === PLAYER_ID ? "text-neon-green font-bold" : ""} ${c.bankrupt ? "opacity-50" : ""}`}>
               <span className="truncate">{i + 1}. {c.name}</span>
-              <span className="font-mono whitespace-nowrap">{c.bankrupt ? t("value.bankrupt") : money(c.value)}</span>
+              <span className="whitespace-nowrap">{c.bankrupt ? t("value.bankrupt") : money(c.value)}</span>
             </li>
           ))}
         </ol>

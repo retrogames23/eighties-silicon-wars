@@ -26,7 +26,7 @@ export const QuickBuildPresets = ({ onApply }: QuickBuildPresetsProps) => {
           key={kind}
           size="sm"
           variant="outline"
-          className="retro-border bg-card/20 min-h-[44px]"
+          className="border bg-card min-h-[44px]"
           onClick={() => onApply(kind)}
         >
           <Icon className="w-4 h-4 mr-2" />

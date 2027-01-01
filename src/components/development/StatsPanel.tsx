@@ -42,7 +42,7 @@ const Ring = ({ value, label }: { value: number; label: string }) => {
           transform="rotate(-90 45 45)"
           className="transition-all duration-300"
         />
-        <text x="45" y="50" textAnchor="middle" className="fill-neon-green font-mono" fontSize="18">{pct}</text>
+        <text x="45" y="50" textAnchor="middle" className="fill-neon-green" fontSize="18">{pct}</text>
       </svg>
       <span className="text-xs text-muted-foreground">{label}</span>
     </div>
@@ -94,7 +94,7 @@ export const StatsPanel = ({
       </div>
 
       {delta && (delta.performance !== 0 || delta.cost !== 0) && (
-        <div className="flex items-center justify-center gap-4 text-xs font-mono">
+        <div className="flex items-center justify-center gap-4 text-xs">
           <span className={delta.performance >= 0 ? 'text-neon-green' : 'text-destructive'}>
             {delta.performance >= 0 ? <ArrowUp className="inline w-3 h-3" /> : <ArrowDown className="inline w-3 h-3" />}
             {' '}{t('ui:development.workbench.stats.performance')} {delta.performance > 0 ? '+' : ''}{delta.performance}
@@ -109,7 +109,7 @@ export const StatsPanel = ({
       <div>
         <div className="flex justify-between text-xs mb-1">
           <span className="text-muted-foreground">{t('ui:development.workbench.stats.cost')}</span>
-          <span className="font-mono text-amber">{formatCurrency(totalCost)}</span>
+          <span className="text-amber">{formatCurrency(totalCost)}</span>
         </div>
         <div className="flex h-3 w-full rounded overflow-hidden bg-muted/20">
           {costParts.map(p => (
@@ -123,17 +123,17 @@ export const StatsPanel = ({
             />
           ))}
         </div>
-        <p className="text-[11px] text-muted-foreground mt-1">
+        <p className="text-xs text-muted-foreground mt-1">
           {t('ui:development.workbench.stats.salesCost', { cost: formatCurrency(salesCost) })}
         </p>
         <div className="flex justify-between text-xs mt-2">
           <span className="text-muted-foreground">{t('ui:development.workbench.stats.developmentCost')}</span>
-          <span className={`font-mono ${developmentCost > cash ? 'text-destructive' : 'text-amber'}`}>
+          <span className={`${developmentCost > cash ? 'text-destructive' : 'text-amber'}`}>
             {formatCurrency(developmentCost)}
           </span>
         </div>
         {developmentCost > cash && (
-          <p className="text-[11px] text-destructive mt-1">{t('ui:development.workbench.stats.tooExpensive')}</p>
+          <p className="text-xs text-destructive mt-1">{t('ui:development.workbench.stats.tooExpensive')}</p>
         )}
       </div>
 
@@ -141,7 +141,7 @@ export const StatsPanel = ({
       <div>
         <div className="flex justify-between text-xs mb-1">
           <span className="text-muted-foreground">{t('ui:development.workbench.stats.price')}</span>
-          <span className="font-mono text-neon-cyan">{formatCurrency(sellingPrice)}</span>
+          <span className="text-neon-cyan">{formatCurrency(sellingPrice)}</span>
         </div>
         <div className="relative h-3 w-full rounded overflow-hidden bg-muted/20">
           <div className="absolute inset-y-0 left-0 w-1/4" style={{ backgroundColor: 'hsl(var(--destructive) / 0.35)' }} />
@@ -152,14 +152,14 @@ export const StatsPanel = ({
             style={{ left: `calc(${priceRatio * 100}% - 2px)` }}
           />
         </div>
-        <div className="flex justify-between text-[11px] text-muted-foreground mt-1 font-mono">
+        <div className="flex justify-between text-xs text-muted-foreground mt-1">
           <span>{formatCurrency(minPrice)}</span>
           <span className="text-neon-green">
             {t('ui:development.workbench.stats.margin', { pct: margin })}
           </span>
           <span>{formatCurrency(maxPrice)}</span>
         </div>
-        <p className="text-[11px] text-muted-foreground mt-1">
+        <p className="text-xs text-muted-foreground mt-1">
           {t('ui:development.workbench.stats.recommended', { price: formatCurrency(suggestedPrice) })}
         </p>
       </div>
@@ -172,14 +172,14 @@ export const StatsPanel = ({
           { label: t('ui:development.workbench.stats.business'), value: businessFit, slot: 'memory' as SlotType },
         ].map(row => (
           <div key={row.label} className="flex items-center gap-2">
-            <span className="text-[11px] w-20 shrink-0 text-muted-foreground">{row.label}</span>
+            <span className="text-xs w-20 shrink-0 text-muted-foreground">{row.label}</span>
             <div className="flex-1 h-2 rounded bg-muted/20 overflow-hidden">
               <div
                 className="h-full transition-all duration-300"
                 style={{ width: `${row.value}%`, backgroundColor: slotColor(row.slot, 0.9) }}
               />
             </div>
-            <span className="text-[11px] font-mono w-9 text-right text-muted-foreground">{row.value}%</span>
+            <span className="text-xs w-9 text-right text-muted-foreground">{row.value}%</span>
           </div>
         ))}
       </div>

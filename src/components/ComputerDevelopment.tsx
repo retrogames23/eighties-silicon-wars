@@ -11,6 +11,7 @@ import { EconomyModel } from '@/components/EconomyModel';
 import { newId } from '@/lib/game/Playthrough';
 import { HardwareManager, type HardwareComponent } from "@/utils/HardwareManager";
 import { TestScoringMatrix } from "@/services/TestScoringMatrix";
+import { useBackLayer } from '@/hooks/useBackLayer';
 import { useTranslation } from 'react-i18next';
 import { Workbench } from './development/Workbench';
 import type { SlotType } from './development/partTokens';
@@ -26,7 +27,19 @@ import type { ComputerModel } from '@/types/ComputerModel';
 import { adviseFamily, familyOf, familyOutlook, joinFamily, type Owners } from '@/lib/game/Family';
 import { FamilyPicker } from './FamilyPicker';
 
+/** Angefangenes Gerät: Wer die Werkstatt verlässt, findet es dort wieder. */
+export interface Draft {
+  startFamily?: string;
+  name: string;
+  price: number;
+  parts: string[];
+  caseId: string | null;
+  family: string | null;
+}
+
 interface ComputerDevelopmentProps {
+  draft: Draft | null;
+  onDraft: (draft: Draft) => void;
   onBack: () => void;
   onModelComplete: (model: ComputerModel) => void;
   /** Bisherige Geräte und Besitzer der eigenen Firma, für die Produktfamilien. */
@@ -41,12 +54,14 @@ interface ComputerDevelopmentProps {
   cash: number;
 }
 
-export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, currentQuarter, customChips, cash, models, owners, startFamily }: ComputerDevelopmentProps) => {
+export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, currentQuarter, customChips, cash, models, owners, startFamily, draft: saved, onDraft }: ComputerDevelopmentProps) => {
   const { t } = useTranslation(['hardware', 'common']);
   const computerCases = getComputerCases(t, currentYear, currentQuarter);
   
-  const [modelName, setModelName] = useState('');
-  const [sellingPrice, setSellingPrice] = useState(0);
+  // Ein Nachfolger beginnt neu, außer der Entwurf gehört schon zu ihm.
+  const draft = saved?.startFamily === startFamily ? saved : null;
+  const [modelName, setModelName] = useState(draft?.name ?? '');
+  const [sellingPrice, setSellingPrice] = useState(draft?.price ?? 0);
   const [currentStep, setCurrentStep] = useState<'build' | 'testreport'>('build');
   useEffect(() => { void window.scrollTo(0, 0); }, [currentStep]);
   const [developedModel, setDevelopedModel] = useState<ComputerModel | null>(null);
@@ -56,17 +71,23 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   const allComponents = HardwareManager.getAvailableComponents(currentYear, currentQuarter, customChips);
 
   const families = familyOutlook(models, owners, usualBuyers(currentYear, currentQuarter), currentYear, currentQuarter);
-  const [family, setFamily] = useState<string | null>(() => startFamily ?? adviseFamily(families));
+  const [family, setFamily] = useState<string | null>(() => draft ? draft.family : startFamily ?? adviseFamily(families));
   const joined = family ? joinFamily(models, family) : null;
 
   // Ein Nachfolger beginnt mit den Teilen seines Vorgängers.
   const predecessor = startFamily ? models.filter(m => familyOf(m) === startFamily).at(-1) : undefined;
   const [selectedComponents, setSelectedComponents] = useState<HardwareComponent[]>(() => {
+    if (draft) return allComponents.filter(c => c.available && draft.parts.includes(c.id));
     if (!predecessor) return [];
     const names = [predecessor.cpu, predecessor.gpu, predecessor.ram, predecessor.sound, ...(predecessor.accessories ?? [])];
     return allComponents.filter(c => c.available && names.includes(c.name));
   });
-  const [selectedCase, setSelectedCase] = useState<any>(() => computerCases.find(c => c.available && c.id === predecessor?.case?.id) ?? null);
+  const [selectedCase, setSelectedCase] = useState<any>(() => computerCases.find(c => c.available && c.id === (draft ? draft.caseId : predecessor?.case?.id)) ?? null);
+
+  useEffect(() => {
+    onDraft({ startFamily, name: modelName, price: sellingPrice, parts: selectedComponents.map(c => c.id), caseId: selectedCase?.id ?? null, family });
+  }, [onDraft, startFamily, modelName, sellingPrice, selectedComponents, selectedCase, family]);
+  useBackLayer(currentStep === 'testreport', () => setCurrentStep('build'));
 
   const totalCost = selectedComponents.reduce((sum, comp) => sum + comp.cost, 0) + (selectedCase?.price || 0);
   // Was die Teile beim Verkauf in diesem Quartal kosten.
@@ -198,22 +219,20 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   const canFinish = canProceedToPricing && sellingPrice > 0 && developmentCost <= cash;
 
   return (
-    <div className="min-h-screen bg-gradient-crt p-4 md:p-6">
-      <div className="crt-screen">
-        <div className="scanline" />
-
-        <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen p-4 md:p-6">
+      <div>
+                <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="flex flex-wrap items-center gap-3 mb-6">
             <Button
               onClick={onBack}
               variant="outline"
-              className="retro-border bg-card/20 hover:bg-card/40 min-h-[44px]"
+              className="border bg-card hover:bg-card/40 min-h-[44px]"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               {t('ui:development.sections.backToDashboard')}
             </Button>
-            <h1 className="text-2xl md:text-4xl font-bold neon-text text-neon-green">
+            <h1 className="text-2xl md:text-4xl font-bold text-foreground">
               {t('ui:development.sections.computerDevelopment')}
             </h1>
           </div>

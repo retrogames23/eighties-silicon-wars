@@ -45,19 +45,19 @@ export function FinancingPanel({ gameState, onLoanTaken, onChange }: FinancingPa
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="retro-border">
+        <Card className="border">
           <CardContent className="pt-6">
             <div className="text-xs text-muted-foreground">{t('stats.outstandingDebt')}</div>
             <div className="text-2xl font-bold">{formatCurrency(outstandingDebt)}</div>
           </CardContent>
         </Card>
-        <Card className="retro-border">
+        <Card className="border">
           <CardContent className="pt-6">
             <div className="text-xs text-muted-foreground">{t('stats.equityGiven')}</div>
             <div className="text-2xl font-bold">{formatPercent(sold)}</div>
           </CardContent>
         </Card>
-        <Card className="retro-border">
+        <Card className="border">
           <CardContent className="pt-6">
             <div className="text-xs text-muted-foreground">{t('stats.founderRemaining')}</div>
             <div className="text-2xl font-bold">{formatPercent(100 - sold)}</div>
@@ -68,11 +68,11 @@ export function FinancingPanel({ gameState, onLoanTaken, onChange }: FinancingPa
       <InvestorsCard gameState={gameState} onChange={onChange} />
 
       <Tabs defaultValue="loan" className="w-full">
-        <TabsList className="retro-border bg-card/50">
-          <TabsTrigger value="loan" className="retro-tab">
+        <TabsList className="border bg-card">
+          <TabsTrigger value="loan" className="min-h-[44px]">
             <Landmark className="h-4 w-4 mr-2" />{t('tabs.loan')}
           </TabsTrigger>
-          <TabsTrigger value="vc" className="retro-tab">
+          <TabsTrigger value="vc" className="min-h-[44px]">
             <TrendingUp className="h-4 w-4 mr-2" />{t('tabs.vc')}
           </TabsTrigger>
         </TabsList>
@@ -135,7 +135,7 @@ function BankLoanCard({
 
   return (
     <div className="space-y-4">
-      <Card className="retro-border">
+      <Card className="border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Landmark className="h-5 w-5" />{t('loan.title', { quarter, year })}
@@ -183,11 +183,11 @@ function BankLoanCard({
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs p-3 bg-muted/30 rounded">
                   <div>{t('loan.quarterlyPayment')}</div>
-                  <div className="font-mono">{formatCurrency(quarterlyPayment)}</div>
+                  <div>{formatCurrency(quarterlyPayment)}</div>
                   <div>{t('loan.totalPayback')}</div>
-                  <div className="font-mono">{formatCurrency(totalPayback)}</div>
+                  <div>{formatCurrency(totalPayback)}</div>
                   <div>{t('loan.totalInterest')}</div>
-                  <div className="font-mono">{formatCurrency(totalInterest)}</div>
+                  <div>{formatCurrency(totalInterest)}</div>
                 </div>
                 <ConfirmButton
                   disabled={amount < 50_000} className="min-h-[44px] w-full"
@@ -205,7 +205,7 @@ function BankLoanCard({
       </Card>
 
       {activeLoans.length > 0 && (
-        <Card className="retro-border">
+        <Card className="border">
           <CardHeader>
             <CardTitle className="text-base">{t('loan.active.title')}</CardTitle>
           </CardHeader>

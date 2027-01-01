@@ -19,9 +19,26 @@
 import { HardwareManager } from "@/utils/HardwareManager";
 import {
   getParadigmMaxPriceMultiplier,
-  getParadigmAppealDelta,
+  getParadigmDeductions,
   type Segment,
 } from "@/lib/game/ParadigmEvents";
+
+export type AppealPart = 'cpu' | 'gpu' | 'ram' | 'sound' | 'storage' | 'display';
+export type AppealDeduction = 'expectation' | 'gui' | 'noGpu' | 'noSound' | 'noStorage' | 'oldStorage';
+export interface AppealBreakdown {
+  /** Sockel, den jedes Gerät bekommt. */
+  base: number;
+  /** `usual`: Punkte mit Technik auf dem Stand des Jahres; mehr sind möglich. */
+  parts: { part: AppealPart; points: number; usual: number }[];
+  deductions: { reason: AppealDeduction; points: number }[];
+}
+
+/** Wie wichtig jeder Zielgruppe ein Bauteil ist (Summe je 1). */
+const APPEAL_WEIGHTS: Record<Segment, Partial<Record<AppealPart, number>>> = {
+  gamer:       { cpu: 0.20, gpu: 0.35, ram: 0.15, sound: 0.20, storage: 0.10 },
+  business:    { cpu: 0.30, gpu: 0.05, ram: 0.31, sound: 0.05, storage: 0.15, display: 0.14 },
+  workstation: { cpu: 0.35, gpu: 0.10, ram: 0.30, sound: 0.05, storage: 0.20 },
+};
 
 // Preisverfall-Konstanten pro Komponententyp (pro Quartal)
 export const PRICE_DECAY_RATES = {
@@ -232,21 +249,13 @@ export class EconomyModel {
   }
 
   /**
-   * Segment-Attraktivität getrieben von tatsächlichen Hardware-Specs.
-   * Kleiner Sockel plus Technik relativ zum "Stand der Technik" des Jahres:
-   * Ein altes Gerät fällt zurück, auch wenn es neu aufgelegt wird. Verschiedene Segmente gewichten
-   * Komponenten unterschiedlich (Gamer ≠ Business ≠ Workstation).
+   * Was eine Zielgruppe an der Technik eines Geräts schätzt: je Bauteil die erreichten und die
+   * üblichen Punkte sowie die Abzüge. Die Technik zählt gegenüber dem Stand des Jahres: Ein altes
+   * Gerät fällt zurück, auch wenn es neu aufgelegt wird. Der Testbericht zeigt dieselben Zahlen.
    */
-  static calculateSegmentAppeal(model: any, segment: string, year: number, quarter: number = 1): number {
-    // Segment-spezifische Gewichtungen (Summe = 1.0)
-    const weights: Record<string, Record<string, number>> = {
-      gamer:       { cpu: 0.20, gpu: 0.35, ram: 0.15, sound: 0.20, storage: 0.10 },
-      business:    { cpu: 0.30, gpu: 0.05, ram: 0.31, sound: 0.05, storage: 0.15, display: 0.14 },
-      workstation: { cpu: 0.35, gpu: 0.10, ram: 0.30, sound: 0.05, storage: 0.20 },
-    };
-    const w = weights[segment] || weights.business;
-
-    const perf = {
+  static appealBreakdown(model: any, segment: string, year: number, quarter: number = 1): AppealBreakdown {
+    const weights = APPEAL_WEIGHTS[segment as Segment] ?? APPEAL_WEIGHTS.business;
+    const perf: Record<AppealPart, number> = {
       cpu: HardwareManager.getComponentByCPU(model.cpu)?.performance ?? 10,
       gpu: model.gpu ? (HardwareManager.getComponentByGPU(model.gpu)?.performance ?? 10) : 0,
       ram: HardwareManager.getComponentByRAM(model.ram)?.performance ?? 10,
@@ -254,30 +263,32 @@ export class EconomyModel {
       storage: this.guessAccessoryPerformance(model, 'storage'),
       display: this.guessAccessoryPerformance(model, 'display'),
     };
-
     // "Stand der Technik": 100 %-Maßstab, dem die Erwartungen der Käufer folgen.
     const sota = this.getSotaPerformance(year, quarter);
+    const parts = (Object.keys(weights) as AppealPart[]).map(part => ({
+      part,
+      points: 75 * weights[part]! * Math.min(1.2, perf[part] / Math.max(1, sota[part])),
+      usual: 75 * weights[part]!,
+    }));
 
-    let specScore = 0;
-    for (const key of Object.keys(w)) {
-      const ratio = Math.min(1.2, (perf as any)[key] / Math.max(1, (sota as any)[key]));
-      specScore += w[key] * ratio;
-    }
-    // specScore liegt typischerweise in [0.1, 1.2].
+    const deductions: AppealBreakdown['deductions'] = [];
+    const deduct = (reason: AppealDeduction, points: number) => { if (points > 0) deductions.push({ reason, points }); };
+    const { expectation, gui } = getParadigmDeductions(segment as Segment, year, quarter, perf.ram, perf.gpu);
+    deduct('expectation', expectation);
+    deduct('gui', gui);
+    if (segment === 'gamer') {
+      // Gamers shun machines without a graphics chip and want sound.
+      if (!model.gpu) deduct('noGpu', NO_GPU_GAMER_APPEAL_PENALTY);
+      if (!model.sound) deduct('noSound', NO_SOUND_GAMER_APPEAL_PENALTY);
+      if (!this.hasGamerStorage(model, year)) deduct(this.hasStorage(model) ? 'oldStorage' : 'noStorage', NO_STORAGE_GAMER_APPEAL_PENALTY);
+    } else if (!this.hasStorage(model)) deduct('noStorage', NO_STORAGE_PRO_APPEAL_PENALTY); // Pros need a drive to save work.
+    return { base: 15, parts, deductions };
+  }
 
-    let appeal = 15 + specScore * 75;
-    // Paradigm-Events (z.B. GUI-Erwartung 1989) addieren/subtrahieren Appeal.
-    appeal += getParadigmAppealDelta(model, segment as Segment, year, quarter, perf.ram, perf.gpu);
-    // Gamers shun machines without a graphics chip.
-    if (!model.gpu && segment === 'gamer') appeal -= NO_GPU_GAMER_APPEAL_PENALTY;
-    // Gamers want sound; business/workstation buyers need a drive to save work.
-    if (!model.sound && segment === 'gamer') appeal -= NO_SOUND_GAMER_APPEAL_PENALTY;
-    if ((segment === 'business' || segment === 'workstation') && !this.hasStorage(model)) {
-      appeal -= NO_STORAGE_PRO_APPEAL_PENALTY;
-    }
-    if (segment === 'gamer' && !this.hasGamerStorage(model, year)) {
-      appeal -= NO_STORAGE_GAMER_APPEAL_PENALTY;
-    }
+  /** Technik-Wert (5..100) eines Geräts für eine Zielgruppe. */
+  static calculateSegmentAppeal(model: any, segment: string, year: number, quarter: number = 1): number {
+    const { base, parts, deductions } = this.appealBreakdown(model, segment, year, quarter);
+    const appeal = base + parts.reduce((s, p) => s + p.points, 0) - deductions.reduce((s, d) => s + d.points, 0);
     return Math.max(5, Math.min(100, appeal));
   }
 

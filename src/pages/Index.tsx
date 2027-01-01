@@ -19,6 +19,7 @@ import { useQuarterTurn } from "@/hooks/useQuarterTurn";
 import { useTimeline } from "@/hooks/useTimeline";
 import { withModel } from "@/lib/game/Desk";
 import { guideStep } from "@/lib/game/Guide";
+import { marketView } from "@/lib/game/MarketView";
 import { createNewGame, type GameState } from "@/lib/game/NewGame";
 import type { GameEndCondition } from "@/lib/game/types";
 import { readLocalGame, writeLocalGame } from "@/services/LocalGame";
@@ -47,6 +48,8 @@ const Index = () => {
   const staff = useMemo(() => StaffService.aggregate(gameState.staff), [gameState.staff]);
   // Modelle speichern nur Bauteil-Namen; eigene Chips müssen darüber auffindbar sein.
   HardwareManager.setCustomChips(gameState.customChips);
+
+  const market = useMemo(() => screen === "development" ? marketView(gameState) : null, [screen, gameState]);
 
   // Erst die Schlusswertung beendet die Partie: Wer im letzten Bericht neu lädt, kommt noch zu ihr.
   const playing = screen === "dashboard" || screen === "development" || screen === "quarter-results";
@@ -169,6 +172,7 @@ const Index = () => {
             currentYear={gameState.year}
             currentQuarter={gameState.quarter}
             customChips={gameState.customChips || []}
+            market={market!}
             models={gameState.models}
             owners={gameState.owners}
             startFamily={startFamily}

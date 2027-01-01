@@ -14,6 +14,7 @@ import { DEFAULT_DIFFICULTY, DIFFICULTY_PROFILES, type DifficultyId } from "@/li
 import { seedRivals } from "@/lib/game/CompetitorAI";
 import type { RivalUnitHistory } from "@/lib/game/MarketShare";
 import type { MarketReport } from "@/lib/game/MarketReport";
+import type { MarketSegment } from "@/lib/game/Market";
 import type { MarketSnapshot, SalesAnalysis } from "@/lib/game/SalesAnalysis";
 import { emptyPlaythrough, type PlaythroughData } from "@/lib/game/Playthrough";
 
@@ -28,6 +29,8 @@ export interface GameState extends PlaythroughData {
     monthlyIncome: number;
     monthlyExpenses: number;
     brandAwareness?: number;
+    /** Ruf je Zielgruppe (0..100); ohne Angabe gilt `reputation`. */
+    segmentReputation?: Partial<Record<MarketSegment, number>>;
     outstandingDebt?: number;
     quarterlyRevenue?: number;
     hardwareIncome?: number;

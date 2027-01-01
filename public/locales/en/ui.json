@@ -202,10 +202,8 @@
         "salesCost": "covers costs from {{cost}} per unit (incl. production, shipping, sales and administration)",
         "price": "Price",
         "margin": "Margin {{pct}}%",
-        "recommended": "Recommended: {{price}}",
-        "audience": "Would buy (no competition)",
-        "gamer": "Gamer",
-        "business": "Business"
+        "recommended": "Recommended (no competition): {{price}}",
+        "audience": "Would buy at this price if they know you"
       },
       "boot": {
         "ready": "READY.",

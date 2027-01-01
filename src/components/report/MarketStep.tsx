@@ -6,7 +6,7 @@ import type { NewsEvent } from "@/data/NewsEvents";
 import type { PlayedQuarter } from "@/hooks/useQuarterTurn";
 import { formatCompactCurrency, formatPercent } from "@/lib/formatters";
 import { valueRanking } from "@/lib/game/CompanyValue";
-import { PLAYER_ID } from "@/lib/game/Market";
+import { imageLevel, PLAYER_ID } from "@/lib/game/Market";
 import type { GameState } from "@/lib/game/NewGame";
 import { formatters } from "@/lib/i18n";
 
@@ -15,7 +15,7 @@ const MONTHS = ["january", "april", "july", "october"];
 
 /** Wo die Firma steht, und die Zeitung dazu. */
 export const MarketStep = ({ played, gameState, writing }: { played: PlayedQuarter; gameState: GameState; writing: boolean }) => {
-  const { t } = useTranslation(["story", "news"]);
+  const { t } = useTranslation(["story", "news", "ui"]);
   const { results, marketData: market, newsEvents, year, quarter } = played;
   const ranking = valueRanking(gameState, gameState.competitors);
   const rank = ranking.findIndex(r => r.id === PLAYER_ID);
@@ -29,6 +29,7 @@ export const MarketStep = ({ played, gameState, writing }: { played: PlayedQuart
       <Figures items={[
         [t("story:market.rank"), t("story:market.rankOf", { rank: rank + 1, of: ranking.length })],
         [t("story:market.share"), formatPercent(results.marketShare)],
+        ...(imageLevel(gameState.company.brandImage) !== "ordinary" ? [[t("story:market.image"), t(`ui:price.goals.level.${imageLevel(gameState.company.brandImage)}`)] as [string, string]] : []),
         [t("story:market.reputation"), `${Math.round(results.reputation)}${points !== 0 ? ` (${points > 0 ? "+" : "−"}${Math.abs(points)})` : ""}`],
       ]} />
 

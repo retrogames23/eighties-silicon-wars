@@ -1,14 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { 
   ArrowLeft,
 } from "lucide-react";
 import { TestReport } from "./TestReport";
 import { averagePerformance, buildModel, draftDevelopmentCost, draftSpec, draftUnitCost } from '@/lib/game/ModelFactory';
-import { recommendPrice, usualBuyers } from '@/lib/game/Market';
-import { emptyMarket, type MarketView } from '@/lib/game/MarketView';
+import { usualBuyers, type MarketDevice } from '@/lib/game/Market';
+import type { GoalPrice, PriceGoal } from '@/lib/game/PriceGoals';
+import type { MarketView } from '@/lib/game/MarketView';
 import { rateParts, reviewDevice } from '@/lib/game/Review';
-import { EconomyModel } from '@/components/EconomyModel';
 import { newId } from '@/lib/game/Playthrough';
 import { HardwareManager, type HardwareComponent } from "@/utils/HardwareManager";
 import { useBackLayer } from '@/hooks/useBackLayer';
@@ -31,7 +31,9 @@ import { FamilyPicker } from './FamilyPicker';
 export interface Draft {
   startFamily?: string;
   name: string;
+  /** Preis von Hand, falls es kein Ziel gibt. */
   price: number;
+  goal?: PriceGoal;
   parts: string[];
   caseId: string | null;
   family: string | null;
@@ -52,18 +54,23 @@ interface ComputerDevelopmentProps {
   customChips: any[];
   /** Der heutige Markt mit allen Rivalen. */
   market: MarketView;
+  /** Preise, Absatz und Gewinn je Preisziel für einen Entwurf. */
+  offersOn: (device: MarketDevice & { id: string }) => Record<PriceGoal, GoalPrice>;
+  /** Markenbild der Firma. */
+  brandImage?: number;
   /** Kontostand — die Entwicklung wird beim Start vollständig bezahlt. */
   cash: number;
 }
 
-export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, currentQuarter, customChips, cash, models, owners, startFamily, draft: saved, onDraft, market }: ComputerDevelopmentProps) => {
+export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, currentQuarter, customChips, cash, models, owners, startFamily, draft: saved, onDraft, market, offersOn, brandImage }: ComputerDevelopmentProps) => {
   const { t } = useTranslation(['hardware', 'common']);
   const computerCases = getComputerCases(t, currentYear, currentQuarter);
   
   // Ein Nachfolger beginnt neu, außer der Entwurf gehört schon zu ihm.
   const draft = saved?.startFamily === startFamily ? saved : null;
   const [modelName, setModelName] = useState(draft?.name ?? '');
-  const [sellingPrice, setSellingPrice] = useState(draft?.price ?? 0);
+  const [manualPrice, setManualPrice] = useState(draft?.price ?? 0);
+  const [priceGoal, setPriceGoal] = useState<PriceGoal | undefined>(draft ? draft.goal : 'profit');
   const [currentStep, setCurrentStep] = useState<'build' | 'testreport'>('build');
   useEffect(() => { void window.scrollTo(0, 0); }, [currentStep]);
   const [developedModel, setDevelopedModel] = useState<ComputerModel | null>(null);
@@ -87,8 +94,8 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   const [selectedCase, setSelectedCase] = useState<any>(() => computerCases.find(c => c.available && c.id === (draft ? draft.caseId : predecessor?.case?.id)) ?? null);
 
   useEffect(() => {
-    onDraft({ startFamily, name: modelName, price: sellingPrice, parts: selectedComponents.map(c => c.id), caseId: selectedCase?.id ?? null, family });
-  }, [onDraft, startFamily, modelName, sellingPrice, selectedComponents, selectedCase, family]);
+    onDraft({ startFamily, name: modelName, price: manualPrice, goal: priceGoal, parts: selectedComponents.map(c => c.id), caseId: selectedCase?.id ?? null, family });
+  }, [onDraft, startFamily, modelName, manualPrice, priceGoal, selectedComponents, selectedCase, family]);
   useBackLayer(currentStep === 'testreport', () => setCurrentStep('build'));
 
   const totalCost = selectedComponents.reduce((sum, comp) => sum + comp.cost, 0) + (selectedCase?.price || 0);
@@ -105,18 +112,18 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   // Je Entwurf eine eigene ID — sonst teilen sich zwei Geräte desselben Quartals
   // Verkäufe, Preisempfehlung und Einstellung.
   const [modelId] = useState(() => newId('model'));
-  let suggestedPrice = totalCost > 0
-    ? recommendPrice(device, EconomyModel.costPerSale(unitCost, currentYear), emptyMarket(currentYear, currentQuarter).units)
-    : 0;
+  // Was die Preisziele bei diesem Entwurf heute hießen, neben allen Rivalen und den eigenen Geräten.
+  const partsKey = [...selectedComponents.map(c => c.id), selectedCase?.id, family].join("|");
+  const offers = useMemo(
+    () => canProceedToCase ? offersOn({ ...device, id: modelId, price: 0 }) : null,
+    // `device` entsteht bei jeder Darstellung neu; partsKey nennt alles, wovon er abhängt.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [partsKey, offersOn, modelId]);
+  /** Ohne Ziel gilt der Preis von Hand. */
+  const sellingPrice = priceGoal ? offers?.[priceGoal].price ?? 0 : manualPrice;
 
   const minPrice = Math.round(totalCost * 1.1);
   const maxPrice = Math.round(totalCost * 4.0);
-  suggestedPrice = Math.min(maxPrice, Math.max(minPrice, suggestedPrice));
-
-  // Setze Verkaufspreis automatisch auf empfohlenen Preis wenn noch nicht gesetzt
-  if (sellingPrice === 0 && suggestedPrice > 0) {
-    setSellingPrice(suggestedPrice);
-  }
 
   /** Größe der ersten Serie, wenn der Schnellbau der Kasse wegen sparen musste; gilt, bis jemand selbst umbaut. */
   const [savedFor, setSavedFor] = useState<number | null>(null);
@@ -156,7 +163,6 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
     setSavedFor(built.limited ? built.run : null);
     if (!built.case) return;
     setSelectedCase(built.case);
-    setSellingPrice(0);
   };
 
   const startDevelopment = () => {
@@ -168,7 +174,7 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
         year: currentYear, quarter: currentQuarter,
         ...(family && { successor: { family, models } }),
       }),
-      id: modelId,
+      id: modelId, priceGoal,
     };
 
     // Zeige Testbericht vor dem finalen Abschluss
@@ -221,8 +227,11 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
               modelName={modelName}
               onModelNameChange={setModelName}
               sellingPrice={sellingPrice}
-              onPriceChange={setSellingPrice}
-              suggestedPrice={suggestedPrice}
+              onPriceChange={price => { setPriceGoal(undefined); setManualPrice(price); }}
+              offers={offers}
+              priceGoal={priceGoal}
+              onGoal={setPriceGoal}
+              image={brandImage}
               minPrice={minPrice}
               maxPrice={maxPrice}
               totalCost={totalCost}

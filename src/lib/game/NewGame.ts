@@ -31,6 +31,8 @@ export interface GameState extends PlaythroughData {
     brandAwareness?: number;
     /** Ruf je Zielgruppe (0..100); ohne Angabe gilt `reputation`. */
     segmentReputation?: Partial<Record<MarketSegment, number>>;
+    /** Markenbild (0..1, siehe Market.nextImage). */
+    brandImage?: number;
     outstandingDebt?: number;
     quarterlyRevenue?: number;
     hardwareIncome?: number;

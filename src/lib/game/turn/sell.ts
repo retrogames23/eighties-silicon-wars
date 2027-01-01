@@ -51,6 +51,7 @@ export function sellQuarter(gameState: TurnState, setup: Setup, luck?: (firmId: 
     id: Market.PLAYER_ID,
     awareness: Market.awarenessToReach(newBrandAwareness),
     reputation: prevSegmentReputation as Record<typeof SEGMENTS[number], number>,
+    image: company.brandImage ?? 0,
     pull: megaFx.pullMultiplier,
     loyalty: loyaltyOf(gameState.owners, Market.usualBuyers(gameState.year, gameState.quarter)),
     devices: relevantModels.map(m => ({ id: m.id, device: m })),

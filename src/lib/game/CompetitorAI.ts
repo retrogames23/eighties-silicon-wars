@@ -10,7 +10,7 @@ import type { Competitor, CompetitorModel } from "@/lib/game/types";
 import type { DifficultyProfile } from "@/lib/game/Difficulty";
 import { quarterIndex } from "@/lib/game/Difficulty";
 import { DISRUPTIONS, SEG_LEADER } from "@/lib/game/LateGame";
-import { awarenessToReach, usualBuyers, type MarketFirm } from "@/lib/game/Market";
+import { awarenessToReach, ORDINARY_CASE_COST, usualBuyers, type MarketFirm } from "@/lib/game/Market";
 import { projectBonus } from "@/lib/game/Projects";
 import { loyaltyOf } from "@/lib/game/Family";
 import { stockOf } from "@/lib/game/Production";
@@ -111,7 +111,6 @@ export const RIVALS: RivalCharacter[] = [
 
 export const characterOf = (id: string): RivalCharacter | undefined => RIVALS.find(r => r.id === id);
 
-export const RIVAL_CASE_COST = 60;
 /** Maximal gleichzeitig angebotene Modelle pro Firma und ihre Lebensdauer. */
 export const MAX_RIVAL_MODELS = 3;
 export const MODEL_LIFETIME_Q = 12;
@@ -176,7 +175,7 @@ export function designRival(
 
 /** Materialkosten eines Rivalengeräts — dieselbe Rechnung wie beim Spieler. */
 export const rivalMaterial = (spec: RivalSpec, year: number, quarter: number): number =>
-  EconomyModel.calculateBOMCostsWithDecay({ ...spec, case: { price: RIVAL_CASE_COST } }, year, quarter);
+  EconomyModel.calculateBOMCostsWithDecay({ ...spec, case: { price: ORDINARY_CASE_COST } }, year, quarter);
 
 export const averagePartPerformance = (components: HardwareComponent[]): number =>
   Math.round(components.reduce((s, p) => s + p.performance, 0) / Math.max(1, components.length));
@@ -260,6 +259,7 @@ export function toMarketFirms(
       id: c.id,
       awareness: awarenessToReach((c.awareness ?? 0) * 100),
       reputation: { gamer: c.reputation, business: c.reputation, workstation: c.reputation },
+      image: c.image ?? 0,
       pull: pull * projectBonus(c.projects).pull,
       loyalty: loyaltyOf(c.owners, buyers),
       devices: c.models.filter(m => m.spec).map(m => ({

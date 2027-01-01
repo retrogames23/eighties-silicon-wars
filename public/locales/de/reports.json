@@ -84,7 +84,8 @@
       "rival": "{{firm}}",
       "family": "Stammkunden",
       "rivalsSoldOut": "Rivalen waren ausverkauft",
-      "soldOut": "Ausverkaufte Geräte"
+      "soldOut": "Ausverkaufte Geräte",
+      "image": "Dein Markenbild"
     },
     "crisisOver": "{{name}} ist vorbei",
     "rivalQuiet": "Bekanntheit, Ruf und ältere Entscheidungen",

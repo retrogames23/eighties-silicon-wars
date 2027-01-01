@@ -52,6 +52,7 @@ export function marketView(g: ViewState): MarketView {
     id: PLAYER_ID,
     awareness: awarenessToReach(company.brandAwareness ?? 0),
     reputation: { gamer: reputation("gamer"), business: reputation("business"), workstation: reputation("workstation") },
+    image: company.brandImage ?? 0,
     // Großprojekte wirken weiter wie im letzten Quartal.
     pull: g.marketSnapshot?.firms.find(f => f.id === PLAYER_ID)?.pull ?? 1,
     loyalty: loyaltyOf(g.owners, usualBuyers(year, quarter)),

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CompanyStatus } from "@/components/frame/CompanyStatus";
 import { GameMenu } from "@/components/frame/GameMenu";
@@ -19,6 +19,7 @@ import { useQuarterTurn } from "@/hooks/useQuarterTurn";
 import { useTimeline } from "@/hooks/useTimeline";
 import { withModel } from "@/lib/game/Desk";
 import { guideStep } from "@/lib/game/Guide";
+import { goalOffers } from "@/lib/game/PriceGoals";
 import { marketView } from "@/lib/game/MarketView";
 import { createNewGame, type GameState } from "@/lib/game/NewGame";
 import type { GameEndCondition } from "@/lib/game/types";
@@ -49,6 +50,7 @@ const Index = () => {
   // Modelle speichern nur Bauteil-Namen; eigene Chips müssen darüber auffindbar sein.
   HardwareManager.setCustomChips(gameState.customChips);
 
+  const offersOn = useCallback((device: Parameters<typeof goalOffers>[1]) => goalOffers(gameState, device), [gameState]);
   const market = useMemo(() => screen === "development" ? marketView(gameState) : null, [screen, gameState]);
 
   // Erst die Schlusswertung beendet die Partie: Wer im letzten Bericht neu lädt, kommt noch zu ihr.
@@ -173,6 +175,8 @@ const Index = () => {
             currentQuarter={gameState.quarter}
             customChips={gameState.customChips || []}
             market={market!}
+            offersOn={offersOn}
+            brandImage={gameState.company.brandImage}
             models={gameState.models}
             owners={gameState.owners}
             startFamily={startFamily}

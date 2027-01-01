@@ -174,8 +174,6 @@
       "removeHint": "Click a part to remove it",
       "nameLabel": "Model name",
       "namePlaceholder": "e.g. HomeComputer Pro",
-      "priceLabel": "Selling price",
-      "useRecommended": "Recommended",
       "buildButton": "Start Development",
       "missingParts": "Still missing: {{parts}}",
       "slots": {
@@ -204,7 +202,6 @@
         "salesCost": "covers costs from {{cost}} per unit (incl. production, shipping, sales and administration)",
         "price": "Price",
         "margin": "Margin {{pct}}%",
-        "recommended": "Recommended (no competition): {{price}}",
         "audience": "Would buy at this price if they know you",
         "fromGuiYear": "From 1989: {{reason}}"
       },
@@ -381,9 +378,42 @@
     "stock": "Stock at clearance price"
   },
   "price": {
-    "hint": "Currently covers all costs from {{breakEven}}, including sales and administration. The price applies from this quarter; the recommendation ignores competitors.",
+    "hint": "Currently covers all costs from {{breakEven}}, including sales and administration. The price applies from this quarter. The goals use today's prices of all rivals.",
     "belowCost": "Below cost: you lose {{loss}} on every unit sold.",
-    "bigHike": "More than 10% above last quarter's price: customers resent this, costing about {{points}} reputation points."
+    "bigHike": "More than 10% above last quarter's price: customers resent this, costing about {{points}} reputation points.",
+    "goals": {
+      "title": "What should the price aim for?",
+      "lead": "The price then adapts by itself every quarter. Figures: expected this quarter, after the cost of each unit.",
+      "share": {
+        "name": "Market share",
+        "text": "Cheap: more customers, who come back later"
+      },
+      "profit": {
+        "name": "Profit",
+        "text": "Whatever earns the most this quarter"
+      },
+      "premium": {
+        "name": "Premium",
+        "text": "Expensive: few buyers, builds an upmarket brand"
+      },
+      "gain": "Profit {{amount}}",
+      "units_one": "{{count, number}} unit",
+      "units_other": "{{count, number}} units",
+      "manual": "Set by hand: this price stays until you change it.",
+      "manualPrice": "Or set the price by hand",
+      "image": "Your brand is seen as: {{level}}",
+      "imageHint": "If you sell almost only fine computers, your brand image rises quarter by quarter. Some buyers then pay much more. Cheap computers pull it down again.",
+      "level": {
+        "ordinary": "ordinary",
+        "upscale": "upscale",
+        "noble": "prestigious"
+      },
+      "lacks": {
+        "technology": "Premium hardly pays off here: the technology is not strong enough.",
+        "case": "Premium hardly pays off here: the case looks too ordinary.",
+        "both": "Premium hardly pays off here: technology and case look too ordinary."
+      }
+    }
   },
   "capacity": {
     "title": "Manufacturing",

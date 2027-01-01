@@ -71,15 +71,10 @@
       "detail": "Computers are paid for before they sell. {{count}} payments of {{payment}} each.",
       "button": "Borrow"
     },
-    "priceUp": {
-      "title": "Raise the price of {{name}}",
-      "detail": "{{advised}} instead of {{price}} brings about {{gain}} more per quarter.",
-      "button": "{{advised}}"
-    },
-    "priceDown": {
-      "title": "Lower the price of {{name}}",
-      "detail": "{{advised}} instead of {{price}} brings about {{gain}} more per quarter.",
-      "button": "{{advised}}"
+    "priceGoal": {
+      "title": "{{name}}: let the price adapt",
+      "detail": "With the goal “Profit”, {{advised}} today instead of {{price}}, about {{gain}} more per quarter.",
+      "button": "Accept"
     },
     "short": {
       "cash": {

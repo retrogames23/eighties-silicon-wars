@@ -168,7 +168,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyId, DifficultyProfile> = {
     aiReleaseCadenceQuarters: 4,
     rivalPlanning: "thorough",
     aiAggression: 1.2,
-    rivalCapital: 3,
+    rivalCapital: 3.42,
     crisisMagnitudeMultiplier: 1.5,
     crisisCalendar: CRISES_HARD,
   },

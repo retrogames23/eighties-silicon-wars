@@ -2,6 +2,7 @@
 import { generateSeedSalt, registerLoad, SAVE_SCUM_REPUTATION_PENALTY } from "@/lib/game/AntiExploit";
 import type { GameState } from "@/lib/game/NewGame";
 import { recentPress, tickWorldEvents, type PressArticle } from "@/lib/game/Playthrough";
+import { followGoals } from "@/lib/game/PriceGoals";
 import type { QuarterTurnResult } from "@/lib/game/types";
 import { ModelRevisionManager } from "@/types/ComputerModel";
 import type { AiWorldEvent } from "@/services/LivingWorldService";
@@ -12,7 +13,8 @@ export function advanceGame(
   added: Pick<GameState, "salesAnalysis" | "chronicle"> & { events: AiWorldEvent[]; press: PressArticle[] },
 ): GameState {
   const { year, quarter } = before;
-  return {
+  // Geräte mit Preisziel antworten auf die neuen Preise der Rivalen.
+  return followGoals({
     ...result.updatedGameState,
     quarter: quarter === 4 ? 1 : quarter + 1,
     year: quarter === 4 ? year + 1 : year,
@@ -22,7 +24,7 @@ export function advanceGame(
     totalRevenue: (before.totalRevenue || 0) + (result.quarterResults?.totalRevenue || 0),
     worldEvents: [...tickWorldEvents(before.worldEvents ?? [], year, quarter), ...added.events],
     pressArticles: [...recentPress(before.pressArticles ?? [], year, quarter), ...added.press],
-  };
+  });
 }
 
 /** Bereitet einen geladenen Stand vor und zählt das Laden mit: Wer dasselbe Quartal immer wieder lädt, verliert Ruf. */

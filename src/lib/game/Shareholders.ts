@@ -28,7 +28,7 @@ export interface InvestorHelp {
   admin: number;
 }
 export const HELP: Record<InvestorId, Partial<InvestorHelp>> = {
-  charles: { admin: 0.86 }, veronica: { pull: 1.06 }, hiroshi: { parts: 0.94 },
+  charles: { admin: 0.86 }, veronica: { pull: 1.05 }, hiroshi: { parts: 0.94 },
 };
 const ORDER: InvestorId[] = ["charles", "veronica", "hiroshi"];
 

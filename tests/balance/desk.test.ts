@@ -47,7 +47,9 @@ describe("Schreibtisch", () => {
   for (const level of ["easy", "normal"] as DifficultyId[]) {
     it(`trägt eine Firma bis 1992 (${level})`, async () => {
       const counts: number[] = [];
-      const runs = await Promise.all([1, 2].map(n => playGame(obedient((_, seen) => counts.push(seen.length)), level, `tisch-${n}`)));
+      // Nacheinander: HardwareManager kennt nur die Chips EINER laufenden Partie.
+      const runs = [];
+      for (const n of [1, 2]) runs.push(await playGame(obedient((_, seen) => counts.push(seen.length)), level, `tisch-${n}`));
       expect(runs.map(r => r.bankrupt)).toEqual([false, false]);
       // Eine gewöhnliche Runde passt auf einen Bildschirm.
       expect(counts.reduce((a, b) => a + b, 0) / counts.length).toBeLessThan(5);

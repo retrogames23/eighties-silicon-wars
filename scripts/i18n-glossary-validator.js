@@ -16,7 +16,7 @@ const LOCALES_DIR = path.join(__dirname, '../public/locales');
 const LANGUAGES = ['de', 'en'];
 
 // Namespaces to validate against glossary
-const VALIDATED_NAMESPACES = ['news', 'reports', 'hardware', 'economy'];
+const VALIDATED_NAMESPACES = fs.readdirSync(path.join(LOCALES_DIR, 'de')).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5));
 
 let hasErrors = false;
 let hasWarnings = false;
@@ -74,6 +74,7 @@ function getAllStrings(obj, keyPath = '') {
  */
 function normalizeText(text) {
   return text.toLowerCase()
+    .replace(/\{\{.*?\}\}/g, '') // names of variables are not text
     .replace(/[.,;:!?()[\]{}'"]/g, '')
     .trim();
 }
@@ -82,6 +83,7 @@ function normalizeText(text) {
  * Check if text contains avoided synonyms
  */
 function checkSynonyms(text, glossary, lang, namespace, keyPath) {
+  if (glossary.synonyms?.exceptions?.includes(`${namespace}:${keyPath}`)) return;
   const avoidTerms = glossary.synonyms?.avoid || {};
   const normalized = normalizeText(text);
   
@@ -101,60 +103,6 @@ function checkSynonyms(text, glossary, lang, namespace, keyPath) {
         text: text.substring(0, 100)
       });
       hasErrors = true;
-    }
-  }
-}
-
-/**
- * Check if text uses preferred glossary terms
- */
-function checkGlossaryUsage(text, glossary, lang, namespace, keyPath) {
-  const allTerms = glossary.terms || {};
-  const normalized = normalizeText(text);
-  
-  // Build list of preferred terms from glossary
-  const preferredTerms = [];
-  for (const category of Object.values(allTerms)) {
-    for (const [concept, preferredTerm] of Object.entries(category)) {
-      preferredTerms.push({
-        concept,
-        preferred: normalizeText(preferredTerm),
-        display: preferredTerm
-      });
-    }
-  }
-  
-  // Check for potential inconsistencies (warning only, not error)
-  // This is a heuristic check for common variations
-  const commonVariations = {
-    de: [
-      { variations: ['firma', 'betrieb'], preferred: 'Unternehmen' },
-      { variations: ['rechner', 'pc'], preferred: 'Computer' },
-      { variations: ['grafik', 'gpu'], preferred: 'Grafikkarte' },
-    ],
-    en: [
-      { variations: ['firm', 'corporation'], preferred: 'company' },
-      { variations: ['pc', 'machine'], preferred: 'computer' },
-      { variations: ['gpu'], preferred: 'graphics card' },
-    ]
-  };
-  
-  const langVariations = commonVariations[lang] || [];
-  for (const { variations, preferred } of langVariations) {
-    for (const variant of variations) {
-      const regex = new RegExp(`\\b${variant}\\b`, 'i');
-      if (regex.test(normalized)) {
-        validationReport.warnings.push({
-          lang,
-          namespace,
-          key: keyPath,
-          issue: 'potential_inconsistency',
-          found: variant,
-          suggestion: `Consider using glossary term: ${preferred}`,
-          text: text.substring(0, 100)
-        });
-        hasWarnings = true;
-      }
     }
   }
 }
@@ -180,9 +128,6 @@ function validateNamespace(lang, namespace) {
   for (const { key, value } of strings) {
     // Check for avoided synonyms (errors)
     checkSynonyms(value, glossary, lang, namespace, key);
-    
-    // Check for glossary term usage (warnings)
-    checkGlossaryUsage(value, glossary, lang, namespace, key);
   }
 }
 

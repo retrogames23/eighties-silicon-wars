@@ -13,10 +13,16 @@
 
 import { EconomyModel } from '@/components/EconomyModel';
 
+/** Note im Testbericht; der Text steht unter reviews:rating. */
+export type Rating = 'excellent' | 'outstanding' | 'veryGood' | 'good' | 'satisfactory' | 'sufficient' | 'weak' | 'poor';
+
+/** Ein Bauteil mit Note; der Text steht unter reviews:parts. */
+export interface RatedPart { part: 'cpu' | 'gpu' | 'ram' | 'sound' | 'case'; rating: Rating }
+
 export interface ComponentScore {
   score: number;
   tier: number;
-  qualityRating: string;
+  qualityRating: Rating;
 }
 
 type ComponentType = 'cpu' | 'gpu' | 'ram' | 'sound';
@@ -240,28 +246,28 @@ export class TestScoringMatrix {
     const isTopOfEra = (c: ComponentScore, t: ComponentType) => c.tier >= maxTier[t] - 1;
 
     if (isTopOfEra(cpu, 'cpu') && isTopOfEra(gpu, 'gpu') && isTopOfEra(ram, 'ram')) {
-      synergies.push('Exzellente High-End Kombination — alle Komponenten auf Spitzenniveau der Ära');
+      synergies.push('reviews:synergy.top');
       score += 15;
     }
     if (Math.abs(cpu.tier - ram.tier) <= 1) {
-      synergies.push('Perfekte CPU-RAM Balance ermöglicht optimale Leistungsausnutzung');
+      synergies.push('reviews:synergy.cpuRam');
       score += 8;
     } else if (cpu.tier > ram.tier + 2) {
-      bottlenecks.push('Zu wenig RAM limitiert die leistungsstarke CPU erheblich');
+      bottlenecks.push('reviews:bottleneck.ramLow');
       score -= 15;
     } else if (ram.tier > cpu.tier + 2) {
-      bottlenecks.push('Überdimensionierter RAM wird durch schwache CPU nicht genutzt');
+      bottlenecks.push('reviews:bottleneck.ramHigh');
       score -= 8;
     }
     if (isTopOfEra(cpu, 'cpu') && isTopOfEra(gpu, 'gpu')) {
-      synergies.push('Kraftvolle CPU-GPU Kombination für anspruchsvollste Anwendungen der Ära');
+      synergies.push('reviews:synergy.cpuGpu');
       score += 10;
     } else if (Math.abs(cpu.tier - gpu.tier) > 3) {
-      bottlenecks.push('Starkes Ungleichgewicht zwischen Prozessor und Grafik');
+      bottlenecks.push('reviews:bottleneck.cpuGpu');
       score -= 12;
     }
     if (sound.tier >= 3 && isTopOfEra(gpu, 'gpu')) {
-      synergies.push('Hochwertige Audio-Video Kombination für perfektes Multimedia-Erlebnis');
+      synergies.push('reviews:synergy.audioVideo');
       score += 5;
     }
 
@@ -272,8 +278,7 @@ export class TestScoringMatrix {
   static evaluateBuildQuality(
     components: { cpu: ComponentScore; gpu: ComponentScore; ram: ComponentScore; sound: ComponentScore },
     caseQuality: number = 70,
-  ): { score: number; rating: string; components: string[] } {
-    const componentDetails: string[] = [];
+  ): { score: number; rating: Rating; components: RatedPart[] } {
     let totalScore = 0;
     const weights = { cpu: 0.35, gpu: 0.25, ram: 0.25, sound: 0.15 };
     totalScore += components.cpu.score * weights.cpu;
@@ -283,26 +288,21 @@ export class TestScoringMatrix {
     const scaledCaseQuality = (caseQuality / 100) * 85;
     totalScore = totalScore * 0.85 + scaledCaseQuality * 0.15;
 
-    componentDetails.push(`CPU: ${components.cpu.qualityRating} — Prozessor`);
-    componentDetails.push(`GPU: ${components.gpu.qualityRating} — Grafikleistung`);
-    componentDetails.push(`RAM: ${components.ram.qualityRating} — Speicher`);
-    componentDetails.push(`Sound: ${components.sound.qualityRating} — Audio`);
-    componentDetails.push(
-      `Gehäuse: ${this.getQualityRating(caseQuality)} — ${caseQuality >= 80 ? 'Premium' : caseQuality >= 60 ? 'Solide' : 'Basic'} Verarbeitung`,
-    );
+    const componentDetails: RatedPart[] = (['cpu', 'gpu', 'ram', 'sound'] as const).map(part => ({ part, rating: components[part].qualityRating }));
+    componentDetails.push({ part: 'case', rating: this.getQualityRating(caseQuality) });
 
     return { score: Math.round(totalScore), rating: this.getQualityRating(totalScore), components: componentDetails };
   }
 
-  static getQualityRating(score: number): string {
-    if (score >= 95) return 'Exzellent';
-    if (score >= 90) return 'Hervorragend';
-    if (score >= 80) return 'Sehr gut';
-    if (score >= 70) return 'Gut';
-    if (score >= 60) return 'Befriedigend';
-    if (score >= 50) return 'Ausreichend';
-    if (score >= 40) return 'Schwach';
-    return 'Mangelhaft';
+  static getQualityRating(score: number): Rating {
+    if (score >= 95) return 'excellent';
+    if (score >= 90) return 'outstanding';
+    if (score >= 80) return 'veryGood';
+    if (score >= 70) return 'good';
+    if (score >= 60) return 'satisfactory';
+    if (score >= 50) return 'sufficient';
+    if (score >= 40) return 'weak';
+    return 'poor';
   }
 
   /**

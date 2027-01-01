@@ -8,8 +8,6 @@
     "continueGame": "Weiterspielen",
     "loadGame": "Laden",
     "noSavedGames": "Kein Spielstand gefunden.",
-    "switchToEnglish": "Switch to English",
-    "switchToGerman": "Auf Deutsch umschalten",
     "newGame": "Neues Spiel"
   },
   "end": {
@@ -27,7 +25,7 @@
     "contact": "Kontakt",
     "licenses": "Lizenzen",
     "imprintTitle": "Impressum",
-    "imprintLegal": "Angaben gemäß § 5 TMG",
+    "imprintLegal": "Angaben gemäß § 5 DDG",
     "licensesTitle": "Freie-Software-Komponenten & Lizenzen",
     "licensesDescription": "Dieses Spiel verwendet folgende Open-Source-Software und Schriften.",
     "librariesHeading": "Bibliotheken",
@@ -35,5 +33,8 @@
     "gameLicenseHeading": "Dieses Spiel",
     "gameLicenseText": "Der Quellcode dieses Spiels steht unter der MIT-Lizenz und ist auf GitHub verfügbar.",
     "viewOnGithub": "Auf GitHub ansehen"
+  },
+  "meta": {
+    "title": "Computer Tycoon – Wirtschaftssimulation der 80er Jahre"
   }
 }

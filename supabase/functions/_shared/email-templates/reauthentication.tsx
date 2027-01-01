@@ -2,59 +2,33 @@
 
 import * as React from 'npm:react@18.3.1'
 
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Text,
-} from 'npm:@react-email/components@0.0.22'
+import type { MailLanguage } from './language.ts'
+import { LetterEmail } from './letter.tsx'
 
 interface ReauthenticationEmailProps {
+  lang?: MailLanguage
   token: string
 }
 
-export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => (
-  <Html lang="en" dir="ltr">
-    <Head />
-    <Preview>Your verification code</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Heading style={h1}>Confirm reauthentication</Heading>
-        <Text style={text}>Use the code below to confirm your identity:</Text>
-        <Text style={codeStyle}>{token}</Text>
-        <Text style={footer}>
-          This code will expire shortly. If you didn't request this, you can
-          safely ignore this email.
-        </Text>
-      </Container>
-    </Body>
-  </Html>
+export const ReauthenticationEmail = ({ lang, token }: ReauthenticationEmailProps) => (
+  <LetterEmail
+    lang={lang}
+    code={token}
+    de={{
+      title: 'Dein Bestätigungscode',
+      paragraphs: [
+        `Gib diesen Code ein, um zu bestätigen, dass du es bist:`,
+      ],
+      footer: 'Der Code gilt nur kurze Zeit. Wenn du ihn nicht angefordert hast, kannst du diese Mail ignorieren.',
+    }}
+    en={{
+      title: 'Your verification code',
+      paragraphs: [
+        `Enter this code to confirm that it is you:`,
+      ],
+      footer: 'The code is only valid for a short time. If you did not request it, you can ignore this email.',
+    }}
+  />
 )
 
 export default ReauthenticationEmail
-
-const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
-const container = { padding: '20px 25px' }
-const h1 = {
-  fontSize: '22px',
-  fontWeight: 'bold' as const,
-  color: '#000000',
-  margin: '0 0 20px',
-}
-const text = {
-  fontSize: '14px',
-  color: '#55575d',
-  lineHeight: '1.5',
-  margin: '0 0 25px',
-}
-const codeStyle = {
-  fontFamily: 'Courier, monospace',
-  fontSize: '22px',
-  fontWeight: 'bold' as const,
-  color: '#000000',
-  margin: '0 0 30px',
-}
-const footer = { fontSize: '12px', color: '#999999', margin: '30px 0 0' }

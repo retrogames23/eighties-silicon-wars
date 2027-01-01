@@ -1,49 +1,23 @@
 {
-  "announcement": {
-    "title": "New Hardware Available!",
-    "subtitle": "Q{{quarter}} {{year}} - Technology Update"
-  },
   "availability": {
-    "unlocked": "Your research has unlocked new technologies:",
-    "developmentNote": "These components are now available in computer development!",
     "availableAt": "Available: {{year}} Q{{quarter}}"
   },
   "types": {
     "cpu": "Processor",
-    "cpuRequired": "Processor (CPU) *",
     "gpu": "Graphics",
-    "gpuRequired": "Graphics (GPU) *",
-    "ram": "Memory",
     "memory": "Memory",
-    "memoryRequired": "Memory *",
     "sound": "Sound",
-    "soundOptional": "Sound Chip (Optional)",
     "storage": "Storage",
-    "storageOptional": "Storage Drive (Optional)",
-    "display": "Display",
-    "displayOptional": "Display (Optional)",
-    "accessory": "Accessory",
-    "default": "Hardware"
-  },
-  "performance": {
-    "label": "Performance",
-    "points": "{{points}} Points"
-  },
-  "components": {
-    "step1": "1. Components",
-    "selection": "Component Selection",
-    "selectPrompt": "Select Components",
-    "backToComponents": "Back to Components",
-    "required": "CPU, GPU and Memory are required"
+    "display": "Display"
   },
   "cases": {
     "beigeBreadbox": {
       "name": "Beige Breadbox",
-      "description": "Keyboard chassis with separate CRT monitor – the home computer classic"
+      "description": "Keyboard case with separate CRT monitor – the home computer classic"
     },
     "beigePizzabox": {
       "name": "Beige Desktop Box",
-      "description": "Flat office chassis with floppy drives and the monitor on top"
+      "description": "Flat office case with floppy drives and the monitor on top"
     },
     "beigeTower": {
       "name": "Beige Mini Tower",
@@ -51,23 +25,23 @@
     },
     "blackDesktop": {
       "name": "Black Desktop",
-      "description": "Sleek dark desktop chassis for the office"
+      "description": "Sleek dark desktop case for the office"
     },
     "gamerRgb": {
       "name": "LED Gaming Tower",
-      "description": "Stylish gaming chassis with side window and LED lighting"
+      "description": "Stylish gaming case with side window and LED lighting"
     },
     "retroWood": {
       "name": "Retro Wood Finish",
-      "description": "Nostalgic wood-grain chassis for home computer fans"
+      "description": "Nostalgic wood-grain case for home computer fans"
     },
     "premiumMetal": {
       "name": "Premium Metal",
-      "description": "High-grade all-metal chassis for professional workstations"
+      "description": "High-grade all-metal case for professional workstations"
     },
     "compactMini": {
       "name": "Compact All-in-One",
-      "description": "Space-saving chassis with a built-in screen"
+      "description": "Space-saving case with a built-in screen"
     }
   },
   "descriptions": {
@@ -77,7 +51,7 @@
     "motorola68000": "16/32-bit processor, 8 MHz - Premium performance",
     "intel80286": "16-bit processor, 12 MHz - High-end computing",
     "intel80386": "32-bit processor, 16 MHz - Future technology",
-    "intel80486": "32-bit processor, 25 MHz - Top technology",
+    "intel80486": "32-bit processor, 25 MHz - Top of the range",
     "mosVic": "160x200 pixels, 16 colors - Simple graphics",
     "tiTms9918": "256x192 pixels, 16 colors - Solid gaming graphics",
     "atariGtia": "320x192 pixels, 256 colors - Atari technology",
@@ -85,13 +59,13 @@
     "egaGraphics": "640x350 pixels, 16 colors - Enhanced graphics",
     "vgaGraphics": "640x480 pixels, 256 colors - VGA standard",
     "superVga": "800x600 pixels - High-res gaming",
-    "4kbRam": "4096 bytes memory - Basic equipment",
-    "16kbRam": "16384 bytes memory - Extended",
-    "64kbRam": "65536 bytes memory - Comfortable",
-    "256kbRam": "262144 bytes memory - Professional",
-    "512kbRam": "512KB memory - High-end",
-    "1mbRam": "1 megabyte memory - Workstation level",
-    "2mbRam": "2 megabytes memory - Extremely high capacity",
+    "4kbRam": "4096 bytes of memory - Entry level",
+    "16kbRam": "16384 bytes of memory - Extended",
+    "64kbRam": "65536 bytes of memory - Comfortable",
+    "256kbRam": "262144 bytes of memory - Professional",
+    "512kbRam": "512KB of memory - High-end",
+    "1mbRam": "1 megabyte of memory - Workstation level",
+    "2mbRam": "2 megabytes of memory - Extremely high capacity",
     "pcSpeaker": "Simple beeps - Basic sound",
     "ay38910": "3-channel synthesizer - Classic arcade sound",
     "sid6581": "3-channel synthesizer + filter - Legendary C64 sound",
@@ -118,5 +92,20 @@
     "gpu": "Your own graphics chip from {{year}}, {{advantage}}% more performance for the money than the market",
     "sound": "Your own sound chip from {{year}}, {{advantage}}% more performance for the money than the market",
     "case": "Your own case from {{year}}, {{advantage}}% more performance for the money than the market"
+  },
+  "names": {
+    "cassetteDrive": "Cassette drive",
+    "floppy525": "5.25\" floppy drive",
+    "floppy35": "3.5\" floppy drive",
+    "hardDrive5mb": "5 MB hard drive",
+    "hardDrive10mb": "10 MB hard drive",
+    "hardDrive20mb": "20 MB hard drive",
+    "cdRomDrive": "CD-ROM drive",
+    "rfModulator": "TV adapter (RF)",
+    "compositeMonitor": "Composite monitor",
+    "rgbMonitor": "RGB monitor",
+    "egaMonitor": "EGA monitor",
+    "vgaMonitor": "VGA monitor",
+    "multisyncMonitor": "Multisync monitor"
   }
 }

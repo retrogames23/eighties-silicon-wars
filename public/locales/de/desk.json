@@ -87,11 +87,11 @@
         "detail": "Es reicht für {{produced}} von {{wanted}} Geräten."
       },
       "parts": {
-        "title": "Zu wenig Teile für {{name}}",
+        "title": "Zu wenige Teile für {{name}}",
         "detail": "Es reicht für {{produced}} von {{wanted}} Geräten."
       },
       "capacity": {
-        "title": "Zu wenig Plätze für {{name}}",
+        "title": "Zu wenige Plätze für {{name}}",
         "detail": "Die Fertigung schafft {{produced}} von {{wanted}} Geräten."
       }
     },

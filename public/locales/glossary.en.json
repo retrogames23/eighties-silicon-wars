@@ -1,8 +1,8 @@
 {
   "meta": {
     "description": "Authoritative glossary for consistent terminology",
-    "version": "1.0.0",
-    "lastUpdated": "2025-10-03"
+    "version": "2.0.0",
+    "lastUpdated": "2027-01-01"
   },
   "terms": {
     "business": {
@@ -22,7 +22,14 @@
       "market": "market",
       "economy": "economy",
       "quarter": "quarter",
-      "year": "year"
+      "year": "year",
+      "device": "computer",
+      "turn": "turn",
+      "reputation": "reputation",
+      "slots": "slots",
+      "major_project": "major project",
+      "daily_price": "daily price",
+      "selling_price": "selling price"
     },
     "hardware": {
       "processor": "processor",
@@ -103,12 +110,34 @@
   },
   "synonyms": {
     "avoid": {
-      "firm": "Use 'company'",
-      "PC": "Use 'computer'",
-      "GPU": "Use 'graphics card' in full text, 'GPU' in technical contexts only",
-      "percent": "Use '%' or 'percent' consistently",
-      "tests": "Use 'test report' or 'review' consistently"
-    }
+      "round": "Use 'turn'",
+      "rounds": "Use 'turns'",
+      "machine": "Use 'computer'",
+      "machines": "Use 'computers'",
+      "device": "Use 'computer'",
+      "devices": "Use 'computers'",
+      "chassis": "Use 'case'",
+      "spot price": "Use 'daily price'",
+      "retail price": "Use 'selling price'",
+      "mega project": "Use 'major project'",
+      "mega projects": "Use 'major projects'",
+      "big projects": "Use 'major projects'",
+      "log in": "Use 'sign in'",
+      "licence": "Use 'license'",
+      "instalment": "Use 'installment'",
+      "instalments": "Use 'installments'",
+      "colour": "Use 'color'",
+      "favourable": "Use 'favorable'",
+      "ageing": "Use 'aging'"
+    },
+    "exceptions": [
+      "game:intro.description",
+      "ui:headquarters.description",
+      "story:end.historyText",
+      "ui:saveGameManager.loginRequiredDesc",
+      "reports:crises.priceWar1984",
+      "reports:crises.priceWar1989"
+    ]
   },
   "style_rules": {
     "capitalization": "Sentence case for UI, title case for headings",

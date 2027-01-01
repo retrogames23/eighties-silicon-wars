@@ -6,7 +6,6 @@ import { formatCompactCurrency, formatCurrency, formatPercent } from "@/lib/form
 import { loanOffer } from "@/lib/game/Desk";
 import { equityGivenAway, investorOf, shareholders, stakeOf, trustOf } from "@/lib/game/Shareholders";
 import { formatters } from "@/lib/i18n";
-import { vcById } from "@/lib/vcCharacters";
 import { LoanService } from "@/services/LoanService";
 
 export const MoneyPage = () => {
@@ -49,7 +48,7 @@ export const MoneyPage = () => {
       <Section title={t("desk:money.investors")}>
         {shareholders(game.vcRounds).map(r => (
           <Row
-            key={r.id} icon={Handshake} title={vcById(investorOf(r)).name} onClick={() => open({ kind: "investor", id: r.id })}
+            key={r.id} icon={Handshake} title={t(`financing:cast.${investorOf(r)}.name`)} onClick={() => open({ kind: "investor", id: r.id })}
             detail={t("desk:money.trust", { trust: trustOf(r) })} value={formatPercent(stakeOf(r))}
           />
         ))}

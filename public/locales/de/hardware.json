@@ -1,40 +1,14 @@
 {
-  "announcement": {
-    "title": "Neue Hardware verfügbar!",
-    "subtitle": "Q{{quarter}} {{year}} - Technologie-Update"
-  },
   "availability": {
-    "unlocked": "Deine Forschung hat neue Technologien freigeschaltet:",
-    "developmentNote": "Diese Komponenten sind jetzt in der Computer-Entwicklung verfügbar!",
     "availableAt": "Verfügbar: {{year}} Q{{quarter}}"
   },
   "types": {
     "cpu": "Prozessor",
-    "cpuRequired": "Prozessor (CPU) *",
     "gpu": "Grafik",
-    "gpuRequired": "Grafik (GPU) *",
-    "ram": "Arbeitsspeicher",
     "memory": "Arbeitsspeicher",
-    "memoryRequired": "Arbeitsspeicher *",
     "sound": "Sound",
-    "soundOptional": "Soundchip (Optional)",
     "storage": "Speicher",
-    "storageOptional": "Speicher-Laufwerk (Optional)",
-    "display": "Bildschirm",
-    "displayOptional": "Bildschirm (Optional)",
-    "accessory": "Zubehör",
-    "default": "Hardware"
-  },
-  "performance": {
-    "label": "Leistung",
-    "points": "{{points}} Punkte"
-  },
-  "components": {
-    "step1": "1. Komponenten",
-    "selection": "Komponenten-Auswahl",
-    "selectPrompt": "Wählen Sie Komponenten aus",
-    "backToComponents": "Zurück zu Komponenten",
-    "required": "CPU, GPU und Arbeitsspeicher sind erforderlich"
+    "display": "Bildschirm"
   },
   "cases": {
     "beigeBreadbox": {
@@ -107,7 +81,7 @@
     "hardDrive20mb": "20 Megabyte Festplatte - Viel Speicherplatz",
     "cdRomDrive": "CD-ROM Laufwerk - Multimedia-Zukunft",
     "rfModulator": "Anschluss an TV-Gerät - Budget-Option",
-    "compositeMonitor": "Monochrom Monitor - Scharf und klar",
+    "compositeMonitor": "Monochrom-Monitor - Scharf und klar",
     "rgbMonitor": "Farb-Monitor RGB - Brillante Farben",
     "egaMonitor": "Enhanced Graphics Monitor - Professionell",
     "vgaMonitor": "VGA High-Resolution Monitor - Beste Bildqualität",
@@ -118,5 +92,20 @@
     "gpu": "Eigener Grafikchip von {{year}}, {{advantage}} % mehr Leistung fürs Geld als am Markt",
     "sound": "Eigener Soundchip von {{year}}, {{advantage}} % mehr Leistung fürs Geld als am Markt",
     "case": "Eigenes Gehäuse von {{year}}, {{advantage}} % mehr Leistung fürs Geld als am Markt"
+  },
+  "names": {
+    "cassetteDrive": "Kassettenlaufwerk",
+    "floppy525": "Diskettenlaufwerk 5,25\"",
+    "floppy35": "Diskettenlaufwerk 3,5\"",
+    "hardDrive5mb": "Festplatte 5 MB",
+    "hardDrive10mb": "Festplatte 10 MB",
+    "hardDrive20mb": "Festplatte 20 MB",
+    "cdRomDrive": "CD-ROM-Laufwerk",
+    "rfModulator": "TV-Anschluss (RF)",
+    "compositeMonitor": "Composite-Monitor",
+    "rgbMonitor": "RGB-Monitor",
+    "egaMonitor": "EGA-Monitor",
+    "vgaMonitor": "VGA-Monitor",
+    "multisyncMonitor": "Multisync-Monitor"
   }
 }

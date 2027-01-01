@@ -125,6 +125,11 @@ export class HardwareManager {
     return components;
   }
 
+  /** Schlüssel der Texte zu einem Bauteil. Eigene Chips haben keinen. */
+  static partKey(name: string): string | undefined {
+    return Object.values(this.BASE_COMPONENTS).flat().find(c => c.name === name)?.descriptionKey;
+  }
+
   /** Anzeigename eigener Chips — so steht er auch im gebauten Modell. */
   static customChipDisplayName(chip: { name: string }): string {
     return `${chip.name} ⭐`;

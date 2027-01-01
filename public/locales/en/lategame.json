@@ -1,11 +1,11 @@
 {
   "title": "Major projects",
-  "subtitle": "Long-term investments in three levels. Price and benefit grow with your revenue; the price is fixed when building starts and paid in instalments over the build time. Rivals build major projects too.",
+  "subtitle": "Long-term investments in three levels. Price and benefit grow with your revenue; the price is fixed when building starts and paid in installments over the build time. Rivals build major projects too.",
   "cost": "Cost",
   "buildTime": "Build time: {{q}} quarters",
   "upkeep": "Running cost: {{amount}}/quarter",
   "start": "Start project",
-  "building": "Under construction: {{done}} of {{total}} instalments paid, {{rate}} each",
+  "building": "Under construction: {{done}} of {{total}} installments paid, {{rate}} each",
   "level": "Level {{level}} of {{max}}",
   "firstLevel": "{{effect}}",
   "nextLevel": "Next level adds: {{effect}}",
@@ -18,7 +18,7 @@
   "locked": {
     "year": "Available from {{year}}",
     "staff": "Requires {{n}} researchers",
-    "cash": "Not enough cash for the first instalment",
+    "cash": "Not enough cash for the first installment",
     "investors": "Your investors refuse"
   },
   "projects": {
@@ -28,7 +28,7 @@
     },
     "os": {
       "name": "Own operating system with graphical interface",
-      "effect": "Buyers find your computers {{pull}}% more attractive, plus licence income of {{licence}}% of your revenue."
+      "effect": "Buyers find your computers {{pull}}% more attractive, plus license income of {{licence}}% of your revenue."
     },
     "fab": {
       "name": "Own chip factory",
@@ -47,13 +47,5 @@
       "multimedia": "Multimedia wave in the gaming market"
     },
     "priceWar": "Price war: {{firm}} is cutting prices"
-  },
-  "scale": {
-    "title": "Costs of size",
-    "warranty": "Warranty & service",
-    "bureaucracy": "Administration",
-    "complexity": "Model variety",
-    "coverage": "Support coverage: {{pct}}%",
-    "installed": "Computers under warranty: {{n}}"
   }
 }

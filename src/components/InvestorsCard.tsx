@@ -69,7 +69,7 @@ export const Investor = ({ round, gameState }: { round: VcRound; gameState: Game
       <img src={vc.image} alt="" width={56} height={56} loading="lazy" className="w-14 h-14 rounded-md object-cover shrink-0" />
       <div className="min-w-0 flex-1 space-y-2">
         <div>
-          <span className="font-semibold">{vc.name}</span>{" "}
+          <span className="font-semibold">{t(`cast.${id}.name`)}</span>{" "}
           <span className="text-muted-foreground">{t("investors.stake", { pct: percent(stake) })}</span>
         </div>
         <p className={stake >= ACTIVE_STAKE ? "" : "text-muted-foreground"}>

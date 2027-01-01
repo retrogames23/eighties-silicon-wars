@@ -7,6 +7,7 @@ import { LogOut, User as UserIcon } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import { authError } from '@/utils/authError';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 interface UserProfileProps {
@@ -23,12 +24,12 @@ export const UserProfile = ({ user }: UserProfileProps) => {
     try {
       const { error } = await supabase.auth.signOut();
       if (error) {
-        toast.error(t('toast:auth.signOutError', { message: error.message }));
+        toast.error(t('toast:auth.signOutError', { error: authError(t, error) }));
       } else {
         toast.success(t('toast:auth.signOutSuccess'));
       }
-    } catch (error: any) {
-      toast.error(t('toast:auth.signOutError', { message: error.message }));
+    } catch (error) {
+      toast.error(t('toast:auth.signOutError', { error: authError(t, error) }));
     } finally {
       setLoading(false);
     }

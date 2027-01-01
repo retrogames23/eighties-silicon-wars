@@ -1,10 +1,10 @@
-import { formatCurrency } from "@/lib/formatters";
+import { formatPercent } from "@/lib/formatters";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useTranslation } from "react-i18next";
-import { translateText } from "@/lib/germanToEnglish";
+import type { RatedPart, Rating } from "@/services/TestScoringMatrix";
 import { 
   Gamepad2, 
   Briefcase, 
@@ -15,27 +15,27 @@ import {
   AlertTriangle,
   CheckCircle,
   XCircle,
-  Zap,
-  DollarSign
+  Zap
 } from "lucide-react";
 
+/** Alle Texte sind Schlüssel; übersetzt wird erst bei der Anzeige. */
 export interface TestResult {
   overallScore: number;
   categories: {
-    gaming: { score: number; rating: string; comments: string[]; priceValue: number };
-    business: { score: number; rating: string; comments: string[]; priceValue: number };
-    workstation: { score: number; rating: string; comments: string[]; priceValue: number };
+    gaming: { score: number; rating: Rating | "notApplicable"; comments: string[]; priceValue: number };
+    business: { score: number; rating: Rating | "notApplicable"; comments: string[]; priceValue: number };
+    workstation: { score: number; rating: Rating | "notApplicable"; comments: string[]; priceValue: number };
   };
   compatibility: {
     score: number;
-    rating: string;
+    rating: Rating;
     bottlenecks: string[];
     synergies: string[];
   };
   buildQuality: {
     score: number;
-    rating: string;
-    components: string[];
+    rating: Rating;
+    components: RatedPart[];
     caseMatch: boolean;
   };
   marketImpact: {
@@ -44,12 +44,7 @@ export interface TestResult {
     competitorResponse: string;
     marketPosition: string;
   };
-  finalVerdict: string;
-  priceRecommendation?: {
-    currentPrice: number;
-    recommendedPrice: number;
-    reasoning: string;
-  };
+  finalVerdict: string[];
 }
 
 interface TestReportProps {
@@ -61,14 +56,14 @@ interface TestReportProps {
 
 export const TestReport = ({ model, testResult, onContinue, onRevise }: TestReportProps) => {
   const { t } = useTranslation();
-  const getRatingColor = (rating: string) => {
-    switch (rating.toLowerCase()) {
-      case 'exzellent': case 'hervorragend': return 'text-green-400';
-      case 'sehr gut': case 'gut': return 'text-neon-green';
-      case 'befriedigend': case 'durchschnittlich': return 'text-yellow-400';
-      case 'ausreichend': return 'text-orange-400';
-      case 'mangelhaft': case 'ungenügend': return 'text-red-400';
-      default: return 'text-gray-400';
+  const getRatingColor = (rating: Rating | "notApplicable") => {
+    switch (rating) {
+      case 'excellent': case 'outstanding': return 'text-green-400';
+      case 'veryGood': case 'good': return 'text-neon-green';
+      case 'satisfactory': return 'text-yellow-400';
+      case 'sufficient': case 'weak': return 'text-orange-400';
+      case 'poor': return 'text-red-400';
+      default: return 'text-muted-foreground';
     }
   };
 
@@ -120,7 +115,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                   <div className="flex justify-between items-center">
                     <span className="text-lg font-semibold">{t('reviews:testReport.rating')}:</span>
                     <span className={`text-lg font-bold ${getRatingColor(testResult.categories.gaming.rating)}`}>
-                      {translateText(testResult.categories.gaming.rating)}
+                      {t(`reviews:rating.${testResult.categories.gaming.rating}`)}
                     </span>
                   </div>
                   
@@ -144,7 +139,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                   
                   <div className="text-sm space-y-1">
                     {testResult.categories.gaming.comments.map((comment, idx) => (
-                      <p key={idx} className="text-muted-foreground">• {comment.startsWith('reviews:') ? t(comment) : translateText(comment)}</p>
+                      <p key={idx} className="text-muted-foreground">• {t(comment)}</p>
                     ))}
                   </div>
                 </CardContent>
@@ -162,7 +157,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                   <div className="flex justify-between items-center">
                     <span className="text-lg font-semibold">{t('reviews:testReport.rating')}:</span>
                     <span className={`text-lg font-bold ${getRatingColor(testResult.categories.business.rating)}`}>
-                      {translateText(testResult.categories.business.rating)}
+                      {t(`reviews:rating.${testResult.categories.business.rating}`)}
                     </span>
                   </div>
                   
@@ -186,7 +181,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                   
                   <div className="text-sm space-y-1">
                     {testResult.categories.business.comments.map((comment, idx) => (
-                      <p key={idx} className="text-muted-foreground">• {translateText(comment)}</p>
+                      <p key={idx} className="text-muted-foreground">• {t(comment)}</p>
                     ))}
                   </div>
                 </CardContent>
@@ -204,7 +199,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                   <div className="flex justify-between items-center">
                     <span className="text-lg font-semibold">{t('reviews:testReport.rating')}:</span>
                     <span className={`text-lg font-bold ${getRatingColor(testResult.categories.workstation.rating)}`}>
-                      {translateText(testResult.categories.workstation.rating)}
+                      {t(`reviews:rating.${testResult.categories.workstation.rating}`)}
                     </span>
                   </div>
                   
@@ -228,7 +223,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                   
                   <div className="text-sm space-y-1">
                     {testResult.categories.workstation.comments.map((comment, idx) => (
-                      <p key={idx} className="text-muted-foreground">• {translateText(comment)}</p>
+                      <p key={idx} className="text-muted-foreground">• {t(comment)}</p>
                     ))}
                   </div>
                 </CardContent>
@@ -249,7 +244,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                   <div className="flex justify-between items-center">
                     <span className="text-lg font-semibold">{t('reviews:testReport.harmonyShort')}:</span>
                     <span className={`text-lg font-bold ${getRatingColor(testResult.compatibility.rating)}`}>
-                      {translateText(testResult.compatibility.rating)}
+                      {t(`reviews:rating.${testResult.compatibility.rating}`)}
                     </span>
                   </div>
                   
@@ -270,7 +265,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                         {t('reviews:testReport.synergies')}
                       </h4>
                       {testResult.compatibility.synergies.map((synergy, idx) => (
-                        <p key={idx} className="text-sm text-green-300">• {translateText(synergy)}</p>
+                        <p key={idx} className="text-sm text-green-300">• {t(synergy)}</p>
                       ))}
                     </div>
                   )}
@@ -282,7 +277,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                         {t('reviews:testReport.bottlenecks')}
                       </h4>
                       {testResult.compatibility.bottlenecks.map((bottleneck, idx) => (
-                        <p key={idx} className="text-sm text-red-300">• {translateText(bottleneck)}</p>
+                        <p key={idx} className="text-sm text-red-300">• {t(bottleneck)}</p>
                       ))}
                     </div>
                   )}
@@ -301,7 +296,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                   <div className="flex justify-between items-center">
                     <span className="text-lg font-semibold">{t('reviews:testReport.quality')}:</span>
                     <span className={`text-lg font-bold ${getRatingColor(testResult.buildQuality.rating)}`}>
-                      {translateText(testResult.buildQuality.rating)}
+                      {t(`reviews:rating.${testResult.buildQuality.rating}`)}
                     </span>
                   </div>
                   
@@ -318,7 +313,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                   <div className="space-y-2">
                     <h4 className="font-semibold text-foreground">{t('reviews:testReport.componentDetails')}</h4>
                     {testResult.buildQuality.components.map((component, idx) => (
-                      <p key={idx} className="text-sm text-muted-foreground">• {translateText(component)}</p>
+                      <p key={idx} className="text-sm text-muted-foreground">• {t(`reviews:parts.${component.part}`, { rating: t(`reviews:rating.${component.rating}`) })}</p>
                     ))}
                     
                     {testResult.buildQuality.caseMatch ? (
@@ -350,7 +345,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                     <div className="text-center">
                       <p className="text-sm text-muted-foreground">{t('reviews:testReport.salesBoost')}</p>
                       <p className={`font-bold text-lg ${testResult.marketImpact.expectedSalesBoost >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                        {testResult.marketImpact.expectedSalesBoost >= 0 ? '+' : ''}{testResult.marketImpact.expectedSalesBoost}%
+                        {testResult.marketImpact.expectedSalesBoost >= 0 ? '+' : ''}{formatPercent(testResult.marketImpact.expectedSalesBoost)}
                       </p>
                     </div>
                   </div>
@@ -358,49 +353,16 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
                   <div className="space-y-2">
                     <p className="text-sm">
                       <span className="text-muted-foreground">{t('reviews:testReport.marketPosition')}</span>
-                      <span className="text-neon-green font-semibold">{translateText(testResult.marketImpact.marketPosition)}</span>
+                      <span className="text-neon-green font-semibold">{t(testResult.marketImpact.marketPosition)}</span>
                     </p>
                     
                     <p className="text-sm">
                       <span className="text-muted-foreground">{t('reviews:testReport.competitorResponse')}</span>
-                      <span className="text-neon-cyan">{translateText(testResult.marketImpact.competitorResponse)}</span>
+                      <span className="text-neon-cyan">{t(testResult.marketImpact.competitorResponse)}</span>
                     </p>
                   </div>
                 </CardContent>
               </Card>
-
-              {/* Preisempfehlung */}
-              {testResult.priceRecommendation && (
-                <Card className="border bg-card/80 border-yellow-400/50">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-yellow-400">
-                      <DollarSign className="w-5 h-5" />
-                      {t('reviews:testReport.priceRecommendation')}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="text-center">
-                        <p className="text-sm text-muted-foreground">{t('reviews:testReport.currentPrice')}</p>
-                        <p className="font-bold text-lg text-neon-cyan">
-                          {formatCurrency(testResult.priceRecommendation.currentPrice)}
-                        </p>
-                      </div>
-                      
-                      <div className="text-center">
-                        <p className="text-sm text-muted-foreground">{t('reviews:testReport.recommendedPrice')}</p>
-                        <p className="font-bold text-lg text-yellow-400">
-                          {formatCurrency(testResult.priceRecommendation.recommendedPrice)}
-                        </p>
-                      </div>
-                    </div>
-                    
-                    <p className="text-sm text-muted-foreground bg-card p-3 rounded">
-                      {translateText(testResult.priceRecommendation.reasoning)}
-                    </p>
-                  </CardContent>
-                </Card>
-              )}
             </div>
           </div>
 
@@ -413,7 +375,7 @@ export const TestReport = ({ model, testResult, onContinue, onRevise }: TestRepo
             </CardHeader>
             <CardContent>
               <p className="text-lg text-center text-neon-cyan bg-card p-4 sm:p-6 rounded-lg font-medium">
-                {translateText(testResult.finalVerdict)}
+                {testResult.finalVerdict.map(key => t(key, { name: model.name })).join(" ")}
               </p>
               
               <div className="flex flex-col-reverse gap-3 mt-6 sm:flex-row sm:justify-center sm:gap-4">

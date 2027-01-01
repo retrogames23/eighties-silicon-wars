@@ -1,8 +1,8 @@
 {
   "meta": {
     "description": "Verbindliches Glossar für konsistente Terminologie",
-    "version": "1.0.0",
-    "lastUpdated": "2025-10-03"
+    "version": "2.0.0",
+    "lastUpdated": "2027-01-01"
   },
   "terms": {
     "business": {
@@ -17,12 +17,19 @@
       "production": "Produktion",
       "development": "Entwicklung",
       "in_development": "in Entwicklung",
-      "company": "Unternehmen",
+      "company": "Firma",
       "competitor": "Konkurrent",
       "market": "Markt",
       "economy": "Wirtschaft",
       "quarter": "Quartal",
-      "year": "Jahr"
+      "year": "Jahr",
+      "device": "Gerät",
+      "turn": "Runde",
+      "reputation": "Ruf",
+      "slots": "Plätze",
+      "major_project": "Großprojekt",
+      "daily_price": "Tagespreis",
+      "selling_price": "Verkaufspreis"
     },
     "hardware": {
       "processor": "Prozessor",
@@ -103,17 +110,17 @@
   },
   "synonyms": {
     "avoid": {
-      "Firma": "Verwende 'Unternehmen'",
-      "Rechner": "Verwende 'Computer'",
-      "Grafik": "Verwende 'Grafikkarte'",
-      "Prozent": "Verwende '%' oder 'Prozent' konsistent",
-      "Tests": "Verwende 'Testbericht' oder 'Test' konsistent"
+      "Reputation": "Verwende 'Ruf'",
+      "Selling Price": "Verwende 'Verkaufspreis'",
+      "Spotpreis": "Verwende 'Tagespreis'",
+      "Megaprojekt": "Verwende 'Großprojekt'",
+      "Megaprojekte": "Verwende 'Großprojekte'"
     }
   },
   "style_rules": {
     "capitalization": "Substantive groß, Verben klein",
     "punctuation": "Keine Punkte bei Überschriften",
     "tone": "Sachlich, neutral, informativ",
-    "formality": "Sie-Form in UI, neutrale Anrede in News"
+    "formality": "Du-Form in der Oberfläche, neutrale Anrede in Nachrichten"
   }
 }

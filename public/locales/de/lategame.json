@@ -47,13 +47,5 @@
       "multimedia": "Multimedia-Welle im Spielermarkt"
     },
     "priceWar": "Preiskampf: {{firm}} senkt Preise"
-  },
-  "scale": {
-    "title": "Kosten durch Größe",
-    "warranty": "Garantie & Service",
-    "bureaucracy": "Verwaltung",
-    "complexity": "Modellvielfalt",
-    "coverage": "Support-Abdeckung: {{pct}} %",
-    "installed": "Rechner in Garantie: {{n}}"
   }
 }

@@ -4,23 +4,8 @@
     "business": "Business",
     "workstation": "Workstation"
   },
-  "positions": {
-    "budget": "Budget",
-    "midrange": "Mittelklasse",
-    "premium": "Premium"
-  },
-  "types": {
-    "gamer": "Gaming",
-    "office": "Büro"
-  },
   "revenue": {
-    "total": "Gesamtumsatz: {amount, number, ::currency/USD}",
-    "profit": "Gewinn: {amount, number, ::currency/USD}",
-    "margin": "Gewinnmarge: {percentage, number, ::percent}"
-  },
-  "units": {
-    "sold": "{count, plural, one {# verkauft} other {# verkauft}}",
-    "produced": "{count, plural, one {# produziert} other {# produziert}}"
+    "total": "Gesamtumsatz: {amount, number, ::currency/USD}"
   },
   "budget": {
     "marketing": "Marketing",
@@ -46,7 +31,7 @@
     },
     "hireNow": "Personal einstellen",
     "cap": "Effektive Obergrenze",
-    "efficiency": "Effizienz: {{pct}}%",
+    "efficiency": "Effizienz: {{pct}} %",
     "saturationBelow": "Unterhalb der optimalen Investition",
     "saturationInCap": "Optimaler Bereich",
     "saturationSaturated": "Sättigung — Team vergrößern für mehr Wirkung",
@@ -55,7 +40,7 @@
     "areaDescMarketing": "Werbung, PR, Reichweite. Hebt Verkaufszahlen und Markenbekanntheit.",
     "areaDescDevelopment": "Beschleunigt laufende Modell-Entwicklungen.",
     "areaDescResearch": "Erhöht dauerhaft die Chance auf eigene Custom Chips.",
-    "areaDescSupport": "Kundendienst — senkt Garantiekosten und schützt die Reputation.",
+    "areaDescSupport": "Kundendienst — senkt Garantiekosten und schützt den Ruf.",
     "effects": "Auswirkungen",
     "marketingDescription": "Werbung, PR und Markenaufbau",
     "developmentDescription": "Hardware- und Software-Entwicklung",

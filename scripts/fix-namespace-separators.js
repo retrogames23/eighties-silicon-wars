@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const glob = require('glob');
 
-const NAMESPACES = ['ui', 'economy', 'hardware', 'products', 'reviews', 'events', 'charts', 'common', 'news', 'toast', 'company', 'game', 'reports'];
+const NAMESPACES = ['ui', 'economy', 'hardware', 'reviews', 'common', 'news', 'toast', 'company', 'game', 'reports', 'financing', 'lategame', 'desk', 'story'];
 
 function fixFile(filePath) {
   let content = fs.readFileSync(filePath, 'utf8');

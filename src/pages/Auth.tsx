@@ -9,15 +9,17 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import type { User } from '@supabase/supabase-js';
 import { useTranslation } from 'react-i18next';
+import { authError, mailTarget } from '@/utils/authError';
 
 export default function Auth() {
-  const { t } = useTranslation(['toast', 'ui']);
+  const { t, i18n } = useTranslation(['toast', 'ui']);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
+  const linkExpired = new URLSearchParams(location.search).has('expired');
   const from = (location.state as { from?: string } | null)?.from ?? '/';
 
   useEffect(() => {
@@ -54,31 +56,23 @@ export default function Auth() {
 
     setLoading(true);
     try {
-      const redirectUrl = `${window.location.origin}/`;
-      
       const { error } = await supabase.auth.signUp({
         email,
         password,
         options: {
-          emailRedirectTo: redirectUrl
+          emailRedirectTo: mailTarget(i18n.language)
         }
       });
 
       if (error) {
-        if (error.message.includes('User already registered')) {
-          toast.error(t('toast:auth.emailExists'));
-        } else if (error.message.includes('Password should be')) {
-          toast.error(t('toast:auth.passwordTooShort'));
-        } else {
-          toast.error(t('toast:auth.registerError', { error: error.message }));
-        }
+        toast.error(['user_already_exists', 'email_exists'].includes(error.code ?? '') ? authError(t, error) : t('toast:auth.registerError', { error: authError(t, error) }));
       } else {
         toast.success(t('toast:auth.registerSuccess'));
         setEmail('');
         setPassword('');
       }
-    } catch (error: any) {
-      toast.error(t('toast:auth.registerError', { error: error.message }));
+    } catch (error) {
+      toast.error(t('toast:auth.registerError', { error: authError(t, error) }));
     } finally {
       setLoading(false);
     }
@@ -99,16 +93,12 @@ export default function Auth() {
       });
 
       if (error) {
-        if (error.message.includes('Invalid login credentials')) {
-          toast.error(t('toast:auth.invalidCredentials'));
-        } else {
-          toast.error(t('toast:auth.loginError', { error: error.message }));
-        }
+        toast.error(error.code === 'invalid_credentials' ? authError(t, error) : t('toast:auth.loginError', { error: authError(t, error) }));
       } else {
         toast.success(t('toast:auth.loginSuccess'));
       }
-    } catch (error: any) {
-      toast.error(t('toast:auth.loginError', { error: error.message }));
+    } catch (error) {
+      toast.error(t('toast:auth.loginError', { error: authError(t, error) }));
     } finally {
       setLoading(false);
     }
@@ -129,12 +119,15 @@ export default function Auth() {
     <div className="min-h-screen flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold">Home Computer Tycoon</CardTitle>
+          <CardTitle className="text-2xl font-bold">Computer Tycoon</CardTitle>
           <CardDescription>
             {t('ui:auth.description')}
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {linkExpired && (
+            <p role="alert" className="mb-4 rounded-md border border-border p-3 text-sm">{t('ui:auth.linkExpired')}</p>
+          )}
           <Tabs defaultValue="signin" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="signin">{t('ui:auth.signIn')}</TabsTrigger>

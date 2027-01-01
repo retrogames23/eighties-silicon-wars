@@ -5,7 +5,7 @@
     "revenue": {
       "title": "Revenue",
       "total": "Total revenue",
-      "licenses": "Licence income"
+      "licenses": "License income"
     },
     "expenses": {
       "title": "Expenses",
@@ -34,52 +34,6 @@
     "reputation": "Reputation"
   },
   "continue": "Continue to",
-  "quarterly": {
-    "title": "Quarterly Report",
-    "subtitle": "Detailed Profit & Loss Statement",
-    "close": "Close",
-    "coreMetrics": {
-      "revenue": "Revenue",
-      "totalCosts": "Total Costs",
-      "profit": "Profit",
-      "profitMargin": "Profit Margin"
-    },
-    "costBreakdown": {
-      "title": "Cost Breakdown",
-      "bomCosts": "Hardware Costs (BOM)",
-      "bomDescription": "of total costs",
-      "developmentCosts": "Development Costs",
-      "developmentDescription": "Amortized over lifetime",
-      "marketingCosts": "Marketing",
-      "marketingDescription": "Per unit sold",
-      "productionCosts": "Production",
-      "productionDescription": "8% of hardware costs",
-      "fixedOverhead": "Fixed Costs",
-      "fixedDescription": "$50 per unit sold"
-    },
-    "modelPerformance": {
-      "title": "Model Performance",
-      "unitsSold": "units sold",
-      "profit": "Profit",
-      "revenue": "Revenue:",
-      "hardwareCosts": "Hardware Costs:",
-      "profitMargin": "Profit Margin:"
-    },
-    "marketData": {
-      "marketPosition": "Market Position",
-      "marketShare": "Market Share:",
-      "unitsSold": "Units Sold:",
-      "budgetExpenses": "Budget Expenses",
-      "marketing": "Marketing:",
-      "development": "Development:",
-      "research": "Research:"
-    },
-    "assertions": {
-      "line1": "✓ ASSERTION: Quarterly report shows revenue/costs/profit separately",
-      "line2": "✓ ASSERTION: Profit margin = (Profit / Revenue) × 100",
-      "line3": "✓ ASSERTION: Total costs = BOM + Development + Marketing + Production + Fixed costs"
-    }
-  },
   "whyPanel": {
     "price": "Component costs {{value}}",
     "demand": "Demand {{value}}"
@@ -91,13 +45,13 @@
     "cashFlow": "Change in cash",
     "cash": "Cash at end of quarter",
     "hint": "Based on your current decisions. The range runs from the worst to the best luck.",
-    "models": "Per device",
+    "models": "Per computer",
     "possible": "With bad luck your company becomes insolvent this quarter.",
     "certain": "At this rate your company becomes insolvent this quarter.",
     "crisis": "Right now: {{names}}.",
     "demand": "demand {{value}}",
     "parts": "part costs {{value}}",
-    "noDevice": "No device is on sale this quarter.",
+    "noDevice": "No computer is on sale this quarter.",
     "production": "Production paid up front: {{cost}}.",
     "supply": "suppliers are rationing",
     "shortageAhead": "Shortage announced: parts will cost about {{rise}}% more next quarter and run short. A supply contract under “Computers” protects you.",
@@ -115,22 +69,22 @@
     "total": "Total",
     "versusLast": "{{change}} vs last quarter",
     "cashBridge": "Cash: {{from}} → {{to}}",
-    "developmentPaid": "You already paid for new devices ({{amount}}) when designing them. That is not deducted again here.",
+    "developmentPaid": "You already paid for new computers ({{amount}}) when designing them. That is not deducted again here.",
     "forecastWas": "The forecast was: {{units}} sales, change in cash {{cash}}.",
     "causes": {
       "season": "Season and market size",
       "economy": "Economy and events",
-      "aging": "Ageing and technical progress",
-      "lineup": "New or discontinued devices",
+      "aging": "Aging and technical progress",
+      "lineup": "New or discontinued computers",
       "price": "Your price changes",
       "awareness": "Awareness of your brand",
       "reputation": "Reputation with target groups",
-      "projects": "Mega projects",
+      "projects": "Major projects",
       "luck": "Luck",
       "rival": "{{firm}}",
       "family": "Loyal customers",
       "rivalsSoldOut": "Rivals were sold out",
-      "soldOut": "Sold-out devices"
+      "soldOut": "Sold-out computers"
     },
     "crisisOver": "{{name}} is over",
     "rivalQuiet": "Awareness, reputation and earlier decisions",
@@ -151,12 +105,12 @@
     "noEdge": "not better in a direct comparison",
     "rivalsSoldOutMore": "More buyers came to you from sold-out rivals than last quarter: {{firms}}.",
     "rivalsSoldOutLess": "Fewer buyers came to you from sold-out rivals than last quarter.",
-    "soldOutLess": "Fewer buyers left empty-handed than last quarter.",
-    "soldOutMore": "More buyers left empty-handed than last quarter.",
+    "soldOutLess": "Fewer buyers went away empty-handed than last quarter.",
+    "soldOutMore": "More buyers went away empty-handed than last quarter.",
     "stockUp": "Your stock value rose by {{amount}} to {{value}}. For the company value this counts as profit.",
     "stockDown": "Your stock value fell by {{amount}} to {{value}}. For the company value this reduces profit.",
     "clearance": "Clearing out stock brought in {{amount}} beforehand. That money was already in your account.",
-    "missed": "{{units}} wanted to buy from you, but there were no devices left."
+    "missed": "{{units}} wanted to buy from you, but there were no computers left."
   },
   "crises": {
     "dip1985": "1985 slump",
@@ -187,8 +141,8 @@
     "bestDeviceUnits": "{{name}} ({{units}})",
     "partial": "{{quarters}} quarters of this year were recorded.",
     "whyTitle": "Why your sales changed",
-    "why": "Fourth quarter: {{after}} machines, one year earlier {{before}}.",
-    "whyPartial": "Most recently {{after}} machines in a quarter, {{before}} when recording began.",
+    "why": "Fourth quarter: {{after}} computers, one year earlier {{before}}.",
+    "whyPartial": "Most recently {{after}} computers in a quarter, {{before}} when recording began.",
     "soldOut": {
       "up": "Your shelves were empty less often",
       "down": "Your shelves were empty more often"
@@ -198,7 +152,7 @@
       "down": "Rivals sold out less often"
     },
     "otherCauses": "Everything else",
-    "missed": "{{units}} buyers left empty-handed during the year.",
+    "missed": "{{units}} buyers went away empty-handed during the year.",
     "eventsTitle": "What happened this year",
     "events": {
       "device": "New computer: {{name}}",
@@ -224,17 +178,17 @@
       "worstDevice": {
         "title": "Weakest computer: {{name}}",
         "text": "{{units}} sold. That did not cover production, administration and development.",
-        "advice": "Before designing, check which customers a machine is for, and leave enough time before the next one."
+        "advice": "Before designing, check which customers a computer is for, and leave enough time before the next one."
       },
       "soldOut": {
         "title": "Empty shelves",
-        "text": "{{units}} buyers wanted a machine that was sold out. This is the profit you missed.",
-        "advice": "Book more production slots before a new machine arrives, and sign a supply contract before a shortage."
+        "text": "{{units}} buyers wanted a computer that was sold out. This is the profit you missed.",
+        "advice": "Book more production slots before a new computer arrives, and sign a supply contract before a shortage."
       },
       "storage": {
         "title": "Full warehouses",
-        "text": "This is what storing unsold machines cost.",
-        "advice": "Stay closer to the recommended production and clear out old machines earlier."
+        "text": "This is what storing unsold computers cost.",
+        "advice": "Stay closer to the recommended production and clear out old computers earlier."
       },
       "projects": {
         "title": "Major projects",

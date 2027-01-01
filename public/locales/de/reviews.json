@@ -1,44 +1,10 @@
 {
-  "rating": {
-    "excellent": "Ausgezeichnet",
-    "veryGood": "Sehr gut",
-    "good": "Gut",
-    "fair": "Befriedigend",
-    "poor": "Mangelhaft"
-  },
-  "summary": {
-    "office": "Büro-Leistung: {rating}",
-    "gaming": "Gaming-Leistung: {rating}",
-    "overall": "Gesamtwertung: {rating}"
-  },
-  "performance": {
-    "cpu": "Prozessor-Leistung",
-    "memory": "Speicher-Leistung",
-    "graphics": "Grafik-Leistung",
-    "sound": "Sound-Qualität"
-  },
-  "adjectives": {
-    "blazingFast": "blitzschnell",
-    "impressive": "beeindruckend",
-    "solid": "solide",
-    "adequate": "ausreichend",
-    "disappointing": "enttäuschend",
-    "outdated": "veraltet"
-  },
-  "report": {
-    "title": "Testbericht",
-    "score": "Bewertung",
-    "pros": "Vorteile",
-    "cons": "Nachteile",
-    "verdict": "Fazit",
-    "recommendation": "Empfehlung"
-  },
   "testReport": {
     "storage": {
       "missing": "Ohne Laufwerk lassen sich Spiele nicht laden — 10 Punkte Abzug bei der Spieletauglichkeit.",
       "cassetteOutdated": "Ab 1986 reicht eine Kassette für moderne Spiele nicht mehr: Diskettenlaufwerk oder besser erwartet — 10 Punkte Abzug bei der Spieletauglichkeit."
     },
-    "magazinTitle": "Computer Test Magazin",
+    "magazinTitle": "Computer-Test-Magazin",
     "subtitle": "Unabhängiger Testbericht",
     "gamingTitle": "Spieletauglichkeit",
     "businessTitle": "Bürotauglichkeit",
@@ -58,15 +24,122 @@
     "caseFits": "✓ Gehäuse passt perfekt zur Zielgruppe",
     "caseMismatch": "⚠ Gehäuse-Design könnte besser zur Hardware passen",
     "marketImpact": "Marktauswirkungen",
-    "reputation": "Reputation",
+    "reputation": "Ruf",
     "salesBoost": "Verkaufsbonus",
     "marketPosition": "Marktposition: ",
     "competitorResponse": "Konkurrenz-Reaktion: ",
-    "priceRecommendation": "Preisempfehlung",
-    "currentPrice": "Aktueller Preis",
-    "recommendedPrice": "Empfohlener Preis",
     "verdictTitle": "Testfazit",
     "actionRevise": "Computer überarbeiten",
     "actionPublish": "Computer veröffentlichen"
+  },
+  "comments": {
+    "gaming": {
+      "gfxTop": "Die exzellente Grafik setzt neue Maßstäbe für Spielerechner.",
+      "gfxGood": "Sehr gute Grafik, auch für anspruchsvolle Spiele.",
+      "gfxFair": "Solide Grafik für die meisten aktuellen Spiele.",
+      "gfxPoor": "Die schwache Grafik ist für Spiele ein großer Nachteil.",
+      "soundTop": "Der hervorragende Soundchip beeindruckt mit seinen Effekten.",
+      "soundGood": "Guter Sound macht Spiele spürbar besser.",
+      "soundPoor": "Der einfache Sound mindert den Spielspaß.",
+      "cpuGood": "Dank des starken Prozessors laufen Spiele flüssig.",
+      "cpuPoor": "Der Prozessor könnte für anspruchsvolle Spiele zu langsam sein.",
+      "colour": "Auf dem Farbmonitor sehen Spiele brillant aus.",
+      "noColour": "Ohne Farbmonitor geht bei Spielen viel verloren."
+    },
+    "business": {
+      "cpuTop": "Der exzellente Prozessor bewältigt auch anspruchsvollste Büroprogramme.",
+      "cpuGood": "Sehr gute Leistung für Fachprogramme und Tabellenkalkulation.",
+      "cpuFair": "Die Leistung reicht für einfache Büroarbeiten.",
+      "cpuPoor": "Der Prozessor ist für den Büroeinsatz zu schwach.",
+      "ramTop": "Viel Arbeitsspeicher, auch für große Programme.",
+      "ramGood": "Genug Arbeitsspeicher für die meisten Büroprogramme.",
+      "ramPoor": "Für größere Programme reicht der Arbeitsspeicher nicht.",
+      "hardDisk": "Die Festplatte bietet schnellen Zugriff auf Programme und Daten.",
+      "floppy": "Mit dem Diskettenlaufwerk lassen sich Daten sichern und austauschen.",
+      "noDrive": "Ohne Disketten- oder Festplattenlaufwerk ist Büroarbeit mühsam.",
+      "caseFits": "Das Gehäuse passt perfekt ins Büro.",
+      "caseGamer": "Das Gehäuse im Spiele-Look wirkt im Büro unprofessionell."
+    },
+    "workstation": {
+      "cpuTop": "Der Spitzenprozessor eignet sich für professionelles CAD und technische Berechnungen.",
+      "cpuGood": "Sehr gute Leistung für anspruchsvolle Aufgaben.",
+      "cpuFair": "Die Leistung reicht für einfachere Fachprogramme.",
+      "cpuPoor": "Für eine echte Workstation reicht der Prozessor nicht.",
+      "ramTop": "Viel Arbeitsspeicher für aufwendige Berechnungen und große Datenmengen.",
+      "ramGood": "Genug Arbeitsspeicher für mittlere Aufgaben.",
+      "ramPoor": "Zu wenig Arbeitsspeicher für professionelle Aufgaben.",
+      "hardDisk": "Auf die Festplatte passen auch große Projekte.",
+      "noHardDisk": "Ohne Festplatte ist die Arbeit an großen Projekten kaum möglich.",
+      "tooEarly": "Einen Markt für Workstations gibt es noch nicht."
+    }
+  },
+  "synergy": {
+    "top": "Prozessor, Grafik und Speicher gehören zum Besten, was es zurzeit gibt.",
+    "cpuRam": "Prozessor und Arbeitsspeicher passen gut zusammen.",
+    "cpuGpu": "Starker Prozessor und starke Grafik ergänzen sich.",
+    "audioVideo": "Bild und Ton sind beide hochwertig."
+  },
+  "bottleneck": {
+    "ramLow": "Zu wenig Arbeitsspeicher bremst den starken Prozessor.",
+    "ramHigh": "Der schwache Prozessor kann so viel Arbeitsspeicher nicht nutzen.",
+    "cpuGpu": "Prozessor und Grafik passen nicht zusammen."
+  },
+  "competitors": {
+    "strong": "Die Konkurrenz wird ihre Entwicklung verstärken.",
+    "moderate": "Die Konkurrenz wird nur wenig reagieren.",
+    "weak": "Der schwache Test macht der Konkurrenz Mut."
+  },
+  "position": {
+    "leader": "Kann Marktführer werden",
+    "strong": "Stark",
+    "solid": "Solide",
+    "niche": "Nischengerät",
+    "hard": "Schwierig"
+  },
+  "verdict": {
+    "tail": {
+      "gaming": "Vor allem Spieler kommen voll auf ihre Kosten.",
+      "business": "Besonders fürs Büro ist das Gerät eine ausgezeichnete Wahl.",
+      "workstation": "Als Workstation ist das Gerät uneingeschränkt zu empfehlen.",
+      "allIdeal": "Das Gerät ist ausgewogen und damit der ideale Allrounder.",
+      "allStrong": "Das Gerät ist ausgewogen und damit ein starker Allrounder.",
+      "allSolid": "Es ist ein brauchbarer Allrounder.",
+      "nothing": "Besser werden muss das Gerät in jeder Hinsicht."
+    },
+    "lead": {
+      "exceptional": "{{name}} ist ein außergewöhnlicher Computer.",
+      "veryGood": "{{name}} leistet viel und ist eine empfehlenswerte Wahl.",
+      "solid": "{{name}} ist ein solider Computer.",
+      "basic": "{{name}} erfüllt die Grundanforderungen, zeigt aber spürbare Schwächen.",
+      "weak": "{{name}} hat deutliche Schwächen und eignet sich nur für wenige Zwecke."
+    },
+    "best": {
+      "gaming": "Seine Stärken zeigt das Gerät bei Spielen.",
+      "business": "Seine Stärken zeigt das Gerät im Büro.",
+      "workstation": "Seine Stärken zeigt das Gerät als Workstation."
+    },
+    "worst": {
+      "gaming": "Am meisten enttäuscht das Gerät bei Spielen. Bessere Bauteile sind dringend nötig.",
+      "business": "Am meisten enttäuscht das Gerät im Büro. Bessere Bauteile sind dringend nötig.",
+      "workstation": "Am meisten enttäuscht das Gerät als Workstation. Bessere Bauteile sind dringend nötig."
+    }
+  },
+  "rating": {
+    "excellent": "Exzellent",
+    "outstanding": "Hervorragend",
+    "veryGood": "Sehr gut",
+    "good": "Gut",
+    "satisfactory": "Befriedigend",
+    "sufficient": "Ausreichend",
+    "weak": "Schwach",
+    "poor": "Mangelhaft",
+    "notApplicable": "Entfällt"
+  },
+  "parts": {
+    "cpu": "Prozessor: {{rating}}",
+    "gpu": "Grafik: {{rating}}",
+    "ram": "Arbeitsspeicher: {{rating}}",
+    "sound": "Sound: {{rating}}",
+    "case": "Gehäuse: {{rating}}"
   }
 }

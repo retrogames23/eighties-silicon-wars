@@ -1,22 +1,29 @@
 {
   "auth": {
     "signOutSuccess": "Erfolgreich abgemeldet",
-    "signOutError": "Fehler beim Abmelden: {{message}}",
+    "signOutError": "Abmelden nicht möglich. {{error}}",
     "loginSuccess": "Erfolgreich angemeldet!",
-    "loginError": "Fehler bei der Anmeldung: {{error}}",
-    "logoutSuccess": "Erfolgreich abgemeldet",
-    "logoutError": "Fehler beim Abmelden: {{error}}",
-    "registerSuccess": "Registrierung erfolgreich! Öffne jetzt den Link in der Bestätigungsmail, danach kannst du dich anmelden.",
-    "registerError": "Fehler bei der Registrierung: {{error}}",
-    "invalidCredentials": "Ungültige Anmeldedaten. Bitte prüfe E-Mail und Passwort.",
+    "loginError": "Anmelden nicht möglich. {{error}}",
+    "registerSuccess": "Konto angelegt! Öffne jetzt den Link in der Bestätigungsmail, danach kannst du dich anmelden.",
+    "registerError": "Konto konnte nicht angelegt werden. {{error}}",
+    "invalidCredentials": "E-Mail oder Passwort ist falsch.",
     "emailExists": "Diese E-Mail-Adresse ist bereits registriert. Bitte melde dich an.",
     "passwordTooShort": "Das Passwort muss mindestens 6 Zeichen lang sein",
     "missingFields": "Bitte E-Mail und Passwort eingeben",
-    "resetEmailSent": "Reset-Link wurde an deine E-Mail gesendet",
-    "resetEmailError": "Fehler beim Senden: {{error}}",
-    "passwordResetSuccess": "Passwort erfolgreich zurückgesetzt!",
-    "passwordResetError": "Fehler beim Zurücksetzen: {{error}}",
-    "passwordMismatch": "Die Passwörter stimmen nicht überein."
+    "resetEmailSent": "Der Link ist an deine E-Mail-Adresse unterwegs.",
+    "resetEmailError": "Der Link konnte nicht verschickt werden. {{error}}",
+    "passwordResetSuccess": "Passwort geändert!",
+    "passwordResetError": "Das Passwort konnte nicht geändert werden. {{error}}",
+    "passwordMismatch": "Die Passwörter stimmen nicht überein.",
+    "reasons": {
+      "rateLimit": "Zu viele Versuche. Bitte warte ein paar Minuten.",
+      "notConfirmed": "Deine E-Mail-Adresse ist noch nicht bestätigt. Öffne den Link in der Bestätigungsmail.",
+      "invalidEmail": "Diese E-Mail-Adresse ist ungültig.",
+      "samePassword": "Das neue Passwort muss anders sein als das alte.",
+      "weakPassword": "Dieses Passwort ist zu leicht zu erraten. Bitte wähle ein anderes.",
+      "sessionExpired": "Der Link ist abgelaufen. Bitte fordere einen neuen an.",
+      "unknown": "Der Server antwortet nicht wie erwartet. Bitte versuche es später noch einmal."
+    }
   },
   "saveGame": {
     "saved": "Spielstand gespeichert!",
@@ -33,8 +40,7 @@
     "autosaveErrorDesc": "Speichere von Hand über „Spiel speichern“, damit nichts verloren geht."
   },
   "turn": {
-    "failedTitle": "Runde konnte nicht abgeschlossen werden",
-    "failedDescription": "Bitte versuche es erneut."
+    "failedTitle": "Runde konnte nicht abgeschlossen werden"
   },
   "model": {
     "startedDesc_one": "{{name}} wird entwickelt. Das dauert ein Quartal.",

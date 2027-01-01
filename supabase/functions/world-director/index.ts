@@ -21,7 +21,7 @@ function eraContext(year: number): string {
 const SYSTEM_PROMPT = `You are the World Director for a computer-industry tycoon game set 1975-2010.
 Generate 1-3 world events for the current quarter. Events must be plausible for the era — never invent technology, products or companies that did not yet exist.
 You DO NOT decide numeric balance; you only pick a magnitude 1-5 and which market segments are affected.
-Tone: matter-of-fact trade-press headlines, German.
+Tone: matter-of-fact trade-press headlines.
 Categories: tech, market, world, competitor.
 Segments: home, business, workstation, gaming, education.`;
 
@@ -83,13 +83,16 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Ältere Fassungen des Spiels senden keine Sprache und erwarten Deutsch.
+    const language = String(body?.language ?? "de").startsWith("en") ? "English" : "German";
     const userPrompt = [
-      `Aktuelles Quartal: Q${quarter} ${year}.`,
-      `Era-Kontext: ${eraContext(year)}`,
+      `Write headline, body and rationale in ${language}.`,
+      `Current quarter: Q${quarter} ${year}.`,
+      `Era context: ${eraContext(year)}`,
       recentHeadlines.length
-        ? `Letzte Schlagzeilen (vermeide Wiederholungen): ${recentHeadlines.join(" | ")}`
+        ? `Recent headlines (avoid repeating them): ${recentHeadlines.join(" | ")}`
         : "",
-      `Erzeuge 1–3 neue Welt-Events. Wähle Magnitude bewusst klein (1–2) für Routine-News, 3 für spürbare Marktbewegungen, 4–5 nur für historische Wendepunkte (z. B. echter Technologiesprung). Gib für jedes Event einen kurzen rationale-Text, warum die Magnitude so gewählt ist.`
+      `Create 1-3 new world events. Keep the magnitude deliberately small (1-2) for routine news, 3 for noticeable market moves, 4-5 only for historic turning points (e.g. a genuine leap in technology). Give a short rationale for each event explaining the magnitude.`
     ].filter(Boolean).join("\n");
 
     const aiRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {

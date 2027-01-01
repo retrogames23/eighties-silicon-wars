@@ -12,7 +12,6 @@ import { buyBack, buybackCost, buybackPremium } from "@/lib/game/Investors";
 import { ACTIVE_STAKE, investorOf, shareholders, stakeOf } from "@/lib/game/Shareholders";
 import { niceStep } from "@/lib/game/steps";
 import { formatters } from "@/lib/i18n";
-import { vcById } from "@/lib/vcCharacters";
 import { LoanService } from "@/services/LoanService";
 import { calcQuarterlyAnnuity, MIN_LOAN } from "@/types/financing";
 
@@ -106,13 +105,13 @@ export const InvestorSheet = ({ id }: { id: string }) => {
   const affordable = cost <= game.company.cash;
   const percent = (n: number) => n.toLocaleString(i18n.language, { maximumFractionDigits: 1 });
   return (
-    <Sheet title={vcById(investorOf(round)).name} decides>
+    <Sheet title={t(`financing:cast.${investorOf(round)}.name`)} decides>
       <MajorityNote rounds={game.vcRounds} />
       <Investor round={round} gameState={game} />
       <section className="space-y-2 border-t pt-4">
         {stake <= 1 ? <h3 className="font-semibold">{t("desk:money.buyBack")}</h3>
           : <Stepper label={t("desk:money.buyBack")} value={Math.ceil(points)} min={1} max={Math.ceil(stake)} step={1} onChange={setWanted} />}
-        <p className="text-muted-foreground">{t("financing:investors.consequence", { name: vcById(investorOf(round)).name, left: percent(stake - points) })}</p>
+        <p className="text-muted-foreground">{t("financing:investors.consequence", { name: t(`financing:cast.${investorOf(round)}.name`), left: percent(stake - points) })}</p>
         {stake - points < ACTIVE_STAKE && stake >= ACTIVE_STAKE && <p className="text-amber">{t("financing:investors.losesHelp", { min: ACTIVE_STAKE })}</p>}
         <Button variant="outline" className="h-auto min-h-12 w-full whitespace-normal" disabled={!affordable} onClick={() => decide({ key: `buyBack:${id}`, text: "buyBack" }, g => buyBack(g, id, points))}>
           {affordable ? t("desk:money.buyBackButton", { cost: formatCurrency(cost) }) : t("financing:investors.tooExpensive")}

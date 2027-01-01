@@ -6,6 +6,7 @@ import { InviteEmail } from '../_shared/email-templates/invite.tsx'
 import { MagicLinkEmail } from '../_shared/email-templates/magic-link.tsx'
 import { RecoveryEmail } from '../_shared/email-templates/recovery.tsx'
 import { EmailChangeEmail } from '../_shared/email-templates/email-change.tsx'
+import { mailLanguage, type MailLanguage } from '../_shared/email-templates/language.ts'
 import { ReauthenticationEmail } from '../_shared/email-templates/reauthentication.tsx'
 
 const corsHeaders = {
@@ -15,7 +16,7 @@ const corsHeaders = {
 }
 
 // Configuration
-const SITE_NAME = "homecomputer-tycoon"
+const SITE_NAME = "Computer Tycoon"
 const SENDER_DOMAIN = "notify.computertycoon.app"
 const ROOT_DOMAIN = "computertycoon.app"
 const FROM_DOMAIN = "computertycoon.app"
@@ -120,6 +121,10 @@ async function handlePreview(req: Request): Promise<Response> {
   })
 }
 
+/** Betreff mit dem Namen des Spiels; ohne bekannte Sprache in beiden. */
+const subject = (lang: MailLanguage | undefined, de: string, en: string) =>
+  `${SITE_NAME}: ${lang ? { de, en }[lang] : `${de} / ${en}`}`
+
 // The SDK handler owns verification, dispatch, and retry semantics; this file
 // owns only the email decisions: subjects, templates, and per-type props.
 const handler = createAuthEmailHandler({
@@ -128,56 +133,73 @@ const handler = createAuthEmailHandler({
   senderDomain: SENDER_DOMAIN,
   sendUrl: Deno.env.get('LOVABLE_SEND_URL'),
   emails: {
-    signup: {
-      subject: 'Confirm your email',
-      render: (data) =>
-        React.createElement(SignupEmail, {
+    signup: (data) => {
+      const lang = mailLanguage(data.url)
+      return {
+        subject: subject(lang, 'Bestätige deine E-Mail-Adresse', 'Confirm your email address'),
+        element: React.createElement(SignupEmail, {
+          lang,
           siteName: SITE_NAME,
           siteUrl: SITE_URL,
           recipient: data.email,
           confirmationUrl: data.url,
         }),
+      }
     },
-    invite: {
-      subject: "You've been invited",
-      render: (data) =>
-        React.createElement(InviteEmail, {
+    invite: (data) => {
+      const lang = mailLanguage(data.url)
+      return {
+        subject: subject(lang, 'Du bist eingeladen', 'You are invited'),
+        element: React.createElement(InviteEmail, {
+          lang,
           siteName: SITE_NAME,
           siteUrl: SITE_URL,
           confirmationUrl: data.url,
         }),
+      }
     },
-    magiclink: {
-      subject: 'Your login link',
-      render: (data) =>
-        React.createElement(MagicLinkEmail, {
+    magiclink: (data) => {
+      const lang = mailLanguage(data.url)
+      return {
+        subject: subject(lang, 'Dein Link zum Anmelden', 'Your sign-in link'),
+        element: React.createElement(MagicLinkEmail, {
+          lang,
           siteName: SITE_NAME,
           confirmationUrl: data.url,
         }),
+      }
     },
-    recovery: {
-      subject: 'Reset your password',
-      render: (data) =>
-        React.createElement(RecoveryEmail, {
+    recovery: (data) => {
+      const lang = mailLanguage(data.url)
+      return {
+        subject: subject(lang, 'Setze dein Passwort zurück', 'Reset your password'),
+        element: React.createElement(RecoveryEmail, {
+          lang,
           siteName: SITE_NAME,
           confirmationUrl: data.url,
         }),
+      }
     },
-    email_change: {
-      subject: 'Confirm your new email',
-      render: (data) =>
-        React.createElement(EmailChangeEmail, {
+    email_change: (data) => {
+      const lang = mailLanguage(data.url)
+      return {
+        subject: subject(lang, 'Bestätige deine neue E-Mail-Adresse', 'Confirm your new email address'),
+        element: React.createElement(EmailChangeEmail, {
+          lang,
           siteName: SITE_NAME,
           oldEmail: data.old_email ?? '',
           email: data.email,
           newEmail: data.new_email ?? '',
           confirmationUrl: data.url,
         }),
+      }
     },
-    reauthentication: {
-      subject: 'Your verification code',
-      render: (data) =>
-        React.createElement(ReauthenticationEmail, { token: data.token ?? '' }),
+    reauthentication: (data) => {
+      const lang = mailLanguage(data.url)
+      return {
+        subject: subject(lang, 'Dein Bestätigungscode', 'Your verification code'),
+        element: React.createElement(ReauthenticationEmail, { lang, token: data.token ?? '' }),
+      }
     },
   },
 })

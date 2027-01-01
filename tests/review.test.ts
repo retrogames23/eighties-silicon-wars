@@ -39,7 +39,7 @@ describe("Testbericht", () => {
 
   it("erkennt einen besseren eigenen Chip als besser", () => {
     const chip = { id: "c", name: "Pixel GPU", type: "gpu", performance: 100, cost: 200, description: "", exclusive: true, developedYear: 1986, developedQuarter: 1 };
-    const before = rateParts(device({ gpu: "VGA Graphics" }), 1987, 1).scores[0].score;
+    const before = rateParts(device({ gpu: "EGA Graphics" }), 1987, 1).scores[0].score;
     HardwareManager.setCustomChips([chip] as never);
     try {
       expect(rateParts(device({ gpu: HardwareManager.customChipDisplayName(chip as never) }), 1987, 1).scores[0].score).toBeGreaterThan(before);

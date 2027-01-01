@@ -9,7 +9,7 @@
 //       Budget-Segment      : 25–35 %
 //       Mid-Range           : 35–50 %
 //       Premium             : 50–65 %
-//   - Inflation 3 %/Jahr auf BOM, Gehälter, Marketing-Effizienz.
+//   - Inflation 3 %/Jahr auf Gehälter und Marketing-Effizienz. Teilepreise sind Dollar jener Zeit.
 //   - Markt-Events können BOM-Multiplikator setzen (price_multiplier aus market_events).
 //
 // Der "alte" Marketing-pro-Einheit-Posten bleibt als reiner Reporting-Wert in der
@@ -46,16 +46,6 @@ const APPEAL_WEIGHTS: Record<Segment, Partial<Record<AppealPart, number>>> = {
 const TV_PERFORMANCE = 50;
 /** Für Spieler zählt bei der CD-ROM, wie viel Spiel daraufpasst; Büros können darauf nichts speichern. */
 const CD_ROM_GAMER_PERFORMANCE = 100;
-
-// Preisverfall-Konstanten pro Komponententyp (pro Quartal)
-export const PRICE_DECAY_RATES = {
-  cpu: 0.03,
-  gpu: 0.04,
-  memory: 0.05,
-  sound: 0.02,
-  storage: 0.03,
-  display: 0.025,
-} as const;
 
 // Jährliche Inflationsrate
 export const ANNUAL_INFLATION = 0.03;
@@ -108,39 +98,14 @@ export class EconomyModel {
     return 'premium';
   }
 
-  /**
-   * BOM-Kosten mit Preisverfall, Inflation und Event-Multiplikator.
-   */
+  /** Materialkosten je Gerät in diesem Quartal; `eventMultiplier` für Ereignisse wie knappen Arbeitsspeicher. */
   static calculateBOMCostsWithDecay(
     model: any,
     currentYear: number,
     currentQuarter: number,
     eventMultiplier: number = 1
   ): number {
-    const baseCost = HardwareManager.calculateModelCost(model);
-    const quartersSinceStart = (currentYear - 1983) * 4 + (currentQuarter - 1);
-
-    const components = ['cpu', 'gpu', 'memory', 'sound'] as const;
-    let adjustedCost = 0;
-
-    components.forEach(compType => {
-      const compData = this.getComponentData(model, compType);
-      if (compData) {
-        const decayRate = PRICE_DECAY_RATES[compType] || 0.03;
-        const currentPrice = compData.cost * Math.pow(1 - decayRate, quartersSinceStart);
-        adjustedCost += Math.max(compData.cost * 0.3, currentPrice);
-      }
-    });
-
-    const accessoryCost = (baseCost - this.getBaseComponentsCost(model)) * Math.pow(0.98, quartersSinceStart);
-    adjustedCost += Math.max(accessoryCost * 0.5, accessoryCost);
-
-    // Inflation auf finale BOM
-    adjustedCost *= this.getInflationFactor(currentYear);
-    // Markt-Events (z.B. RAM-Knappheit)
-    adjustedCost *= eventMultiplier;
-
-    return Math.round(adjustedCost);
+    return Math.round(HardwareManager.calculateModelCost(model, currentYear, currentQuarter) * eventMultiplier);
   }
 
   /** Marktgeltung nach Alter: Jedes Quartal verliert ein Gerät 10 % seiner Zugkraft. */
@@ -231,25 +196,6 @@ export class EconomyModel {
       grossMargin,
       priceTier,
     };
-  }
-
-  // Helper-Funktionen
-  static getComponentData(model: any, compType: string): { cost: number } | null {
-    switch (compType) {
-      case 'cpu': return HardwareManager.getComponentByCPU(model.cpu);
-      case 'gpu': return HardwareManager.getComponentByGPU(model.gpu);
-      case 'memory': return HardwareManager.getComponentByRAM(model.ram);
-      case 'sound': return HardwareManager.getComponentBySound(model.sound);
-      default: return null;
-    }
-  }
-
-  static getBaseComponentsCost(model: any): number {
-    const cpu = HardwareManager.getComponentByCPU(model.cpu)?.cost || 50;
-    const gpu = HardwareManager.getComponentByGPU(model.gpu)?.cost || 30;
-    const ram = HardwareManager.getComponentByRAM(model.ram)?.cost || 40;
-    const sound = HardwareManager.getComponentBySound(model.sound)?.cost || 5;
-    return cpu + gpu + ram + sound;
   }
 
   /**
@@ -345,12 +291,13 @@ export class EconomyModel {
     return found.length > 0 ? Math.max(...found) : type === 'storage' ? 0 : 15;
   }
 
+  /**
+   * Was die Zielgruppe höchstens zahlt, in Dollar jener Zeit. Ohne Teuerungsaufschlag:
+   * Rechner wurden in den 80ern billiger, nicht teurer.
+   */
   static getSegmentMaxPrice(segment: string, year: number, quarter: number = 1): number {
-    const basePrices = { gamer: 800, business: 2000, workstation: 5000 };
-    const basePrice = basePrices[segment as keyof typeof basePrices] || 1000;
-    const stepped = basePrice + (year - 1983) * (segment === 'gamer' ? 40 : segment === 'business' ? 200 : 400);
-    // Inflations-Aufschlag + Paradigm-Event-Multiplikator (z.B. Preisschlacht 1983).
-    return stepped * this.getInflationFactor(year) * getParadigmMaxPriceMultiplier(segment as Segment, year, quarter);
+    const [base, perYear] = { gamer: [640, 32], business: [1600, 160], workstation: [5000, 400] }[segment as Segment] ?? [800, 80];
+    return (base + (year - 1983) * perYear) * getParadigmMaxPriceMultiplier(segment as Segment, year, quarter);
   }
 
   static getSeasonalityFactor(quarter: number): number {

@@ -61,7 +61,7 @@ export const GameEnd = ({ gameEndCondition: { outcome, bankruptcy, finalResults 
       <div className="text-sm">
         {gameState.customChips.length > 0 && (
           <Why title={t("story:end.chips", { count: gameState.customChips.length })}>
-            {gameState.customChips.map(c => <p key={c.id}><span className="font-semibold text-foreground">{c.name}:</span> {chipText(t, { ...c, year: c.developedYear })}</p>)}
+            {gameState.customChips.map(c => <p key={c.id}><span className="font-semibold text-foreground">{c.name}:</span> {chipText(t, { ...c, year: c.developedYear, quarter: c.developedQuarter, launchCost: c.cost })}</p>)}
           </Why>
         )}
         <Why title={t("story:end.history")}><p>{t("story:end.historyText")}</p></Why>

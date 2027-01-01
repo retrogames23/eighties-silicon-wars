@@ -49,10 +49,10 @@
     "zilogZ80": "8-bit processor, 2.5 MHz - Reliable and proven",
     "intel8086": "16-bit processor, 5 MHz - Modern business power",
     "motorola68000": "16/32-bit processor, 8 MHz - Premium performance",
-    "intel80286": "16-bit processor, 12 MHz - High-end computing",
+    "intel80286": "16-bit processor, 6 MHz - High-end computing",
     "intel80386": "32-bit processor, 16 MHz - Future technology",
     "intel80486": "32-bit processor, 25 MHz - Top of the range",
-    "mosVic": "160x200 pixels, 16 colors - Simple graphics",
+    "mosVic": "176x184 pixels, 16 colors - Simple graphics",
     "tiTms9918": "256x192 pixels, 16 colors - Solid gaming graphics",
     "atariGtia": "320x192 pixels, 256 colors - Atari technology",
     "commodoreVicII": "320x200 pixels, sprites - The C64 chip",
@@ -74,7 +74,7 @@
     "soundBlaster": "Digital samples + FM - Premium PC audio",
     "soundBlasterPro": "Stereo digital audio - Professional sound",
     "cassetteDrive": "Data storage on cassette - Cheap but slow",
-    "floppy525": "160KB floppy disks - Standard storage",
+    "floppy525": "360KB floppy disks - Standard storage",
     "floppy35": "720KB floppy disks - Modern disks",
     "hardDrive5mb": "5 megabyte hard drive - Permanent storage",
     "hardDrive10mb": "10 megabyte hard drive - More capacity",
@@ -85,7 +85,9 @@
     "rgbMonitor": "Color RGB monitor - Brilliant colors",
     "egaMonitor": "Enhanced graphics monitor - Professional",
     "vgaMonitor": "VGA high-resolution monitor - Best image quality",
-    "multisyncMonitor": "Multi-standard monitor - Workstation class"
+    "multisyncMonitor": "Multi-standard monitor - Workstation class",
+    "4mbRam": "4 megabytes of memory - For big programs with windows",
+    "hardDrive40mb": "40 megabyte hard drive - Room for the whole office"
   },
   "ownChip": {
     "cpu": "Your own processor from {{year}}, {{advantage}}% more performance for the money than the market",
@@ -106,6 +108,7 @@
     "rgbMonitor": "RGB monitor",
     "egaMonitor": "EGA monitor",
     "vgaMonitor": "VGA monitor",
-    "multisyncMonitor": "Multisync monitor"
+    "multisyncMonitor": "Multisync monitor",
+    "hardDrive40mb": "40 MB hard drive"
   }
 }

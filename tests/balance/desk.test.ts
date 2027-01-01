@@ -10,8 +10,8 @@ const items = async (g: Game): Promise<DeskItem[]> => {
   const f = await forecastQuarter(g);
   return deskItems(g, f, f ? await priceGains(g, f) : {});
 };
-/** Die besten Teile, die sich die Firma leisten kann. */
-const invent = (g: Game, family: string | null) => [Infinity, 400, 200, 100].some(cap =>
+/** Die besten Teile, die sich die Firma leisten kann; das erste Gerät bleibt ohne Festplatte. */
+const invent = (g: Game, family: string | null) => (g.models.length > 0 ? [Infinity, 400, 200, 100] : [200, 100]).some(cap =>
   design(g, (["cpu", "gpu", "memory", "sound", "storage"] as const).map(t => available(g, t, cap)[0]), c => c * 2, family));
 
 /** Nimmt jeden Vorschlag an und entwirft, wenn der Schreibtisch es verlangt. Sonst tut er nichts. */

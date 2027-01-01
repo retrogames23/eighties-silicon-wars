@@ -40,7 +40,7 @@ describe("Was die Zielgruppen mögen", () => {
   });
 
   it("jede Festplatte lohnt sich im Büro, sobald es sie gibt", () => {
-    for (const [name, year, quarter] of [["Festplatte 5MB", 1985, 2], ["Festplatte 10MB", 1986, 3], ["Festplatte 20MB", 1987, 2]] as const) {
+    for (const [name, year, quarter] of [["Festplatte 5MB", 1983, 1], ["Festplatte 10MB", 1983, 2], ["Festplatte 20MB", 1984, 3], ["Festplatte 40MB", 1987, 2]] as const) {
       const floppy = on(year, quarter, "storage").filter(c => c.name.startsWith("Diskette")).reduce((a, b) => b.performance > a.performance ? b : a);
       const base = strong(year, quarter);
       expect(`${name}: ${profit("business", year, quarter, base, [part(name)]) > profit("business", year, quarter, base, [floppy])}`).toBe(`${name}: true`);

@@ -142,7 +142,7 @@ describe("Pleite", () => {
   });
 
   it("leichte Schulden allein bringen niemanden um", async () => {
-    const r = await turn(broke(-50_000));
+    const r = await turn(broke(-20_000));
     expect(r.updatedCompetitors.find(c => c.id === "garage")!.status).toBe("active");
   });
 

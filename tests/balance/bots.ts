@@ -245,10 +245,12 @@ const firm = ({ cap, every, parts = allround, price = r => r.recommended, jumps,
 };
 
 const rising = (start: number, perYear: number) => (g: Game) => start + (g.year - 1983) * perYear;
+/** Höchstpreis für Laufwerk und Monitor: Das erste Gerät muss die kleine Kasse noch tragen. */
+const extras = (g: Game) => g.models.length === 0 ? 200 : 450;
 /** Ab 1987 zählt auch für Konstruktion und Büro, was auf dem Schirm zu sehen ist: Wer dann Technik verkauft, liefert einen Monitor mit. */
-const withMonitor = (g: Game, cap: number) => [...allround(g, cap), g.year >= 1987 ? best(g, "display", cap) : undefined];
+const withMonitor = (g: Game, cap: number) => [...allround(g, cap, Math.min(cap, extras(g))), g.year >= 1987 ? best(g, "display", cap) : undefined];
 /** Mittelklasse muss technisch mitwachsen: Wer sein Teilebudget kaum erhöht, fällt zurück. */
-const MID_RANGE: Plan = { cap: rising(150, 90), every: 4, parts: withMonitor };
+const MID_RANGE: Plan = { cap: rising(80, 60), every: 4, parts: withMonitor };
 
 /** Baut die teuersten Geräte. */
 const TOP: Plan = { cap: () => Infinity, every: 4, parts: withMonitor };
@@ -326,7 +328,7 @@ export const TECH_LEADER: Bot = { name: "Technikführer: beste Teile, jährlich 
 /** Firmen bezahlen Rechenleistung, Speicher und einen guten Monitor. */
 export const OFFICE: Bot = {
   name: "Büro: beste Teile mit Monitor, jährlich neu",
-  play: firm({ ...TOP, parts: (g, cap) => [...allround(g, cap), best(g, "display", cap)] }),
+  play: firm({ ...TOP, parts: (g, cap) => [...allround(g, cap, Math.min(cap, extras(g))), best(g, "display", Math.min(cap, extras(g)))] }),
 };
 
 /** Der Technikführer mit anderer Familienplanung. */

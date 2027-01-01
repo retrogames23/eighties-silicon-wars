@@ -8,6 +8,7 @@
 | [../AGENTS.md](../AGENTS.md) | Binding rules for changing the game |
 | [technical-status.md](technical-status.md) | Result of the last technical review and open work |
 | [headquarters.md](headquarters.md) | The living headquarters: workforce, sources, rooms, pictures |
+| [hardware-quellen.md](hardware-quellen.md) | Release dates and prices of the parts: sources, estimates, simplifications |
 | [i18n-style-guide.md](i18n-style-guide.md) | Wording and terms in German and English |
 
 ## Historical

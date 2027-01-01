@@ -89,7 +89,7 @@ export const baseBuyers = (segment: MarketSegment, year: number, quarter: number
 /** Übliche Käuferzahl eines Quartals ohne Saison. */
 function yearlyBuyers(segment: MarketSegment, year: number, quarter: number): number {
   const y = year - 1983;
-  const size = segment === "gamer" ? 90_000 + y * 17_000
+  const size = segment === "gamer" ? 90_000 + y * 12_000
     : segment === "business" ? 30_000 + y * 3_000
     : year >= 1987 ? 4_000 + (year - 1987) * 1_500 : 0;
   return size * getParadigmSegmentSizeMultiplier(segment, year, quarter);

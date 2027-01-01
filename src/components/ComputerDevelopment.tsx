@@ -92,7 +92,7 @@ export const ComputerDevelopment = ({ onBack, onModelComplete, currentYear, curr
   useBackLayer(currentStep === 'testreport', () => setCurrentStep('build'));
 
   const totalCost = selectedComponents.reduce((sum, comp) => sum + comp.cost, 0) + (selectedCase?.price || 0);
-  // Was die Teile beim Verkauf in diesem Quartal kosten.
+  // Dasselbe zu den Preisen, mit denen die Runde rechnet; ohne gewähltes Gehäuse mit einem üblichen.
   const unitCost = draftUnitCost(selectedComponents, selectedCase?.price || 0, currentYear, currentQuarter);
   const averagePerf = averagePerformance(selectedComponents);
   const developmentCost = draftDevelopmentCost(selectedComponents, currentYear, joined !== null);

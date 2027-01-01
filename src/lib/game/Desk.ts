@@ -33,7 +33,7 @@ export type Target =
   | { kind: "device" | "rival" | "investor"; id: string }
   | { kind: "area"; area: BudgetArea }
   | { kind: "segment"; segment: "gamer" | "business" | "workstation" }
-  | { kind: "capacity" | "supply" | "families" | "credit" | "loan" | "pitch" | "projects" | "sales" | "value" | "account" | "reports" | "headquarters" | "order" | "forecast" | "advisor" }
+  | { kind: "capacity" | "supply" | "families" | "credit" | "loan" | "pitch" | "projects" | "sales" | "value" | "account" | "reports" | "headquarters" | "order" | "pact" | "forecast" | "advisor" }
   | { kind: "tab"; tab: "development" | "market" | "management" | "financing" }
   | { kind: "workshop"; family?: string };
 
@@ -198,6 +198,13 @@ export function deskItems(g: GameState, f: Forecast | null, gains: PriceGains = 
   const offer = g.bigOrders?.offer, lacking = f?.bigOrder && f.bigOrder.units - f.bigOrder.delivered;
   if (offer && !offer.answer) {
     items.push({ id: "order", text: "order", tone: "normal", params: { client: offer.client, units: offer.units, price: offer.price }, target: { kind: "order" } });
+  }
+  const pact = g.pacts?.offer;
+  if (pact && !pact.answer) {
+    items.push({
+      id: "pact", text: `pact.${pact.kind}`, tone: "normal", target: { kind: "pact" },
+      params: pact.kind === "supplier" ? { maker: pact.maker, percent: Math.round(pact.discount * 100) } : { firm: pact.rival, chip: pact.chip.type },
+    });
   }
   if (lacking) {
     items.push({ id: "orderShort", text: "orderShort", tone: "urgent", params: { client: f.bigOrder!.client, units: lacking, cost: f.bigOrder!.penalty }, target: { kind: "order" } });

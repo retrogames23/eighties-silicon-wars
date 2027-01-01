@@ -17,9 +17,14 @@ export interface HardwareComponent {
   available: boolean;
   isCustomChip?: boolean;
   exclusiveToPlayer?: boolean;
+  /** Im Preis enthaltene Abgabe an den Rivalen, von dem der Chip stammt. */
+  royalty?: number;
+  from?: string;
+  /** Vorhanden, aber durch einen Vertrag gesperrt. */
+  bound?: boolean;
 }
 
-interface KnownPart { performance: number; cost: number; year: number; quarter: number }
+interface KnownPart { performance: number; cost: number; year: number; quarter: number; royalty?: number }
 
 export class HardwareManager {
   /**
@@ -63,7 +68,9 @@ export class HardwareManager {
         name: this.customChipDisplayName(chip),
         type: chip.type as HardwareComponent['type'],
         performance: chip.performance,
-        cost: partPrice(chip.type as PartType, chip.cost, { year: chip.developedYear, quarter: chip.developedQuarter }, currentYear, currentQuarter),
+        cost: partPrice(chip.type as PartType, chip.cost, { year: chip.developedYear, quarter: chip.developedQuarter }, currentYear, currentQuarter) + (chip.royalty ?? 0),
+        royalty: chip.royalty,
+        from: chip.from,
         launchCost: chip.cost,
         description: '',
         year: chip.developedYear,
@@ -101,7 +108,7 @@ export class HardwareManager {
     const part = PARTS[type].find(c => c.name === name);
     if (part) return part;
     const chip = this.customChips.find(c => c.type === type && this.customChipDisplayName(c) === name);
-    return chip ? { performance: chip.performance, cost: chip.cost, year: chip.developedYear, quarter: chip.developedQuarter } : null;
+    return chip ? { performance: chip.performance, cost: chip.cost, year: chip.developedYear, quarter: chip.developedQuarter, royalty: chip.royalty } : null;
   }
 
   /** `cost` ist der Preis beim Erscheinen; den heutigen nennt `calculateModelCost`. */
@@ -139,7 +146,7 @@ export class HardwareManager {
     accessories?: string[];
     case?: { price: number };
   }, year: number, quarter: number): number {
-    const price = (type: PartType, part: KnownPart | null) => part ? partPrice(type, part.cost, part, year, quarter) : 0;
+    const price = (type: PartType, part: KnownPart | null) => part ? partPrice(type, part.cost, part, year, quarter) + (part.royalty ?? 0) : 0;
     let total = price('cpu', this.getComponentByCPU(model.cpu))
       + price('gpu', model.gpu ? this.getComponentByGPU(model.gpu) : null)
       + price('memory', this.getComponentByRAM(model.ram))

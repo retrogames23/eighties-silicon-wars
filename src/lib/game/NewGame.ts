@@ -1,5 +1,6 @@
 // Der eine Startzustand einer neuen Partie (Neues Spiel UND Neustart).
 
+import type { Pacts } from "@/lib/game/Pacts";
 import type { SupplyContract } from "@/lib/game/Supply";
 import type { Capacity } from "@/lib/game/Capacity";
 import type { BigOrders } from "@/lib/game/BigOrders";
@@ -41,6 +42,8 @@ export interface GameState extends PlaythroughData {
     lastQuarterExpenses?: Record<string, number>;
     /** Davon aus Großaufträgen (Teil von quarterlyRevenue). */
     orderIncome?: number;
+    /** Einmaliges Geld eines Rivalen für einen Chip (nicht in quarterlyRevenue). */
+    chipFee?: number;
     additionalRevenue?: {
       softwareLicenses: { games: number; office: number };
       supportService: { b2c: number; b2b: number };
@@ -86,6 +89,8 @@ export interface GameState extends PlaythroughData {
   supplyPlan?: number;
   /** Anfrage und laufender Auftrag eines Großkunden. */
   bigOrders?: BigOrders;
+  /** Angebot, laufender Vertrag und fremde Chips aus Abkommen. */
+  pacts?: Pacts;
   /** Marktberichte der letzten vier Quartale, neuester zuletzt. */
   marketReports?: MarketReport[];
   /** Markt des letzten Quartals und warum sich die Verkäufe geändert haben. */

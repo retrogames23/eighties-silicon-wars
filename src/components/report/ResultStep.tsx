@@ -18,6 +18,7 @@ const Note = ({ note }: { note: TurnNote }) => {
   const text = note.kind === "event" ? event(note.event)
     : note.kind === "chip" ? t("story:notes.chip", { name: note.chip.name, text: chipText(t, { ...note.chip, year: note.chip.developedYear, quarter: note.chip.developedQuarter, launchCost: note.chip.cost }) })
     : note.kind === "order" ? t(`story:notes.order.${note.text}`, { client: t(`desk:order.clients.${note.client}.name`), name: note.rival, units: formatters.number(note.units), amount: formatCompactCurrency(Math.abs(note.amount)) })
+    : note.kind === "pact" ? t(`story:notes.pact.${note.text}`, { name: note.firm, maker: note.maker && t(`desk:pact.makers.${note.maker}.name`), chip: note.chip, amount: formatCompactCurrency(note.amount ?? 0) })
     : t(`story:notes.${note.kind}`, { ...note });
   return <li className="flex gap-2.5"><Icon className={`mt-0.5 h-5 w-5 shrink-0 ${COLORS[note.tone]}`} aria-hidden />{text}</li>;
 };
@@ -69,8 +70,8 @@ export const ResultStep = ({ played: { results, notes } }: { played: PlayedQuart
       <Why title={t("story:result.bill")}>
         <div className="space-y-4 text-foreground">
           <Facts
-            rows={[[t("reports:financial.revenue.total"), formatCurrency(results.totalRevenue)], (results.licenseIncome ?? 0) > 0 && [t("reports:financial.revenue.licenses"), formatCurrency(results.licenseIncome)]]}
-            total={[t("reports:financial.revenue.title"), formatCurrency(results.totalRevenue + (results.licenseIncome ?? 0))]}
+            rows={[[t("reports:financial.revenue.total"), formatCurrency(results.totalRevenue)], (results.licenseIncome ?? 0) > 0 && [t("reports:financial.revenue.licenses"), formatCurrency(results.licenseIncome)], (results.chipFee ?? 0) > 0 && [t("reports:financial.revenue.chipFee"), formatCurrency(results.chipFee)]]}
+            total={[t("reports:financial.revenue.title"), formatCurrency(results.totalRevenue + (results.licenseIncome ?? 0) + (results.chipFee ?? 0))]}
           />
           <Facts rows={expenses.map(([key, n]) => [t(`reports:financial.expenses.${key}`), formatCurrency(-n)])} total={[t("reports:financial.expenses.title"), formatCurrency(-spent)]} />
           {results.cashBefore !== undefined && <Facts rows={[[t("story:result.cashBefore"), formatCurrency(results.cashBefore)]]} total={[t("story:result.cashAfter"), formatCurrency(results.cashBefore + total)]} />}

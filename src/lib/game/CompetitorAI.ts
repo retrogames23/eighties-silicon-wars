@@ -6,7 +6,7 @@
 // steht in RivalTurn.ts; was sie verkauft, entscheidet allein Market.ts.
 // ============================================================================
 
-import type { Competitor, CompetitorModel } from "@/lib/game/types";
+import type { Competitor, CompetitorModel, CustomChip } from "@/lib/game/types";
 import type { DifficultyProfile } from "@/lib/game/Difficulty";
 import { quarterIndex } from "@/lib/game/Difficulty";
 import { DISRUPTIONS, SEG_LEADER } from "@/lib/game/LateGame";
@@ -144,6 +144,10 @@ export function partsOnSale(year: number, quarter: number): HardwareComponent[] 
   return partsCache.get(key)!;
 }
 
+/** Chips aus Abkommen, die nur diese Firma verbauen darf. */
+export const chipParts = (chips: CustomChip[] | undefined, year: number, quarter: number): HardwareComponent[] =>
+  chips?.length ? HardwareManager.getAvailableComponents(year, quarter, chips).filter(p => p.isCustomChip) : [];
+
 export interface RivalDesign {
   spec: RivalSpec;
   components: HardwareComponent[];
@@ -152,12 +156,12 @@ export interface RivalDesign {
 /** Entwirft ein Gerät mit einem Höchstpreis je Bauteil. */
 export function designRival(
   c: RivalCharacter, profile: DifficultyProfile, year: number, quarter: number, ambition = 1,
-  withDisplay = c.withDisplay,
+  withDisplay = c.withDisplay, chips?: CustomChip[],
 ): RivalDesign {
   // Stärkere Rivalen (Schwierigkeit) leisten sich bessere Teile.
   const budget = (c.partBudget + Math.max(0, year - 1983) * c.partBudgetPerYear)
     * profile.aiAggression * inflationAt(year) * ambition;
-  const market = partsOnSale(year, quarter);
+  const market = [...partsOnSale(year, quarter), ...chipParts(chips, year, quarter)];
   const cpu = pick(market, "cpu", budget)!;
   const memory = pick(market, "memory", budget * 1.8)!;
   const gpu = pick(market, "gpu", budget);

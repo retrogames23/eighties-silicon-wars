@@ -105,7 +105,8 @@
       "partsShortfall": "Nicht gebrauchte Vertragsteile",
       "creditInterest": "Zinsen Betriebskredit",
       "storage": "Lagerkosten",
-      "orderPenalty": "Vertragsstrafe Großauftrag"
+      "orderPenalty": "Vertragsstrafe Großauftrag",
+      "chipPurchase": "Chip eines Rivalen gekauft"
     },
     "income": {
       "computerSales": "Computer-Verkäufe",
@@ -113,7 +114,8 @@
       "officeSoftwareLicenses": "Büro-Software-Lizenzen",
       "b2cSupport": "B2C-Support",
       "b2bSupport": "B2B-Support",
-      "bigOrders": "Großaufträge"
+      "bigOrders": "Großaufträge",
+      "chipFee": "Lizenz für deinen Chip"
     }
   },
   "auth": {
@@ -219,7 +221,10 @@
       "television": "Ohne Bildschirm, für den Fernseher",
       "caseDesign": "Design",
       "caseQuality": "Verarbeitung",
-      "caseHint": "Spieler achten auf das Design, Büros und Profis auf die Verarbeitung. {{ordinary}} ist gewöhnlich, mehr verkauft besser."
+      "caseHint": "Spieler achten auf das Design, Büros und Profis auf die Verarbeitung. {{ordinary}} ist gewöhnlich, mehr verkauft besser.",
+      "bound": "Gesperrt durch deinen Liefervertrag",
+      "foreignChip": "Chip von {{rival}}, bezahlt",
+      "foreignChipRoyalty": "Chip von {{rival}}, davon {{amount}} Abgabe"
     }
   },
   "competitors": {
@@ -273,7 +278,8 @@
       "cheap_parts": "Der Festpreis ist gerade günstig.",
       "unknown_brand": "Zu wenige Käufer kennen die Marke.",
       "losses": "Mehrere Verlustquartale in Folge.",
-      "out_of_money": "Die Kasse ist leer, und keine Bank leiht mehr Geld."
+      "out_of_money": "Die Kasse ist leer, und keine Bank leiht mehr Geld.",
+      "new_chip": "Der neue Chip soll schnell in den Handel."
     },
     "units": "{{units}} verkauft",
     "stock": "{{units}} im Lager",

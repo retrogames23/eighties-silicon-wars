@@ -49,6 +49,14 @@
       "lost": "Zu teuer: Der Kunde verzichtet ({{client}}).",
       "lostRival": "Zu teuer: {{name}} bekommt den Großauftrag ({{client}}).",
       "goneRival": "{{name}} liefert den Großauftrag, den du nicht wolltest ({{client}})."
+    },
+    "pact": {
+      "supplier": "Der Vertrag mit {{maker}} gilt ab jetzt: Teile sind billiger, neue Geräte bekommen nur diese Prozessoren.",
+      "supplierEnd": "Der Vertrag mit {{maker}} ist ausgelaufen. Du hast wieder freie Wahl beim Prozessor.",
+      "licence": "{{name}} zahlt dir im nächsten Quartal {{amount}} für die Lizenz an deinem Chip {{chip}}.",
+      "licenceLost": "Zu teuer: {{name}} verzichtet auf deinen Chip {{chip}}.",
+      "chip": "Der Chip {{chip}} von {{name}} liegt in deiner Werkstatt bereit.",
+      "taken": "{{name}} baut jetzt den Chip {{chip}}, den du nicht wolltest."
     }
   },
   "reason": {

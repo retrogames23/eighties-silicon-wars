@@ -105,7 +105,8 @@
       "partsShortfall": "Unused contract parts",
       "creditInterest": "Operating credit interest",
       "storage": "Storage",
-      "orderPenalty": "Big order penalty"
+      "orderPenalty": "Big order penalty",
+      "chipPurchase": "Chip bought from a rival"
     },
     "income": {
       "computerSales": "Computer Sales",
@@ -113,7 +114,8 @@
       "officeSoftwareLicenses": "Office Software Licenses",
       "b2cSupport": "B2C Support",
       "b2bSupport": "B2B Support",
-      "bigOrders": "Big orders"
+      "bigOrders": "Big orders",
+      "chipFee": "License for your chip"
     }
   },
   "auth": {
@@ -219,7 +221,10 @@
       "television": "No monitor, connects to a TV",
       "caseDesign": "Design",
       "caseQuality": "Build quality",
-      "caseHint": "Gamers care about design, offices and professionals about build quality. {{ordinary}} is ordinary, more sells better."
+      "caseHint": "Gamers care about design, offices and professionals about build quality. {{ordinary}} is ordinary, more sells better.",
+      "bound": "Locked by your supply contract",
+      "foreignChip": "Chip from {{rival}}, paid for",
+      "foreignChipRoyalty": "Chip from {{rival}}, including {{amount}} royalty"
     }
   },
   "competitors": {
@@ -273,7 +278,8 @@
       "cheap_parts": "The fixed price is favorable right now.",
       "unknown_brand": "Too few buyers know the brand.",
       "losses": "Several loss-making quarters in a row.",
-      "out_of_money": "The till is empty and no bank will lend any more."
+      "out_of_money": "The till is empty and no bank will lend any more.",
+      "new_chip": "The new chip should reach the shops quickly."
     },
     "units": "{{units}} sold",
     "stock": "{{units}} in stock",

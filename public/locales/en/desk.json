@@ -185,6 +185,23 @@
       "title": "Big order at risk: {{client}}",
       "detail": "{{units}} units are missing. That costs a {{cost}} penalty and reputation.",
       "button": "View"
+    },
+    "pact": {
+      "supplier": {
+        "title": "Supply contract: {{maker}}",
+        "detail": "{{percent}}% discount on all parts, but only its processors in new computers.",
+        "button": "View"
+      },
+      "licence": {
+        "title": "{{firm}} wants your chip",
+        "detail": "Money for you, better computers for your rival.",
+        "button": "View"
+      },
+      "chip": {
+        "title": "{{firm}} offers you a chip",
+        "detail": "{{chip}}, better than anything on the market. Pay or decline?",
+        "button": "View"
+      }
     }
   },
   "done": {
@@ -213,6 +230,12 @@
       "accept": "Big order accepted: {{client}}",
       "more": "Asked for more: {{client}}",
       "decline": "Big order declined: {{client}}"
+    },
+    "pact": {
+      "accept": "Deal accepted: {{name}}",
+      "more": "Asked for more: {{name}}",
+      "buy": "Chip bought: {{name}}",
+      "decline": "Offer declined: {{name}}"
     }
   },
   "firm": {
@@ -240,7 +263,18 @@
       "more": "you're asking for more",
       "decline": "declined"
     },
-    "orderDue": "delivered this quarter"
+    "orderDue": "delivered this quarter",
+    "pact": {
+      "open": "waiting for your answer",
+      "accept": "accepted",
+      "more": "you asked for more",
+      "buy": "paid once",
+      "decline": "declined"
+    },
+    "supplier_one": "{{maker}}, one more quarter",
+    "supplier_other": "{{maker}}, {{count}} more quarters",
+    "chips_one": "One chip from a rival",
+    "chips_other": "{{count}} chips from rivals"
   },
   "devices": {
     "new": "Design a new computer",
@@ -420,5 +454,92 @@
     "draftLacks": "Not right for the big order yet ({{client}}, {{points}} points required): {{list}}.",
     "promised": "This computer is promised to a big order ({{client}}). If you discontinue it, another one that fits is delivered, or you pay a penalty.",
     "partsNow": "Parts are short right now. Whatever the order needs will be missing from your other computers on the market."
+  },
+  "pact": {
+    "title": "Deals",
+    "makers": {
+      "zilog": {
+        "name": "Zilog",
+        "text": "Zilog wants its Z80 to stay in business and offers you a package price on all parts."
+      },
+      "motorola": {
+        "name": "Motorola",
+        "text": "Motorola is looking for loyal customers for the 68000 and offers you a package price on all parts."
+      },
+      "amd": {
+        "name": "AMD",
+        "text": "AMD builds Intel's processors up to the 80286 under license. A steady customer gets a package price on all parts."
+      }
+    },
+    "type": {
+      "gpu": "Graphics chip",
+      "sound": "Sound chip"
+    },
+    "discount": "Discount on all parts",
+    "percent": "{{value}}%",
+    "onlyCpu": "Processor for new computers, at most",
+    "term": "Term",
+    "termValue_one": "one quarter from {{start}}",
+    "termValue_other": "{{count}} quarters from {{start}}",
+    "yourChip": "Your chip",
+    "fee": "License fee, one time",
+    "performance": "Performance",
+    "performanceValue": "{{points}} (best on the market: {{market}})",
+    "partPrice": "Price per chip",
+    "better": "about +{{amount}}",
+    "worse": "about −{{amount}}",
+    "estimate_one": "Estimated for one quarter in today's market.",
+    "estimate_other": "Estimated for {{count}} quarters in today's market.",
+    "answers": {
+      "supplier": {
+        "accept": "Sign the contract",
+        "decline": "Stay free"
+      },
+      "licence": {
+        "accept": "Sell the license",
+        "more": "Ask for more",
+        "decline": "Keep the chip"
+      },
+      "chip": {
+        "accept": "Pay a royalty per computer",
+        "buy": "Pay once",
+        "decline": "Decline"
+      }
+    },
+    "supplier": {
+      "title": "{{name}} offers you a supply contract",
+      "accept": "You save about {{saving}} on parts. But new computers earn about {{lag}} less than with the best processor.",
+      "accept_free": "You save about {{saving}} on parts. For your newest computer, its processor is good enough today.",
+      "decline": "You pay the normal price and use whatever you like.",
+      "bound": "If a better processor comes out in the meantime, you have to wait until the contract ends."
+    },
+    "licence": {
+      "title": "{{name}} wants your chip",
+      "text": "{{name}} has seen your chip and wants to put it into its own computers.",
+      "accept": "{{fee}} for you. Your rival's next computer gets better and costs you about {{harm}}.",
+      "accept_free": "{{fee}} for you. Your rival's next computer gets better but takes hardly any customers from you today.",
+      "more": "{{percent}}% more: {{fee}}. Chance {{chance}}%, otherwise the deal is off.",
+      "decline": "Only you build it. {{rival}} goes away empty-handed."
+    },
+    "chip": {
+      "title": "{{name}} offers you a chip",
+      "text": "It was developed for a computer that {{name}} never built. Now it should at least bring in some money.",
+      "accept": "{{amount}} for every computer you build with it.",
+      "buy": "{{price}} next quarter, nothing after that.",
+      "decline": "Then {{rival}} will use it.",
+      "declineAlone": "Then it stays in the drawer.",
+      "cash": "You don't have that much cash right now. Paying once could put you in the red."
+    },
+    "why": {
+      "start": "Your answer takes effect in {{start}}. Without an answer, the offer is declined.",
+      "supplier": "The discount covers all parts in all computers. Anything already on sale or in development may keep any processor.",
+      "licence": "The money goes into your cash but does not count as ongoing profit. It raises your company value only by the amount itself.",
+      "chance": "The further your chip is ahead of all others, the more likely a rival is to pay more.",
+      "chip": "The royalty is part of the chip's price, in costs and price advice too. The fixed sum pays off if you build many computers with it."
+    },
+    "running_one": "{{maker}}: {{percent}}% discount on all parts for one more quarter. New computers get the {{cpu}} at most.",
+    "running_other": "{{maker}}: {{percent}}% discount on all parts for {{count}} more quarters. New computers get the {{cpu}} at most.",
+    "chipRoyalty": "{{name}}, {{type}} from {{rival}}: {{amount}} royalty per computer.",
+    "chipPaid": "{{name}}, {{type}} from {{rival}}: paid for, no royalty."
   }
 }

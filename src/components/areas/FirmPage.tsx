@@ -1,4 +1,4 @@
-import { Building2, BookOpen, Factory, Handshake, ReceiptText, Trophy } from "lucide-react";
+import { Building2, BookOpen, Factory, FileSignature, Handshake, ReceiptText, Trophy } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { GuideCard } from "@/components/desk/GuideCard";
 import { DeskList } from "@/components/desk/DeskList";
@@ -10,6 +10,7 @@ import { formatCompactCurrency } from "@/lib/formatters";
 import { accountOf } from "@/lib/game/Account";
 import { yearGoal } from "@/lib/game/Chronicle";
 import { headquartersOf } from "@/lib/game/Headquarters";
+import { characterOf } from "@/lib/game/CompetitorAI";
 import { valueRanking } from "@/lib/game/CompanyValue";
 import { shows } from "@/lib/game/Desk";
 import { PLAYER_ID } from "@/lib/game/Market";
@@ -27,6 +28,7 @@ export const FirmPage = () => {
   const goal = yearGoal(game);
   const { totalIncome, totalExpenses } = accountOf(game);
   const { offer, due } = game.bigOrders ?? {};
+  const { offer: pact, supplier, chips = [] } = game.pacts ?? {};
   const played = totalIncome + totalExpenses > 0;
   const projects = MEGA_PROJECTS.map(d => ({ id: d.id, state: game.megaProjects?.[d.id] }));
   const building = projects.filter(p => p.state?.status === "building").map(p => t(`lategame:projects.${p.id}.name`));
@@ -57,6 +59,13 @@ export const FirmPage = () => {
           <Row
             icon={Handshake} title={t("desk:firm.order")} onClick={() => open({ kind: "order" })} value={t("desk:order.pieces", { units: formatters.number((offer ?? due)!.units) })}
             detail={`${t(`desk:order.clients.${(offer ?? due)!.client}.name`)}: ${t(offer ? `desk:firm.orderAnswer.${offer.answer ?? "open"}` : "desk:firm.orderDue")}`}
+          />
+        )}
+        {(pact || supplier || chips.length > 0) && (
+          <Row
+            icon={FileSignature} title={t("desk:pact.title")} onClick={() => open({ kind: "pact" })}
+            detail={pact ? `${pact.kind === "supplier" ? t(`desk:pact.makers.${pact.maker}.name`) : characterOf(pact.rival)?.name}: ${t(`desk:firm.pact.${pact.answer ?? "open"}`)}`
+              : supplier ? t("desk:firm.supplier", { maker: t(`desk:pact.makers.${supplier.maker}.name`), count: supplier.left }) : t("desk:firm.chips", { count: chips.length })}
           />
         )}
         {shows.projects(game) && (

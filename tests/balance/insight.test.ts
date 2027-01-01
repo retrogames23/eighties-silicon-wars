@@ -146,7 +146,7 @@ describe("Marktbericht und Abrechnung", () => {
     await watch(2, "normal", 40, (g, r) => {
       const q = r.quarterResults;
       const spent = Object.values(q.expenses as Record<string, number>).reduce((s, n) => s + n, 0);
-      expect(Math.abs(q.totalRevenue + q.licenseIncome - spent - q.netCashFlow)).toBeLessThan(2);
+      expect(Math.abs(q.totalRevenue + q.licenseIncome + q.chipFee - spent - q.netCashFlow)).toBeLessThan(2);
       if (g.company.lastQuarterExpenses) expect(q.previous.netCashFlow).toBe(g.company.lastQuarterNetCashFlow);
     });
   }, 20_000);

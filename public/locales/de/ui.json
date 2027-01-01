@@ -191,7 +191,9 @@
         "label": "Schnellbau:",
         "budget": "Budget",
         "balanced": "Ausgewogen",
-        "highend": "High-End"
+        "highend": "High-End",
+        "saved_one": "An deine Kasse angepasst: Nach der Entwicklung reicht das Geld noch für {{count, number}} Gerät.",
+        "saved_other": "An deine Kasse angepasst: Nach der Entwicklung reicht das Geld noch für {{count, number}} Geräte."
       },
       "stats": {
         "performance": "Leistung",

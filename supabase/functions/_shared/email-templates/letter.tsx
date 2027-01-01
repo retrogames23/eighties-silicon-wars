@@ -44,37 +44,40 @@ const TAGLINE = {
   en: 'Computer Tycoon is a business game about the home computers of the eighties.',
 }
 
-/** Rahmen aller Konto-Mails: Name und Zeichen des Spiels, darunter der Brief. */
+/** Rahmen aller Konto-Mails: ein Farbmonitor im beigen Gehäuse, der Brief steht auf dem Bildschirm. */
 export const LetterEmail = ({ lang, de, en, href, code }: LetterEmailProps) => {
   const letters = { de, en }
   const shown: MailLanguage[] = lang ? [lang] : ['de', 'en']
   return (
     <Html lang={shown[0]} dir="ltr">
-      <Head />
+      <Head>
+        {/* Die Mail bringt ihre Farben mit; Mailprogramme sollen sie nicht umfärben. */}
+        <meta name="color-scheme" content="light only" />
+        <meta name="supported-color-schemes" content="light only" />
+      </Head>
       <Preview>{shown.map((l) => letters[l].title).join(' / ')}</Preview>
       <Body style={main}>
         <Container style={container}>
-          <Section style={header}>
-            <Link href={SITE_URL} style={brand}>
-              <Img src={`${SITE_URL}/icons/icon-192.png`} width="40" height="40" alt="" style={logo} />
-              Computer Tycoon
+          <Section style={screen}>
+            <Link href={SITE_URL}>
+              <Img src={`${SITE_URL}/mail/garage.jpg`} width="100%" alt="" style={picture} />
             </Link>
+            <Section style={content}>
+              <Link href={SITE_URL} style={brand}>Computer Tycoon</Link>
+              {shown.map((l, i) => (
+                <React.Fragment key={l}>
+                  {i > 0 && <Hr style={line} />}
+                  <Part lang={l} letter={letters[l]} href={href} code={code} />
+                </React.Fragment>
+              ))}
+            </Section>
           </Section>
-          <Section style={content}>
-            {shown.map((l, i) => (
-              <React.Fragment key={l}>
-                {i > 0 && <Hr style={{ margin: '30px 0' }} />}
-                <Part lang={l} letter={letters[l]} href={href} code={code} />
-              </React.Fragment>
-            ))}
-          </Section>
-          <Section style={content}>
-            <Hr style={{ margin: '0 0 15px' }} />
+          <Section style={casing}>
             {shown.map((l) => (
               <Text key={l} lang={l} style={small}>{TAGLINE[l]}</Text>
             ))}
             <Text style={small}>
-              <Link href={SITE_URL} style={{ color: '#5f6672' }}>computertycoon.app</Link>
+              <Link href={SITE_URL} style={{ color: '#40382a' }}>computertycoon.app</Link>
             </Text>
           </Section>
         </Container>
@@ -82,6 +85,11 @@ export const LetterEmail = ({ lang, de, en, href, code }: LetterEmailProps) => {
     </Html>
   )
 }
+
+/** Mailadresse im Text. Ohne eigenen Link färbt Gmail sie dunkelblau, auf dem dunklen Bildschirm unlesbar. */
+export const Address = ({ children }: { children: string }) => (
+  <Link href={`mailto:${children}`} style={{ color: BRIGHT, textDecoration: 'none' }}>{children}</Link>
+)
 
 const Part = ({ lang, letter, href, code }: { lang: string; letter: Letter; href?: string; code?: string }) => (
   <Section lang={lang}>
@@ -97,37 +105,46 @@ const Part = ({ lang, letter, href, code }: { lang: string; letter: Letter; href
   </Section>
 )
 
-// Die Farben des Spiels, auf hellem Grund: Mailprogramme färben dunkle Mails oft um.
-const main = { backgroundColor: '#f1f3f5', fontFamily: 'Arial, sans-serif', padding: '20px 0' }
-const container = { backgroundColor: '#ffffff', maxWidth: '520px', borderRadius: '12px', overflow: 'hidden' as const }
-const header = { backgroundColor: '#11141a', padding: '18px 25px' }
-const brand = {
-  color: '#6ccb85',
-  fontFamily: 'Courier New, Courier, monospace',
-  fontSize: '20px',
-  fontWeight: 'bold' as const,
-  textDecoration: 'none',
+// Die Farben des Farbmonitors aus src/index.css. Webschriften laden die meisten Mailprogramme nicht.
+const BRIGHT = '#ffe6b8'
+const AMBER = '#ffb869'
+const MONO = "'Share Tech Mono', Consolas, Menlo, 'Courier New', monospace"
+const main = { backgroundColor: '#e9e1cd', fontFamily: MONO, margin: '0', padding: '20px 8px' }
+const container = { backgroundColor: '#d6caad', maxWidth: '540px', borderRadius: '18px', padding: '10px' }
+const screen = {
+  backgroundColor: '#170e05',
+  border: '8px solid #1d1912',
+  borderRadius: '18px',
+  borderCollapse: 'separate' as const,
+  overflow: 'hidden' as const,
 }
-const logo = { display: 'inline-block', verticalAlign: 'middle', marginRight: '12px' }
-const content = { padding: '25px 25px 10px' }
-const h1 = { fontSize: '22px', fontWeight: 'bold' as const, color: '#11141a', margin: '0 0 18px' }
-const text = { fontSize: '16px', color: '#3b414b', lineHeight: '1.5', margin: '0 0 20px' }
+const picture = { display: 'block', width: '100%', height: 'auto' }
+const content = { padding: '18px 22px 26px' }
+const casing = { padding: '14px 14px 6px' }
+const brand = { color: AMBER, fontSize: '15px', letterSpacing: '2px', textDecoration: 'none' }
+const line = { borderColor: '#62401a', margin: '30px 0' }
+const h1 = { fontSize: '23px', lineHeight: '1.3', fontWeight: 'bold' as const, color: BRIGHT, margin: '16px 0 18px' }
+const text = { fontSize: '16px', color: AMBER, lineHeight: '1.5', margin: '0 0 20px' }
 const codeStyle = {
-  fontFamily: 'Courier New, Courier, monospace',
-  fontSize: '28px',
+  color: BRIGHT,
+  border: '1px solid #805728',
+  borderRadius: '6px',
+  fontSize: '30px',
+  lineHeight: '1.3',
   fontWeight: 'bold' as const,
-  letterSpacing: '4px',
-  color: '#11141a',
+  letterSpacing: '6px',
+  textAlign: 'center' as const,
+  padding: '14px 8px',
   margin: '0 0 24px',
 }
 const button = {
-  backgroundColor: '#1f7a3a',
-  color: '#ffffff',
+  backgroundColor: '#ffbb5c',
+  color: '#1c0f03',
   fontSize: '16px',
   fontWeight: 'bold' as const,
-  borderRadius: '8px',
+  borderRadius: '6px',
   padding: '14px 22px',
   textDecoration: 'none',
 }
-const footer = { fontSize: '14px', color: '#5f6672', lineHeight: '1.5', margin: '24px 0 0' }
-const small = { fontSize: '13px', color: '#5f6672', lineHeight: '1.5', margin: '0 0 6px' }
+const footer = { fontSize: '14px', color: '#dc994c', lineHeight: '1.5', margin: '24px 0 0' }
+const small = { fontSize: '13px', color: '#40382a', lineHeight: '1.5', margin: '0 0 6px' }

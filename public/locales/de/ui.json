@@ -213,6 +213,8 @@
       "artworkEmpty": "Wähle ein Gehäuse, um deinen Rechner zu sehen",
       "insideAlt": "Innenansicht des Gehäuses {{name}}",
       "noDisplay": "Kein Bildschirm",
+      "builtInScreen": "Einfacher Bildschirm im Gehäuse",
+      "television": "Ohne Bildschirm, für den Fernseher",
       "caseDesign": "Design",
       "caseQuality": "Verarbeitung",
       "caseHint": "Spieler achten auf das Design, Büros und Profis auf die Verarbeitung. {{ordinary}} ist gewöhnlich, mehr verkauft besser."

@@ -3,6 +3,7 @@ import { partName } from '@/utils/partName';
 import type { HardwareComponent } from '@/utils/HardwareManager';
 import { REQUIRED_SLOTS, slotColor, type SlotType, type WorkbenchCase } from './partTokens';
 import { CaseArtwork } from './machine/CaseArtwork';
+import { hasBuiltInScreen } from './machine/caseArt';
 import { BAY_SLOTS, partArt } from './machine/partArt';
 
 interface MachinePreviewProps {
@@ -37,6 +38,10 @@ export const MachinePreview = ({
   const isGhost = (slot: SlotType) => !selected[slot] && ghostSlot === slot;
 
   const display = part('display');
+  // The RF modulator only plugs the computer into the family television.
+  const television = display?.name === 'RF Modulator';
+  const monitor = !!display && !television;
+  const noMonitor = hasBuiltInScreen(effectiveCase?.id) ? 'builtInScreen' : television ? 'television' : 'noDisplay';
   const fullyBuilt = REQUIRED_SLOTS.every((s) => (s === 'case' ? !!selectedCase : !!selected[s]));
   const hasInternals = BAY_SLOTS.some((s) => !!selected[s]);
 
@@ -44,16 +49,16 @@ export const MachinePreview = ({
 
   return (
     <div className="w-full space-y-3">
-      <CaseArtwork caseItem={effectiveCase} view={hasInternals ? 'open' : 'closed'} isGhost={isGhostCase} />
+      <CaseArtwork caseItem={effectiveCase} view={hasInternals ? 'open' : 'closed'} monitor={monitor} isGhost={isGhostCase} />
 
       {/* screen status */}
       <p className="text-center text-xs uppercase tracking-widest">
-        {display ? (
+        {monitor ? (
           <span className="text-[hsl(var(--screen-phosphor))]">
             {fullyBuilt ? `${title} ${t('ui:development.workbench.boot.ready')}` : title}
           </span>
         ) : (
-          <span className="text-muted-foreground">{t('ui:development.workbench.noDisplay')}</span>
+          <span className="text-muted-foreground">{t(`ui:development.workbench.${noMonitor}`)}</span>
         )}
       </p>
 

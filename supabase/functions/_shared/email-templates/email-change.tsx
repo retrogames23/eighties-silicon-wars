@@ -3,7 +3,7 @@
 import * as React from 'npm:react@18.3.1'
 
 import type { MailLanguage } from './language.ts'
-import { LetterEmail } from './letter.tsx'
+import { Address, LetterEmail } from './letter.tsx'
 
 interface EmailChangeEmailProps {
   lang?: MailLanguage
@@ -21,7 +21,7 @@ export const EmailChangeEmail = ({ lang, siteName, oldEmail, newEmail, confirmat
     de={{
       title: 'Bestätige deine neue E-Mail-Adresse',
       paragraphs: [
-        `Du möchtest deine E-Mail-Adresse für ${siteName} von ${oldEmail} auf ${newEmail} ändern.`,
+        <>Du möchtest deine E-Mail-Adresse für {siteName} von <Address>{oldEmail}</Address> auf <Address>{newEmail}</Address> ändern.</>,
         `Bitte bestätige die Änderung mit dieser Schaltfläche:`,
       ],
       button: 'Änderung bestätigen',
@@ -30,7 +30,7 @@ export const EmailChangeEmail = ({ lang, siteName, oldEmail, newEmail, confirmat
     en={{
       title: 'Confirm your new email address',
       paragraphs: [
-        `You asked to change your email address for ${siteName} from ${oldEmail} to ${newEmail}.`,
+        <>You asked to change your email address for {siteName} from <Address>{oldEmail}</Address> to <Address>{newEmail}</Address>.</>,
         `Please confirm the change with this button:`,
       ],
       button: 'Confirm change',

@@ -1,6 +1,6 @@
 {
   "title": "Großprojekte",
-  "subtitle": "Langfristige Investitionen in drei Stufen. Preis und Nutzen wachsen mit deinem Umsatz; der Preis steht ab Baubeginn fest und wird in Raten über die Bauzeit bezahlt. Auch Rivalen bauen Großprojekte.",
+  "subtitle": "Langfristige Investitionen in drei Stufen. Preis und Nutzen wachsen mit deinem Umsatz; der Preis steht ab Baubeginn fest und wird in Raten über die Bauzeit bezahlt. Auch Rivalen bauen Großprojekte. Die Schätzung nimmt an, dass deine Firma so schnell wächst wie der Markt, und zählt nur den Anteil, der dir gehört.",
   "cost": "Kosten",
   "buildTime": "Bauzeit: {{q}} Quartale",
   "upkeep": "Betrieb: {{amount}}/Quartal",
@@ -11,7 +11,7 @@
   "nextLevel": "Nächste Stufe zusätzlich: {{effect}}",
   "priceWarHelp": "Preiskriege treffen dich nur halb so stark.",
   "worthIt": "Schätzung: {{yearly}} mehr Gewinn pro Jahr. Firmenwert Ende 1992: +{{gain}}, denn der letzte Jahresgewinn zählt fünffach.",
-  "notWorthIt": "Schätzung: lohnt sich bis Ende 1992 nicht mehr (Firmenwert −{{loss}}).",
+  "notWorthIt": "Schätzung: lohnt sich bis Ende 1992 voraussichtlich nicht (Firmenwert −{{loss}}). Nur wenn deine Firma schneller wächst als der Markt, kann es sich noch auszahlen.",
   "expand": "Ausbauen",
   "cancel": "Baubeginn zurücknehmen",
   "complete": "Voll ausgebaut.",

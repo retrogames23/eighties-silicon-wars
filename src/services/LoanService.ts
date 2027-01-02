@@ -27,12 +27,13 @@ export const LoanService = {
     return this.active(loans).reduce((s, l) => s + Number(l.outstanding_balance), 0);
   },
 
+  /** `id` nur für Kredite aus der Quartalsrechnung: Gleicher Stand, gleiches Ergebnis. */
   create(params: {
+    id?: string;
     principal: number; annualRate: number; quartersTotal: number; year: number; quarter: number;
   }): Loan {
-    const now = new Date().toISOString();
     return {
-      id: newId('loan'),
+      id: params.id ?? newId('loan'),
       principal: params.principal,
       annual_interest_rate: params.annualRate,
       quarters_total: params.quartersTotal,
@@ -43,8 +44,6 @@ export const LoanService = {
       consecutive_defaults: 0,
       taken_year: params.year,
       taken_quarter: params.quarter,
-      created_at: now,
-      updated_at: now,
     };
   },
 

@@ -17,8 +17,6 @@ export interface Loan {
   consecutive_defaults: number;
   taken_year: number;
   taken_quarter: number;
-  created_at: string;
-  updated_at: string;
 }
 
 export interface VcRound {

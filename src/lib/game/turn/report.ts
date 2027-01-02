@@ -17,7 +17,7 @@ export function reportQuarter(gameState: TurnState, turn: Turn, next: Next) {
     production, market, productionCosts, bigOrder,
   } = turn.sales;
   const {
-    marketNext, capacityCost, creditUse, recommendedBooking, booking, ordered, built, listMaterial, shortfall,
+    marketNext, partsNext, capacityCost, creditUse, recommendedBooking, booking, ordered, built, listMaterial, shortfall,
     supplyOffer, signed,
   } = turn.plan;
   const {
@@ -67,7 +67,7 @@ export function reportQuarter(gameState: TurnState, turn: Turn, next: Next) {
       market: parts, contract: gameState.supply ?? null, shortfall,
       /** Preisindex dieser Produktion samt eigener Chipfabrik (für Kosten und Preisempfehlung). */
       index: production.partsIndex, costFactor: production.partsIndex * megaFx.bomMultiplier,
-      available: Supply.partsAvailable(gameState.supply, parts, prevUnitHistory),
+      available: Supply.partsAvailable(gameState.supply, parts, prevUnitHistory), next: partsNext,
       offer: supplyOffer, advice: Supply.contractAdvice(parts), canSign: listMaterial > 0 && Supply.canSign(gameState.supply),
       material: Math.round(listMaterial), signed: signed?.units ?? null,
       recommended: Supply.recommendContract(prevUnitHistory, parts), limit: Supply.contractLimit(prevUnitHistory),

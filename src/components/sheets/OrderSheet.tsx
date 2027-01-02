@@ -94,9 +94,10 @@ export const OrderSheet = () => {
 
       {(o.short > 0 || o.crowded > 0 || scarce || forecast.supply.market.warning !== null) && (
         <div className="space-y-1.5">
-          {o.short > 0 && <p className="text-destructive">{t("desk:order.short", { units: whole(o.short), penalty: rough(o.short * offer.price * PENALTY) })}</p>}
+          {o.short > 0 && <p className="text-destructive">{t(o.scarce ? "desk:order.shortParts" : "desk:order.short", { units: whole(o.short), penalty: rough(o.short * offer.price * PENALTY) })}</p>}
           {o.short === 0 && o.crowded > 0 && <p className="text-amber">{t("desk:order.crowded", { units: whole(o.crowded) })}</p>}
-          {scarce && <p className="text-amber">{t("desk:order.partsNow")}</p>}
+          {o.scarce && forecast.supply.canSign && forecast.supply.signed === null && forecast.supply.market.warning === null && <p className="text-amber">{t("desk:order.contract")}</p>}
+          {scarce && !o.scarce && <p className="text-amber">{t("desk:order.partsNow")}</p>}
           {!scarce && forecast.supply.market.warning !== null && <p className="text-amber">{t("desk:order.parts")}</p>}
         </div>
       )}

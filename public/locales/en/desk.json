@@ -425,6 +425,8 @@
     "loss": "Loss about {{amount}}",
     "penaltyOnly": "Penalty about {{amount}}",
     "short": "Your money or production won't stretch: {{units}} units would be missing, costing about {{penalty}} in penalties.",
+    "shortParts": "There won't be enough parts: {{units}} units would be missing, costing about {{penalty}} in penalties.",
+    "contract": "A supply contract secures parts for you from next quarter.",
     "crowded": "The order comes first. You would be about {{units}} units short on the market.",
     "parts": "Parts will cost more next quarter and may run short. A supply contract protects you.",
     "devices": "Your computers",

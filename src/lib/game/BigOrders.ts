@@ -15,7 +15,7 @@ import { EconomyModel } from "@/components/EconomyModel";
 import { COMPUTER_CASE_DEFS, hasBuiltInScreen, isCaseAvailable } from "@/data/computerCases";
 import type { PartType } from "@/data/hardwareParts";
 import { AREA_TO_ROLE, capForArea, effectiveSpend } from "@/lib/game/BudgetRules";
-import { slotFee } from "@/lib/game/Capacity";
+import { LINE, linesNext, slotFee } from "@/lib/game/Capacity";
 import { nextQuarter, quarterIndex } from "@/lib/game/Difficulty";
 import type { Forecast } from "@/lib/game/Forecast";
 import { ORDINARY_CASE, ORDINARY_CASE_COST, usualBuyers, type MarketSegment } from "@/lib/game/Market";
@@ -236,12 +236,14 @@ export interface NextQuarter {
   /** Erwarteter Absatz am Markt und Teile je Gerät. */
   units: number;
   material: number;
-  /** Geld für die Fertigung und höchstens reservierbare Plätze. */
+  /** Geld für die Fertigung; höchstens reservierbare Plätze samt eigener Linien. */
   funds: number;
   limit: number;
+  /** Für so viele Geräte gibt es dann Teile. */
+  parts: number;
 }
 export const nextQuarterOf = (f: Pick<Forecast, "capacity" | "supply">): NextQuarter =>
-  ({ ...f.capacity.next, costFactor: f.supply.costFactor, limit: f.capacity.limit });
+  ({ ...f.capacity.next, costFactor: f.supply.next.costFactor, limit: f.capacity.limit + linesNext(f.capacity.now) * LINE.units, parts: f.supply.next.available });
 
 /** Rechnet den Auftrag durch. */
 export function orderOutlook(g: Orders, o: OrderTerms, next: NextQuarter) {
@@ -253,19 +255,24 @@ export function orderOutlook(g: Orders, o: OrderTerms, next: NextQuarter) {
   }));
   const material = supplier && EconomyModel.calculateBOMCostsWithDecay(supplier, o.year, o.quarter) * next.costFactor;
   const unitCost = material && EconomyModel.costPerSale(material, o.year) + slotFee(o.year);
-  const gainAt = (price: number) => unitCost === null ? null : Math.round(o.units * (price * (1 - EconomyModel.ADMIN_SHARE) - unitCost));
   const taker = rivalFor(g.competitors ?? [], o), fair = fairCost(o.segment, o.appeal, o.display, o.year, o.quarter);
   const gainWith = (breakEven: number) => Math.round(o.units * ((o.price - breakEven) * (1 - EconomyModel.ADMIN_SHARE) - slotFee(o.year)));
-  // Erst der Auftrag, dann der Markt: Plätze und Geld reichen vielleicht nicht für beides.
+  // Erst der Auftrag, dann der Markt: Plätze, Teile und Geld reichen vielleicht nicht für beides.
   const build = material ? Math.max(0, o.units - stockOf(supplier)) : 0;
-  const left = Math.min(next.limit - build, (next.funds - build * EconomyModel.productionCost(material ?? 0)) / Math.max(1, EconomyModel.productionCost(next.material)));
+  const most = Math.min(next.limit, next.parts);
+  const left = Math.min(most - build, (next.funds - build * EconomyModel.productionCost(material ?? 0)) / Math.max(1, EconomyModel.productionCost(next.material)));
   /** So viele Geräte des Auftrags lassen sich nicht bauen, und so viele fehlen am Markt. */
-  const short = material ? Math.round(clamp(build - Math.min(next.limit, next.funds / EconomyModel.productionCost(material)), 0, build)) : 0;
+  const short = material ? Math.round(clamp(build - Math.min(most, next.funds / EconomyModel.productionCost(material)), 0, build)) : 0;
   const crowded = Math.round(clamp(next.units - left, 0, next.units));
+  /** Gewinn an dem, was fertig wird, abzüglich der Strafe für den Rest. */
+  const gainAt = (price: number) => unitCost === null ? null
+    : Math.round((o.units - short) * (price * (1 - EconomyModel.ADMIN_SHARE) - unitCost) - short * price * PENALTY);
   return {
     supplier: supplier && { id: supplier.id, name: supplier.displayName || supplier.name }, devices,
     gain: gainAt(o.price), gainMore: gainAt(raised(o).price),
     short, crowded,
+    /** Nur die Teile reichen nicht. */
+    scarce: short > 0 && next.parts < next.limit && build > next.parts,
     penalty: Math.round(o.units * o.price * PENALTY),
     chance: moreChance(g, o, supplier ? appealFor(supplier, o) : o.appeal),
     /** Wer den Auftrag sonst bekäme, und was daran zu verdienen ist. */

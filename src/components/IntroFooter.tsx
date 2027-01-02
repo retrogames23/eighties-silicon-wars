@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { Coffee, Heart, Mail, FileText, Scale } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Coffee, Mail, FileText, Scale } from "lucide-react";
 import { useBackLayer } from "@/hooks/useBackLayer";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -65,6 +65,10 @@ const Credits = ({ items }: { items: OssItem[] }) => (
   </ul>
 );
 
+const ToolLink = ({ href, children }: { href: string; children?: ReactNode }) => (
+  <a href={href} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{children}</a>
+);
+
 export const IntroFooter = () => {
   const { t } = useTranslation(["game"]);
   const [showImpressum, setShowImpressum] = useState(false);
@@ -84,19 +88,6 @@ export const IntroFooter = () => {
           <Coffee className="w-3 h-3" />
           {t("game:footer.buyMeCoffee")}
         </a>
-
-        <span className="inline-flex min-h-[44px] items-center gap-1">
-          <Heart className="w-3 h-3 text-primary" />
-          {t("game:footer.builtWith")}{" "}
-          <a
-            href="https://lovable.dev/invite/LN0I260"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center hover:text-primary transition-colors underline-offset-2 hover:underline"
-          >
-            Lovable
-          </a>
-        </span>
 
         <button
           type="button"
@@ -176,6 +167,18 @@ export const IntroFooter = () => {
                 >
                   {t("game:footer.viewOnGithub")} — MIT License
                 </a>
+              </section>
+
+              <section>
+                <h3 className="font-semibold text-foreground mb-2">
+                  {t("game:footer.toolsHeading")}
+                </h3>
+                <p className="text-muted-foreground">
+                  <Trans
+                    t={t} i18nKey="game:footer.toolsText"
+                    components={{ claude: <ToolLink href="https://claude.com/claude-code" />, lovable: <ToolLink href="https://lovable.dev/invite/LN0I260" /> }}
+                  />
+                </p>
               </section>
 
               <section>

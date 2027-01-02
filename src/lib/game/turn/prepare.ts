@@ -1,5 +1,5 @@
 // Schritt 1: Womit das Quartal beginnt — Budgets, Geräte, Forschung, Krisen und Teilepreise.
-import { getNewsForQuarter } from "@/data/NewsEvents";
+import { newsForQuarter } from "@/data/NewsEvents";
 import { AREA_TO_ROLE, capForArea, effectiveSpend, type BudgetArea } from "@/lib/game/BudgetRules";
 import { attemptCustomChip } from "@/lib/game/CustomChips";
 import { getDifficultyFromGameState, getActiveCrises } from "@/lib/game/Difficulty";
@@ -80,7 +80,7 @@ export function prepareQuarter(gameState: TurnState) {
   );
 
   // 4. NEWS EVENTS
-  const newsEvents = getNewsForQuarter(gameState.quarter, gameState.year);
+  const newsEvents = newsForQuarter(gameState.year, gameState.quarter, gameState.seedSalt);
 
   // 5b. KI-Welt-Events (LLM-Narrativ, geclampt) → Sim-Multiplikatoren.
   //     Das LLM liefert nur Stärke/Segmente; die Wirkung rechnet worldEventsToSimEffects.

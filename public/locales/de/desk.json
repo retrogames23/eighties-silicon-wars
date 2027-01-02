@@ -425,6 +425,8 @@
     "loss": "Verlust etwa {{amount}}",
     "penaltyOnly": "Strafe etwa {{amount}}",
     "short": "Geld oder Fertigung reichen nicht: {{units}} Geräte würden fehlen, das kostet etwa {{penalty}} Strafe.",
+    "shortParts": "Die Teile reichen nicht: {{units}} Geräte würden fehlen, das kostet etwa {{penalty}} Strafe.",
+    "contract": "Ein Liefervertrag sichert dir Teile ab dem nächsten Quartal.",
     "crowded": "Der Auftrag geht vor. Am Markt fehlen dir dann etwa {{units}} Geräte.",
     "parts": "Teile werden im nächsten Quartal teurer und vielleicht knapp. Ein Liefervertrag sichert dich ab.",
     "devices": "Deine Geräte",

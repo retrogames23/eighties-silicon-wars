@@ -59,6 +59,8 @@ export interface Forecast {
     index: number; costFactor: number;
     /** Für so viele Geräte gibt es Teile. */
     available: number;
+    /** Dasselbe im nächsten Quartal, mit dem dann gültigen Vertrag und angekündigten Preisen. */
+    next: { available: number; costFactor: number };
     offer: number; advice: ContractAdvice | null; canSign: boolean;
     /** Teile je Gerät zum Listenpreis. */
     material: number;

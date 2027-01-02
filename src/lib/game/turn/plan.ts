@@ -59,8 +59,20 @@ export function planNextQuarter(gameState: TurnState, setup: Setup, sales: Sales
     ? { units: Supply.clampContract(gameState.supplyPlan, prevUnitHistory), index: supplyOffer, material: Math.round(listMaterial) }
     : null;
 
+  // Teile im nächsten Quartal: Ein Großauftrag kann auch an der Zuteilung scheitern.
+  // Der Preis rechnet nur mit dem, was angekündigt ist.
+  const contractNext = Supply.advanceContract(gameState.supply, signed);
+  const available = Supply.partsAvailable(
+    contractNext, Supply.partsMarket(diff, nextAt.year, nextAt.quarter, gameState.seedSalt),
+    [...prevUnitHistory, sales.totalUnitsSold],
+  );
+  const partsNext = {
+    available,
+    costFactor: Supply.averageIndex(contractNext, Supply.expectedIndex(parts), Math.min(nextDemand, available)) * setup.megaFx.bomMultiplier,
+  };
+
   return {
-    marketNext, capacityCost, creditUse, recommendedBooking, booking, ordered, built, listMaterial, shortfall,
+    marketNext, partsNext, capacityCost, creditUse, recommendedBooking, booking, ordered, built, listMaterial, shortfall,
     supplyOffer, signed,
   };
 }

@@ -6,7 +6,7 @@ import i18next from "i18next";
 import { emptyMarket } from "@/lib/game/MarketView";
 import { reviewDevice } from "@/lib/game/Review";
 import { caseAspect } from "@/lib/game/Market";
-import { NEWS_EVENTS } from "@/data/NewsEvents";
+import { FILLER_NEWS, NEWS_EVENTS } from "@/data/NewsEvents";
 import { VC_CAST } from "@/lib/vcCharacters";
 import { HardwareManager } from "@/utils/HardwareManager";
 import { authError } from "@/utils/authError";
@@ -86,6 +86,7 @@ describe("Jeder Text in beiden Sprachen", () => {
       const i18n = await instance(lang);
       const keys = [
         ...NEWS_EVENTS.flatMap(n => [`news:static.${n.id}.headline`, `news:static.${n.id}.content`]),
+        ...FILLER_NEWS.flatMap(n => [`news:headlines.${n.key}`, `news:content.${n.key}`]),
         ...VC_CAST.map(v => `financing:cast.${v.id}.name`),
         ...HardwareManager.getAvailableComponents(1992, 4).filter(c => c.type === "storage" || c.type === "display").map(c => `hardware:names.${HardwareManager.partKey(c.name)}`),
       ];

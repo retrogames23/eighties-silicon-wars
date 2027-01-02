@@ -72,6 +72,40 @@ describe("Großaufträge", () => {
     expect(Math.abs(quarterResults.bigOrder.profit / o.gain! - 1)).toBeLessThan(0.1);
   });
 
+  it("fertig oder nicht: Das Blatt sagt für jeden Stand der Entwicklung, was wirklich geliefert wird", async () => {
+    const supplier = supplierOf(base.models.filter(m => m.status === "released") as never[], fitting) as unknown as Game["models"][number];
+    for (const developmentProgress of [0, 25, 50, 75, 99]) for (const developmentTime of [1, 2]) for (const development of [0, 15_000, 60_000]) {
+      const g = { ...offered("accept"), models: [{ ...copy(supplier), status: "development", developmentProgress, developmentTime, stock: 0 }] } as Game;
+      g.budget = { ...g.budget, development };
+      const o = orderOutlook(g, fitting, nextQuarterOf((await forecastQuarter(g))!));
+      const { quarterResults } = await turn((await turn(g)).next);
+      expect([developmentProgress, developmentTime, development, quarterResults.bigOrder.delivered > 0])
+        .toEqual([developmentProgress, developmentTime, development, o.supplier !== null]);
+    }
+  }, 30_000);
+
+  it("eigene Linien bauen mit: keine Warnung, wenn ihre Plätze reichen", async () => {
+    const g = offered("accept", { units: 4000 });
+    g.company = { ...g.company, cash: 50_000_000 };
+    g.capacity = { contract: 1000, history: [], lines: 1, building: [1] };
+    expect(orderOutlook(g, g.bigOrders!.offer!, nextQuarterOf((await forecastQuarter(g))!)).short).toBe(0);
+    expect((await turn((await turn(g)).next)).quarterResults.bigOrder).toMatchObject({ delivered: 4000, penalty: 0 });
+  });
+
+  it("knappe Teile: Die genannte Fehlmenge trifft ein, samt Strafe", async () => {
+    const g = { ...offered("accept", { units: 12_000, year: 1988, quarter: 3 }), year: 1988, quarter: 2 } as Game;
+    g.company = { ...g.company, cash: 200_000_000 };
+    g.unitHistory = [4000, 4000, 4000, 4000];
+    g.capacity = { contract: 1000, history: [], lines: 20, building: [] };
+    g.supply = undefined;
+    const o = orderOutlook(g, g.bigOrders!.offer!, nextQuarterOf((await forecastQuarter(g))!));
+    const { bigOrder: real } = (await turn((await turn(g)).next)).quarterResults;
+    expect(o.scarce).toBe(true);
+    expect(real.delivered).toBeLessThan(real.units);
+    expect(Math.abs(real.units - real.delivered - o.short)).toBeLessThan(real.units * 0.1);
+    expect(Math.abs(real.profit - o.gain!)).toBeLessThan(real.units * real.price * 0.1);
+  });
+
   it("was fehlt, kostet Strafe und Ruf", async () => {
     const won = await turn(offered("accept", { appeal: 100, sturdy: 100 }));
     const without = await turn({ ...won.next, bigOrders: { last: 0 } });

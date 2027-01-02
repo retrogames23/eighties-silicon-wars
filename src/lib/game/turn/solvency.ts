@@ -35,6 +35,7 @@ export function checkSolvency(gameState: TurnState, setup: Setup, accounts: Acco
       cashAfterOps += principal;
       emergencyLoanGranted = true;
       loans = [...loans, LoanService.create({
+        id: `loan-emergency-${gameState.year}-${gameState.quarter}`,
         principal,
         annualRate: diff.emergencyLoanInterest,
         quartersTotal: diff.emergencyLoanQuarters,

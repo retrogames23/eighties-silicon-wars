@@ -17,7 +17,8 @@
   },
   "footer": {
     "buyMeCoffee": "Buy me a coffee",
-    "builtWith": "Built with",
+    "toolsHeading": "Development",
+    "toolsText": "Developed with the help of <claude>Claude Code</claude> and <lovable>Lovable</lovable>.",
     "imprint": "Imprint",
     "contact": "Contact",
     "licenses": "Licenses",

@@ -3,13 +3,16 @@
 //
 // Kosten wachsen mit dem Jahresumsatz, der Nutzen mit den eigenen Verkäufen. Jedes
 // Projekt hat drei Stufen; jede weitere bringt weniger. `projectOutlook` schätzt, was
-// ein Bau bis Ende 1992 am Firmenwert ändert: Der Spieler sieht diese Zahl, die
-// Rivalen entscheiden danach.
+// ein Bau bis Ende 1992 am Firmenwert ändert, wenn die Firma mit dem Markt wächst:
+// Der Spieler sieht diese Zahl, die Rivalen entscheiden danach.
 // ============================================================================
 
 import { quarterIndex } from "@/lib/game/Difficulty";
 import { EconomyModel } from "@/components/EconomyModel";
 import { PROFIT_MULTIPLE, PROFIT_QUARTERS } from "@/lib/game/CompanyValue";
+import { baseBuyers, MARKET_SEGMENTS } from "@/lib/game/Market";
+import { equityGivenAway } from "@/lib/game/Shareholders";
+import type { VcRound } from "@/types/financing";
 
 export type MegaProjectId = "fab" | "os" | "distribution" | "risc";
 
@@ -30,10 +33,10 @@ export interface MegaProjectDef {
 }
 
 export const MEGA_PROJECTS: MegaProjectDef[] = [
-  { id: "distribution", cost: 3_600_000, costShare: 0.117, buildQuarters: 2, minYear: 1985, minResearchStaff: 0, pull: 0.05, parts: 0, licence: 0, oldUpkeep: 100_000 },
-  { id: "os", cost: 4_500_000, costShare: 0.108, buildQuarters: 4, minYear: 1986, minResearchStaff: 3, pull: 0.03, parts: 0, licence: 0.0075, oldUpkeep: 150_000 },
-  { id: "fab", cost: 7_200_000, costShare: 0.171, buildQuarters: 4, minYear: 1987, minResearchStaff: 2, pull: 0, parts: 0.06, licence: 0, oldUpkeep: 400_000 },
-  { id: "risc", cost: 10_800_000, costShare: 0.189, buildQuarters: 6, minYear: 1988, minResearchStaff: 4, pull: 0.09, parts: 0, licence: 0, oldUpkeep: 250_000 },
+  { id: "distribution", cost: 4_680_000, costShare: 0.1521, buildQuarters: 2, minYear: 1985, minResearchStaff: 0, pull: 0.05, parts: 0, licence: 0, oldUpkeep: 100_000 },
+  { id: "os", cost: 5_850_000, costShare: 0.1404, buildQuarters: 4, minYear: 1986, minResearchStaff: 3, pull: 0.03, parts: 0, licence: 0.0075, oldUpkeep: 150_000 },
+  { id: "fab", cost: 9_360_000, costShare: 0.2223, buildQuarters: 4, minYear: 1987, minResearchStaff: 2, pull: 0, parts: 0.06, licence: 0, oldUpkeep: 400_000 },
+  { id: "risc", cost: 14_040_000, costShare: 0.2457, buildQuarters: 6, minYear: 1988, minResearchStaff: 4, pull: 0.09, parts: 0, licence: 0, oldUpkeep: 250_000 },
 ];
 export const projectDef = (id: MegaProjectId) => MEGA_PROJECTS.find(p => p.id === id)!;
 
@@ -46,6 +49,8 @@ export const UPKEEP_RATE = 0.0145;
 /** So viele zusätzliche Käufer bringt 1 % mehr Zugkraft (%). */
 const PULL_RESPONSE = 0.9;
 const END = quarterIndex(1992, 4);
+/** Jahr, ab dem `quarterIndex` zählt. */
+const START_YEAR = 1983;
 
 export interface MegaProjectState {
   status: "building" | "done";
@@ -67,6 +72,8 @@ export interface ProjectFirm {
   yearRevenue: number;
   /** Herstellung und Versand der verkauften Geräte, Anteil am Umsatz. */
   productionShare: number;
+  /** Anteil, der nicht an Investoren ging (0..1); ohne Angabe die ganze Firma. */
+  ownShare?: number;
 }
 
 /** Hochgerechnet auf ein Jahr, solange weniger als vier Quartale vorliegen. */
@@ -110,11 +117,15 @@ export function projectBonus(projects: MegaProjects | undefined): ProjectBonus {
 /** Die Firma des Spielers, wie `projectOutlook` sie braucht. */
 export const playerProjectFirm = (g: {
   revenueHistory?: number[];
+  vcRounds?: VcRound[];
   company: object;
 }): ProjectFirm => {
   const c = g.company as { lastQuarterCostOfSales?: number; lastQuarterExpenses?: { productCosts?: number } };
   // Ältere Spielstände kennen nur die Kosten der Fertigung.
-  return projectFirm(g.revenueHistory, c.lastQuarterCostOfSales ?? c.lastQuarterExpenses?.productCosts ?? 0);
+  return {
+    ...projectFirm(g.revenueHistory, c.lastQuarterCostOfSales ?? c.lastQuarterExpenses?.productCosts ?? 0),
+    ownShare: Math.max(0, 1 - equityGivenAway(g.vcRounds) / 100),
+  };
 };
 
 export interface MegaEffects {
@@ -158,28 +169,40 @@ export function advanceMegaProjects(projects: MegaProjects, yearRevenue: number)
 export interface ProjectOutlook {
   cost: number;
   upkeep: number;
-  /** Mehr Gewinn je Jahr nach Fertigstellung. */
+  /** Mehr Gewinn je Jahr, im Schnitt von der Fertigstellung bis Ende 1992. */
   yearly: number;
-  /** Änderung des Firmenwerts bis Ende 1992. */
+  /** Änderung des Firmenwerts bis Ende 1992, ohne den Teil der Investoren. */
   gain: number;
 }
 
-/** Schätzung bei gleichbleibendem Umsatz, wenn der Bau in diesem Quartal beginnt. */
+/** Käufer im Jahr bis einschließlich dieses Quartals; ein ganzes Jahr, damit die Saison nicht zählt. */
+function yearBuyers(index: number): number {
+  let sum = 0;
+  for (let i = index - 3; i <= index; i++) {
+    for (const segment of MARKET_SEGMENTS) sum += baseBuyers(segment, START_YEAR + Math.floor(i / 4), i % 4 + 1);
+  }
+  return sum;
+}
+
+/** Schätzung, wenn der Bau in diesem Quartal beginnt und die Firma nur so schnell wächst wie ihr Markt. */
 export function projectOutlook(def: MegaProjectDef, projects: MegaProjects, firm: ProjectFirm, year: number, quarter: number): ProjectOutlook {
   const cost = projectCost(def, projects, firm);
   const step = LEVEL_EFFECT[levelOf(projects[def.id])] ?? 0;
   const upkeep = Math.round(cost * UPKEEP_RATE);
   const margin = Math.max(0, 1 - EconomyModel.ADMIN_SHARE - firm.productionShare);
-  const yearly = Math.round(firm.yearRevenue * step
-    * (def.pull * PULL_RESPONSE * margin + def.parts * firm.productionShare + def.licence) - 4 * upkeep);
-  const now = quarterIndex(year, quarter);
-  const running = Math.max(0, END - now - def.buildQuarters + 1);
+  const perRevenue = step * (def.pull * PULL_RESPONSE * margin + def.parts * firm.productionShare + def.licence);
+  const now = quarterIndex(year, quarter), buyersNow = yearBuyers(now - 1);
+  const profitAt = (at: number) => firm.yearRevenue / 4 * yearBuyers(at) / buyersNow * perRevenue - upkeep;
+  const first = Math.min(now + def.buildQuarters, END);
+  const done = Array.from({ length: Math.max(0, END - now - def.buildQuarters + 1) }, (_, i) => profitAt(now + def.buildQuarters + i));
+  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
   // Raten im Schlussjahr drücken auch den Gewinn, nach dem die Firma bewertet wird.
   const lateRates = Math.min(def.buildQuarters, Math.max(0, now + def.buildQuarters - 1 - (END - PROFIT_QUARTERS)));
+  const gain = sum(done) + PROFIT_MULTIPLE * sum(done.slice(-PROFIT_QUARTERS)) - cost * (1 + PROFIT_MULTIPLE * lateRates / def.buildQuarters);
   return {
-    cost, upkeep, yearly,
-    gain: Math.round(yearly / 4 * (running + PROFIT_MULTIPLE * Math.min(PROFIT_QUARTERS, running))
-      - cost * (1 + PROFIT_MULTIPLE * lateRates / def.buildQuarters)),
+    cost, upkeep,
+    yearly: Math.round(4 * (done.length > 0 ? sum(done) / done.length : profitAt(first))),
+    gain: Math.round(gain * (firm.ownShare ?? 1)),
   };
 }
 

@@ -6,7 +6,7 @@ import { getDifficultyFromGameState } from "@/lib/game/Difficulty";
 import { rivalsOf, toMarketFirms } from "@/lib/game/CompetitorAI";
 import {
   advanceMegaProjects, bestProject, cancelProject, canStartProject, levelOf, MAX_LEVEL, MEGA_PROJECTS, projectBonus,
-  projectCost, projectDef, projectOutlook, startProject, type MegaProjects,
+  playerProjectFirm, projectCost, projectDef, projectOutlook, startProject, type MegaProjects,
 } from "@/lib/game/Projects";
 import { newGame, playGame, TECH_LEADER, withProjects, type Bot, type Game } from "./bots";
 
@@ -93,6 +93,42 @@ describe("Regeln der Großprojekte", () => {
     expect(bestProject({}, PREMIUM, 1988, 1, 1000)).toBeNull();
     expect(bestProject(startProject({}, "os", 0), PREMIUM, 1988, 1, 1e9)).toBeNull();
   });
+});
+
+describe("Die Schätzung", () => {
+  it("rechnet mit dem wachsenden Markt: Früher gebaut bringt dasselbe Projekt mehr im Jahr", () => {
+    const early = projectOutlook(net, {}, PREMIUM, 1986, 1), late = projectOutlook(net, {}, PREMIUM, 1991, 1);
+    expect(early.yearly).toBeGreaterThan(late.yearly);
+  });
+
+  it("zählt nur den Anteil, der dem Spieler noch gehört", () => {
+    const whole = projectOutlook(net, {}, PREMIUM, 1987, 1), part = projectOutlook(net, {}, { ...PREMIUM, ownShare: 0.6 }, 1987, 1);
+    expect(part.gain).toBeCloseTo(whole.gain * 0.6, -1);
+    expect(part.yearly).toBe(whole.yearly);
+    const g = { revenueHistory: [1], company: {}, vcRounds: [{ status: "accepted", offered_equity_pct: 25 }] };
+    expect(playerProjectFirm(g as never).ownShare).toBeCloseTo(0.75);
+  });
+
+  it("trifft im Mittel, was ein früher Bau wirklich bringt", async () => {
+    let said = 0, real = 0;
+    const games = 10;
+    for (let i = 0; i < games; i++) {
+      const plain = await playGame(TECH_LEADER, "easy", `schaetzung${i}`);
+      const built = await playGame({
+        name: "ein Projekt", play: async (g, t) => {
+          await TECH_LEADER.play(g, t);
+          if (g.year !== 1986 || g.quarter !== 1) return;
+          const firm = playerProjectFirm(g);
+          said += projectOutlook(os, {}, firm, 1986, 1).gain / games;
+          g.megaProjects = startProject({}, "os", firm.yearRevenue);
+        },
+      }, "easy", `schaetzung${i}`);
+      real += (built.end.finalResults!.companyValue - plain.end.finalResults!.companyValue) / games;
+    }
+    expect(said).toBeGreaterThan(0);
+    expect(real).toBeGreaterThan(0);
+    expect(Math.abs(said - real)).toBeLessThan(15_000_000);
+  }, 40_000);
 });
 
 describe("Projekte im Spiel", () => {

@@ -1,6 +1,6 @@
 {
   "title": "Major projects",
-  "subtitle": "Long-term investments in three levels. Price and benefit grow with your revenue; the price is fixed when building starts and paid in installments over the build time. Rivals build major projects too.",
+  "subtitle": "Long-term investments in three levels. Price and benefit grow with your revenue; the price is fixed when building starts and paid in installments over the build time. Rivals build major projects too. The estimate assumes that your company grows as fast as the market, and counts only the share you own.",
   "cost": "Cost",
   "buildTime": "Build time: {{q}} quarters",
   "upkeep": "Running cost: {{amount}}/quarter",
@@ -11,7 +11,7 @@
   "nextLevel": "Next level adds: {{effect}}",
   "priceWarHelp": "Price wars hit you only half as hard.",
   "worthIt": "Estimate: {{yearly}} more profit per year. Company value at the end of 1992: +{{gain}}, because the last year's profit counts five times.",
-  "notWorthIt": "Estimate: no longer pays off by the end of 1992 (company value −{{loss}}).",
+  "notWorthIt": "Estimate: probably won't pay off by the end of 1992 (company value −{{loss}}). It can only pay off if your company grows faster than the market.",
   "expand": "Expand",
   "cancel": "Undo start of construction",
   "complete": "Fully expanded.",
